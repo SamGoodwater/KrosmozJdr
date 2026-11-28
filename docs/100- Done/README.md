@@ -1,5 +1,31 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Revue des tests, par petits paquets
+
+La revue complète (`project:review`) sature la machine. Les contrôles ont été lancés un par un. Les conversions de PNJ comparent désormais les points de vie au gabarit du rôle, plus à un chiffre figé. Un anneau de trou en voie Feu donne un bonus de soins, comme la règle des anneaux. La fiche boutique charge l’inventaire déjà en rayon et cherche le reste dans le catalogue, sans embarquer toute la liste.
+
+Les tests qui figeaient un ancien catalogue (noms de sorts, états, formules, orientations) suivent le contenu actuel. Ceux qui ne vérifiaient plus rien d’utile ont été retirés. Le contenu de jeu n’a pas été réécrit pour les faire passer.
+
+## Novembre 2026 — La Chance et le Tacle sont bleus
+
+La Chance, ses compétences (Persuasion, Représentation, Supercherie), ses sauvegardes et l’Eau étaient déjà bleues. Le Tacle, qui s’oppose à la fuite avec la Chance, restait ciel — et le bonus d’équipement était vert. Ils sont bleus, comme le reste de la famille. Dans les règles et dans L’Essentiel, Terre, Air, Feu et Eau reprennent la couleur de leur caractéristique. La fuite coûte 1 PM, comme le dit déjà le détail du combat. Sur les fiches de spécialisation, les liens vers une capacité dont le nom contient une apostrophe s’ouvrent de nouveau.
+
+## Novembre 2026 — Langues : créer, modifier, afficher, supprimer
+
+Un admin ou un super admin crée une langue depuis Bibliothèques, l’affiche, la modifie et la met en corbeille. Les autres comptes la consultent seulement. Le bouton Créer d’une boutique, d’une campagne ou d’un scénario reste caché : cette création arrivera plus tard. Supprimer un trait depuis sa fiche ouvre bien la confirmation, puis revient à la liste.
+
+## Novembre 2026 — Langues : plus de page dans Gestion du contenu
+
+Le catalogue des langues est la page Bibliothèques. L’écran `/admin/content/languages` est retiré ; les anciennes adresses renvoient vers cette page.
+
+## Novembre 2026 — Styles : capacités distinctes dès le niveau 3
+
+Sur toutes les spés à styles, le palier 3 propose des capacités du catalogue **par style** (pastilles), pas une seule liste commune. Ex. Voleur : Déguisement / Illusion pour Tire-laine, Passage sans trace / Invisibilité pour Ombre. La fiche lit le HTML du palier, plus seulement le pivot.
+
+## Novembre 2026 — Niveau des capacités = minimum d’accès
+
+Une capacité de niveau X peut être proposée à X+n. Le barème D&D → Krosmoz (paliers 1 / 3 / 6 / 9 / 12 / 15 / 20) est posé dans §2.4.6 et dans le catalogue partagé : Déguisement et Passage sans trace dès le palier 3, plus de sorts D&D 2+ au niveau 1.
+
 ## Novembre 2026 — Fiche de création des spécialisations
 
 La grille pour écrire une spécialisation tient sur un **budget de points** (23 sur la carrière), le même pour tout le monde. Au niveau 3 on choisit un style (3 à 5), et c’est lui qui donne la deuxième sauvegarde. L’expertise, forte, commence au niveau 9 et n’est pas offerte à toutes les spés. Les outils du niveau 1 laissent de la marge au voleur et à l’artisan ; ailleurs ils pèsent peu. L’Artiste sert d’exemple (quatre styles). Les règles joueur n’ont pas encore bougé.
@@ -14,7 +40,7 @@ Réutilisation, durée et portée d’une aptitude sont des **phrases libres** (
 
 ## Novembre 2026 — Aptitudes et langues dans le menu Bibliothèques
 
-Les entrées **Aptitudes** et **Langues** apparaissent dans le menu Bibliothèques (pages CMS + tableau). Les langues restent éditables côté admin MJ ; en lecture, tout le monde peut les consulter comme les autres catalogues.
+Les entrées **Aptitudes** et **Langues** apparaissent dans le menu Bibliothèques (pages CMS + tableau). En lecture, tout le monde peut consulter les langues comme les autres catalogues.
 
 ## Novembre 2026 — Aptitudes séparées des capacités
 

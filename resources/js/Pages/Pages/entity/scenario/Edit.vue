@@ -132,6 +132,7 @@ setPageTitle(`Modifier le scénario : ${scenario.value.name || 'Nouveau scénari
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'items',
                                 itemLabel: 'objet',
                                 itemLabelPlural: 'objets',
                             }"
@@ -147,6 +148,7 @@ setPageTitle(`Modifier le scénario : ${scenario.value.name || 'Nouveau scénari
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'consumables',
                                 itemLabel: 'consommable',
                                 itemLabelPlural: 'consommables',
                             }"
@@ -162,6 +164,7 @@ setPageTitle(`Modifier le scénario : ${scenario.value.name || 'Nouveau scénari
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'resources',
                                 itemLabel: 'ressource',
                                 itemLabelPlural: 'ressources',
                             }"
@@ -177,6 +180,7 @@ setPageTitle(`Modifier le scénario : ${scenario.value.name || 'Nouveau scénari
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'spells',
                                 itemLabel: 'sort',
                                 itemLabelPlural: 'sorts',
                             }"
@@ -192,6 +196,7 @@ setPageTitle(`Modifier le scénario : ${scenario.value.name || 'Nouveau scénari
                             :config="{
                                 displayFields: ['name', 'description'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'panoplies',
                                 itemLabel: 'panoplie',
                                 itemLabelPlural: 'panoplies',
                             }"

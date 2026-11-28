@@ -19,6 +19,8 @@ import EntityTanStackTable from "@/Pages/Organismes/table/EntityTanStackTable.vu
 import CreateEntityModal from "@/Pages/Organismes/entity/CreateEntityModal.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import { useEntitySurfaceStore } from "@/Composables/store/useEntitySurfaceStore";
+import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
+import ConfirmModal from "@/Pages/Molecules/action/ConfirmModal.vue";
 
 /**
  * Virtualisation client (TanStackTable) — activée uniquement dans les sections CMS.
@@ -61,6 +63,11 @@ const canCreate = computed(
 const createButtonLabel = computed(() => `Créer ${getEntityCreateLabel(entityType.value)}`);
 const createModalOpen = ref(false);
 const refreshToken = ref(0);
+const { dispatchEntityAction, deleteConfirm, confirmPendingDelete, cancelPendingDelete } = useEntityActionDispatcher(entityType, {
+    onDeleted: () => {
+        refreshToken.value += 1;
+    },
+});
 
 const tableConfig = computed(() => {
     if (!entityConfig.value) return null;
@@ -144,7 +151,7 @@ const openViewModal = (raw) => {
  * @param {unknown} entity
  * @param {unknown} row
  */
-const handleTableAction = (actionKey, entity, row) => {
+const handleTableAction = async (actionKey, entity, row) => {
     const raw = entity || row?.rowParams?.entity;
 
     switch (actionKey) {
@@ -172,6 +179,9 @@ const handleTableAction = (actionKey, entity, row) => {
             });
             break;
         }
+        case "delete":
+            await dispatchEntityAction("delete", raw);
+            break;
         default:
             break;
     }
@@ -237,6 +247,19 @@ const handleEntityCreated = () => {
             :entity-type="entityType"
             @close="handleCloseCreateModal"
             @created="handleEntityCreated"
+        />
+
+        <ConfirmModal
+            :open="deleteConfirm.open"
+            :title="deleteConfirm.title"
+            :message="deleteConfirm.message"
+            :details="deleteConfirm.details"
+            confirm-label="Mettre en corbeille"
+            confirm-color="error"
+            confirm-icon="fa-solid fa-trash-can"
+            @confirm="confirmPendingDelete"
+            @cancel="cancelPendingDelete"
+            @close="cancelPendingDelete"
         />
     </div>
 </template>

@@ -7,7 +7,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "La grille pour écrire une spécialisation tient sur un **budget de points** (23 sur la carrière), le même pour tout le monde. Au niveau 3 on choisit un style (3 à 5), et c’est lui qui donne la deuxième sauvegarde. L’expertise, forte, commence au niveau 9 et n’est pas offerte à toutes les spés. Les outils du niveau 1 laissent de la marge au voleur et à l’artisan ; ailleurs ils pèsent peu. L’Artiste sert d’exemple (quatre styles). Les règles joueur n’ont pas encore bougé."
+    "description": "La revue complète (`project:review`) sature la machine. Les contrôles ont été lancés un par un. Les conversions de PNJ comparent désormais les points de vie au gabarit du rôle, plus à un chiffre figé. Un anneau de trou en voie Feu donne un bonus de soins, comme la règle des anneaux. La fiche boutique charge l’inventaire déjà en rayon et cherche le reste dans le catalogue, sans embarquer toute la liste."
   },
   {
     "path": "backend/_ai.md",

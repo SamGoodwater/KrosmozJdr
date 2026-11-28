@@ -271,7 +271,7 @@ async function runRemoteSearch(query) {
     remoteSearchAbort = new AbortController();
     remoteSearchLoading.value = true;
     try {
-        $params = new URLSearchParams({
+        const params = new URLSearchParams({
             format: 'entities',
             limit: '40',
             search: String(query).trim(),

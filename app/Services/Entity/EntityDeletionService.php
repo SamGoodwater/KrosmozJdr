@@ -9,6 +9,7 @@ use App\Services\AdminActivityLogger;
 use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -105,7 +106,17 @@ class EntityDeletionService
     }
 
     /**
+     * Noms des relations many-to-many déclarées par l’application.
+     *
+     * On n’invoque que les méthodes dont le fichier source est sous `app/` :
+     * PHP rattache les méthodes de trait à la classe utilisatrice, donc le
+     * namespace ne suffit pas. Eloquent et Spatie exposent des méthodes
+     * publiques sans argument (`forceDeleteQuietly`, `deletePreservingMedia`)
+     * qui supprimeraient la fiche pendant le récap.
+     *
      * @return list<string>
+     *
+     * @example $this->belongsToManyRelationNames($creatureTrait) // ['creatures', 'breeds', 'specializations']
      */
     private function belongsToManyRelationNames(Model $entity): array
     {
@@ -116,8 +127,12 @@ class EntityDeletionService
                 continue;
             }
 
+            if (! $this->isApplicationSource($method)) {
+                continue;
+            }
+
             $name = $method->getName();
-            if ($this->shouldSkipMethod($name)) {
+            if ($this->shouldSkipMethod($name) || ! $this->mayReturnRelation($method)) {
                 continue;
             }
 
@@ -133,6 +148,44 @@ class EntityDeletionService
         }
 
         return array_values(array_unique($names));
+    }
+
+    /**
+     * Vrai si le code de la méthode vit sous `app/` (modèle ou trait applicatif).
+     *
+     * Indépendant du conteneur : le test unitaire n’amorce pas Laravel.
+     */
+    private function isApplicationSource(\ReflectionMethod $method): bool
+    {
+        $file = $method->getFileName();
+        if (! is_string($file) || $file === '') {
+            return false;
+        }
+
+        $appDir = dirname(__DIR__, 2);
+
+        return str_starts_with($file, $appDir.DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * Vrai si le type de retour annoncé peut être une relation Eloquent.
+     *
+     * Une méthode sans type de retour reste candidate : beaucoup de relations
+     * du projet ne sont pas typées. Un type scalaire, `void` ou une classe
+     * hors {@see Relation} est ignoré sans appel.
+     */
+    private function mayReturnRelation(\ReflectionMethod $method): bool
+    {
+        $returnType = $method->getReturnType();
+        if ($returnType === null || ! $returnType instanceof \ReflectionNamedType) {
+            return true;
+        }
+
+        if ($returnType->isBuiltin()) {
+            return $returnType->getName() === 'mixed';
+        }
+
+        return is_a($returnType->getName(), Relation::class, true);
     }
 
     private function shouldSkipMethod(string $name): bool

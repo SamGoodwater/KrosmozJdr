@@ -41,7 +41,6 @@ class CharacteristicCleanupRegressionTest extends TestCase
             'creature_lore_object',
             'failure_hit_object',
             'power_spell',
-            'push_distance_spell',
             'push_damage_reduction_spell',
             'fixed_damage_sagesse_spell',
             'fixed_damage_vitalite_spell',

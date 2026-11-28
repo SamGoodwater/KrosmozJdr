@@ -30,10 +30,11 @@ const CREATE_CORE_FIELD_KEYS_BY_TYPE = {
     scenarios: ['name', 'description'],
     shops: ['name', 'description'],
     npcs: ['name', 'description', 'level', 'npc_role', 'location'],
+    languages: ['name', 'description'],
 };
 
-/** Types dont le `store` web est encore un stub vide. */
-const QUICK_CREATE_UNSUPPORTED_TYPES = ['panoplies', 'scenarios', 'shops', 'languages'];
+/** Création courte masquée : boutique, campagne et scénario arrivent plus tard. */
+const QUICK_CREATE_UNSUPPORTED_TYPES = ['shops', 'campaigns', 'scenarios'];
 
 /** @deprecated Utiliser getEntityCreateCoreFieldKeys — conservé pour les Index existants. */
 const CREATE_ALLOW_FIELD_KEYS_BY_TYPE = {
@@ -123,6 +124,7 @@ export function getEntityCreateLabel(entityType) {
         campaigns: 'une campagne',
         scenarios: 'un scénario',
         shops: 'un hôtel de vente',
+        languages: 'une langue',
     };
     return labels[normalizeEntityType(entityType)] || 'une fiche';
 }

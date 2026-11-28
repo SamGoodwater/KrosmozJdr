@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StorePanoplyRequest;
 use App\Http\Requests\Entity\UpdatePanoplyRequest;
@@ -12,6 +13,7 @@ use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Entity\ObjectEffectEditOptions;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,6 +21,8 @@ use Inertia\Inertia;
 
 class PanoplyController extends Controller
 {
+    use RedirectsAfterEntityCreate;
+
     /**
      * Display a listing of the resource.
      */
@@ -74,9 +78,23 @@ class PanoplyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StorePanoplyRequest $request)
+    public function store(StorePanoplyRequest $request): RedirectResponse|Response|JsonResponse
     {
-        //
+        $data = $request->validated();
+        $data['created_by'] = $request->user()->id;
+        $panoply = Panoply::create($data);
+
+        if ($request->header('X-Inertia')) {
+            return $this->redirectAfterEntityStore(
+                $request,
+                $panoply,
+                'entities.panoplies.edit',
+                'entities.panoplies.index',
+                'Panoplie créée avec succès.',
+            );
+        }
+
+        return response()->json($panoply, 201);
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
+use App\Models\Concerns\ResolvesNumericIdOrSlug;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Page;
 use App\Models\Type\ScenarioLink;
@@ -58,6 +59,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $spells_count
  * @property-read Collection<int, User> $users
  * @property-read int|null $users_count
+ *
  * @method static \Database\Factories\Entity\ScenarioFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario newQuery()
@@ -81,12 +83,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario withoutTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario visibleToUser(?\App\Models\User $user)
+ *
  * @mixin \Eloquent
  */
 class Scenario extends Model implements HasMedia
 {
     /** @use HasFactory<\\Database\\Factories\\ScenarioFactory> */
-    use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, ResolvesNumericIdOrSlug, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 

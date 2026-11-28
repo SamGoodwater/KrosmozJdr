@@ -235,7 +235,11 @@ class SpecializationSeeder extends Seeder
                         continue;
                     }
 
-                    $specializationCapabilitySync[$capability->id] = ['level' => $palier];
+                    // Une même fiche peut être proposée à plusieurs paliers : on garde le premier (minimum).
+                    $existing = $specializationCapabilitySync[$capability->id]['level'] ?? null;
+                    if ($existing === null || $palier < (int) $existing) {
+                        $specializationCapabilitySync[$capability->id] = ['level' => $palier];
+                    }
                 }
             },
             Section::STATE_PLAYABLE,
@@ -329,7 +333,10 @@ class SpecializationSeeder extends Seeder
                         continue;
                     }
 
-                    $specializationCapabilitySync[$capability->id] = ['level' => $palier];
+                    $existing = $specializationCapabilitySync[$capability->id]['level'] ?? null;
+                    if ($existing === null || $palier < (int) $existing) {
+                        $specializationCapabilitySync[$capability->id] = ['level' => $palier];
+                    }
                 }
             },
         );

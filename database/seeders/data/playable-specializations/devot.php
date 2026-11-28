@@ -13,12 +13,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -86,9 +91,7 @@ return [
                     'link' => true,
                 ],
                 $link('Sanctuaire'),
-                $link('Aide'),
                 $link('Lumière'),
-                $link('Apaisement des émotions'),
                 $link('Assistance'),
             ],
         ],
@@ -103,11 +106,12 @@ return [
                     'pa' => '1',
                     'effect' => 'Un allié qui t’entend (6 cases) : fin de peur ou d’un chagrin de scène, et +1 au prochain jet de Sagesse. 1 PA depuis la réserve de Wakfu, 1×/scène.',
                 ],
-                $link('Apaisement des émotions'),
-                $link('Sanctuaire'),
-                $link('Aide'),
-                $link('Lumière'),
-                $link('Zone de vérité'),
+                $link('Zone de vérité', 'choix', 'officiant'),
+                $link('Silence', 'choix', 'officiant'),
+                $link('Aide', 'choix', 'soignant'),
+                $link('Apaisement des émotions', 'choix', 'soignant'),
+                $link('Sanctuaire', 'choix', 'pelerin'),
+                $link('Lumière', 'choix', 'pelerin'),
             ],
             'aptitudes' => [
                 [
@@ -132,7 +136,7 @@ return [
                 $link('Voir l\'invisible'),
                 $link('Sanctuaire'),
                 $link('Apaisement des émotions'),
-                $link('Silence')
+                $link('Silence'),
             ],
         ],
         9 => [
@@ -173,7 +177,7 @@ return [
                 $link('Liberté de mouvement'),
                 $link('Petite hutte'),
                 $link('Assistance'),
-                $link('Banissement')
+                $link('Banissement'),
             ],
         ],
         15 => [
@@ -191,7 +195,7 @@ return [
                 $link('Apaisement des émotions'),
                 $link('Divination'),
                 $link('Scrutation'),
-                $link('Banissement')
+                $link('Banissement'),
             ],
             'aptitudes' => [
                 [

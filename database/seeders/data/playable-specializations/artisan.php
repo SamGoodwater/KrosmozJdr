@@ -12,12 +12,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -88,10 +93,8 @@ return [
                 $link('Identification'),
                 $link('Lumière'),
                 $link('Main du mage'),
-                $link('Localiser un objet'),
-                $link('Bouche magique'),
                 $link('Alarme'),
-                $link('Réparation')
+                $link('Réparation'),
             ],
         ],
         3 => [
@@ -104,11 +107,12 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Après 10 minutes sur un objet Commun ou Peu commun, tu tentes d’en tirer une recette imparfaite (test d’Intelligence, DD 12). Échec : les ressources de l’essai sont perdues. Aligné sur 4.3.3.',
                 ],
-                $link('Identification'),
-                $link('Main du mage'),
-                $link('Localiser un objet'),
-                $link('Lumière'),
-                $link('Bouche magique'),
+                $link('Réparation', 'choix', 'forgeron'),
+                $link('Main du mage', 'choix', 'forgeron'),
+                $link('Localiser un objet', 'choix', 'faconneur'),
+                $link('Bouche magique', 'choix', 'faconneur'),
+                $link('Identification', 'choix', 'alchimiste'),
+                $link('Lumière', 'choix', 'alchimiste'),
             ],
             'aptitudes' => [
                 [
@@ -149,6 +153,7 @@ return [
                 $link('Divination'),
                 $link('Bouche magique'),
                 $link('Main du mage'),
+                $link('Fabrication'),
             ],
             'aptitudes' => [
                 [
@@ -168,11 +173,11 @@ return [
                     'effect' => 'Tu tentes un objet d’une rareté au-dessus de ton niveau de métier (DD 16, ressources de la rareté visée). Échec critique : l’établi est hors service jusqu’à un repos long. Exception, pas une routine. 1×/semaine.',
                 ],
                 $link('Identification'),
-                $link('Oeil magique'),
+                $link('Œil magique'),
                 $link('Localiser un objet'),
                 $link('Lévitation'),
                 $link('Main du mage'),
-                $link('Fabrication')
+                $link('Fabrication'),
             ],
         ],
         15 => [

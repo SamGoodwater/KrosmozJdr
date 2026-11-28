@@ -10,6 +10,10 @@ declare(strict_types=1);
  *
  * Cécité existe sous « Cécité/Surdité ». Pas de dégâts : utilitaire, état, déplacement, voyage.
  *
+ * Niveau catalogue = MINIMUM d’accès (on peut l’offrir plus tard). Barème D&D → Krosmoz :
+ * 1→1–3 ; 2→3–5 ; 3→5–6 ; 4→7–8 ; 5→8–10 ; 6→11–12 ; 7→12–13 ; 8→14–15 ; 9→16+.
+ * Paliers de spé : 1, 3, 6, 9, 12, 15, 20 (premier palier ≥ minimum).
+ *
  * @return array{
  *   authored: list<array<string, mixed>>,
  *   catalog_rewrites: list<array<string, mixed>>
@@ -74,7 +78,7 @@ return [
         [
             'name' => 'Silence',
             'type' => 'choix',
-            'level' => 6,
+            'level' => 3,
             'pa' => '2',
             'po' => '18 m',
             'casting_time' => 'instantanée',
@@ -86,7 +90,7 @@ return [
         [
             'name' => 'Invisibilité',
             'type' => 'choix',
-            'level' => 6,
+            'level' => 3,
             'pa' => '2',
             'po' => 'toucher',
             'casting_time' => 'instantanée',
@@ -98,7 +102,7 @@ return [
         [
             'name' => 'Bourrasque',
             'type' => 'choix',
-            'level' => 6,
+            'level' => 3,
             'pa' => '2',
             'po' => '18 m',
             'casting_time' => 'instantanée',
@@ -110,7 +114,7 @@ return [
         [
             'name' => 'Communication avec les plantes',
             'type' => 'choix',
-            'level' => 9,
+            'level' => 6,
             'pa' => '2',
             'po' => 'soi',
             'casting_time' => 'instantanée',
@@ -122,7 +126,7 @@ return [
         [
             'name' => 'Vol',
             'type' => 'choix',
-            'level' => 9,
+            'level' => 6,
             'pa' => '3',
             'po' => 'toucher',
             'casting_time' => 'instantanée',
@@ -134,7 +138,7 @@ return [
         [
             'name' => 'Fabrication',
             'type' => 'choix',
-            'level' => 12,
+            'level' => 9,
             'pa' => '3',
             'po' => '9 m',
             'casting_time' => '10 minutes',
@@ -146,7 +150,7 @@ return [
         [
             'name' => 'Confusion',
             'type' => 'choix',
-            'level' => 12,
+            'level' => 9,
             'pa' => '3',
             'po' => '18 m',
             'casting_time' => 'instantanée',
@@ -158,7 +162,7 @@ return [
         [
             'name' => 'Banissement',
             'type' => 'choix',
-            'level' => 12,
+            'level' => 9,
             'pa' => '3',
             'po' => '18 m',
             'casting_time' => 'instantanée',
@@ -170,7 +174,7 @@ return [
         [
             'name' => 'Cercle de téléportation',
             'type' => 'choix',
-            'level' => 15,
+            'level' => 9,
             'pa' => '4',
             'po' => 'soi',
             'casting_time' => '1 minute',
@@ -183,6 +187,7 @@ return [
     'catalog_rewrites' => [
         [
             'name' => 'Message',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => 'un échange',
@@ -193,6 +198,7 @@ return [
         ],
         [
             'name' => 'Main du mage',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => 'scène',
@@ -203,6 +209,7 @@ return [
         ],
         [
             'name' => 'Compréhension des langues',
+            'level' => 1,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 heure',
@@ -213,6 +220,7 @@ return [
         ],
         [
             'name' => 'Identification',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => '1 minute',
             'duration' => 'instantanée',
@@ -223,6 +231,7 @@ return [
         ],
         [
             'name' => 'Alarme',
+            'level' => 1,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => '8 heures',
@@ -233,6 +242,7 @@ return [
         ],
         [
             'name' => 'Aide',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => '8 heures',
@@ -243,6 +253,7 @@ return [
         ],
         [
             'name' => 'Assistance',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '10 minutes',
@@ -253,6 +264,7 @@ return [
         ],
         [
             'name' => 'Bénédiction',
+            'level' => 1,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -263,6 +275,7 @@ return [
         ],
         [
             'name' => 'Sanctuaire',
+            'level' => 1,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -273,6 +286,7 @@ return [
         ],
         [
             'name' => 'Voir l\'invisible',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 heure',
@@ -283,6 +297,7 @@ return [
         ],
         [
             'name' => 'Zone de vérité',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '10 minutes',
@@ -293,6 +308,7 @@ return [
         ],
         [
             'name' => 'Suggestion',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '8 heures',
@@ -303,6 +319,7 @@ return [
         ],
         [
             'name' => 'Détection des pensées',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -313,6 +330,7 @@ return [
         ],
         [
             'name' => 'Passage sans trace',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 heure',
@@ -323,6 +341,7 @@ return [
         ],
         [
             'name' => 'Localiser un objet',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => '10 minutes',
@@ -333,6 +352,7 @@ return [
         ],
         [
             'name' => 'Localiser une créature',
+            'level' => 9,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => '1 heure',
@@ -343,6 +363,7 @@ return [
         ],
         [
             'name' => 'Petite hutte',
+            'level' => 6,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => '8 heures',
@@ -353,6 +374,7 @@ return [
         ],
         [
             'name' => 'Respiration aquatique',
+            'level' => 6,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '24 heures',
@@ -363,6 +385,7 @@ return [
         ],
         [
             'name' => 'Marche sur l\'eau',
+            'level' => 6,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 heure',
@@ -373,6 +396,7 @@ return [
         ],
         [
             'name' => 'Scrutation',
+            'level' => 9,
             'pa' => '3',
             'casting_time' => '10 minutes',
             'duration' => '10 minutes',
@@ -383,6 +407,7 @@ return [
         ],
         [
             'name' => 'Divination',
+            'level' => 9,
             'pa' => '3',
             'casting_time' => '10 minutes',
             'duration' => 'instantanée',
@@ -393,6 +418,7 @@ return [
         ],
         [
             'name' => 'Apaisement des émotions',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -403,6 +429,7 @@ return [
         ],
         [
             'name' => 'Lumière',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '1 heure',
@@ -413,6 +440,7 @@ return [
         ],
         [
             'name' => 'Communication avec les animaux',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '10 minutes',
@@ -423,6 +451,7 @@ return [
         ],
         [
             'name' => 'Amitié avec les animaux',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '24 heures',
@@ -433,6 +462,7 @@ return [
         ],
         [
             'name' => 'Baies nourricières',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '24 heures',
@@ -443,6 +473,7 @@ return [
         ],
         [
             'name' => 'Illusion mineure',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -453,6 +484,7 @@ return [
         ],
         [
             'name' => 'Déguisement',
+            'level' => 1,
             'pa' => '1',
             'casting_time' => '1 minute',
             'duration' => '1 heure',
@@ -463,6 +495,7 @@ return [
         ],
         [
             'name' => 'Image majeure',
+            'level' => 6,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '10 minutes',
@@ -473,6 +506,7 @@ return [
         ],
         [
             'name' => 'Bouche magique',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => '1 minute',
             'duration' => 'jusqu’à déclenchement',
@@ -483,6 +517,7 @@ return [
         ],
         [
             'name' => 'Cécité/Surdité',
+            'level' => 3,
             'pa' => '2',
             'casting_time' => 'instantanée',
             'duration' => '1 minute',
@@ -490,6 +525,72 @@ return [
             'ritual_available' => false,
             'is_magic' => true,
             'effect' => 'Une créature à portée doit réussir un jet de sauvegarde de Vitalité, sinon elle est aveuglée ou assourdie pendant une minute (ton choix). Elle peut retenter le jet à la fin de chacun de ses tours. Pas de dégâts.',
+        ],
+        [
+            'name' => 'Texte illusoire',
+            'level' => 1,
+            'pa' => '1',
+            'casting_time' => '1 minute',
+            'duration' => '10 jours',
+            'po' => 'toucher',
+            'ritual_available' => true,
+            'is_magic' => true,
+            'effect' => 'Tu écris un message sur un support. Pour tout le monde sauf les destinataires que tu nommes, le texte paraît anodin ou illisible. Un lecteur autorisé voit le vrai message. Dispel ou examen magique peut le trahir.',
+        ],
+        [
+            'name' => 'Lévitation',
+            'level' => 3,
+            'pa' => '2',
+            'casting_time' => 'instantanée',
+            'duration' => '10 minutes',
+            'po' => '18 m',
+            'ritual_available' => false,
+            'is_magic' => true,
+            'effect' => 'Une créature ou un objet à portée (jusqu’à 250 kg) s’élève jusqu’à 6 m et reste suspendu. Une cible non consentante résiste avec un jet de sauvegarde de Vitalité. Elle ne vole pas : elle se tracte sur une surface proche comme en escalade. Tu peux monter ou descendre la cible de 6 m à ton tour.',
+        ],
+        [
+            'name' => 'Envoi de message',
+            'level' => 6,
+            'pa' => '3',
+            'casting_time' => 'instantanée',
+            'duration' => 'instantanée',
+            'po' => 'illimitée',
+            'ritual_available' => true,
+            'is_magic' => true,
+            'effect' => 'Tu envoies un court message (environ vingt-cinq mots) à une créature que tu as déjà rencontrée, où qu’elle soit dans le même monde. Elle peut répondre de la même façon immédiatement. Si elle est sur un autre plan, le message a une chance d’échouer.',
+        ],
+        [
+            'name' => 'Œil magique',
+            'level' => 9,
+            'pa' => '3',
+            'casting_time' => 'instantanée',
+            'duration' => '1 heure',
+            'po' => 'soi',
+            'ritual_available' => true,
+            'is_magic' => true,
+            'effect' => 'Tu crées un œil invisible qui vole à 9 m/round. Tu vois par lui (vision dans le noir 3 m). Il passe par un trou de 2 cm. Tant que tu te concentres, tu le diriges ; tu es aveugle et sourd pour ton corps pendant ce temps.',
+        ],
+        [
+            'name' => 'Métamorphose',
+            'level' => 9,
+            'pa' => '4',
+            'casting_time' => 'instantanée',
+            'duration' => '1 heure',
+            'po' => '18 m',
+            'ritual_available' => false,
+            'is_magic' => true,
+            'effect' => 'Tu transformes une créature consentante (ou qui rate un jet de sauvegarde de Vitalité) en une autre forme de même taille approximative, sans pouvoirs magiques nouveaux. Ses PV suivent la nouvelle forme ; à 0 PV ou à la fin, elle reprend sa forme.',
+        ],
+        [
+            'name' => 'Liberté de mouvement',
+            'level' => 9,
+            'pa' => '3',
+            'casting_time' => 'instantanée',
+            'duration' => '1 heure',
+            'po' => 'toucher',
+            'ritual_available' => true,
+            'is_magic' => true,
+            'effect' => 'Une créature touchée ignore les terrains difficiles et n’est pas ralentie par la magie. Elle peut dépenser 1,5 m de mouvement pour sortir d’une entrave non magique (grappin, filet, paralysie non magique). Sous l’eau, elle n’a pas de malus de combat liés au milieu.',
         ],
     ],
 ];

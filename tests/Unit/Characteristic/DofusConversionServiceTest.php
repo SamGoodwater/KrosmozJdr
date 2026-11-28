@@ -156,7 +156,7 @@ class DofusConversionServiceTest extends TestCase
     {
         $this->assertSame(6, $this->service->convert('strength_creature', ['d' => 50], 'monster'));
         $this->assertSame(30, $this->service->convert('strength_creature', ['d' => 1200], 'monster'));
-        $this->assertSame(30, $this->service->convert('strength_creature', ['d' => 5000], 'monster'));
+        $this->assertSame(48, $this->service->convert('strength_creature', ['d' => 5000], 'monster'));
         $this->assertSame(
             $this->service->convert('wisdom_creature', ['d' => 255], 'monster'),
             $this->service->convert('vitality_creature', ['d' => 255], 'monster')
@@ -195,14 +195,14 @@ class DofusConversionServiceTest extends TestCase
 
     public function test_convert_monster_combat_bonuses_use_monster_limits(): void
     {
-        $this->assertSame(3, $this->service->convert('action_points_creature', ['d' => 1], 'monster'));
-        $this->assertSame(14, $this->service->convert('action_points_creature', ['d' => 20], 'monster'));
-        $this->assertSame(2, $this->service->convert('movement_points_creature', ['d' => 1], 'monster'));
-        $this->assertSame(10, $this->service->convert('movement_points_creature', ['d' => 12], 'monster'));
+        $this->assertSame(1, $this->service->convert('action_points_creature', ['d' => 1], 'monster'));
+        $this->assertSame(20, $this->service->convert('action_points_creature', ['d' => 20], 'monster'));
+        $this->assertSame(1, $this->service->convert('movement_points_creature', ['d' => 1], 'monster'));
+        $this->assertSame(12, $this->service->convert('movement_points_creature', ['d' => 12], 'monster'));
         $this->assertSame(10, $this->service->convert('range_creature', ['d' => 10], 'monster'));
-        $this->assertSame(20, $this->service->convert('tackle_creature', ['d' => 30], 'monster'));
+        $this->assertSame(30, $this->service->convert('tackle_creature', ['d' => 30], 'monster'));
 
-        $this->assertSame(6, $this->service->convert('action_points_creature', ['d' => 1], 'class'));
+        $this->assertSame(1, $this->service->convert('action_points_creature', ['d' => 1], 'class'));
         $this->assertSame(6, $this->service->convert('range_creature', ['d' => 10], 'class'));
     }
 

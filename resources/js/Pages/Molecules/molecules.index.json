@@ -1367,7 +1367,7 @@
   },
   {
     "name": "SpecializationLevelBody",
-    "description": "Corps d’un palier : narrative CMS aérée (maîtrises, aptitudes, styles) + capacités vue texte + variantes (pastille colorée + capacité).",
+    "description": "Corps d’un palier : narrative CMS aérée (maîtrises, aptitudes, styles) + capacités vue texte + variantes (pastille colorée + capacité), groupées par style.",
     "props": [],
     "slots": [],
     "file": "entity/specialization/SpecializationLevelBody.vue"
@@ -2159,6 +2159,13 @@
     "props": [],
     "slots": [],
     "file": "entity/language/LanguageViewMinimal.vue"
+  },
+  {
+    "name": "LanguageViewFull",
+    "description": "Fiche lecture d'une langue (nom, description, couleur).",
+    "props": [],
+    "slots": [],
+    "file": "entity/language/LanguageViewFull.vue"
   },
   {
     "name": "LanguageChip",

@@ -21,15 +21,16 @@ final class ClassSummonSeederImporterTest extends TestCase
         $this->seedSpellTypes();
 
         $importer = app(ClassSummonSeederImporter::class);
+        $expected = count(ClassSummonCatalog::load()->entries());
         $first = $importer->import();
 
-        $this->assertCount(20, $first['created']);
+        $this->assertCount($expected, $first['created']);
         $this->assertSame([], $first['updated']);
         $this->assertSame([], $first['skipped']);
 
         $tofu = Monster::query()->where('official_id', 'jdr:summon:tofu')->first();
         $this->assertNotNull($tofu);
-        $this->assertSame('auto', $tofu->state);
+        $this->assertSame('playable', $tofu->state);
         $this->assertFalse($tofu->auto_update);
         $this->assertSame(1, $tofu->size);
         $creature = $tofu->creature;
@@ -40,16 +41,16 @@ final class ClassSummonSeederImporterTest extends TestCase
         $this->assertSame('3', $creature->pa);
         $this->assertSame(0, $creature->hostility);
         $this->assertSame('https://api.dofusdb.fr/img/monsters/9.png', $creature->image);
-        $this->assertSame(Creature::STATE_AUTO, $creature->state);
+        $this->assertSame(Creature::STATE_PLAYABLE, $creature->state);
         $this->assertSame(1, $creature->spells()->count());
 
         $bec = $creature->spells()->first();
         $this->assertSame(Spell::CATEGORY_CREATURE, $bec?->category);
         $this->assertSame('jdr:summon:tofu:action', $bec?->official_id);
-        $this->assertSame(Spell::STATE_AUTO, $bec?->state);
+        $this->assertSame(Spell::STATE_PLAYABLE, $bec?->state);
         $this->assertTrue($bec?->spellTypes()->where('name', 'Dégâts')->exists());
 
-        $gardienne = Monster::query()->where('official_id', 'jdr:summon:gardienne')->with([
+        $gardienne = Monster::query()->where('official_id', 'jdr:summon:steamer-gardienne')->with([
             'creature.spells.effects.degrees.effectSubEffects.subEffect',
         ])->first();
         $this->assertNotNull($gardienne);
@@ -61,22 +62,22 @@ final class ClassSummonSeederImporterTest extends TestCase
 
         $second = $importer->import();
         $this->assertSame([], $second['created']);
-        $this->assertCount(20, $second['updated']);
+        $this->assertCount($expected, $second['updated']);
         $this->assertSame(
-            20,
+            $expected,
             Monster::query()->where('official_id', 'like', 'jdr:summon:%')->count()
         );
         $this->assertSame(
-            20,
-            Spell::query()->where('category', Spell::CATEGORY_CREATURE)->where('state', Spell::STATE_AUTO)->count()
+            $expected,
+            Spell::query()->where('category', Spell::CATEGORY_CREATURE)->where('state', Spell::STATE_PLAYABLE)->count()
         );
         $this->assertSame('8', $tofu->creature?->fresh()->life);
-        $this->assertCount(20, ClassSummonCatalog::load()->entries());
+        $this->assertCount($expected, ClassSummonCatalog::load()->entries());
     }
 
     private function seedSpellTypes(): void
     {
-        foreach (['Dégâts', 'Amélioration', 'Entrave', 'Placement', 'Soin', 'Protection', 'Invocation'] as $name) {
+        foreach (['Dégâts', 'Amélioration', 'Entrave', 'Placement', 'Soin', 'Protection', 'Invocation', 'Tank'] as $name) {
             SpellType::factory()->create([
                 'name' => $name,
                 'state' => SpellType::STATE_PLAYABLE,

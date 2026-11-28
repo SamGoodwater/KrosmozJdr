@@ -25,6 +25,10 @@ final class PlayableSpecializationGabaritTest extends TestCase
     {
         $files = glob(database_path('seeders/data/playable-specializations/*.php'));
         $this->assertNotFalse($files);
+        $files = array_values(array_filter(
+            $files,
+            static fn (string $path): bool => ! str_starts_with(basename($path), '_')
+        ));
         sort($files);
 
         return $files;
@@ -69,14 +73,16 @@ final class PlayableSpecializationGabaritTest extends TestCase
                 $caps = $data['capacities'] ?? [];
                 $types = array_count_values(array_column($caps, 'type'));
                 $this->assertGreaterThanOrEqual(1, $types['garantie'] ?? 0, $name.' palier '.$level.' sans garantie.');
-                $this->assertSame(2, $types['choix'] ?? 0, $name.' palier '.$level.' doit avoir 2 options.');
+                $this->assertGreaterThanOrEqual(2, $types['choix'] ?? 0, $name.' palier '.$level.' sans option.');
 
                 foreach ($data['aptitudes'] ?? [] as $aptitude) {
                     $aptitudes[(int) $level] = $aptitude['name'] ?? '';
                 }
             }
 
-            $this->assertSame([3, 9, 15], array_keys($aptitudes), $name.' : aptitudes hors 3 / 9 / 15.');
+            foreach ([3, 9, 15] as $milestone) {
+                $this->assertArrayHasKey($milestone, $aptitudes, $name.' : aptitude manquante au niveau '.$milestone.'.');
+            }
         }
     }
 

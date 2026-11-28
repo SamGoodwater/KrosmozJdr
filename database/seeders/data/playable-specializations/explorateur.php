@@ -13,12 +13,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -91,10 +96,7 @@ return [
                     'effect' => 'Hors combat, tu sais toujours le nord et le temps écoulé depuis le dernier camp, tant que tu es à l’air libre. En 10 minutes tu traces un itinéraire simple. Le MJ tranche si le ciel est magiquement brouillé.',
                 ],
                 $link('Alarme'),
-                $link('Passage sans trace'),
-                $link('Localiser une créature'),
                 $link('Lumière'),
-                $link('Aide'),
                 $link('Assistance'),
             ],
         ],
@@ -108,11 +110,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'En 10 minutes tu trouves ou improvises un abri pour le groupe (6 créatures) : hors vue d’une route, d’une patrouille banale. Une nuit. La magie qui cherche encore te trouve.',
                 ],
-                $link('Connais ta cible'),
-                $link('Petite hutte'),
-                $link('Passage sans trace'),
-                $link('Alarme'),
-                $link('Localiser une créature'),
+                $link('Aide', 'choix', 'guide'),
+                $link('Alarme', 'choix', 'guide'),
+                $link('Connais ta cible', 'choix', 'pisteur-euse'),
+                $link('Passage sans trace', 'choix', 'pisteur-euse'),
+                $link('Passage sans trace', 'choix', 'eclaireur-euse'),
+                $link('Bourrasque', 'choix', 'eclaireur-euse'),
+                $link('Alarme', 'choix', 'campeur-euse'),
+                $link('Baies nourricières', 'choix', 'campeur-euse'),
             ],
             'aptitudes' => [
                 [
@@ -131,13 +136,12 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Après une journée de marche, tu poses une carte utilisable : le groupe a l’avantage pour retracer le même chemin. Une région à la fois. 1×/voyage.',
                 ],
+                $link('Vol'),
                 $link('Passage sans trace'),
                 $link('Respiration aquatique'),
                 $link('Marche sur l\'eau'),
-                $link('Localiser une créature'),
                 $link('Petite hutte'),
                 $link('Alarme'),
-                $link('Bourrasque')
             ],
         ],
         9 => [
@@ -156,7 +160,6 @@ return [
                 $link('Localiser une créature'),
                 $link('Alarme'),
                 $link('Passage sans trace'),
-                $link('Vol')
             ],
             'aptitudes' => [
                 [

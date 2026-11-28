@@ -476,9 +476,9 @@ class ShopControllerTest extends TestCase
         $response->assertInertia(fn ($page) => $page
             ->component('Pages/entity/shop/Edit')
             ->has('shop')
-            ->has('availableItems')
-            ->has('availableConsumables')
-            ->has('availableResources')
+            ->missing('availableItems')
+            ->missing('availableConsumables')
+            ->missing('availableResources')
             ->where('shop.data.items.0.id', $item->id)
         );
     }

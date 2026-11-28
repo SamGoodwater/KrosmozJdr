@@ -26,7 +26,7 @@ class PageSeederNpcLibraryTest extends TestCase
         $this->assertTrue($page->in_menu);
         $this->assertSame('Bibliothèques', $page->menu_group);
         $this->assertSame('npc', $page->entity_key);
-        $this->assertSame(5, $page->menu_order);
+        $this->assertSame(6, $page->menu_order);
 
         $section = Section::query()
             ->where('page_id', $page->id)

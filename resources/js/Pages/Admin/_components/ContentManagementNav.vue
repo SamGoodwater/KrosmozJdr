@@ -78,13 +78,6 @@ const navItems = computed(() => {
             show: canAccess("contentPipeline"),
         },
         {
-            title: "Langues",
-            href: "admin.languages.index",
-            path: "/admin/content/languages",
-            icon: "fa-language",
-            show: canAccess("contentManagement"),
-        },
-        {
             title: "IA métier",
             href: "admin.content.ia-generation.edit",
             path: "/admin/content/ia-generation",

@@ -64,6 +64,7 @@ const normalizeEntityType = (entityType) => {
     resourceType: "resource-types",
     specialization: "specializations",
     capability: "capabilities",
+    language: "languages",
     page: "pages",
     user: "users",
   };

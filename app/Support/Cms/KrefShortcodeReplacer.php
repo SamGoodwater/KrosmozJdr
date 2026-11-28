@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Cms;
 
+use App\Models\Entity\Aptitude;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Consumable;
@@ -67,7 +68,7 @@ final class KrefShortcodeReplacer
                 'scenarios' => Scenario::class,
                 'panoplies' => Panoply::class,
                 'capabilities' => Capability::class,
-                'aptitudes' => \App\Models\Entity\Aptitude::class,
+                'aptitudes' => Aptitude::class,
                 'creatures' => Creature::class,
                 default => null,
             };
@@ -135,8 +136,8 @@ final class KrefShortcodeReplacer
 
         return (string) preg_replace_callback($pattern, function (array $matches): string {
             $rawType = trim((string) ($matches[1] ?? ''));
-            $rawTarget = trim((string) ($matches[2] ?? ''));
-            $label = trim((string) ($matches[3] ?? ''));
+            $rawTarget = html_entity_decode(trim((string) ($matches[2] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $label = html_entity_decode(trim((string) ($matches[3] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $view = trim((string) ($matches[4] ?? ''));
 
             if ($rawType === '' || $rawTarget === '' || ! in_array($rawType, self::ALLOWED_TYPES, true)) {

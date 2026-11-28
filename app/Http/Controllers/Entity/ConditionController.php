@@ -78,7 +78,7 @@ class ConditionController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreConditionRequest $request): RedirectResponse|Response
+    public function store(StoreConditionRequest $request): RedirectResponse|Response|JsonResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;

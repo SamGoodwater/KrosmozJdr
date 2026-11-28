@@ -8,7 +8,7 @@
         "descriptions": "Bonus de tacle conféré par l’équipement (ceintures), opposé à la fuite selon les règles habituelles (2.2.2).",
         "icon": "tackle.webp",
         "icon_false": null,
-        "color": "lime",
+        "color": "blue",
         "value_overrides": null,
         "hide_when_empty": true,
         "hide_when_false": false,

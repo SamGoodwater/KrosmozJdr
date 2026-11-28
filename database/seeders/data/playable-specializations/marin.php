@@ -12,12 +12,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -89,8 +94,6 @@ return [
                     'type' => $guaranteed,
                     'effect' => '10 minutes d’observation : tu prévois météo côtière, courant, ou si un navire à l’horizon file ou chasse. Pas une divination magique. 1×/scène.',
                 ],
-                $link('Respiration aquatique'),
-                $link('Marche sur l\'eau'),
                 $link('Alarme'),
                 $link('Lumière'),
                 $link('Message'),
@@ -113,11 +116,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Une fois par scène, tu donnes un ordre de manœuvre : jusqu’à six personnes qui t’entendent ont +1 au prochain test de navire (hisser, tenir, larguer).',
                 ],
-                $link('Respiration aquatique'),
-                $link('Marche sur l\'eau'),
-                $link('Alarme'),
-                $link('Localiser une créature'),
-                $link('Petite hutte'),
+                $link('Alarme', 'choix', 'matelot'),
+                $link('Assistance', 'choix', 'matelot'),
+                $link('Bourrasque', 'choix', 'timonier'),
+                $link('Message', 'choix', 'timonier'),
+                $link('Silence', 'choix', 'corsaire'),
+                $link('Bourrasque', 'choix', 'corsaire'),
+                $link('Communication avec les animaux', 'choix', 'pecheur-euse'),
+                $link('Alarme', 'choix', 'pecheur-euse'),
             ],
             'aptitudes' => [
                 [
@@ -139,11 +145,10 @@ return [
                 ],
                 $link('Respiration aquatique'),
                 $link('Marche sur l\'eau'),
-                $link('Localiser une créature'),
+                $link('Bourrasque'),
+                $link('Vol'),
                 $link('Alarme'),
                 $link('Assistance'),
-                $link('Aide'),
-                $link('Bourrasque')
             ],
         ],
         9 => [
@@ -161,7 +166,6 @@ return [
                 $link('Petite hutte'),
                 $link('Lévitation'),
                 $link('Vol'),
-                $link('Bourrasque')
             ],
             'aptitudes' => [
                 [

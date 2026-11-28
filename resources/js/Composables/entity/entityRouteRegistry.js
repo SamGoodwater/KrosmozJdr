@@ -85,6 +85,15 @@ export const ENTITY_ROUTE_CONFIG = {
     show: { name: "entities.creature-traits.show", paramsMode: "object", paramKey: "creatureTrait" },
     edit: { name: "entities.creature-traits.edit", paramsMode: "object", paramKey: "creatureTrait" },
   },
+  language: {
+    show: { name: "entities.languages.show", paramsMode: "object", paramKey: "language" },
+    edit: { name: "entities.languages.edit", paramsMode: "object", paramKey: "language" },
+  },
+  languages: {
+    show: { name: "entities.languages.show", paramsMode: "object", paramKey: "language" },
+    edit: { name: "entities.languages.edit", paramsMode: "object", paramKey: "language" },
+    delete: { name: "entities.languages.delete", paramsMode: "object", paramKey: "language" },
+  },
   panoply: {
     show: { name: "entities.panoplies.show", paramsMode: "scalar" },
   },

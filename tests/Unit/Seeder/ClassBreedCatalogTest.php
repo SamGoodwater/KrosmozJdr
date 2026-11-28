@@ -25,7 +25,7 @@ final class ClassBreedCatalogTest extends TestCase
     public function test_each_base_class_has_four_voices_from_rules(): void
     {
         $expected = [
-            'Féca' => ['fire' => 'degats', 'earth' => 'tank', 'water' => 'entrave', 'air' => 'protection'],
+            'Féca' => ['fire' => 'entrave', 'earth' => 'degats', 'water' => 'protection', 'air' => 'placement'],
             'Osamodas' => ['fire' => 'soin', 'earth' => 'entrave', 'water' => 'degats', 'air' => 'placement'],
             'Enutrof' => ['fire' => 'soin', 'earth' => 'degats', 'water' => 'amelioration', 'air' => 'entrave'],
             'Sram' => ['fire' => 'placement', 'earth' => 'degats', 'water' => 'amelioration', 'air' => 'entrave'],
@@ -34,7 +34,7 @@ final class ClassBreedCatalogTest extends TestCase
             'Eniripsa' => ['fire' => 'soin', 'earth' => 'entrave', 'water' => 'protection', 'air' => 'amelioration'],
             'Iop' => ['fire' => 'amelioration', 'earth' => 'degats', 'water' => 'protection', 'air' => 'placement'],
             'Crâ' => ['fire' => 'amelioration', 'earth' => 'degats', 'water' => 'entrave', 'air' => 'placement'],
-            'Sadida' => ['fire' => 'entrave', 'earth' => 'tank', 'water' => 'soin', 'air' => 'degats'],
+            'Sadida' => ['fire' => 'entrave', 'earth' => 'protection', 'water' => 'soin', 'air' => 'degats'],
             'Sacrieur' => ['fire' => 'entrave', 'earth' => 'tank', 'water' => 'degats', 'air' => 'placement'],
             'Pandawa' => ['fire' => 'tank', 'earth' => 'degats', 'water' => 'entrave', 'air' => 'placement'],
             'Roublard' => ['fire' => 'degats', 'earth' => 'amelioration', 'water' => 'entrave', 'air' => 'placement'],
@@ -64,8 +64,8 @@ final class ClassBreedCatalogTest extends TestCase
         $this->assertSame('Sacrieur', $entry['name']);
         $this->assertSame('11', $entry['dofusdb_id']);
         $this->assertSame('Berserker', $entry['description_fast']);
-        $this->assertSame('draft', $entry['state']);
-        $this->assertStringStartsWith('Les Sacrieurs sont des berserkers', (string) $entry['description']);
+        $this->assertSame('playable', $entry['state']);
+        $this->assertStringStartsWith('On te frappe, tu rends', (string) $entry['description']);
     }
 
     public function test_feca_and_iop_catalogs_match_dofus_ids(): void

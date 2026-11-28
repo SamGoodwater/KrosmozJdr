@@ -59,9 +59,13 @@ describe("entitySupportsQuickCreate", () => {
         expect(entitySupportsQuickCreate("npc")).toBe(true);
     });
 
-    it("refuse les types dont le store est encore un stub", () => {
-        expect(entitySupportsQuickCreate("panoplies")).toBe(false);
+    it("autorise une panoplie, dont le store existe", () => {
+        expect(entitySupportsQuickCreate("panoplies")).toBe(true);
+    });
+
+    it("refuse boutique, campagne et scénario, pas encore créables", () => {
         expect(entitySupportsQuickCreate("shop")).toBe(false);
+        expect(entitySupportsQuickCreate("campaigns")).toBe(false);
         expect(entitySupportsQuickCreate("scenarios")).toBe(false);
     });
 });

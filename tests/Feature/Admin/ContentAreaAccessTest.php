@@ -40,13 +40,9 @@ class ContentAreaAccessTest extends TestCase
                 ->where('permissions.access.effectsAdmin', true));
     }
 
-    public function test_game_master_with_password_can_view_languages_types_effects(): void
+    public function test_game_master_with_password_can_view_types_and_effects(): void
     {
         $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
-
-        $this->actingAsConfirmed($gm)
-            ->get(route('admin.languages.index'))
-            ->assertOk();
 
         $this->actingAsConfirmed($gm)
             ->get(route('admin.content.types.index'))

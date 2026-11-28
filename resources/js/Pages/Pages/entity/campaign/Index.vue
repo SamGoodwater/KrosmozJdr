@@ -12,7 +12,7 @@ import { ref, computed, onBeforeUnmount } from "vue";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { Campaign } from "@/Models/Entity/Campaign";
-import { getEntityCreateAllowFieldKeys } from "@/Utils/entity/entity-create-config";
+import { entitySupportsQuickCreate, getEntityCreateAllowFieldKeys } from "@/Utils/entity/entity-create-config";
 import { useEntityIndexTableIntents } from "@/Composables/entity/useEntityIndexTableIntents";
 import { useEntityIndexSurface } from "@/Composables/entity/useEntityIndexSurface";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
@@ -42,7 +42,7 @@ setPageTitle('Liste des Campagnes');
 
 // Permissions
 const { canCreate: canCreatePermission, canUpdateAny } = usePermissions();
-const canCreate = computed(() => canCreatePermission('campaigns'));
+const canCreate = computed(() => entitySupportsQuickCreate('campaigns') && canCreatePermission('campaigns'));
 const canModify = computed(() => canUpdateAny('campaigns'));
 
 // Bulk request

@@ -51,9 +51,9 @@ class LanguageTableController extends Controller
         $capabilities = [
             'viewAny' => Gate::allows('viewAny', Language::class),
             'createAny' => Gate::allows('create', Language::class),
-            'updateAny' => Gate::allows('create', Language::class),
-            'deleteAny' => Gate::allows('create', Language::class),
-            'manageAny' => Gate::allows('create', Language::class),
+            'updateAny' => Gate::allows('updateAny', Language::class),
+            'deleteAny' => Gate::allows('deleteAny', Language::class),
+            'manageAny' => Gate::allows('deleteAny', Language::class),
         ];
         $filterOptions = [];
 

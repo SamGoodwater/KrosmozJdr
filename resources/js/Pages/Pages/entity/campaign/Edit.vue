@@ -152,6 +152,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'scenarios',
                                 itemLabel: 'scénario',
                                 itemLabelPlural: 'scénarios',
                             }"
@@ -179,6 +180,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'items',
                                 itemLabel: 'objet',
                                 itemLabelPlural: 'objets',
                             }"
@@ -194,6 +196,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'consumables',
                                 itemLabel: 'consommable',
                                 itemLabelPlural: 'consommables',
                             }"
@@ -209,6 +212,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'resources',
                                 itemLabel: 'ressource',
                                 itemLabelPlural: 'ressources',
                             }"
@@ -224,6 +228,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'spells',
                                 itemLabel: 'sort',
                                 itemLabelPlural: 'sorts',
                             }"
@@ -239,6 +244,7 @@ setPageTitle(`Modifier la campagne : ${campaign.value.name || 'Nouvelle campagne
                             :config="{
                                 displayFields: ['name', 'description'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'panoplies',
                                 itemLabel: 'panoplie',
                                 itemLabelPlural: 'panoplies',
                             }"

@@ -73,7 +73,7 @@ return [
                 $link('Lumière'),
                 $link('Message'),
                 $link('Assistance'),
-                $link('Détection de la magie')
+                $link('Détection de la magie'),
             ],
         ],
         3 => [
@@ -87,11 +87,11 @@ return [
                     'effect' => 'Sur un objet, une créature ou une scène (1 minute hors combat, 1 PA depuis la réserve de Wakfu en combat), tu dégages une propriété utile : faiblesse évidente, mensonge de surface, usage caché d’un outil. Un seul fait, pas une fiche complète.',
                 ],
                 $link('Détection de la magie'),
+                $link('Silence'),
+                $link('Invisibilité'),
                 $link('Charme personne'),
                 $link('Localiser un objet'),
                 $link('Voir l\'invisible'),
-                $link('Détection des pensées'),
-                $link('Compréhension des langues'),
             ],
             'aptitudes' => [
                 [
@@ -115,7 +115,7 @@ return [
                 $link('Voir l\'invisible'),
                 $link('Détection des pensées'),
                 $link('Localiser un objet'),
-                $link('Oeil magique'),
+                $link('Vol'),
             ],
         ],
         9 => [
@@ -156,7 +156,7 @@ return [
                 $link('Confusion'),
                 $link('Banissement'),
                 $link('Lévitation'),
-                $link('Oeil magique'),
+                $link('Œil magique'),
                 $link('Silence'),
             ],
         ],
@@ -196,10 +196,10 @@ return [
                 ],
                 $link('Divination'),
                 $link('Scrutation'),
-                $link('Oeil magique'),
+                $link('Œil magique'),
                 $link('Lévitation'),
                 $link('Identification'),
-                $link('Cercle de téléportation')
+                $link('Cercle de téléportation'),
             ],
         ],
     ],

@@ -23,7 +23,6 @@ require __DIR__.'/web/feedback.php';
 require __DIR__.'/web/favorites.php';
 require __DIR__.'/web/page.php';
 
-require __DIR__.'/admin/languages.php';
 require __DIR__.'/admin/loading-tips.php';
 require __DIR__.'/admin/ia-generation.php';
 require __DIR__.'/admin/characteristics.php';
@@ -37,6 +36,7 @@ require __DIR__.'/admin/project-super-console.php';
 
 require __DIR__.'/entities/condition.php';
 require __DIR__.'/entities/creature-trait.php';
+require __DIR__.'/entities/language.php';
 require __DIR__.'/entities/campaign.php';
 require __DIR__.'/entities/aptitude.php';
 require __DIR__.'/entities/capability.php';

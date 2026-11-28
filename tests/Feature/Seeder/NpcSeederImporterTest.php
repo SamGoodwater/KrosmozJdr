@@ -13,6 +13,7 @@ use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\Type\ItemType;
 use App\Services\Npc\NpcEquipmentSlotValidator;
+use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Services\Seeder\Npc\IncarnamNpcCatalog;
 use App\Services\Seeder\Npc\NpcSeederImporter;
 use App\Support\ElementBitmask;
@@ -56,9 +57,8 @@ final class NpcSeederImporterTest extends TestCase
         $this->assertSame('guard', $milicien->npc_role);
         $this->assertGreaterThanOrEqual(1, $milicien->creature?->items->count());
         $this->assertTrue($milicien->creature?->spells->contains('name', 'Pression'));
-        $life = (int) $milicien->creature?->life;
-        $this->assertGreaterThanOrEqual(20, $life);
-        $this->assertLessThanOrEqual(50, $life);
+        $expectedLife = app(NpcStatGabarit::class)->forLevelAndRole(5, 'guard')['life'];
+        $this->assertSame($expectedLife, (string) $milicien->creature?->life);
 
         $ganymede = Npc::query()->where('official_id', 'jdr:npc:incarnam:ganymede')->with('specialization')->first();
         $this->assertSame('Érudit', $ganymede?->specialization?->name);

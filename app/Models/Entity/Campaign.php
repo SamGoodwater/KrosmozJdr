@@ -3,6 +3,7 @@
 namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
+use App\Models\Concerns\ResolvesNumericIdOrSlug;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Page;
 use App\Models\User;
@@ -56,6 +57,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $spells_count
  * @property-read Collection<int, User> $users
  * @property-read int|null $users_count
+ *
  * @method static \Database\Factories\Entity\CampaignFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Campaign newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Campaign newQuery()
@@ -79,12 +81,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Campaign withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Campaign withoutTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Campaign visibleToUser(?\App\Models\User $user)
+ *
  * @mixin \Eloquent
  */
 class Campaign extends Model implements HasMedia
 {
     /** @use HasFactory<CampaignFactory> */
-    use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, ResolvesNumericIdOrSlug, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 

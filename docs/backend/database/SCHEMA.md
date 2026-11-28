@@ -954,6 +954,7 @@ erDiagram
     color : varchar(32)
     created_at : timestamp
     updated_at : timestamp
+    deleted_at : timestamp
   }
   LOADING_TIPS {
     id : bigint(20) unsigned

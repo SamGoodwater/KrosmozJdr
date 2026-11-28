@@ -43,17 +43,17 @@ final class PlayableEruditSheetTest extends TestCase
         $html = implode('', array_column((new DraftSpecializationContentRenderer)->sections($spec), 'content'));
 
         $this->assertStringNotContainsString('Brouillon', $html);
-        $this->assertStringContainsString('Comment lire un palier', $html);
+        $this->assertStringContainsString('Comment lire un niveau', $html);
         $this->assertStringContainsString('choix entre X et Y', $html);
-        $this->assertStringContainsString('jamais</strong> de points de caractéristique', $html);
+        $this->assertStringContainsString('jamais de points de caractéristique', $html);
         $this->assertStringNotContainsString('+2 points', $html);
         $this->assertStringNotContainsString('emplacement libre', $html);
         $this->assertStringNotContainsString('emplacement vide', $html);
-        $this->assertStringContainsString('Choix entre [[kref:entity:capabilities:Identification|Identification]] et [[kref:entity:capabilities:Recherche approfondie|Recherche approfondie]]', $html);
-        $this->assertStringContainsString('Choix entre [[kref:entity:capabilities:Compréhension des langues|Compréhension des langues]] et [[kref:entity:capabilities:Main du mage|Main du mage]]', $html);
-        $this->assertStringContainsString('Choix entre [[kref:entity:capabilities:Zaap de poche|Zaap de poche]], [[kref:entity:capabilities:Télékinésie|Télékinésie]] et un trait', $html);
+        $this->assertStringContainsString('[[kref:entity:capabilities:Identification|Identification]]', $html);
+        $this->assertStringContainsString('[[kref:entity:capabilities:Compréhension des langues|Compréhension des langues]]', $html);
+        $this->assertStringContainsString('[[kref:entity:capabilities:Main du mage|Main du mage]]', $html);
         $this->assertStringContainsString('<h2>Capacités</h2>', $html);
-        $this->assertStringContainsString('[[kref:entity:capabilities:Politicien|Politicien]]', $html);
+        $this->assertStringContainsString('[[kref:entity:aptitudes:Politicien|Politicien]]', $html);
         $this->assertStringContainsString('[[kref:characteristic:wisdom_creature|Sagesse]]', $html);
         $this->assertStringContainsString('[[kref:characteristic:intelligence_creature|Intelligence]]', $html);
         $this->assertStringContainsString('[[kref:characteristic:arcana_creature|Arcanes]]', $html);

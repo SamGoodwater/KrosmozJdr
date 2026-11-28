@@ -13,12 +13,17 @@ declare(strict_types=1);
  */
 $pick = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 return [
@@ -166,11 +171,14 @@ return [
                         ],
                     ],
                 ],
-                $link('Déguisement'),
-                $link('Illusion mineure'),
-                $link('Bouche magique'),
-                $link('Suggestion'),
-                $link('Charme personne'),
+                $link('Silence', 'choix', 'musicien'),
+                $link('Bouche magique', 'choix', 'musicien'),
+                $link('Déguisement', 'choix', 'saltimbanque'),
+                $link('Illusion mineure', 'choix', 'saltimbanque'),
+                $link('Charme personne', 'choix', 'troubadour'),
+                $link('Suggestion', 'choix', 'troubadour'),
+                $link('Voir l\'invisible', 'choix', 'voyant'),
+                $link('Détection des pensées', 'choix', 'voyant'),
             ],
         ],
         6 => [

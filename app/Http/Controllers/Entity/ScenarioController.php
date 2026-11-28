@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreScenarioRequest;
 use App\Http\Requests\Entity\UpdateScenarioRequest;
 use App\Http\Resources\Entity\ScenarioResource;
-use App\Models\Entity\Consumable;
-use App\Models\Entity\Item;
-use App\Models\Entity\Panoply;
 use App\Models\Entity\Resource;
 use App\Models\Entity\Scenario;
-use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -22,6 +20,8 @@ use Inertia\Inertia;
 
 class ScenarioController extends Controller
 {
+    use RedirectsAfterEntityCreate;
+
     /**
      * Display a listing of the resource.
      */
@@ -71,9 +71,23 @@ class ScenarioController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreScenarioRequest $request)
+    public function store(StoreScenarioRequest $request): RedirectResponse|Response|JsonResponse
     {
-        //
+        $data = $request->validated();
+        $data['created_by'] = $request->user()->id;
+        $scenario = Scenario::create($data);
+
+        if ($request->header('X-Inertia')) {
+            return $this->redirectAfterEntityStore(
+                $request,
+                $scenario,
+                'entities.scenarios.edit',
+                'entities.scenarios.index',
+                'Scénario créé avec succès.',
+            );
+        }
+
+        return response()->json($scenario, 201);
     }
 
     /**
@@ -81,7 +95,21 @@ class ScenarioController extends Controller
      */
     public function show(Scenario $scenario)
     {
-        //
+        $this->authorize('view', $scenario);
+
+        $user = request()->user();
+        $scenario->load([
+            'createdBy',
+            'items' => fn ($q) => $q->visibleToUser($user),
+            'consumables' => fn ($q) => $q->visibleToUser($user),
+            'resources' => fn ($q) => $q->visibleToUser($user),
+            'spells' => fn ($q) => $q->visibleToUser($user),
+            'panoplies' => fn ($q) => $q->visibleToUser($user),
+        ]);
+
+        return Inertia::render('Pages/entity/scenario/Show', [
+            'scenario' => new ScenarioResource($scenario),
+        ]);
     }
 
     /**
@@ -100,34 +128,8 @@ class ScenarioController extends Controller
             'panoplies',
         ]);
 
-        // Charger toutes les entités disponibles pour la recherche
-        $availableItems = Item::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableConsumables = Consumable::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableResources = \App\Models\Entity\Resource::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableSpells = Spell::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availablePanoplies = Panoply::select('id', 'name', 'description')
-            ->orderBy('name')
-            ->get();
-
         return Inertia::render('Pages/entity/scenario/Edit', [
             'scenario' => new ScenarioResource($scenario),
-            'availableItems' => $availableItems,
-            'availableConsumables' => $availableConsumables,
-            'availableResources' => $availableResources,
-            'availableSpells' => $availableSpells,
-            'availablePanoplies' => $availablePanoplies,
         ]);
     }
 

@@ -12,7 +12,7 @@ import { ref, computed } from "vue";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { Shop } from "@/Models/Entity/Shop";
-import { getEntityCreateAllowFieldKeys } from "@/Utils/entity/entity-create-config";
+import { entitySupportsQuickCreate, getEntityCreateAllowFieldKeys } from "@/Utils/entity/entity-create-config";
 import { useEntityIndexTableIntents } from "@/Composables/entity/useEntityIndexTableIntents";
 import { useEntityIndexSurface } from "@/Composables/entity/useEntityIndexSurface";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
@@ -42,7 +42,7 @@ setPageTitle('Liste des hotels de vente vente');
 
 // Permissions
 const { canCreate: canCreatePermission, canUpdateAny } = usePermissions();
-const canCreate = computed(() => canCreatePermission('shops'));
+const canCreate = computed(() => entitySupportsQuickCreate('shops') && canCreatePermission('shops'));
 const canModify = computed(() => canUpdateAny('shops'));
 
 // Bulk request

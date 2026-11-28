@@ -21,7 +21,9 @@ import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
+import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
 import { getCreatureTraitFieldDescriptors } from "@/Entities/creature-trait/creature-trait-descriptors";
+import ConfirmModal from "@/Pages/Molecules/action/ConfirmModal.vue";
 import CreatureTraitMarks from "@/Pages/Molecules/entity/creature-trait/CreatureTraitMarks.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
@@ -75,6 +77,11 @@ const emit = defineEmits([
 const { copyToClipboard } = useCopyToClipboard();
 const { downloadPdf } = useDownloadPdf("creature-traits");
 const permissions = usePermissions();
+const { dispatchEntityAction, deleteConfirm, confirmPendingDelete, cancelPendingDelete } = useEntityActionDispatcher("creature-traits", {
+    onDeleted: () => {
+        router.visit(route("entities.creature-traits.index"));
+    },
+});
 
 const ctx = computed(() => {
     const capabilities = {
@@ -166,7 +173,7 @@ const handleAction = async (actionKey) => {
             emit("refresh", props.creatureTrait);
             break;
         case "delete":
-            emit("delete", props.creatureTrait);
+            await dispatchEntityAction("delete", props.creatureTrait);
             break;
     }
 };
@@ -272,6 +279,19 @@ const handleAction = async (actionKey) => {
             />
         </div>
     </div>
+
+    <ConfirmModal
+        :open="deleteConfirm.open"
+        :title="deleteConfirm.title"
+        :message="deleteConfirm.message"
+        :details="deleteConfirm.details"
+        confirm-label="Mettre en corbeille"
+        confirm-color="error"
+        confirm-icon="fa-solid fa-trash-can"
+        @confirm="confirmPendingDelete"
+        @cancel="cancelPendingDelete"
+        @close="cancelPendingDelete"
+    />
 </template>
 
 <style scoped>

@@ -30,7 +30,7 @@ final class ClassBreedSeederImporterTest extends TestCase
         $sacrieur = Breed::query()->where('dofusdb_id', '11')->first();
         $this->assertNotNull($sacrieur);
         $this->assertSame('Sacrieur', $sacrieur->name);
-        $this->assertSame(Breed::STATE_DRAFT, $sacrieur->state);
+        $this->assertSame(Breed::STATE_PLAYABLE, $sacrieur->state);
         $this->assertFalse($sacrieur->auto_update);
         $this->assertSame(0, $sacrieur->read_level);
         $this->assertSame('Berserker', $sacrieur->description_fast);
@@ -44,7 +44,7 @@ final class ClassBreedSeederImporterTest extends TestCase
         $feca = Breed::query()->where('dofusdb_id', '1')->first();
         $this->assertNotNull($feca);
         $this->assertSame('Féca', $feca->name);
-        $this->assertStringContainsString('Pile ou Face', (string) $feca->mechanics);
+        $this->assertStringContainsString('Glyphes', (string) $feca->mechanics);
 
         $iop = Breed::query()->where('dofusdb_id', '8')->first();
         $this->assertNotNull($iop);
@@ -85,15 +85,16 @@ final class ClassBreedSeederImporterTest extends TestCase
 
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::sacrieurPath());
         $result = app(ClassLevel1SpellSeederImporter::class)->import($catalog);
+        $entries = $catalog->entries();
 
-        $this->assertCount(6, $result['created']);
+        $this->assertCount(count($entries), $result['created']);
         $this->assertSame([], $result['skipped']);
 
-        $punition = Spell::query()->where('dofusdb_id', '32373')->first();
-        $this->assertNotNull($punition);
-        $this->assertSame(1, (int) $sacrieur->spells()->where('spells.id', $punition->id)->first()?->pivot->slot_index);
-        $this->assertSame(1, (int) $sacrieur->spells()->where('spells.id', $punition->id)->first()?->pivot->character_level);
-        $this->assertSame(6, $sacrieur->spells()->count());
+        $firstSpell = Spell::query()->where('official_id', $entries[0]['official_id'])->first();
+        $this->assertNotNull($firstSpell);
+        $this->assertSame((int) $entries[0]['slot_index'], (int) $sacrieur->spells()->where('spells.id', $firstSpell->id)->first()?->pivot->slot_index);
+        $this->assertSame((int) $entries[0]['character_level'], (int) $sacrieur->spells()->where('spells.id', $firstSpell->id)->first()?->pivot->character_level);
+        $this->assertSame(count($entries), $sacrieur->spells()->count());
     }
 
     public function test_upserts_existing_breed_found_by_name_without_changing_state(): void
@@ -153,7 +154,7 @@ final class ClassBreedSeederImporterTest extends TestCase
         $this->assertFalse($feca->auto_update);
         $this->assertSame('Protecteur', $feca->description_fast);
         $this->assertSame(
-            ['air' => 'protection', 'earth' => 'tank', 'fire' => 'degats', 'water' => 'entrave'],
+            ['air' => 'placement', 'earth' => 'degats', 'fire' => 'entrave', 'water' => 'protection'],
             $this->orientationsOf($feca)
         );
 
@@ -182,7 +183,7 @@ final class ClassBreedSeederImporterTest extends TestCase
 
     private function seedSpellTypes(): void
     {
-        foreach (['Dégâts', 'Amélioration', 'Entrave', 'Placement', 'Soin', 'Protection', 'Invocation'] as $name) {
+        foreach (['Dégâts', 'Amélioration', 'Entrave', 'Placement', 'Soin', 'Protection', 'Invocation', 'Tank'] as $name) {
             SpellType::factory()->create([
                 'name' => $name,
                 'state' => SpellType::STATE_PLAYABLE,

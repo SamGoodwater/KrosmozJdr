@@ -6,7 +6,7 @@ use App\Models\Entity\Language;
 use App\Models\User;
 
 /**
- * Référentiel des langues — lecture publique (Bibliothèque) ; CRUD MJ+.
+ * Référentiel des langues — lecture publique ; création, édition et suppression admin+.
  */
 class LanguagePolicy
 {
@@ -22,16 +22,41 @@ class LanguagePolicy
 
     public function create(User $user): bool
     {
-        return $user->isGameMaster();
+        return $user->isAdmin();
+    }
+
+    public function createAny(User $user): bool
+    {
+        return $user->isAdmin();
     }
 
     public function update(User $user, Language $language): bool
     {
-        return $user->isGameMaster();
+        return $user->isAdmin();
+    }
+
+    public function updateAny(User $user): bool
+    {
+        return $user->isAdmin();
     }
 
     public function delete(User $user, Language $language): bool
     {
-        return $user->isGameMaster();
+        return $user->isAdmin();
+    }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function restore(User $user, Language $language): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function forceDelete(User $user, Language $language): bool
+    {
+        return $user->isAdmin();
     }
 }

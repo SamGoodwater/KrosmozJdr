@@ -263,6 +263,7 @@ const entitiesPluralSegment = computed(() => {
     if (et === 'panoply') return 'panoplies';
     if (et === 'capability' || et === 'capabilities') return 'capabilities';
     if (et === 'creature-trait' || et === 'creature-traits') return 'creature-traits';
+    if (et === 'language' || et === 'languages') return 'languages';
     return `${et}s`;
 });
 

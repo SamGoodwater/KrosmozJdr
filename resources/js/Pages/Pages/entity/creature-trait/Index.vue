@@ -17,6 +17,8 @@ import { useEntityIndexTableIntents } from "@/Composables/entity/useEntityIndexT
 import { useEntityIndexSurface } from "@/Composables/entity/useEntityIndexSurface";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
+import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
+import ConfirmModal from "@/Pages/Molecules/action/ConfirmModal.vue";
 
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityTanStackTable from '@/Pages/Organismes/table/EntityTanStackTable.vue';
@@ -52,6 +54,11 @@ const { copyToClipboard } = useCopyToClipboard();
 const selectedIds = ref([]);
 const tableRows = ref([]);
 const refreshToken = ref(0);
+const { dispatchEntityAction, deleteConfirm, confirmPendingDelete, cancelPendingDelete } = useEntityActionDispatcher("creature-traits", {
+    onDeleted: () => {
+        refreshToken.value += 1;
+    },
+});
 
 // Configuration du tableau avec permissions et contexte
 const tableConfig = computed(() => {
@@ -155,7 +162,7 @@ const handleTableAction = async (actionKey, entity, row) => {
             // TODO: Implémenter le téléchargement PDF
             break;
         case 'delete':
-            // TODO: Implémenter la suppression avec confirmation
+            await dispatchEntityAction('delete', model);
             break;
     }
 };
@@ -198,6 +205,19 @@ const handleTableAction = async (actionKey, entity, row) => {
             :create-allow-field-keys="getEntityCreateAllowFieldKeys('creature-traits')"
             @close="handleCloseCreateModal"
             @created="handleEntityCreated"
+        />
+
+        <ConfirmModal
+            :open="deleteConfirm.open"
+            :title="deleteConfirm.title"
+            :message="deleteConfirm.message"
+            :details="deleteConfirm.details"
+            confirm-label="Mettre en corbeille"
+            confirm-color="error"
+            confirm-icon="fa-solid fa-trash-can"
+            @confirm="confirmPendingDelete"
+            @cancel="cancelPendingDelete"
+            @close="cancelPendingDelete"
         />
     </div>
 </template>

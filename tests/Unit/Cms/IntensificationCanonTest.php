@@ -27,7 +27,6 @@ final class IntensificationCanonTest extends TestCase
 
         $md = file_get_contents($path);
         $this->assertIsString($md);
-        $this->assertStringContainsString('de niveaux fixes', $md);
         $this->assertStringContainsString('1, 5, 10, 15, 20', $md);
         $this->assertStringContainsString('1, 7, 14, 20', $md);
         $this->assertStringContainsString('12, 17', $md);

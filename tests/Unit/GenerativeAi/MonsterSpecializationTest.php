@@ -56,7 +56,7 @@ final class MonsterSpecializationTest extends TestCase
             $this->profile(),
         );
 
-        $this->assertSame('1-5', $extra['gabarit_5_1_2']['band'] ?? null);
+        $this->assertSame('very_strong', $extra['gabarit_5_1_2']['band'] ?? null);
         $this->assertSame('6', $extra['creature_stats']['pa'] ?? null);
         $this->assertStringContainsString('gabarit 5.1.2', (string) ($extra['consigne'] ?? ''));
     }

@@ -12,12 +12,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -91,11 +96,8 @@ return [
                     'effect' => 'Tu ouvres une serrure non magique en 1 minute (hors combat) ou 2 PA depuis la réserve de Wakfu (en combat, une tentative). Test d’Escamotage. Un échec ne casse pas l’outil, mais fait du bruit.',
                 ],
                 $link('Déguisement'),
-                $link('Passage sans trace'),
-                $link('Voir l\'invisible'),
                 $link('Illusion mineure'),
                 $link('Texte illusoire'),
-                $link('Lévitation'),
             ],
         ],
         3 => [
@@ -108,11 +110,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Tu suis une créature en ville sans qu’elle te remarque, tant que tu restes à 6 cases et dans la foule ou l’ombre. Test de Discrétion si elle se retourne vraiment. Une scène.',
                 ],
-                $link('Passage sans trace'),
-                $link('Déguisement'),
-                $link('Illusion mineure'),
-                $link('Voir l\'invisible'),
-                $link('Texte illusoire'),
+                $link('Déguisement', 'choix', 'tire-laine'),
+                $link('Illusion mineure', 'choix', 'tire-laine'),
+                $link('Silence', 'choix', 'cambrioleur-euse'),
+                $link('Voir l\'invisible', 'choix', 'cambrioleur-euse'),
+                $link('Passage sans trace', 'choix', 'ombre'),
+                $link('Invisibilité', 'choix', 'ombre'),
+                $link('Passage sans trace', 'choix', 'gouttiere'),
+                $link('Bourrasque', 'choix', 'gouttiere'),
             ],
             'aptitudes' => [
                 [
@@ -131,14 +136,12 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'En une heure tu imites un sceau, une signature, un laissez-passer vu. Test d’Escamotage ou de Supercherie contre Investigation si on l’examine. Une pièce, pas un livre.',
                 ],
+                $link('Vol'),
+                $link('Invisibilité'),
+                $link('Silence'),
                 $link('Déguisement'),
                 $link('Texte illusoire'),
                 $link('Illusion mineure'),
-                $link('Passage sans trace'),
-                $link('Lévitation'),
-                $link('Message'),
-                $link('Silence'),
-                $link('Invisibilité')
             ],
         ],
         9 => [
@@ -155,9 +158,7 @@ return [
                 $link('Lévitation'),
                 $link('Déguisement'),
                 $link('Illusion mineure'),
-                $link('Oeil magique'),
-                $link('Invisibilité'),
-                $link('Vol')
+                $link('Œil magique'),
             ],
             'aptitudes' => [
                 [
@@ -182,7 +183,7 @@ return [
                 $link('Image majeure'),
                 $link('Texte illusoire'),
                 $link('Métamorphose'),
-                $link('Invisibilité')
+                $link('Invisibilité'),
             ],
         ],
         15 => [
@@ -223,7 +224,7 @@ return [
                 $link('Lévitation'),
                 $link('Déguisement'),
                 $link('Métamorphose'),
-                $link('Oeil magique'),
+                $link('Œil magique'),
             ],
         ],
     ],

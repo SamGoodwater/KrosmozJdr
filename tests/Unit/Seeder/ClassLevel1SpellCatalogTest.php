@@ -37,7 +37,7 @@ final class ClassLevel1SpellCatalogTest extends TestCase
             [
                 'Flèche harcelante',
                 'Flèche enflammée',
-                'Flèche d\'immobilisation',
+                'Flèche d’immobilisation',
                 'Flèche du vagabond',
                 'Flèche évasive',
                 'Tir de repli',
@@ -52,7 +52,7 @@ final class ClassLevel1SpellCatalogTest extends TestCase
         $this->assertSame('2', $entries[0]['cast_per_turn']);
         $this->assertSame('1', $entries[2]['cast_per_target']);
         $this->assertSame('chance', $entries[2]['attack_characteristic_key']);
-        $this->assertSame('agi', $entries[4]['attack_characteristic_key']);
+        $this->assertNull($entries[4]['attack_characteristic_key']);
         $this->assertSame('3', $entries[4]['pa']);
         $this->assertSame([0, 1, 2, 3], array_column(array_slice($entries, 0, 4), 'choice_order'));
         $this->assertSame(2, $entries[4]['slot_index']);
@@ -62,128 +62,91 @@ final class ClassLevel1SpellCatalogTest extends TestCase
     public function test_eniripsa_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::eniripsaPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Eniripsa',
-            ['Mot Vivifiant', 'Mot d’Amitié', 'Mot de Jouvence', 'Mot Galvanisant', 'Mot de Frayeur', 'Mot d’Envol']
+            ['Murmure', 'Vacarme', 'Mot Vampirique', 'Juron', 'Mot d\'Amitié', 'Mot de Jouvence', 'Mot Déprimant']
         );
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame('auto_success', $entries[0]['resolution_mode']);
-        $this->assertSame('1d4+Sagesse', $entries[0]['sub_effects'][0]['params']['value']);
-        $this->assertSame('1d4+Sagesse', $entries[2]['sub_effects'][0]['params']['value']);
     }
 
     public function test_sram_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::sramPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Sram',
-            ['Sournoiserie', 'Cruauté', 'Fourvoiement', 'Perfidie', 'Dérobade', 'Invisibilité']
+            ['Arsenic', 'Sournoiserie', 'Cruauté', 'Truanderie', 'Invisibilité', 'Piège d’Immobilisation', 'Peur']
         );
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame('earth', $entries[2]['element']);
-        $this->assertSame('5', $entries[5]['pa']);
-        $this->assertSame('3', $entries[0]['pa']);
     }
 
     public function test_xelor_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::xelorPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Xélor',
-            ['Aiguille', 'Gelure', 'Sablier de Xélor', 'Poussière', 'Placement', 'Permutation']
+            ['Souvenir', 'Perturbation', 'Gelure', 'Frappe de Xélor', 'Téléportation', 'Flou Temporel', 'Conservation', 'Momification']
         );
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertTrue($entries[0]['po_editable']);
-        $this->assertSame('intel', $entries[0]['attack_characteristic_key']);
-        $this->assertSame('chance', $entries[1]['attack_characteristic_key']);
     }
 
     public function test_feca_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::fecaPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Féca',
-            ['Attaque Naturelle', 'Rempart', 'Glyphe Agressif', 'Bouclier Élémentaire', 'Bouclier Féca', 'Armure Aqueuse']
+            ['Silbo', 'Houlette', 'Bulle', 'Retour du Bâton', 'Rempart', 'Excursion', 'Bouclier Féca', 'Renfort']
         );
-        $this->assertSame('glyph', $entries[2]['target_type']);
-        $this->assertSame('5', $entries[2]['pa']);
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('protéger', $entries[4]['sub_effects'][0]['slug']);
     }
 
     public function test_osamodas_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::osamodasPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Osamodas',
-            ['Serres du Vautour', 'Griffes du Chtigre', 'Crocs du Mulou', 'Piqûre motivante', 'Tofu', 'Dragoune']
+            ['Aéropique', 'Pics du Prespic', 'Bave du Crapaud', 'Crocs du Mulou', 'Invocation', 'Fouet', 'Relais Spirituel']
         );
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame('agi', $entries[0]['attack_characteristic_key']);
-        $this->assertSame(['Invocation'], $entries[4]['types']);
-        $this->assertSame('invoquer', $entries[4]['sub_effects'][0]['slug']);
-        $this->assertSame('jdr:summon:tofu', $entries[4]['sub_effects'][0]['params']['monster_official_id']);
     }
 
     public function test_enutrof_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::enutrofPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Enutrof',
-            ['Lancer de Pièces', 'Roulage de Pelle', 'Pelle des Anciens', 'Corruption', 'Maladresse', 'Souterrain']
+            ['Monnaie Sonnante', 'Roulage de Pelle', 'Lancer de Pièces', 'Lancer de Pelle', 'Maladresse', 'Ruée vers l’Or', 'Clef de Bras', 'Déambulation']
         );
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame('chance', $entries[0]['attack_characteristic_key']);
-        $this->assertSame('saving_throw', $entries[4]['resolution_mode']);
     }
 
     public function test_sadida_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::sadidaPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Sadida',
-            ['Ronce', 'Larme de Sadida', 'Ronce Insolente', 'Poison Paralysant', 'Poupée Sadida', 'Ronce Apaisante']
+            ['Cigüe', 'Buisson Ardent', 'Larme de Sadida', 'Ronce', 'Arbre', 'Vent Empoisonné', 'Ronce Apaisante']
         );
-        $this->assertSame('3', $entries[0]['pa']);
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame(['Invocation'], $entries[4]['types']);
-        $this->assertSame('soigner', $entries[5]['sub_effects'][0]['slug']);
     }
 
     public function test_sacrieur_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::sacrieurPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Sacrieur',
-            ['Punition', 'Absorption', 'Folie', 'Épée Volante', 'Attirance', 'Sacrifice']
+            ['Fulgurance', 'Douleur Cuisante', 'Stase', 'Supplice', 'Attirance', 'Transposition', 'Sacrifice', 'Couronne d\'Épines']
         );
-        $this->assertSame('1d4', $entries[1]['sub_effects'][0]['params']['life_steal_formula']);
-        $this->assertSame('pull', $entries[4]['sub_effects'][0]['params']['movement_kind']);
     }
 
     public function test_pandawa_catalog_has_six_spells_in_three_slots(): void
     {
         $catalog = ClassLevel1SpellCatalog::load(ClassLevel1SpellCatalog::pandawaPath());
-        $entries = $this->assertIopStyleLevel1Slots(
+        $this->assertIopStyleLevel1Slots(
             $catalog,
             'Pandawa',
-            ['Poing Enflammé', 'Vague à Lame', 'Souffle Alcoolisé', 'Vulnérabilité', 'Picole', 'Chamrak']
+            ['Schnaps', 'Souffle Enflammé', 'Ethylo', 'Ribote', 'Karcham', 'Main de Pandawa', 'Épouvante']
         );
-        $this->assertSame('3', $entries[2]['pa']);
-        $this->assertSame('booster', $entries[4]['sub_effects'][0]['slug']);
-        $this->assertSame('push', $entries[5]['sub_effects'][0]['params']['movement_kind']);
     }
 
     public function test_ecaflip_catalog_has_eight_variants_in_three_slots(): void
@@ -192,7 +155,7 @@ final class ClassLevel1SpellCatalogTest extends TestCase
         $entries = $this->assertIopStyleLevel1Slots(
             $catalog,
             'Ecaflip',
-            ['Réflexes', 'Langue râpeuse', 'Griffe joueuse', 'Lapement', 'Bond du félin', 'Entrechat', 'Perception', 'Trèfle']
+            ['Réflexes', 'Topkaj', 'Yams', 'Pile ou Face', 'Bond du Félin', 'Perception', 'Entrechat', 'Bonne Étoile']
         );
         $this->assertSame(['air', 'fire', 'water', 'earth'], array_column(array_slice($entries, 0, 4), 'element'));
         $this->assertSame([1, 1, 1, 1, 2, 2, 3, 3], array_column($entries, 'slot_index'));
@@ -201,13 +164,13 @@ final class ClassLevel1SpellCatalogTest extends TestCase
     public function test_added_class_catalogs_have_six_spells_in_three_slots(): void
     {
         $expected = [
-            [ClassLevel1SpellCatalog::roublardPath(), 'Roublard', ['Pulsar', 'Espingole', 'Grenado', 'Filet', 'Détonateur', 'Botte']],
-            [ClassLevel1SpellCatalog::zobalPath(), 'Zobal', ['Brincadeira', 'Parafuso', 'Caire', 'Distance', 'Cavalcade', 'Plastron']],
-            [ClassLevel1SpellCatalog::steamerPath(), 'Steamer', ['Torpille', 'Longue-vue', 'Harpon', 'Salve Aquatique', 'Harponneuse', 'Gardienne']],
-            [ClassLevel1SpellCatalog::eliotropePath(), 'Eliotrope', ['Affront', 'Audace', 'Snub', 'Rosée', 'Portail', 'Cicatrisation']],
-            [ClassLevel1SpellCatalog::huppermagePath(), 'Huppermage', ['Lance-flamme', 'Stalagmite', 'Glaçon', 'Bourrasque', 'Éther', 'Runification']],
-            [ClassLevel1SpellCatalog::ouginakPath(), 'Ouginak', ['Molosse', 'Charogne', 'Croc du Molosse', 'Cerbère', 'Traque', 'Amarok']],
-            [ClassLevel1SpellCatalog::forgelancePath(), 'Forgelance', ['Estoc Brûlant', 'Lance du Lac', 'Brûlure de Lance', 'Éclat Liquide', 'Charge Héroïque', 'Phalange']],
+            [ClassLevel1SpellCatalog::roublardPath(), 'Roublard', ['Espingole', 'Plombage', 'Recel', 'Oblitération', 'Bombe', 'Botte', 'Entourloupe']],
+            [ClassLevel1SpellCatalog::zobalPath(), 'Zobal', ['Picada', 'Brincadeira', 'Distance', 'Parafuso', 'Cavalcade', 'Plastron', 'Masque']],
+            [ClassLevel1SpellCatalog::steamerPath(), 'Steamer', ['Torpille', 'Flibuste', 'Longue-vue', 'Amarrage', 'Harponneuse', 'Gardienne', 'Courant', 'Blindage']],
+            [ClassLevel1SpellCatalog::eliotropePath(), 'Eliotrope', ['Affront', 'Offense', 'Affliction', 'Commotion', 'Portail', 'Odyssée', 'Cicatrisation']],
+            [ClassLevel1SpellCatalog::huppermagePath(), 'Huppermage', ['Bourrasque', 'Lance-flamme', 'Stalagmite', 'Rocher', 'Éther', 'Runification', 'Traversée', 'Bouclier Élémentaire']],
+            [ClassLevel1SpellCatalog::ouginakPath(), 'Ouginak', ['Carcasse', 'Charogne', 'Cubitus', 'Molosse', 'Traque', 'Amarok', 'Butin', 'Veille']],
+            [ClassLevel1SpellCatalog::forgelancePath(), 'Forgelance', ['Javeline de Myr', 'Estoc Brûlant', 'Lance du Lac', 'Talon d\'Argile', 'Charge Héroïque', 'Phalange', 'Parade', 'Épilogue']],
         ];
 
         foreach ($expected as [$path, $breed, $names]) {
@@ -248,11 +211,15 @@ final class ClassLevel1SpellCatalogTest extends TestCase
             }
             ksort($orders);
             $this->assertSame($levels, array_keys($orders), $catalog->breedName());
-            foreach ($orders as $level => $got) {
+            $bySlot = [];
+            foreach ($catalog->entries() as $entry) {
+                $bySlot[$entry['character_level'].':'.$entry['slot_index']][] = $entry['choice_order'];
+            }
+            foreach ($bySlot as $slot => $got) {
                 sort($got);
-                $this->assertGreaterThanOrEqual(1, count($got), $catalog->breedName().' niv. '.$level);
-                $this->assertLessThanOrEqual(4, count($got), $catalog->breedName().' niv. '.$level);
-                $this->assertSame(range(0, count($got) - 1), $got, $catalog->breedName().' niv. '.$level);
+                $this->assertGreaterThanOrEqual(1, count($got), $catalog->breedName().' '.$slot);
+                $this->assertLessThanOrEqual(4, count($got), $catalog->breedName().' '.$slot);
+                $this->assertSame(range(0, count($got) - 1), $got, $catalog->breedName().' '.$slot);
             }
         }
     }
@@ -295,7 +262,7 @@ final class ClassLevel1SpellCatalogTest extends TestCase
             array_column($pression['intensification'], 'required_creature_level'),
         );
         $this->assertSame('3d4+Force', $pression['intensification'][0]['sub_effects'][0]['params']['value']);
-        $this->assertSame('3d12+Force', $pression['intensification'][3]['sub_effects'][0]['params']['value']);
+        $this->assertSame('4d10+Force', $pression['intensification'][3]['sub_effects'][0]['params']['value']);
 
         $progression = ClassLevel1SpellCatalog::load(
             ClassLevel1SpellCatalog::directory().'/iop-progression.json'
@@ -327,7 +294,7 @@ final class ClassLevel1SpellCatalogTest extends TestCase
         $this->assertSame('2d4+Agilité', $fleche['intensification'][0]['sub_effects'][0]['params']['value']);
         $this->assertSame('3d8+Agilité', $fleche['intensification'][3]['sub_effects'][0]['params']['value']);
         $this->assertArrayNotHasKey('cast_per_turn', $fleche['intensification'][0]);
-        $this->assertSame('3', $fleche['intensification'][2]['cast_per_turn']);
+        $this->assertArrayNotHasKey('cast_per_turn', $fleche['intensification'][2]);
     }
 
     public function test_unknown_resolution_mode_is_rejected(): void

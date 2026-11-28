@@ -33,6 +33,7 @@ const ENTITY_COMPONENT_MAP = {
   'capabilities': 'Capability',
   'aptitudes': 'Aptitude',
   'creature-traits': 'CreatureTrait',
+  'languages': 'Language',
   'specializations': 'Specialization',
   'resource-types': 'ResourceType',
   'shops': 'Shop',

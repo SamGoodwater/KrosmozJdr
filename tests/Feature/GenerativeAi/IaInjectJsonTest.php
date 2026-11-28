@@ -14,6 +14,7 @@ use App\Models\Entity\Monster;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Spell;
 use App\Models\User;
+use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Support\ElementBitmask;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -222,6 +223,8 @@ final class IaInjectJsonTest extends TestCase
             'state' => EntityState::Draft->value,
         ]);
 
+        $guardStats = app(NpcStatGabarit::class)->forLevelAndRole(4, 'guard');
+
         $this->actingAsConfirmed($admin)
             ->postJson(route('api.entities.ia-inject', ['entityType' => 'npcs', 'id' => $npc->id]), [
                 'action' => 'npc',
@@ -234,7 +237,7 @@ final class IaInjectJsonTest extends TestCase
                         'breed_id' => (int) $breed->id,
                         'npc_role' => 'guard',
                     ],
-                    'stats' => ['life' => '22', 'pa' => '6', 'strong' => '8'],
+                    'stats' => ['life' => $guardStats['life'], 'pa' => $guardStats['pa'], 'strong' => '8'],
                     'item_ids' => [],
                     'spell_ids' => [(int) $spell->id],
                 ],

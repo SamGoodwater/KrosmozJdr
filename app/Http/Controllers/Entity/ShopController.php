@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreShopRequest;
 use App\Http\Requests\Entity\UpdateShopRequest;
@@ -13,6 +14,7 @@ use App\Models\Entity\Shop;
 use App\Models\User;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -20,6 +22,8 @@ use Inertia\Inertia;
 
 class ShopController extends Controller
 {
+    use RedirectsAfterEntityCreate;
+
     /**
      * Display a listing of the resource.
      */
@@ -73,9 +77,23 @@ class ShopController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreShopRequest $request)
+    public function store(StoreShopRequest $request): RedirectResponse|Response|JsonResponse
     {
-        //
+        $data = $request->validated();
+        $data['created_by'] = $request->user()->id;
+        $shop = Shop::create($data);
+
+        if ($request->header('X-Inertia')) {
+            return $this->redirectAfterEntityStore(
+                $request,
+                $shop,
+                'entities.shops.edit',
+                'entities.shops.index',
+                'Boutique créée avec succès.',
+            );
+        }
+
+        return response()->json($shop, 201);
     }
 
     /**
@@ -83,7 +101,20 @@ class ShopController extends Controller
      */
     public function show(Shop $shop)
     {
-        //
+        $this->authorize('view', $shop);
+
+        $user = request()->user();
+        $shop->load([
+            'createdBy',
+            'npc' => fn ($q) => $q->visibleToUser($user),
+            'items' => fn ($q) => $q->visibleToUser($user),
+            'consumables' => fn ($q) => $q->visibleToUser($user),
+            'resources' => fn ($q) => $q->visibleToUser($user),
+        ]);
+
+        return Inertia::render('Pages/entity/shop/Show', [
+            'shop' => new ShopResource($shop),
+        ]);
     }
 
     /**
@@ -101,24 +132,8 @@ class ShopController extends Controller
             'resources',
         ]);
 
-        // Charger toutes les entités disponibles pour la recherche
-        $availableItems = Item::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableConsumables = Consumable::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableResources = \App\Models\Entity\Resource::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
         return Inertia::render('Pages/entity/shop/Edit', [
             'shop' => new ShopResource($shop),
-            'availableItems' => $availableItems,
-            'availableConsumables' => $availableConsumables,
-            'availableResources' => $availableResources,
         ]);
     }
 

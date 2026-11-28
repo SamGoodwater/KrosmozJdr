@@ -70,6 +70,24 @@ class KrefShortcodeReplacerTest extends TestCase
     }
 
     #[Test]
+    public function it_decodes_html_entities_before_resolving_an_entity_name(): void
+    {
+        $replacer = new KrefShortcodeReplacer(function (string $type, string $name): ?int {
+            return $type === 'capabilities' && $name === "Voir l'invisible" ? 42 : null;
+        });
+
+        $html = $replacer->replace(
+            '[[kref:entity:capabilities:Voir l&#039;invisible|Voir l&#039;invisible]]'
+        );
+
+        $this->assertStringNotContainsString('[[kref:', $html);
+        $this->assertStringContainsString('class="kref kref--nav"', $html);
+        preg_match('/title="([^"]+)"/', $html, $title);
+        $payload = json_decode(base64_decode($title[1]), true);
+        $this->assertSame(42, $payload['p']['id'] ?? null);
+    }
+
+    #[Test]
     public function it_leaves_unknown_shortcodes_unchanged(): void
     {
         $input = '[[kref:unknown:foo|Bar]]';

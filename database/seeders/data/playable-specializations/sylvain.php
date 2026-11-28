@@ -12,12 +12,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -92,8 +97,6 @@ return [
                 $link('Communication avec les animaux'),
                 $link('Amitié avec les animaux'),
                 $link('Baies nourricières'),
-                $link('Passage sans trace'),
-                $link('Aide'),
             ],
         ],
         3 => [
@@ -106,12 +109,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'En milieu naturel, tu te déplaces sans laisser de traces évidentes. Avantage à la Discrétion seulement en nature, pas en donjon de pierre. Tant que tu ne cours pas.',
                 ],
-                $link('Communication avec les animaux'),
-                $link('Amitié avec les animaux'),
-                $link('Passage sans trace'),
-                $link('Baies nourricières'),
-                $link('Localiser une créature'),
-                $link('Charme personne')
+                $link('Communication avec les animaux', 'choix', 'meute'),
+                $link('Amitié avec les animaux', 'choix', 'meute'),
+                $link('Baies nourricières', 'choix', 'racine'),
+                $link('Charme personne', 'choix', 'racine'),
+                $link('Passage sans trace', 'choix', 'saison'),
+                $link('Bourrasque', 'choix', 'saison'),
+                $link('Passage sans trace', 'choix', 'taniere'),
+                $link('Alarme', 'choix', 'taniere'),
             ],
             'aptitudes' => [
                 [
@@ -135,6 +140,7 @@ return [
                 $link('Amitié avec les animaux'),
                 $link('Passage sans trace'),
                 $link('Assistance'),
+                $link('Communication avec les plantes'),
             ],
         ],
         9 => [
@@ -152,7 +158,7 @@ return [
                 $link('Localiser une créature'),
                 $link('Passage sans trace'),
                 $link('Petite hutte'),
-                $link('Communication avec les plantes')
+                $link('Communication avec les plantes'),
             ],
             'aptitudes' => [
                 [
@@ -177,7 +183,7 @@ return [
                 $link('Communication avec les animaux'),
                 $link('Localiser une créature'),
                 $link('Illusion mineure'),
-                $link('Communication avec les plantes')
+                $link('Communication avec les plantes'),
             ],
         ],
         15 => [

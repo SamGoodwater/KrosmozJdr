@@ -14,6 +14,7 @@ use App\Models\Entity\Spell;
 use App\Models\Type\ItemType;
 use App\Models\User;
 use App\Services\GenerativeAi\NpcKitCatalog;
+use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Support\ElementBitmask;
 use Tests\TestCase;
 
@@ -73,7 +74,7 @@ final class ConvertNpcTest extends TestCase
                 'breed_id' => (int) $breed->id,
                 'npc_role' => 'guard',
             ],
-            'stats' => ['life' => '22', 'pa' => '6', 'strong' => '8'],
+            'stats' => $this->statsInGabarit(4, 'guard', ['strong' => '8']),
             'item_ids' => [(int) $cape->id],
             'spell_ids' => [(int) $spell->id],
         ]);
@@ -94,8 +95,9 @@ final class ConvertNpcTest extends TestCase
         $this->assertSame(EntityState::Auto->value, $creature?->state);
         $this->assertSame('Garde d’Astrub', $creature?->name);
         $this->assertSame('Il tient la porte.', $npc->story);
-        $this->assertSame('22', $creature?->life);
-        $this->assertSame('12', $creature?->vitality);
+        $guardStats = app(NpcStatGabarit::class)->forLevelAndRole(4, 'guard');
+        $this->assertSame($guardStats['life'], $creature?->life);
+        $this->assertSame($guardStats['vitality'], $creature?->vitality);
         $this->assertTrue($creature?->items->contains('id', $cape->id));
         $this->assertTrue($creature?->spells->contains('id', $spell->id));
     }
@@ -144,7 +146,7 @@ final class ConvertNpcTest extends TestCase
                 'level' => 4,
                 'npc_role' => 'guard',
             ],
-            'stats' => ['life' => '22', 'pa' => '6'],
+            'stats' => $this->statsInGabarit(4, 'guard'),
             'item_ids' => [(int) $capeA->id, (int) $capeB->id],
             'spell_ids' => [],
         ]);
@@ -181,7 +183,7 @@ final class ConvertNpcTest extends TestCase
                 'story' => 'Boulanger.',
                 'npc_role' => 'other',
             ],
-            'stats' => ['life' => '22', 'pa' => '6'],
+            'stats' => $this->statsInGabarit(4, 'other'),
             'item_ids' => [],
             'spell_ids' => [],
         ]);
@@ -223,7 +225,7 @@ final class ConvertNpcTest extends TestCase
                 'breed_id' => (int) $kit['breed']->id,
                 'npc_role' => 'guard',
             ],
-            'stats' => ['life' => '22', 'pa' => '6'],
+            'stats' => $this->statsInGabarit(4, 'guard'),
             'item_ids' => [(int) $kit['cape']->id],
             'spell_ids' => [(int) $kit['spell']->id],
         ]);
@@ -260,7 +262,7 @@ final class ConvertNpcTest extends TestCase
                 'specialization_id' => 888888,
                 'npc_role' => 'guard',
             ],
-            'stats' => ['life' => '22', 'pa' => '6'],
+            'stats' => $this->statsInGabarit(4, 'guard'),
             'item_ids' => [],
             'spell_ids' => [],
         ]);
@@ -302,7 +304,7 @@ final class ConvertNpcTest extends TestCase
                 'specialization_id' => (int) $spec->id,
                 'npc_role' => 'guard',
             ],
-            'stats' => ['life' => '22', 'pa' => '6'],
+            'stats' => $this->statsInGabarit(4, 'guard'),
             'item_ids' => [],
             'spell_ids' => [(int) $kit['spell']->id],
         ]);
@@ -338,7 +340,7 @@ final class ConvertNpcTest extends TestCase
                 'breed_id' => (int) $kit['breed']->id,
                 'npc_role' => 'social',
             ],
-            'stats' => ['life' => '22', 'pa' => '4'],
+            'stats' => $this->statsInGabarit(4, 'social'),
             'item_ids' => [],
             'spell_ids' => [(int) $kit['spell']->id],
         ]);
@@ -387,6 +389,22 @@ final class ConvertNpcTest extends TestCase
         $spell->breeds()->attach($breed->id, ['character_level' => 1, 'slot_index' => 1, 'choice_order' => 0]);
 
         return ['breed' => $breed, 'cape' => $cape, 'spell' => $spell];
+    }
+
+    /**
+     * PV et PA dans la bande du gabarit (normes si elles sont chargées, sinon repli).
+     *
+     * @param  array<string, string>  $extra
+     * @return array<string, string>
+     */
+    private function statsInGabarit(int $level, string $role, array $extra = []): array
+    {
+        $expected = app(NpcStatGabarit::class)->forLevelAndRole($level, $role);
+
+        return array_merge([
+            'life' => $expected['life'],
+            'pa' => $expected['pa'],
+        ], $extra);
     }
 
     private function seedPlayableNpcEtalon(): Npc

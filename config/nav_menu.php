@@ -131,7 +131,8 @@ return [
         ],
         [
             'label' => 'Langues',
-            'route' => 'admin.languages.index',
+            'route' => 'pages.show',
+            'route_params' => ['page' => 'bibliotheque-language'],
             'entity_key' => 'language',
             'order' => 13,
         ],

@@ -13,12 +13,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -92,10 +97,7 @@ return [
                     'effect' => 'Dans un marché, tu évalues le prix juste d’un objet courant sans jet. Pour une pièce Rare ou plus : avantage au test d’Intelligence. 10 minutes, ou 1 PA depuis la réserve de Wakfu en combat si l’objet est sous tes yeux.',
                 ],
                 $link('Compréhension des langues'),
-                $link('Suggestion'),
                 $link('Message'),
-                $link('Zone de vérité'),
-                $link('Détection des pensées'),
                 $link('Assistance'),
             ],
         ],
@@ -109,13 +111,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Tu obtiens un rendez-vous, une autorisation de stand, un laissez-passer de quartier. Pas un accès de donjon. 10 minutes de palabre, 1×/lieu/jour.',
                 ],
-                $link('Connais ta cible'),
-                $link('Compréhension des langues'),
-                $link('Suggestion'),
-                $link('Message'),
-                $link('Zone de vérité'),
-                $link('Apaisement des émotions'),
-                $link('Charme personne')
+                $link('Message', 'choix', 'comptoir'),
+                $link('Compréhension des langues', 'choix', 'comptoir'),
+                $link('Connais ta cible', 'choix', 'caravanier'),
+                $link('Alarme', 'choix', 'caravanier'),
+                $link('Charme personne', 'choix', 'courtier'),
+                $link('Suggestion', 'choix', 'courtier'),
+                $link('Déguisement', 'choix', 'marche-gris'),
+                $link('Suggestion', 'choix', 'marche-gris'),
             ],
             'aptitudes' => [
                 [
@@ -139,8 +142,7 @@ return [
                 $link('Zone de vérité'),
                 $link('Message'),
                 $link('Envoi de message'),
-                $link('Divination'),
-                $link('Charme personne')
+                $link('Charme personne'),
             ],
         ],
         9 => [
@@ -219,7 +221,7 @@ return [
                 $link('Scrutation'),
                 $link('Suggestion'),
                 $link('Métamorphose'),
-                $link('Oeil magique'),
+                $link('Œil magique'),
             ],
         ],
     ],

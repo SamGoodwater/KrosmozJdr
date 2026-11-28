@@ -380,7 +380,9 @@ final class DraftSpecializationContentRenderer
                 $label .= ' <em>('.e($this->capacityTypeLabel($type)).')</em>';
             }
 
-            $items .= '<li><strong>'.$label.'</strong>';
+            $style = trim((string) ($entry['style'] ?? ''));
+            $liAttr = $style !== '' ? ' data-spe-style="'.e($style).'"' : '';
+            $items .= '<li'.$liAttr.'><strong>'.$label.'</strong>';
             if (is_array($variants) && $variants !== []) {
                 $items .= ' — selon ton style :<ul>';
                 foreach ($variants as $styleKey => $variant) {

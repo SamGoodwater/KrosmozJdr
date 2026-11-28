@@ -13,6 +13,7 @@ use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
+use App\Models\Entity\Language;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
@@ -44,6 +45,7 @@ final class EntityModelRegistry
             'creatures' => Creature::class,
             'creature-traits' => CreatureTrait::class,
             'items' => Item::class,
+            'languages' => Language::class,
             'monsters' => Monster::class,
             'npcs' => Npc::class,
             'panoplies' => Panoply::class,
@@ -82,6 +84,7 @@ final class EntityModelRegistry
             'creature' => 'creatures',
             'creature-trait' => 'creature-traits',
             'item' => 'items',
+            'language' => 'languages',
             'monster' => 'monsters',
             'npc' => 'npcs',
             'panoply' => 'panoplies',

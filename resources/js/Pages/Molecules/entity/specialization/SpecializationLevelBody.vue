@@ -1,7 +1,7 @@
 <script setup>
 /**
  * Corps d’un palier : narrative CMS aérée (maîtrises, aptitudes, styles) + capacités vue texte
- * + variantes (pastille colorée + capacité).
+ * + variantes (pastille colorée + capacité), groupées par style.
  */
 import { computed } from "vue";
 import CapabilityViewText from "@/Pages/Molecules/entity/capability/CapabilityViewText.vue";
@@ -21,7 +21,10 @@ import { htmlContainsKrefMarkers } from "@/Utils/richText/htmlContainsKrefMarker
 const props = defineProps({
     cmsSection: { type: Object, default: null },
     rawHtml: { type: String, default: "" },
+    /** Catalogue complet de la spé (résolution des krefs / styles hors pivot du palier). */
     capabilities: { type: Array, default: () => [] },
+    /** Capacités dont le pivot tombe sur ce palier (repli si le HTML n’énumère pas les choix). */
+    levelCapabilities: { type: Array, default: () => [] },
     specializationSlug: { type: String, default: "artiste" },
 });
 
@@ -63,19 +66,39 @@ const enableRichReferences = computed(() => {
 
 const excludeNames = computed(() => new Set(prepared.value.excludeCapabilityNames || []));
 
+const choiceNamesFromHtml = computed(() => new Set(prepared.value.choiceCapabilityNames || []));
+
 const capsByName = computed(() => {
     /** @type {Map<string, Capability>} */
     const map = new Map();
-    for (const raw of Array.isArray(props.capabilities) ? props.capabilities : []) {
-        const cap = asCap(raw);
-        const name = String(cap.name || "").trim().toLowerCase();
-        if (name) map.set(name, cap);
+    const bags = [props.capabilities, props.levelCapabilities];
+    for (const list of bags) {
+        for (const raw of Array.isArray(list) ? list : []) {
+            const cap = asCap(raw);
+            const name = String(cap.name || "").trim().toLowerCase();
+            if (name) map.set(name, cap);
+        }
     }
     return map;
 });
 
 const choiceCapabilities = computed(() => {
-    const list = Array.isArray(props.capabilities) ? props.capabilities : [];
+    const htmlNames = choiceNamesFromHtml.value;
+    if (htmlNames.size > 0) {
+        /** @type {Capability[]} */
+        const out = [];
+        const seen = new Set();
+        for (const name of htmlNames) {
+            if (excludeNames.value.has(name) || seen.has(name)) continue;
+            const cap = capsByName.value.get(name);
+            if (!cap || cap.isPassive) continue;
+            seen.add(name);
+            out.push(cap);
+        }
+        return out;
+    }
+
+    const list = Array.isArray(props.levelCapabilities) ? props.levelCapabilities : props.capabilities;
     return list
         .map(asCap)
         .filter((c) => !c.isPassive)
@@ -86,24 +109,36 @@ const choiceCapabilities = computed(() => {
         });
 });
 
-const styleVariantRows = computed(() => {
+const styleVariantGroups = computed(() => {
     const rows = Array.isArray(prepared.value.styleVariants) ? prepared.value.styleVariants : [];
-    return rows.map((row) => {
-        const key = String(row.capabilityName || "").trim().toLowerCase();
-        const token = resolveSpecializationStyle(row.styleKey, props.specializationSlug);
-        return {
-            ...row,
-            capability: key ? capsByName.value.get(key) || null : null,
-            columnStyle: {
-                "--color": specializationStyleAccentColor(token) || "var(--color-white)",
-            },
-        };
-    });
+    /** @type {Map<string, { styleKey: string, columnStyle: Record<string, string>, items: { capability: Capability|null, capabilityName: string, effectHtml: string }[] }>} */
+    const groups = new Map();
+    for (const row of rows) {
+        const styleKey = String(row.styleKey || "").trim();
+        const key = styleKey || `_anon-${groups.size}`;
+        const token = resolveSpecializationStyle(styleKey, props.specializationSlug);
+        if (!groups.has(key)) {
+            groups.set(key, {
+                styleKey,
+                columnStyle: {
+                    "--color": specializationStyleAccentColor(token) || "var(--color-white)",
+                },
+                items: [],
+            });
+        }
+        const capKey = String(row.capabilityName || "").trim().toLowerCase();
+        groups.get(key).items.push({
+            capability: capKey ? capsByName.value.get(capKey) || null : null,
+            capabilityName: String(row.capabilityName || "").trim(),
+            effectHtml: String(row.effectHtml || "").trim(),
+        });
+    }
+    return Array.from(groups.values());
 });
 
-/** Grille colonnes : 2 dès sm, jusqu’à 4 si beaucoup de variantes. */
+/** Grille colonnes : 2 dès sm, jusqu’à 4 si beaucoup de styles. */
 const styleColumnsClass = computed(() => {
-    const n = styleVariantRows.value.length;
+    const n = styleVariantGroups.value.length;
     if (n <= 1) return "grid-cols-1";
     if (n === 2) return "grid-cols-1 sm:grid-cols-2";
     if (n === 3) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
@@ -128,7 +163,7 @@ const capacityTitle = computed(() => {
         />
 
         <section
-            v-if="styleVariantRows.length"
+            v-if="styleVariantGroups.length"
             class="space-y-3 pt-1"
             aria-label="Selon ton style"
         >
@@ -140,32 +175,38 @@ const capacityTitle = computed(() => {
                 :class="styleColumnsClass"
             >
                 <li
-                    v-for="(row, idx) in styleVariantRows"
-                    :key="`style-var-${row.styleKey}-${idx}`"
+                    v-for="group in styleVariantGroups"
+                    :key="`style-var-${group.styleKey || group.items[0]?.capabilityName}`"
                     class="spe-style-column min-w-0 border-glass-l-xs space-y-2.5 py-1 pl-3 pr-1"
-                    :style="row.columnStyle"
+                    :style="group.columnStyle"
                 >
                     <SpecializationStyleChip
-                        v-if="row.styleKey"
-                        :style-key="row.styleKey"
+                        v-if="group.styleKey"
+                        :style-key="group.styleKey"
                         :specialization-slug="specializationSlug"
                         appearance="marker"
                         size="md"
                     />
-                    <div class="min-w-0">
-                        <CapabilityViewText
-                            v-if="row.capability"
-                            :capability="row.capability"
-                            appearance="inline"
-                            trigger="hover"
-                        />
-                        <span
-                            v-else-if="row.capabilityName"
-                            class="text-sm font-medium text-base-content/85"
+                    <ul class="list-none space-y-2 p-0 m-0">
+                        <li
+                            v-for="(item, idx) in group.items"
+                            :key="`style-cap-${group.styleKey}-${idx}`"
+                            class="min-w-0"
                         >
-                            {{ row.capabilityName }}
-                        </span>
-                    </div>
+                            <CapabilityViewText
+                                v-if="item.capability"
+                                :capability="item.capability"
+                                appearance="inline"
+                                trigger="hover"
+                            />
+                            <span
+                                v-else-if="item.capabilityName"
+                                class="text-sm font-medium text-base-content/85"
+                            >
+                                {{ item.capabilityName }}
+                            </span>
+                        </li>
+                    </ul>
                 </li>
             </ul>
         </section>
@@ -281,5 +322,8 @@ const capacityTitle = computed(() => {
     margin-block: 0.22em;
     margin-inline: 0.18em;
     vertical-align: middle;
+}
+.spe-style-column {
+    border-color: color-mix(in oklab, var(--color) 45%, transparent);
 }
 </style>

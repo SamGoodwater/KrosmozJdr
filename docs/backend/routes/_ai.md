@@ -13,4 +13,4 @@
 - `routes/api/types.php` — registres races / types de sorts (`role:admin`).
 - `routes/api/cms.php`
 - `routes/entities/*.php`
-- `routes/admin/*.php` — back-office ; référentiels contenu sous `/admin/content/{characteristics,effects,languages,ia-generation,…}` (anciennes URLs `/admin/…` redirigent).
+- `routes/admin/*.php` — back-office ; référentiels contenu sous `/admin/content/{characteristics,effects,ia-generation,…}` (anciennes URLs `/admin/…` redirigent). Les langues ne sont plus dans cette zone : `/admin/languages` et `/admin/content/languages` renvoient vers `/pages/bibliotheque-language`. La fiche est `entities/languages/{id}` (écriture admin+).

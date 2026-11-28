@@ -150,6 +150,7 @@ export function decorateSpecializationStyleHtml(html, specializationSlug = "arti
  *   aptitudePick: number,
  *   capacityPick: number,
  *   excludeCapabilityNames: string[],
+ *   choiceCapabilityNames: string[],
  *   styleVariants: { styleKey: string, capabilityName: string, effectHtml: string }[],
  * }}
  */
@@ -159,6 +160,8 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
     const picks = extractSpecializationLevelPicks(raw);
     /** @type {string[]} */
     const excludeCapabilityNames = [];
+    /** @type {string[]} */
+    const choiceCapabilityNames = [];
     /** @type {{ styleKey: string, capabilityName: string, effectHtml: string }[]} */
     const styleVariants = [];
 
@@ -168,6 +171,7 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
             aptitudePick: picks.aptitudePick,
             capacityPick: picks.capacityPick,
             excludeCapabilityNames: [],
+            choiceCapabilityNames: [],
             styleVariants: [],
         };
     }
@@ -184,6 +188,7 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
             aptitudePick: picks.aptitudePick,
             capacityPick: picks.capacityPick,
             excludeCapabilityNames: [],
+            choiceCapabilityNames: [],
             styleVariants: [],
         };
     }
@@ -196,6 +201,7 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
             aptitudePick: picks.aptitudePick,
             capacityPick: picks.capacityPick,
             excludeCapabilityNames: [],
+            choiceCapabilityNames: [],
             styleVariants: [],
         };
     }
@@ -224,6 +230,10 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
                         }
                         styleVariants.push(row);
                     }
+                } else {
+                    choiceCapabilityNames.push(...collectCapabilityNames(child));
+                    const strongName = capabilityNameFromLi(child);
+                    if (strongName) choiceCapabilityNames.push(strongName);
                 }
             }
         }
@@ -254,6 +264,14 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
         capacityPick: picks.capacityPick,
         excludeCapabilityNames: Array.from(
             new Set(excludeCapabilityNames.map((n) => n.toLowerCase())),
+        ),
+        choiceCapabilityNames: Array.from(
+            new Set(
+                choiceCapabilityNames
+                    .map((n) => String(n || "").trim())
+                    .filter(Boolean)
+                    .map((n) => n.toLowerCase()),
+            ),
         ),
         styleVariants,
     };

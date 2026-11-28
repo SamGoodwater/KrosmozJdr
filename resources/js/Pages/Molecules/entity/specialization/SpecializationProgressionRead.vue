@@ -71,6 +71,13 @@ const levels = computed(() => {
             caps: capabilitiesByLevel.value.get(level) || [],
         }));
 });
+
+/** Toutes les capacités liées : le HTML du palier dit lesquelles afficher (styles / choix). */
+const allCapabilities = computed(() => {
+    const list = rawSpe.value?.capabilities;
+    const caps = Array.isArray(list) ? list : [];
+    return caps.map((raw) => (raw instanceof Capability ? raw : new Capability(raw)));
+});
 </script>
 
 <template>
@@ -86,7 +93,8 @@ const levels = computed(() => {
                     <template #read="{ section: hydratedSection }">
                         <SpecializationLevelBody
                             :cms-section="hydratedSection"
-                            :capabilities="row.caps"
+                            :capabilities="allCapabilities"
+                            :level-capabilities="row.caps"
                             :specialization-slug="specializationSlug"
                         />
                     </template>
@@ -100,7 +108,8 @@ const levels = computed(() => {
                         Niveau {{ row.level }}
                     </h4>
                     <SpecializationLevelBody
-                        :capabilities="row.caps"
+                        :capabilities="allCapabilities"
+                        :level-capabilities="row.caps"
                         :specialization-slug="specializationSlug"
                     />
                 </article>

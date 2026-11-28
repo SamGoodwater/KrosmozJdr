@@ -12,12 +12,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -91,10 +96,6 @@ return [
                 ],
                 $link('Déguisement'),
                 $link('Message'),
-                $link('Suggestion'),
-                $link('Détection des pensées'),
-                $link('Apaisement des émotions'),
-                $link('Zone de vérité'),
             ],
         ],
         3 => [
@@ -107,12 +108,14 @@ return [
                     'type' => $guaranteed,
                     'effect' => 'Tu plantes une information anodine qui circule d’ici le soir. Pas une calomnie de fin de campagne. Le MJ décide qui l’entend. 1×/jour.',
                 ],
-                $link('Suggestion'),
-                $link('Message'),
-                $link('Déguisement'),
-                $link('Apaisement des émotions'),
-                $link('Compréhension des langues'),
-                $link('Charme personne')
+                $link('Message', 'choix', 'secretaire'),
+                $link('Compréhension des langues', 'choix', 'secretaire'),
+                $link('Charme personne', 'choix', 'emissaire'),
+                $link('Suggestion', 'choix', 'emissaire'),
+                $link('Apaisement des émotions', 'choix', 'favori-te'),
+                $link('Suggestion', 'choix', 'favori-te'),
+                $link('Déguisement', 'choix', 'espion-ne'),
+                $link('Détection des pensées', 'choix', 'espion-ne'),
             ],
             'aptitudes' => [
                 [
@@ -137,7 +140,7 @@ return [
                 $link('Détection des pensées'),
                 $link('Message'),
                 $link('Apaisement des émotions'),
-                $link('Charme personne')
+                $link('Charme personne'),
             ],
         ],
         9 => [

@@ -140,5 +140,23 @@ export function getLanguageFieldDescriptors(ctx = {}) {
         },
       },
     },
+    _tableConfig: {
+      id: "languages.index",
+      entityType: "languages",
+      actions: {
+        enabled: true,
+        permission: "view",
+        available: ["view", "edit", "delete", "copy-link"],
+        defaultVisible: { xs: false, sm: true, md: true, lg: true, xl: true },
+      },
+      features: {
+        search: { enabled: true, placeholder: "Rechercher une langue…", debounceMs: 200 },
+        filters: { enabled: false },
+        pagination: { enabled: true, perPage: { default: 25, options: [10, 25, 50, 100] } },
+        selection: { enabled: false },
+        columnVisibility: { enabled: true, persist: true },
+        export: { csv: true, filename: "langues.csv" },
+      },
+    },
   };
 }

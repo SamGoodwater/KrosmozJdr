@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
+use App\Http\Requests\Concerns\FillsNarrativeSheetDefaults;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Scenario;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,9 +17,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreScenarioRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
+    use FillsNarrativeSheetDefaults;
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -57,5 +58,6 @@ class StoreScenarioRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        $this->fillNarrativeSheetDefaults(Scenario::class);
     }
 }

@@ -76,7 +76,7 @@ class CreatureTraitController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCreatureTraitRequest $request): RedirectResponse|Response
+    public function store(StoreCreatureTraitRequest $request): RedirectResponse|Response|JsonResponse
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
@@ -149,12 +149,18 @@ class CreatureTraitController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function delete(Request $request, CreatureTrait $creatureTrait, EntityDeletionService $deletionService): JsonResponse
+    public function delete(Request $request, CreatureTrait $creatureTrait, EntityDeletionService $deletionService): JsonResponse|RedirectResponse
     {
         $actor = $request->user();
         abort_unless($actor instanceof User, 401);
 
         $deletionService->softDelete($creatureTrait, $actor);
+
+        if ($request->header('X-Inertia')) {
+            return redirect()
+                ->route('entities.creature-traits.index')
+                ->with('success', 'Trait placé en corbeille.');
+        }
 
         return response()->json(['message' => 'Entité placée en corbeille.']);
     }

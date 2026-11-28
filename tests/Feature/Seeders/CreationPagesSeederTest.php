@@ -129,7 +129,7 @@ class CreationPagesSeederTest extends TestCase
         $points = Section::query()->where('slug', 'creation-monstres-points')->first();
         $this->assertNotNull($points);
         $html = (string) ($points->data['content'] ?? '');
-        $this->assertStringContainsString('ligne faible', $html);
+        $this->assertStringContainsString('Kit court', $html);
         $this->assertStringContainsString('Boss', $html);
         $this->assertSame(
             0,

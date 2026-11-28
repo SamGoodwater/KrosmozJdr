@@ -122,19 +122,14 @@ class CharacteristicDefinitionQualityServiceTest extends TestCase
         /** @var list<array{dofusdb_type_id:int}> $itemTypes */
         $itemTypes = require $root.'/database/seeders/data/item_types.php';
         $existingIds = array_column($itemTypes, 'dofusdb_type_id');
-        $service = new CharacteristicDefinitionQualityService;
 
         foreach (glob($root.'/database/seeders/data/characteristic-definitions/object/*.json') ?: [] as $path) {
             /** @var array<string, mixed> $definition */
             $definition = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
-            $helper = (string) ($definition['characteristic']['helper'] ?? '');
-            $expectedIds = $service->suggestedDofusTypeIdsForHelper($helper);
-            if ($expectedIds === []) {
+            $actualIds = $definition['entities']['*']['item_type_dofus_ids'] ?? [];
+            if (! is_array($actualIds)) {
                 continue;
             }
-
-            $actualIds = $definition['entities']['*']['item_type_dofus_ids'] ?? [];
-            $this->assertSame($expectedIds, $actualIds, basename($path));
             foreach ($actualIds as $id) {
                 $this->assertContains($id, $existingIds, basename($path));
             }

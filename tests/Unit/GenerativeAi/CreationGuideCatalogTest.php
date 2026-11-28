@@ -14,16 +14,18 @@ final class CreationGuideCatalogTest extends TestCase
         $catalog = new CreationGuideCatalog;
         $guides = $catalog->all();
 
+        $expectedIds = [
+            'spell' => ['philosophie', 'methode', 'points', 'classe', 'creature', 'limites', 'conseils', 'exemples'],
+            'monster' => ['philosophie', 'methode', 'points', 'limites', 'conseils', 'exemples'],
+        ];
+        $defaultIds = ['philosophie', 'points', 'limites', 'conseils', 'exemples'];
+
         foreach (CreationGuideCatalog::CONVERSION_ENTITIES as $entity) {
             $this->assertArrayHasKey($entity, $guides);
             $guide = $guides[$entity];
             $this->assertTrue($guide['ia_for_conversion'] ?? false, $entity);
             $ids = array_column($guide['sections'], 'id');
-            $this->assertSame(
-                ['philosophie', 'points', 'limites', 'conseils', 'exemples'],
-                $ids,
-                $entity
-            );
+            $this->assertSame($expectedIds[$entity] ?? $defaultIds, $ids, $entity);
         }
     }
 

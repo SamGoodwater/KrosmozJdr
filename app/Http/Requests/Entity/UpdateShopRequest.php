@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Shop;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,9 +16,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateShopRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -58,5 +57,9 @@ class UpdateShopRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        // La colonne shops.price est NOT NULL (défaut 0). Un champ vide arrive en null.
+        if ($this->exists('price') && ($this->input('price') === null || $this->input('price') === '')) {
+            $this->merge(['price' => 0]);
+        }
     }
 }

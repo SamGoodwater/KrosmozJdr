@@ -50,7 +50,10 @@ En base, capacités et aptitudes sont toutes des `Capability` liées par `capabi
 Les **onze fiches jouables** (Érudit, Milicien·ne, Dévot, Artiste, Explorateur·rice, Voleur·euse, Artisan·e, Négociant·e, Sylvain·e, Marin·e, Courtisan·e) sont
 rédigées dans `database/seeders/data/playable-specializations/*.php` : le seed les préfère au HTML legacy
 et les rafraîchit à chaque passage. Les sections de palier portent des **kref** (capacités cliquables,
-jets de sauvegarde, compétences). Une seule section par niveau. L’**Érudit** est le modèle sans archétypes ;
+jets de sauvegarde, compétences). Une seule section par niveau. Catalogue partagé :
+`_shared-capabilities.php` (signatures + réécritures). Le **niveau d’une capacité** est un **minimum**
+d’accès (on peut l’offrir à un palier plus haut) ; barème D&D → Krosmoz dans §2.4.6. Au palier d’ouverture
+des styles, les choix catalogue portent un marqueur de style (`style` / `data-spe-style`) pour diverger dès le niveau 3. L’**Érudit** est le modèle sans archétypes ;
 l’**Artiste** est le modèle avec (fil rouge, mécanique signature, `archetypes` + `archetype_variants` aux
 paliers 3/9/15 — règle §2.4.2.7). Le HTML
 `database/seeders/data/legacy-specializations/` (hors dépôt) reste un repli via
@@ -116,12 +119,13 @@ La restauration et la suppression définitive (`restore`, `forceDelete`) sont r�
 
 ## Backend (CRUD)
 
-- Un contrôleur web par entité : `app/Http/Controllers/Entity/<Type>Controller.php` (ex. `SpellController`, `ItemController`, `MonsterController`). Pattern : `index`/`show` publics, `create`/`store`/`edit`/`update`/`destroy` sous `auth`, plus des routes relationnelles (ex. sorts d'une classe). L’enregistrement sheet Inertia (`EntityEditForm` → `PATCH …/update`) persiste les champs validés pour les campagnes, scénarios et boutiques (`back()`), comme pour les objets / consommables.
+- Un contrôleur web par entité : `app/Http/Controllers/Entity/<Type>Controller.php` (ex. `SpellController`, `ItemController`, `MonsterController`). Pattern : `index`/`show` publics, `create`/`store`/`edit`/`update`/`destroy` sous `auth`, plus des routes relationnelles (ex. sorts d'une classe). Panoplies, boutiques, scénarios et campagnes créent la fiche puis ouvrent la page lecture (`Pages/entity/{type}/Show`). La page Modifier d’une boutique, d’un scénario ou d’une campagne cherche les fiches liées dans l’API des tables, au lieu d’embarquer tout le catalogue. Un prix de boutique vide est enregistré à 0 (colonne NOT NULL). Campagne et scénario se résolvent par id ou slug ; le modal de création n’envoie que le nom et la description (slug, visibilité et avancement ont une valeur par défaut). L’enregistrement sheet Inertia (`EntityEditForm` → `PATCH …/update`) persiste les champs validés pour les campagnes, scénarios et boutiques (`back()`), comme pour les objets / consommables. Le slug modifié ignore la fiche courante. Le bouton Créer d’une boutique, d’une campagne ou d’un scénario est masqué jusqu’à une prochaine mise à jour.
 - Validation : Form Requests dédiées dans `app/Http/Requests/Entity/` (une par action).
 - Transformation de sortie : `app/Http/Resources/Entity/`.
 - Lecture en table : `app/Http/Controllers/Api/<Type>TableController.php` (datasets TanStack server-side), changement d'état via `EntityStateController`.
-- Corbeille entités : API générique `api/entities/{entityType}/{id}` (`DELETE` soft delete), `POST .../restore`, `DELETE .../force`, `GET .../delete-impact`. La logique commune est dans `app/Services/Entity/EntityDeletionService.php` et la résolution des modèles dans `app/Support/EntityModelRegistry.php`. Les routes web `DELETE entities/{type}/{id}` déléguent aussi à ce service (notifications + journal admin).
-- Soft delete : trait `SoftDeletes` sur les modèles d’entité JDR, y compris `Monster` et `Npc` (colonne `deleted_at`).
+- Corbeille entités : API générique `api/entities/{entityType}/{id}` (`DELETE` soft delete), `POST .../restore`, `DELETE .../force`, `GET .../delete-impact`. La logique commune est dans `app/Services/Entity/EntityDeletionService.php` et la résolution des modèles dans `app/Support/EntityModelRegistry.php`. Le récap d’impact ne reflète que les relations `BelongsToMany` dont le code source est sous `app/` : les méthodes publiques sans argument d’Eloquent ou de Spatie (`forceDeleteQuietly`, `deletePreservingMedia`) ne sont pas appelées, sinon la fiche disparaît avant l’affichage ou la mise en corbeille. Les routes web `DELETE entities/{type}/{id}` délèguent aussi à ce service (notifications + journal admin).
+- Soft delete : trait `SoftDeletes` sur les modèles d’entité JDR, y compris `Monster`, `Npc` et `Language` (colonne `deleted_at`).
+- Langues : lecture publique sur `entities/languages/{id}` et dans Bibliothèques. Créer, modifier et supprimer est réservé aux admins et super admins.
 - Force delete : détache les relations `BelongsToMany`, supprime les médias Spatie, puis `forceDelete` ; refusé (422) si l’entité n’est pas déjà en corbeille.
 - Journal admin : les suppressions/restaurations d'entités alimentent `admin_activity_logs` via `AdminActivityLogger`. La page `/admin/activity-log` affiche les activités récentes et la corbeille centralisée, avec confirmation + récapitulatif d’impact avant restauration / suppression définitive.
 

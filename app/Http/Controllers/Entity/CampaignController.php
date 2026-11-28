@@ -8,12 +8,7 @@ use App\Http\Requests\Entity\StoreCampaignRequest;
 use App\Http\Requests\Entity\UpdateCampaignRequest;
 use App\Http\Resources\Entity\CampaignResource;
 use App\Models\Entity\Campaign;
-use App\Models\Entity\Consumable;
-use App\Models\Entity\Item;
-use App\Models\Entity\Panoply;
 use App\Models\Entity\Resource;
-use App\Models\Entity\Scenario;
-use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
@@ -86,7 +81,7 @@ class CampaignController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCampaignRequest $request): RedirectResponse|Response
+    public function store(StoreCampaignRequest $request): RedirectResponse|Response|JsonResponse
     {
         $this->authorize('create', Campaign::class);
 
@@ -114,7 +109,21 @@ class CampaignController extends Controller
     {
         $this->authorize('view', $campaign);
 
-        return response()->json($campaign);
+        $user = request()->user();
+        $campaign->load([
+            'createdBy',
+            'users',
+            'scenarios' => fn ($q) => $q->visibleToUser($user),
+            'items' => fn ($q) => $q->visibleToUser($user),
+            'consumables' => fn ($q) => $q->visibleToUser($user),
+            'resources' => fn ($q) => $q->visibleToUser($user),
+            'spells' => fn ($q) => $q->visibleToUser($user),
+            'panoplies' => fn ($q) => $q->visibleToUser($user),
+        ]);
+
+        return Inertia::render('Pages/entity/campaign/Show', [
+            'campaign' => new CampaignResource($campaign),
+        ]);
     }
 
     /**
@@ -135,44 +144,14 @@ class CampaignController extends Controller
             'panoplies',
         ]);
 
-        // Charger toutes les entités disponibles pour la recherche
         $availableUsers = User::select('id', 'name', 'email')
             ->orderBy('name')
-            ->get();
-
-        $availableScenarios = Scenario::select('id', 'name', 'description')
-            ->orderBy('name')
-            ->get();
-
-        $availableItems = Item::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableConsumables = Consumable::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableResources = \App\Models\Entity\Resource::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availableSpells = Spell::select('id', 'name', 'description', 'level')
-            ->orderBy('name')
-            ->get();
-
-        $availablePanoplies = Panoply::select('id', 'name', 'description')
-            ->orderBy('name')
+            ->limit(200)
             ->get();
 
         return Inertia::render('Pages/entity/campaign/Edit', [
             'campaign' => new CampaignResource($campaign),
             'availableUsers' => $availableUsers,
-            'availableScenarios' => $availableScenarios,
-            'availableItems' => $availableItems,
-            'availableConsumables' => $availableConsumables,
-            'availableResources' => $availableResources,
-            'availableSpells' => $availableSpells,
-            'availablePanoplies' => $availablePanoplies,
         ]);
     }
 

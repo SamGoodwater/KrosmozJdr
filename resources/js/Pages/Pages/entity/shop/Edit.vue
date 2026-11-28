@@ -121,6 +121,7 @@ setPageTitle(`Modifier la hotel de vente : ${shop.value.name || 'Nouvelle hotel 
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'items',
                                 pivotFields: ['quantity', 'price', 'comment'],
                                 itemLabel: 'objet',
                                 itemLabelPlural: 'objets',
@@ -137,6 +138,7 @@ setPageTitle(`Modifier la hotel de vente : ${shop.value.name || 'Nouvelle hotel 
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'consumables',
                                 pivotFields: ['quantity', 'price', 'comment'],
                                 itemLabel: 'consommable',
                                 itemLabelPlural: 'consommables',
@@ -153,6 +155,7 @@ setPageTitle(`Modifier la hotel de vente : ${shop.value.name || 'Nouvelle hotel 
                             :config="{
                                 displayFields: ['name', 'description', 'level'],
                                 searchFields: ['name', 'description'],
+                                searchApiEntityType: 'resources',
                                 pivotFields: ['quantity', 'price', 'comment'],
                                 itemLabel: 'ressource',
                                 itemLabelPlural: 'ressources',

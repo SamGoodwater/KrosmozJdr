@@ -34,7 +34,6 @@ class ContentAreaLegacyRedirectTest extends TestCase
     {
         $this->assertSame('/admin/content/characteristics', route('admin.characteristics.index', absolute: false));
         $this->assertSame('/admin/content/effects', route('admin.effects.index', absolute: false));
-        $this->assertSame('/admin/content/languages', route('admin.languages.index', absolute: false));
         $this->assertSame('/admin/content/scrapping-mappings', route('admin.scrapping-mappings.index', absolute: false));
         $this->assertSame('/admin/content/dofusdb-effect-mappings', route('admin.dofusdb-effect-mappings.index', absolute: false));
         $this->assertSame('/admin/content/sub-effects', route('admin.sub-effects.index', absolute: false));

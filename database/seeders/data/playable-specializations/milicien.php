@@ -13,12 +13,17 @@ declare(strict_types=1);
 $guaranteed = 'garantie';
 $freeSlot = 'choix';
 
-$link = static function (string $name, string $slot = 'choix'): array {
-    return [
+$link = static function (string $name, string $slot = 'choix', ?string $style = null): array {
+    $entry = [
         'name' => $name,
         'type' => $slot,
         'link' => true,
     ];
+    if ($style !== null && $style !== '') {
+        $entry['style'] = $style;
+    }
+
+    return $entry;
 };
 
 $choices = [
@@ -92,7 +97,6 @@ return [
                     'effect' => 'Une fois par scène, tu places jusqu’à deux alliés adjacents : chacun gagne +1 CA jusqu’à son prochain tour, ou se décale de 1,5 m sans s’exposer.',
                 ],
                 $link('Alarme'),
-                $link('Aide'),
                 $link('Assistance'),
                 $link('Lumière'),
                 $link('Message'),
@@ -109,11 +113,14 @@ return [
                     'pa' => '1',
                     'effect' => 'Toi et un allié adjacent : vous ne pouvez pas être déplacés de force tant que vous restez côte à côte. Une scène.',
                 ],
-                $link('Connais ta cible'),
-                $link('Sanctuaire'),
-                $link('Voir l\'invisible'),
-                $link('Zone de vérité'),
-                $link('Apaisement des émotions'),
+                $link('Sanctuaire', 'choix', 'bonta'),
+                $link('Aide', 'choix', 'bonta'),
+                $link('Bourrasque', 'choix', 'brakmar'),
+                $link('Silence', 'choix', 'brakmar'),
+                $link('Connais ta cible', 'choix', 'astrub'),
+                $link('Voir l\'invisible', 'choix', 'astrub'),
+                $link('Passage sans trace', 'choix', 'amakna'),
+                $link('Alarme', 'choix', 'amakna'),
             ],
             'aptitudes' => [
                 [
@@ -139,7 +146,6 @@ return [
                 $link('Localiser un objet'),
                 $link('Suggestion'),
                 $link('Silence'),
-                $link('Bourrasque')
             ],
         ],
         9 => [
@@ -180,7 +186,7 @@ return [
                 $link('Divination'),
                 $link('Scrutation'),
                 $link('Liberté de mouvement'),
-                $link('Banissement')
+                $link('Banissement'),
             ],
         ],
         15 => [
@@ -198,7 +204,7 @@ return [
                 $link('Zone de vérité'),
                 $link('Localiser une créature'),
                 $link('Scrutation'),
-                $link('Banissement')
+                $link('Banissement'),
             ],
             'aptitudes' => [
                 [

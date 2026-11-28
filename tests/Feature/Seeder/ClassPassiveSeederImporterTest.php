@@ -18,9 +18,10 @@ final class ClassPassiveSeederImporterTest extends TestCase
         $this->seed(ClassBreedSeeder::class);
 
         $importer = app(ClassPassiveSeederImporter::class);
+        $expected = $this->catalogRowCount();
         $first = $importer->import();
 
-        $this->assertCount(28, $first['created']);
+        $this->assertCount($expected, $first['created']);
         $this->assertSame([], $first['updated']);
         $this->assertSame([], $first['skipped']);
 
@@ -47,11 +48,11 @@ final class ClassPassiveSeederImporterTest extends TestCase
         $contraste = $hupper->capabilities()->where('name', 'Contraste')->first();
         $this->assertNotNull($contraste);
         $this->assertStringContainsString('+1 dégât', (string) $contraste->effect);
-        $this->assertSame(1, $hupper->capabilities()->count());
+        $this->assertSame(4, $hupper->capabilities()->count());
 
         $second = $importer->import();
         $this->assertSame([], $second['created']);
-        $this->assertCount(28, $second['updated']);
+        $this->assertCount($expected, $second['updated']);
         $this->assertSame(19, Capability::query()->where('is_passive', true)->whereIn(
             'name',
             array_column(ClassPassiveCatalog::load()->entries(), 'name')
@@ -117,5 +118,18 @@ final class ClassPassiveSeederImporterTest extends TestCase
         $this->assertFalse($iop->capabilities()->where('capabilities.id', $extraActive->id)->exists());
         $this->assertTrue($iop->capabilities()->where('name', 'Fureur')->exists());
         $this->assertSame(5, $iop->capabilities()->count());
+    }
+
+    /**
+     * Un passif et ses capacités de classe comptent chacun pour une fiche créée.
+     */
+    private function catalogRowCount(): int
+    {
+        $count = 0;
+        foreach (ClassPassiveCatalog::load()->entries() as $entry) {
+            $count += 1 + count($entry['capabilities']);
+        }
+
+        return $count;
     }
 }

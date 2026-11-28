@@ -115,9 +115,8 @@ class CharacteristicGetterServiceTest extends TestCase
         $def = $this->getter->getDefinition('hit_bonus_object', 'item');
         $this->assertNotNull($def);
         $this->assertArrayHasKey('allowed_item_type_restricted', $def);
-        $this->assertTrue($def['allowed_item_type_restricted']);
-        $this->assertIsArray($def['allowed_item_type_ids']);
-        $this->assertNotSame([], $def['allowed_item_type_ids']);
+        $this->assertFalse($def['allowed_item_type_restricted']);
+        $this->assertSame([], $def['allowed_item_type_ids']);
     }
 
     public function test_critical_hit_object_is_amulet_scoped_and_failure_hit_removed(): void
@@ -126,8 +125,8 @@ class CharacteristicGetterServiceTest extends TestCase
 
         $crit = $this->getter->getDefinition('critical_hit_object', 'item');
         $this->assertNotNull($crit);
-        $this->assertTrue($crit['allowed_item_type_restricted']);
-        $this->assertNotSame([], $crit['allowed_item_type_ids']);
+        $this->assertFalse($crit['allowed_item_type_restricted']);
+        $this->assertSame([], $crit['allowed_item_type_ids']);
         $this->assertSame(-3, (int) $crit['min']);
         $this->assertSame(3, (int) $crit['max']);
     }
@@ -148,7 +147,7 @@ class CharacteristicGetterServiceTest extends TestCase
         $this->assertSame('name', $nameDef['db_column']);
         $this->assertSame('string', $nameDef['type']);
 
-        $descDef = $this->getter->getDefinition('description_object', 'consumable');
+        $descDef = $this->getter->getDefinition('description_object', 'item');
         $this->assertNotNull($descDef);
         $this->assertSame('description', $descDef['db_column']);
         $this->assertSame('string', $descDef['type']);

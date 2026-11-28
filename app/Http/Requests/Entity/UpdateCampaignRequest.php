@@ -2,18 +2,18 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Campaign;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCampaignRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -35,7 +35,7 @@ class UpdateCampaignRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
-            'slug' => ['sometimes', 'required', 'string', 'max:255', 'unique:campaigns,slug,'.$this->route('campaign')],
+            'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('campaigns', 'slug')->ignore($this->route('campaign'))],
             'keyword' => ['sometimes', 'nullable', 'string', 'max:255'],
             'is_public' => ['sometimes', 'required', 'boolean'],
             'progress_state' => ['sometimes', 'required', 'integer', 'in:0,1,2,3'],

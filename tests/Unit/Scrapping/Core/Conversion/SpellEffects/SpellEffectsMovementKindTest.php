@@ -71,6 +71,6 @@ final class SpellEffectsMovementKindTest extends TestCase
 
         $params = $result->getEffects()[0]['sub_effects'][0]['params'] ?? [];
         $this->assertSame('push', $params['movement_kind'] ?? null);
-        $this->assertSame(5, $params['value_converted'] ?? null);
+        $this->assertSame(8, $params['value_converted'] ?? null);
     }
 }
