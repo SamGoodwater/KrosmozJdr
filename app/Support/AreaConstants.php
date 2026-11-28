@@ -76,7 +76,7 @@ final class AreaConstants
      */
     public static function getIconPath(?string $area): string
     {
-        $shape = self::extractShapeFromNotation($area);
+        $shape = AreaNotation::displayShape($area) ?? self::extractShapeFromNotation($area);
 
         return $shape !== null
             ? self::ICON_BASE.'/'.$shape.'.svg'

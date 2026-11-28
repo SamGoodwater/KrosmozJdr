@@ -29,6 +29,7 @@ export const ENTITY_VIEW_PROP_BY_TYPE = Object.freeze({
     specializations: "specialization",
     "creature-traits": "creatureTrait",
     "resource-types": "resourceType",
+    languages: "language",
 });
 
 /**

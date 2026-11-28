@@ -19,6 +19,17 @@
  * import { BREAKPOINT_MD_PX, NAV_SELECTORS } from '@/Composables/layout/viewport-breakpoints';
  */
 
+/**
+ * Portable assez large pour 4 icônes dans le dock (Menu, Recherche, Favoris, Compte).
+ * En dessous : 3 icônes, favoris et notifications dans l’en-tête du menu Compte.
+ *
+ * @type {number}
+ */
+export const BREAKPOINT_MOBILE_DOCK_COMFORT_PX = 384;
+
+/** Dock mobile confortable : largeur ≥ {@link BREAKPOINT_MOBILE_DOCK_COMFORT_PX}. */
+export const MEDIA_QUERY_MOBILE_DOCK_COMFORT = `(min-width: ${BREAKPOINT_MOBILE_DOCK_COMFORT_PX}px)`;
+
 /** @type {number} Correspond à `md` Tailwind */
 export const BREAKPOINT_MD_PX = 768;
 

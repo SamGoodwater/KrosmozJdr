@@ -10,9 +10,8 @@ import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import AreaDisplay from "@/Pages/Molecules/entity/spell/AreaDisplay.vue";
 import SpellZonePreview from "@/Pages/Molecules/entity/spell/SpellZonePreview.vue";
 import {
-    getAreaHumanReadable,
+    getAreaDisplayShape,
     getAreaIcon,
-    getAreaShape,
     getAreaShapeLabel,
 } from "@/Utils/Entity/Areas";
 
@@ -29,8 +28,7 @@ const props = defineProps({
 });
 
 const normalized = computed(() => (props.area != null ? String(props.area).trim() : ""));
-const isPoint = computed(() => normalized.value === "point" || getAreaShape(normalized.value) === "point");
-const humanLabel = computed(() => getAreaHumanReadable(normalized.value));
+const isPoint = computed(() => getAreaDisplayShape(normalized.value) === "point");
 </script>
 
 <template>
@@ -50,17 +48,12 @@ const humanLabel = computed(() => getAreaHumanReadable(normalized.value));
                     size="sm"
                     class="shrink-0 opacity-90"
                 />
-                <span>Cible unique</span>
+                <span>Unique</span>
             </span>
         </template>
         <template v-else-if="showSchema">
             <div class="flex items-start gap-2">
-                <div class="flex min-w-0 flex-col items-end gap-0.5">
-                    <AreaDisplay :area="normalized" icon-size="sm" />
-                    <span class="max-w-[10rem] text-right text-[0.7rem] leading-snug text-primary-300">
-                        {{ humanLabel }}
-                    </span>
-                </div>
+                <AreaDisplay :area="normalized" icon-size="sm" />
                 <SpellZonePreview
                     :area="normalized"
                     :max-viewport-px="120"

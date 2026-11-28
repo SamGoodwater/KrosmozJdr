@@ -1572,7 +1572,7 @@
             "sub_effects": [
                 {
                     "slug": "autre",
-                    "area": "circle-0-3",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "+1d4 prochaine attaque allié·e·s ≤3 cases.",
                         "duration_formula": "1"

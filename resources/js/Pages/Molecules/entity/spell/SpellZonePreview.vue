@@ -13,6 +13,7 @@ import {
     buildSquareGridModel,
     computeCellPx,
 } from '@/Utils/Entity/areaNotationGrid';
+import { getAreaHumanReadable } from '@/Utils/Entity/Areas';
 
 const props = defineProps({
     /** Notation (ex. circle-0-2, line-1x9) */
@@ -72,8 +73,26 @@ const cellIndices = computed(() => {
     return Array.from({ length: n }, (_, i) => i);
 });
 
+const readable = computed(() => getAreaHumanReadable(props.area));
+
 function isActive(m, x, y) {
     return m.active.has(`${x},${y}`);
+}
+
+/** Case d’impact (origine). Sur un cercle plein, elle distingue la zone d’un rectangle. */
+function isAnchor(m, x, y) {
+    return x === -m.offsetX && y === -m.offsetY;
+}
+
+function cellClass(x, y) {
+    const m = model.value;
+    if (!m) return 'bg-base-100/20';
+    const active = isActive(m, x, y);
+    const anchor = isAnchor(m, x, y);
+    if (anchor && active) return 'bg-primary ring-1 ring-primary-content/40';
+    if (anchor) return 'bg-base-100/40 ring-1 ring-primary';
+    if (active) return 'bg-primary/45';
+    return 'bg-base-100/20';
 }
 </script>
 
@@ -88,16 +107,13 @@ function isActive(m, x, y) {
                 class="spell-zone-preview__grid mx-auto"
                 :style="gridStyle"
                 role="img"
-                :aria-label="`Zone d'effet ${area}`"
+                :aria-label="readable || `Zone d'effet ${area}`"
             >
                 <div
                     v-for="idx in cellIndices"
                     :key="idx"
                     class="spell-zone-preview__cell box-border border-[0.5px] border-base-content/20"
-                    :class="{
-                        'bg-primary/45': isActive(model, idx % model.side, Math.floor(idx / model.side)),
-                        'bg-base-100/20': !isActive(model, idx % model.side, Math.floor(idx / model.side)),
-                    }"
+                    :class="cellClass(idx % model.side, Math.floor(idx / model.side))"
                 />
             </div>
         </div>

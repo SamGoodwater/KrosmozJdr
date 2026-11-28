@@ -94,14 +94,14 @@ defineProps({
         <template #end>
             <div class="flex gap-2 items-center mr-12">
                 <AlmanaxHeaderBadge />
-                <Tooltip content="Mes favoris" placement="bottom">
+                <Tooltip content="Mes favoris (Alt+Shift+F)" placement="bottom">
                     <Btn
                         variant="link"
                         color="neutral"
                         square
                         class="header-favorites-btn text-base-content/45 hover:text-base-content transition-colors duration-200"
-                        aria-label="Mes favoris"
-                        title="Mes favoris"
+                        aria-label="Mes favoris (Alt+Shift+F)"
+                        title="Mes favoris (Alt+Shift+F)"
                         data-cy="header-favorites-btn"
                         @click="openFavorites"
                     >

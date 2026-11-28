@@ -69,6 +69,7 @@
 - `POST /api/effects/spell-effects` — crée une définition (degré 1, `initial_sub_effects` optionnels) et la lie au sort depuis la fiche (pas de redirection admin)
 - Fiche sort : `spellHolders` (monstres, PNJ, classes) + degrés natifs `spell_degrees`
 - Édition zone : `parseAreaNotationParts` / `buildAreaNotation` / `getAreaShapeEditorHelp` (`areaNotation.js`) + UI `AreaNotationEditor`
+- Libellés vues : Unique, Ligne de N (aussi `rect` 1×N), Rectangle de X par Y, Croix de N (le centre ne compte pas, minimum 1), Cercle de X à Y seulement pour un anneau (rayon min > 0) ; un cercle plein `circle-0-R` s’affiche en rectangle de côté 2R+1. Icône = forme affichée (`AreaNotation::displayShape`, `getAreaDisplayShape`). Schéma : case d’impact plus foncée. Changement de niveau : halo `DegreeValueFlash` sur coût, portée, zone, lancers, durée, résolution et lignes d’effet.
 - Select action sous-effet : `formatSubEffectSelectLabel` (`subEffectLabels.js`) — libellé FR, valeur = id
 - `GET /api/effects/effects?q=&per_page=` — index paginé
 - `GET /api/effects/for-entity` et `GET /api/effects/usages` : middleware `web` + `view` parent

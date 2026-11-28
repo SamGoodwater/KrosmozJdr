@@ -144,7 +144,7 @@ const pageNumbers = computed(() => {
                     square
                     opacity="sm"
                     :disabled="!canPrev"
-                    title="Page précédente"
+                    title="Page précédente (Page haut)"
                     @click="emit('prev')"
                 >
                     <Icon source="fa-solid fa-chevron-left" alt="Précédent" size="sm" />
@@ -173,7 +173,7 @@ const pageNumbers = computed(() => {
                     square
                     opacity="sm"
                     :disabled="!canNext"
-                    title="Page suivante"
+                    title="Page suivante (Page bas)"
                     @click="emit('next')"
                 >
                     <Icon source="fa-solid fa-chevron-right" alt="Suivant" size="sm" />

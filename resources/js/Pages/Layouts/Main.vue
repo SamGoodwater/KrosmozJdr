@@ -40,6 +40,7 @@ import DofusDbReferencePanel from "@/Pages/Molecules/entity/DofusDbReferencePane
 import PinnedEntitiesHost from "@/Pages/Organismes/entity/PinnedEntitiesHost.vue";
 import EntitySurfaceHost from "@/Pages/Organismes/entity/EntitySurfaceHost.vue";
 import FavoritesModal from "@/Pages/Organismes/entity/FavoritesModal.vue";
+import SiteShortcutsModal from "@/Pages/Molecules/layout/SiteShortcutsModal.vue";
 import SearchInput from "@/Pages/Organismes/data-input/SearchInput.vue";
 import {
     LAYOUT_APP_SIDEBAR_OFFSET_LEFT_CLASS,
@@ -251,6 +252,7 @@ onUnmounted(() => {
         <PinnedEntitiesHost />
         <EntitySurfaceHost />
         <FavoritesModal />
+        <SiteShortcutsModal />
         <CookieConsentBanner />
     </div>
 </template>

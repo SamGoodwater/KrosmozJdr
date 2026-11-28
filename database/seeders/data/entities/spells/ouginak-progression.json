@@ -682,7 +682,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "circle-0-3",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "+1 dégât allié·e·s ≤3.",
                         "duration_formula": "1"
@@ -707,7 +707,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "circle-0-3",
+                            "area": "circle-0-2",
                             "params": {
                                 "value": "+1 dégât allié·e·s ≤3.",
                                 "duration_formula": "1"

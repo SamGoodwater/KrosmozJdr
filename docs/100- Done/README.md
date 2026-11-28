@@ -1,5 +1,29 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Raccourci des favoris
+
+Alt+Shift+F ouvre ou ferme la fenêtre des favoris, sur ordinateur comme sur portable. Alt+F reste au navigateur (menu Chrome ou Edge). Ctrl+Shift+F reste le mode focus de l’éditeur.
+
+## Novembre 2026 — Alt+N ne change plus de page
+
+Alt+N ouvre seulement les notifications. Dans un catalogue, on passe à la page suivante avec Page bas, et à la précédente avec Page haut, quand le tableau a le focus. Ailleurs, ces touches font toujours défiler l’écran.
+
+## Novembre 2026 — Liste des raccourcis
+
+Le menu Compte a une entrée Raccourcis. Elle ouvre une fenêtre avec les raccourcis déjà présents sur le site : recherche, menu, barre du haut, notifications, catalogues, édition et catalogue des normes.
+
+## Novembre 2026 — Recherche en modal, favoris et notifications sur portable
+
+Un résultat de recherche qui est une entité s’ouvre dans une fenêtre, sans quitter la page. Une page ou une section s’ouvre toujours en pleine page. Sur un portable assez large, le pied de page a quatre icônes : Menu, Recherche, Favoris et Compte. Les notifications sont dans l’en-tête du menu Compte, avec le mot à côté de l’icône. Sur un portable étroit, le pied de page n’a que Menu, Recherche et Compte, et l’en-tête du menu porte les icônes Favoris et Notifications. En tablette et sur ordinateur, ces raccourcis restent dans la barre du haut.
+
+## Novembre 2026 — Cartes minimales de même largeur
+
+Dans les catalogues, les cartes d’une vue minimale ont toutes la même largeur. La dernière de la page reste à cette largeur, au lieu de s’étaler sur toute la ligne.
+
+## Novembre 2026 — Zones de sort plus lisibles
+
+Sur une fiche de sort, la zone se lit en clair : Unique, Ligne de N, Rectangle de X par Y, Croix de N. Un cercle plein (rayon 0 à R) est affiché comme un rectangle de côté 2R+1, parce que la grille le dessine déjà en carré. Un anneau (rayon minimum supérieur à 0) reste un cercle. Les sorts dont la zone était un cercle plein ont maintenant un rayon de 2, donc un rectangle de 5 par 5. Le rayon 63 (zone de carte entière) n’a pas été réduit. Une bande d’une seule case est une ligne, avec l’icône de la ligne, et la case d’impact reste visible au centre du schéma. Quand on change de niveau, ce qui bouge (coût, portée, zone, dés) s’allume un instant puis revient doucement à la normale.
+
 ## Novembre 2026 — Revue des tests, par petits paquets
 
 La revue complète (`project:review`) sature la machine. Les contrôles ont été lancés un par un. Les conversions de PNJ comparent désormais les points de vie au gabarit du rôle, plus à un chiffre figé. Un anneau de trou en voie Feu donne un bonus de soins, comme la règle des anneaux. La fiche boutique charge l’inventaire déjà en rayon et cherche le reste dans le catalogue, sans embarquer toute la liste.

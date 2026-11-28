@@ -9,6 +9,8 @@ import SpellDegreeTabs from '@/Pages/Molecules/entity/spell/SpellDegreeTabs.vue'
 import { groupSpellEffectRowsByTriggerTurn } from '@/Composables/entity/useSpellEffectRowSegments';
 import { buildSpellDisplayDegrees } from '@/Composables/entity/useSpellDisplayDegrees';
 import SpellSubEffectTypeRouter from '@/Pages/Molecules/entity/spell/SpellSubEffectTypeRouter.vue';
+import DegreeValueFlash from '@/Pages/Atoms/feedback/DegreeValueFlash.vue';
+import { effectFlashKey } from '@/Composables/spell/degreeValueFlash';
 
 const props = defineProps({
     /** Payload natif `{ degrees, default_degree_id }`. */
@@ -143,23 +145,30 @@ watch(activeIndex, (idx) => {
                                 >
                                     Soit
                                 </p>
+                                <DegreeValueFlash :name="effectFlashKey(r, ri)" block>
+                                    <SpellSubEffectTypeRouter
+                                        :row="r"
+                                        :layout="subEffectLayout"
+                                        :degree-area="activeDegree.area"
+                                        :hide-trigger-turn="true"
+                                    />
+                                </DegreeValueFlash>
+                            </template>
+                        </div>
+                        <div v-else class="space-y-2">
+                            <DegreeValueFlash
+                                v-for="(r, ri) in seg.rows"
+                                :key="`seq-${r.order}`"
+                                :name="effectFlashKey(r, ri)"
+                                block
+                            >
                                 <SpellSubEffectTypeRouter
                                     :row="r"
                                     :layout="subEffectLayout"
                                     :degree-area="activeDegree.area"
                                     :hide-trigger-turn="true"
                                 />
-                            </template>
-                        </div>
-                        <div v-else class="space-y-2">
-                            <SpellSubEffectTypeRouter
-                                v-for="r in seg.rows"
-                                :key="`seq-${r.order}`"
-                                :row="r"
-                                :layout="subEffectLayout"
-                                :degree-area="activeDegree.area"
-                                :hide-trigger-turn="true"
-                            />
+                            </DegreeValueFlash>
                         </div>
                     </template>
                 </div>

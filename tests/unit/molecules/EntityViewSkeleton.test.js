@@ -11,7 +11,7 @@ describe("EntityViewSkeleton", () => {
 
         const cards = wrapper.findAll('[aria-hidden="true"]');
         expect(cards.length).toBe(6);
-        expect(wrapper.classes().join(" ")).toContain("flex-wrap");
+        expect(wrapper.html()).toContain("auto-fill");
         expect(wrapper.findAll(".skeleton").length).toBeGreaterThan(6);
     });
 
@@ -21,7 +21,7 @@ describe("EntityViewSkeleton", () => {
         });
 
         expect(wrapper.findAll('[aria-hidden="true"]').length).toBe(4);
-        expect(wrapper.classes().join(" ")).toContain("flex-col");
+        expect(wrapper.html()).toContain("flex-col");
     });
 });
 

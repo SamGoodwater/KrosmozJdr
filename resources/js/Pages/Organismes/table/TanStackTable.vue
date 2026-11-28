@@ -48,7 +48,7 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import TanStackTableShortcutsModal from "@/Pages/Molecules/table/TanStackTableShortcutsModal.vue";
-import { matchTableEnterIntent, isTableTypingTarget, shouldIgnoreTableRowIntent } from "@/Composables/table/useTanStackTableKeyboard.js";
+import { matchTableEnterIntent, matchTablePageIntent, isTableTypingTarget, shouldIgnoreTableRowIntent } from "@/Composables/table/useTanStackTableKeyboard.js";
 import { resolveFilterDefaultValue } from "@/Utils/table/resolveFilterDefaultValue.js";
 import { tableInitialSortingState } from "@/Utils/table/tableInitialSort.js";
 import {
@@ -2086,12 +2086,13 @@ function handleTableKeydown(e) {
         return;
     }
 
-    if (e.altKey && !e.ctrlKey && !e.metaKey && key === "n") {
+    const pageIntent = matchTablePageIntent(e);
+    if (pageIntent === "next") {
         e.preventDefault();
         goPaginationNext();
         return;
     }
-    if (e.altKey && !e.ctrlKey && !e.metaKey && key === "b") {
+    if (pageIntent === "prev") {
         e.preventDefault();
         goPaginationPrev();
         return;
@@ -2748,7 +2749,7 @@ const handleExport = () => {
             </div>
         </div>
 
-        <!-- Vue grille Minimal (flex-wrap : une ligne remplie puis passage à la suivante) -->
+        <!-- Vue grille Minimal : colonnes égales (auto-fill). La dernière carte reste sur une colonne. -->
         <div
             v-else-if="showMinimalGrid"
             class="relative overflow-hidden p-1 w-full"
@@ -2761,14 +2762,14 @@ const handleExport = () => {
                     :count="skeletonRows"
                 />
                 <template v-else-if="rowsToRender.length">
-                    <div class="flex flex-wrap gap-3 p-2">
+                    <div class="grid grid-cols-1 gap-3 p-2 @sm/table:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] @md/table:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))]">
                         <div
                             v-for="row in rowsToRender"
                             :key="row.id"
                             data-table-row-focus
                             :data-row-id="String(row.id)"
                             tabindex="0"
-                            class="group/minrow relative z-0 flex-[1_1_100%] min-w-0 max-w-full rounded-box transition-shadow duration-200 hover:z-30 hover:shadow-md focus-within:z-30 outline-none [&:has(.entity-minimal-card--expanded)]:z-40 @sm/table:flex-[1_1_240px] @md/table:flex-[1_1_280px]"
+                            class="group/minrow relative z-0 h-full min-w-0 w-full rounded-box transition-shadow duration-200 hover:z-30 hover:shadow-md focus-within:z-30 outline-none [&:has(.entity-minimal-card--expanded)]:z-40"
                             :class="{ 'ring-2 ring-primary/50': isSelected(row) }"
                             @keydown="(e) => handleLineRowBlockKeydown(e, row)"
                         >

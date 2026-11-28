@@ -4,11 +4,13 @@
  *
  * @description
  * Pied de page desktop en deux lignes compactes.
- * Mobile (&lt; md) : dock bas — Menu (sidebar), Recherche globale, Compte (dropdown).
+ * Mobile (&lt; md) : dock bas. Portable large : Menu, Recherche, Favoris, Compte.
+ * Portable étroit : Menu, Recherche, Compte (favoris et notifications dans le menu Compte).
  *
  * @see Footer, Dock, DockItem, SearchInput, AccountMenuPanel
  */
-import { ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
+import { router } from "@inertiajs/vue3";
 import FooterMolecule from "@/Pages/Molecules/navigation/Footer.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import Route from "@/Pages/Atoms/action/Route.vue";
@@ -27,10 +29,17 @@ import CookieConsentTriggerButton from "@/Pages/Molecules/privacy/CookieConsentT
 import {
     LAYOUT_DESKTOP_FOOTER_HIDDEN_ON_MOBILE_CLASS,
     LAYOUT_MOBILE_DOCK_VISIBLE_CLASS,
+    MEDIA_QUERY_MOBILE_MAX,
 } from "@/Composables/layout/viewport-breakpoints";
+import { useMobileDockComfort } from "@/Composables/layout/useMobileDockComfort";
+import { useFavoritesUiStore } from "@/Composables/store/useFavoritesUiStore";
+import { useSiteShortcutsUiStore } from "@/Composables/store/useSiteShortcutsUiStore";
 
 const { toggleSidebar } = useSidebar();
 const { isAuthenticated } = usePermissions();
+const { isComfort: dockComfort } = useMobileDockComfort();
+const favoritesUi = useFavoritesUiStore();
+const shortcutsUi = useSiteShortcutsUiStore();
 
 const desktopFooterClass = LAYOUT_DESKTOP_FOOTER_HIDDEN_ON_MOBILE_CLASS;
 const mobileDockClass = LAYOUT_MOBILE_DOCK_VISIBLE_CLASS;
@@ -82,6 +91,25 @@ function onMenuClick() {
 function onSearchClick() {
     requestOpenGlobalSearch();
 }
+
+function openFavorites() {
+    favoritesUi.open();
+}
+
+function onMobileNotificationsShortcut(event) {
+    if (!isAuthenticated.value) return;
+    if (!((event.altKey || event.metaKey) && event.key.toLowerCase() === "n")) return;
+    if (typeof window === "undefined" || !window.matchMedia(MEDIA_QUERY_MOBILE_MAX).matches) return;
+    event.preventDefault();
+    router.visit(route("notifications.index"));
+}
+
+onMounted(() => {
+    document.addEventListener("keydown", onMobileNotificationsShortcut);
+});
+onUnmounted(() => {
+    document.removeEventListener("keydown", onMobileNotificationsShortcut);
+});
 </script>
 
 <template>
@@ -173,13 +201,20 @@ function onSearchClick() {
                 aria-label="Ouvrir la recherche"
                 @click="onSearchClick"
             />
+            <DockItem
+                v-if="isAuthenticated && dockComfort"
+                icon="fa-heart"
+                pack="regular"
+                label="Favoris"
+                aria-label="Mes favoris (Alt+Shift+F)"
+                @click="openFavorites"
+            />
             <li
                 v-if="isAuthenticated"
                 class="dock-item min-w-0 max-w-[8rem] flex-1"
             >
                 <Dropdown
                     placement="top"
-                    :close-on-content-click="false"
                     block
                     aria-label="Menu du compte"
                 >
@@ -227,6 +262,9 @@ function onSearchClick() {
                                 </GlassMenuItem>
                                 <GlassMenuItem route="register" icon="fa-user-plus" icon-alt="" hover3d>
                                     S'inscrire
+                                </GlassMenuItem>
+                                <GlassMenuItem icon="fa-keyboard" icon-alt="" hover3d @click="shortcutsUi.open()">
+                                    Raccourcis
                                 </GlassMenuItem>
                             </div>
                         </GlassMenuPanel>

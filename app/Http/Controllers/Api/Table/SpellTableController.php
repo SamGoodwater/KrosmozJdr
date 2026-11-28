@@ -12,6 +12,7 @@ use App\Services\Effect\SpellEffectUsagesDataService;
 use App\Services\Spell\SpellDegreeResolver;
 use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\AreaConstants;
+use App\Support\AreaNotation;
 use App\Support\ElementBitmask;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -261,6 +262,7 @@ class SpellTableController extends Controller
             ];
         }
         $value = (string) $area;
+        $label = AreaNotation::describeInFrench($value);
 
         return [
             'type' => 'chips',
@@ -269,12 +271,12 @@ class SpellTableController extends Controller
                 'items' => [
                     [
                         'icon' => AreaConstants::getIconPath($area),
-                        'value' => $value,
-                        'tooltip' => 'Zone: '.$value,
+                        'value' => $label !== '' ? $label : $value,
+                        'tooltip' => $label !== '' ? $label : $value,
                     ],
                 ],
                 'sortValue' => $value,
-                'searchValue' => $value,
+                'searchValue' => trim($label.' '.$value),
             ],
         ];
     }

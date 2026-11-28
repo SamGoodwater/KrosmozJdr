@@ -5,6 +5,8 @@ import {
     shouldIgnoreTableShortcut,
     shouldIgnoreTableRowIntent,
     matchTableEnterIntent,
+    matchTablePageIntent,
+    TANSTACK_TABLE_KEYBOARD_SHORTCUTS,
 } from "@/Composables/table/useTanStackTableKeyboard.js";
 
 function fakeEl({ tagName = "DIV", closest = () => null, isContentEditable = false } = {}) {
@@ -25,6 +27,17 @@ describe("raccourcis tableau", () => {
         });
         expect(isTableInteractiveTarget(button)).toBe(true);
         expect(shouldIgnoreTableRowIntent({ target: button })).toBe(true);
+    });
+
+    it("page le tableau avec Page bas et Page haut, pas avec Alt+N", () => {
+        const plain = { altKey: false, ctrlKey: false, metaKey: false, shiftKey: false };
+        expect(matchTablePageIntent({ ...plain, key: "PageDown" })).toBe("next");
+        expect(matchTablePageIntent({ ...plain, key: "PageUp" })).toBe("prev");
+        expect(matchTablePageIntent({ ...plain, key: "n", altKey: true })).toBe(null);
+        expect(matchTablePageIntent({ ...plain, key: "PageDown", ctrlKey: true })).toBe(null);
+        const keys = TANSTACK_TABLE_KEYBOARD_SHORTCUTS.map((row) => row.keys);
+        expect(keys).toContain("Page bas");
+        expect(keys).not.toContain("Alt+N");
     });
 
     it("mappe Entrée / Ctrl+Entrée / Alt+Entrée", () => {

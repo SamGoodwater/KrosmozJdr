@@ -1806,7 +1806,7 @@
             "sub_effects": [
                 {
                     "slug": "déplacer",
-                    "area": "circle-0-6",
+                    "area": "circle-0-2",
                     "params": {
                         "cells_formula": "0",
                         "movement_kind": "teleport",
@@ -1817,7 +1817,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "circle-0-6",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "Retour case de départ pour tout le monde à 6 cases, toi compris. Téléfrag."
                     },
@@ -1832,7 +1832,7 @@
                     "sub_effects": [
                         {
                             "slug": "déplacer",
-                            "area": "circle-0-6",
+                            "area": "circle-0-2",
                             "params": {
                                 "cells_formula": "0",
                                 "movement_kind": "teleport",
@@ -1843,7 +1843,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "circle-0-6",
+                            "area": "circle-0-2",
                             "params": {
                                 "value": "Retour case de départ pour tout le monde à 6 cases, toi compris. Téléfrag."
                             },

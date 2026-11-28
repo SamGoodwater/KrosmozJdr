@@ -12,6 +12,39 @@ import { ref, computed, watch } from "vue";
 import { globalSearchEntityLabelKey } from "@/Utils/entity/globalSearchEntityLabel";
 import { isEntityFavorite, useFavoriteEntityVersion } from "@/Composables/entity/useFavoriteEntityIds";
 import { rankResultsWithFavoritesFirst } from "@/Utils/entity/rankResultsWithFavoritesFirst";
+import { supportsEntityCatalogViews } from "@/Composables/entity/useEntityTableFetch";
+import { normalizeEntityType } from "@/Entities/entity-registry";
+
+/**
+ * Résultats ouverts en page, pas en modal.
+ * Campagnes et scénarios rejoindront cette liste quand leur parcours sera la page.
+ *
+ * @type {readonly string[]}
+ */
+export const GLOBAL_SEARCH_PAGE_NAV_TYPES = Object.freeze(["pages", "sections"]);
+
+/**
+ * Une entité de catalogue s’ouvre en modal. Pages et sections restent une page.
+ *
+ * @param {string|null|undefined} entityType
+ * @returns {boolean}
+ *
+ * @example
+ * shouldOpenGlobalSearchInModal('spells') // true
+ * shouldOpenGlobalSearchInModal('pages') // false
+ */
+export function shouldOpenGlobalSearchInModal(entityType) {
+    const type = String(entityType || "");
+    if (!type) return false;
+    const normalized = normalizeEntityType(type);
+    if (
+        GLOBAL_SEARCH_PAGE_NAV_TYPES.includes(type)
+        || GLOBAL_SEARCH_PAGE_NAV_TYPES.includes(normalized)
+    ) {
+        return false;
+    }
+    return supportsEntityCatalogViews(type) || normalized === "languages";
+}
 
 /** Ordre d'affichage des groupes (aligné sur GlobalSearchService::SEARCH_TYPE_ORDER). */
 export const GLOBAL_SEARCH_TYPE_ORDER = Object.freeze([

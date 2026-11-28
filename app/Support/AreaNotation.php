@@ -65,12 +65,69 @@ final class AreaNotation
     }
 
     /**
-     * Libellé français pour tooltips et résumés UI (ex. chips sous-effets de sort).
+     * Forme affichée : un rectangle 1×N est une ligne, une case seule est un point.
      *
-     * S’aligne sur la notation Krosmoz (voir `docs/features/effects/README.md`).
-     * avec paramètres issus de la notation Krosmoz.
+     * @return string|null point|line|cross|circle|rect, ou null si la notation n’est pas une forme connue
+     *
+     * @example AreaNotation::displayShape('rect-1x4') // 'line'
+     */
+    public static function displayShape(?string $area): ?string
+    {
+        if ($area === null) {
+            return null;
+        }
+        $s = trim($area);
+        if ($s === '' || $s === 'point') {
+            return $s === 'point' ? 'point' : null;
+        }
+
+        if (preg_match('/^line-1x(\d+)$/', $s, $m)) {
+            return (int) $m[1] <= 1 ? 'point' : 'line';
+        }
+
+        if (preg_match('/^rect-(\d+)x(\d+)$/', $s, $m)) {
+            $w = (int) $m[1];
+            $h = (int) $m[2];
+            if ($w === 1 && $h === 1) {
+                return 'point';
+            }
+            if ($w === 1 || $h === 1) {
+                return 'line';
+            }
+
+            return 'rect';
+        }
+
+        if (preg_match('/^cross-(\d+)-(\d+)$/', $s, $m)) {
+            return (int) $m[2] < 1 ? 'point' : 'cross';
+        }
+
+        if (preg_match('/^circle-(\d+)-(\d+)$/', $s, $m)) {
+            $a = (int) $m[1];
+            $b = (int) $m[2];
+            if ($a === 0 && $b === 0) {
+                return 'point';
+            }
+            if ($a === 0 && $b > 0) {
+                return 'rect';
+            }
+
+            return 'circle';
+        }
+
+        return null;
+    }
+
+    /**
+     * Libellé français pour les vues de sort (icône + texte).
+     *
+     * Unique, Ligne de N, Rectangle de X par Y, Croix de N (le centre ne compte pas).
+     * Un cercle plein (0 à R) est un carré de côté 2R+1 : on l’écrit comme un rectangle.
+     * Un anneau (rayon min > 0) reste un cercle.
      *
      * @return string Chaîne vide si null/vide ; sinon phrase lisible ; notation brute en dernier recours
+     *
+     * @example AreaNotation::describeInFrench('circle-0-2') // 'Rectangle de 5 par 5'
      */
     public static function describeInFrench(?string $area): string
     {
@@ -83,67 +140,67 @@ final class AreaNotation
         }
 
         if ($s === 'point') {
-            return 'cible unique';
+            return 'Unique';
         }
 
         if (preg_match('/^line-1x(\d+)$/', $s, $m)) {
             $n = (int) $m[1];
 
-            return $n === 1 ? 'ligne de 1 case' : "ligne de {$n} cases";
+            return $n <= 1 ? 'Unique' : "Ligne de {$n}";
         }
 
         if (preg_match('/^rect-(\d+)x(\d+)$/', $s, $m)) {
             $w = (int) $m[1];
             $h = (int) $m[2];
-            if ($w === $h) {
-                return $w === 1
-                    ? 'carré de 1 case'
-                    : "carré de {$w} × {$w} cases";
+            if ($w === 1 && $h === 1) {
+                return 'Unique';
+            }
+            if ($w === 1 || $h === 1) {
+                return 'Ligne de '.max($w, $h);
             }
 
-            return "rectangle de {$w} par {$h} cases";
+            return "Rectangle de {$w} par {$h}";
         }
 
         if (preg_match('/^cross-(\d+)-(\d+)$/', $s, $m)) {
             $a = (int) $m[1];
             $b = (int) $m[2];
-            if ($a === $b) {
-                return $b === 0
-                    ? 'cible unique'
-                    : "croix : bras jusqu'à {$b} case".($b > 1 ? 's' : '');
+            if ($b < 1) {
+                return 'Unique';
+            }
+            if ($a <= 0 || $a === $b) {
+                return 'Croix de '.($a <= 0 ? $b : $a);
             }
 
-            return "croix de {$a} à {$b} cases";
+            return "Croix de {$a} à {$b}";
         }
 
         if (preg_match('/^circle-(\d+)-(\d+)$/', $s, $m)) {
             $a = (int) $m[1];
             $b = (int) $m[2];
             if ($a === 0 && $b === 0) {
-                return 'cible unique';
+                return 'Unique';
             }
-            if ($a === $b && $a > 0) {
-                return $b === 1
-                    ? 'cercle (contour) à 1 case du centre'
-                    : "cercle (contour) à {$b} cases du centre";
+            if ($a === 0 && $b > 0) {
+                $side = 2 * $b + 1;
+
+                return "Rectangle de {$side} par {$side}";
             }
-            if ($a === 0) {
-                return $b === 1
-                    ? "disque : jusqu'à 1 case du centre"
-                    : "disque : jusqu'à {$b} cases du centre";
+            if ($a === $b) {
+                return "Cercle de {$a}";
             }
 
-            return "anneau circulaire : de {$a} à {$b} cases du centre";
+            return "Cercle de {$a} à {$b}";
         }
 
         if (preg_match('/^shape-(\d+)$/', $s, $m)) {
-            return 'zone spéciale (forme '.$m[1].')';
+            return 'Forme '.$m[1];
         }
 
         if (preg_match('/^shape-(\d+)-(\d+)-(\d+)$/', $s, $m)) {
-            return 'zone spéciale (forme '.$m[1].', '.$m[2].'–'.$m[3].')';
+            return 'Forme '.$m[1].' ('.$m[2].'–'.$m[3].')';
         }
 
-        return 'zone '.$s;
+        return $s;
     }
 }

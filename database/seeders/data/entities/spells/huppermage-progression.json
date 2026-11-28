@@ -1652,7 +1652,7 @@
             "sub_effects": [
                 {
                     "slug": "autre",
-                    "area": "circle-0-3",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "Consomme 1 rune : +1d4 allié·e·s ≤3 cases.",
                         "duration_formula": "1"

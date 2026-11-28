@@ -614,6 +614,13 @@
     "file": "feedback/InlineSaveStatus.vue"
   },
   {
+    "name": "DegreeValueFlash",
+    "description": "Halo bref sur une valeur de sort, puis fondu lent vers l’état normal. Ne s’allume que si le parent a appelé `provideDegreeFlash` et que `name` a changé.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/DegreeValueFlash.vue"
+  },
+  {
     "name": "Alert",
     "description": "Alert Atom (DaisyUI + Custom Utility)",
     "props": [

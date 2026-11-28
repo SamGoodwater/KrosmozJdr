@@ -36,8 +36,8 @@ export function parseShortcutKeysForDisplay(s) {
 
 /** @type {TanStackShortcutRow[]} */
 export const TANSTACK_TABLE_KEYBOARD_SHORTCUTS = [
-    { keys: "Alt+N", action: "Page suivante" },
-    { keys: "Alt+B", action: "Page précédente" },
+    { keys: "Page bas", action: "Page suivante" },
+    { keys: "Page haut", action: "Page précédente" },
     { keys: "Ctrl+A", action: "Tout sélectionner (page courante)" },
     { keys: "Ctrl+D", action: "Tout désélectionner" },
     { keys: "Ctrl+Shift+A", action: "Basculer sélection sur la page" },
@@ -108,6 +108,30 @@ export function shouldIgnoreTableShortcut(e) {
  */
 export function shouldIgnoreTableRowIntent(e) {
     return isTableTypingTarget(e?.target) || isTableInteractiveTarget(e?.target);
+}
+
+/**
+ * Page suivante ou précédente quand le focus est dans le tableau.
+ * Page bas / Page haut, sans modificateur : hors du tableau, ces touches font défiler l’écran.
+ * Alt+N reste les notifications.
+ *
+ * @param {KeyboardEvent} e
+ * @returns {"next"|"prev"|null}
+ * @example
+ * matchTablePageIntent({ key: "PageDown", altKey: false, ctrlKey: false, metaKey: false, shiftKey: false });
+ */
+export function matchTablePageIntent(e) {
+    if (e?.altKey || e?.ctrlKey || e?.metaKey || e?.shiftKey) {
+        return null;
+    }
+    const key = String(e?.key || "").toLowerCase();
+    if (key === "pagedown") {
+        return "next";
+    }
+    if (key === "pageup") {
+        return "prev";
+    }
+    return null;
 }
 
 /**

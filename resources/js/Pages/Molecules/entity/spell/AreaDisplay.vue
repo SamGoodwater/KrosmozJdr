@@ -9,10 +9,10 @@ import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
 import SpellZonePreview from '@/Pages/Molecules/entity/spell/SpellZonePreview.vue';
 import {
+    getAreaHumanReadable,
     getAreaIcon,
     getAreaShape,
     getAreaShapeLabel,
-    getAreaShortLabel,
     getAreaSummaryLine,
 } from '@/Utils/Entity/Areas';
 
@@ -39,15 +39,15 @@ const props = defineProps({
         <span class="inline-flex items-center gap-1 min-w-0">
             <Icon
                 :source="getAreaIcon(area)"
-                :alt="getAreaShapeLabel(getAreaShape(area))"
+                :alt="getAreaHumanReadable(area) || getAreaShapeLabel(getAreaShape(area))"
                 :size="iconSize"
                 class="shrink-0 opacity-90"
             />
             <span
                 v-if="!iconOnly"
-                class="text-xs tabular-nums text-base-content/90 truncate font-medium"
+                class="text-xs text-base-content/90 font-medium leading-tight"
             >
-                {{ getAreaShortLabel(area) }}
+                {{ getAreaHumanReadable(area) }}
             </span>
         </span>
         <template #content>

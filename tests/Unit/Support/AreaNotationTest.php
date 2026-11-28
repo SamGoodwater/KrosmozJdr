@@ -39,17 +39,22 @@ final class AreaNotationTest extends TestCase
     {
         $this->assertSame('', AreaNotation::describeInFrench(null));
         $this->assertSame('', AreaNotation::describeInFrench(''));
-        $this->assertSame('cible unique', AreaNotation::describeInFrench('point'));
-        $this->assertSame('ligne de 1 case', AreaNotation::describeInFrench('line-1x1'));
-        $this->assertSame('ligne de 9 cases', AreaNotation::describeInFrench('line-1x9'));
-        $this->assertSame('rectangle de 3 par 4 cases', AreaNotation::describeInFrench('rect-3x4'));
-        $this->assertSame('carré de 2 × 2 cases', AreaNotation::describeInFrench('rect-2x2'));
-        $this->assertSame('croix de 0 à 2 cases', AreaNotation::describeInFrench('cross-0-2'));
-        $this->assertSame('croix de 1 à 2 cases', AreaNotation::describeInFrench('cross-1-2'));
-        $this->assertSame("disque : jusqu'à 2 cases du centre", AreaNotation::describeInFrench('circle-0-2'));
-        $this->assertSame('anneau circulaire : de 1 à 2 cases du centre', AreaNotation::describeInFrench('circle-1-2'));
-        $this->assertSame('cercle (contour) à 2 cases du centre', AreaNotation::describeInFrench('circle-2-2'));
-        $this->assertSame('zone spéciale (forme 99)', AreaNotation::describeInFrench('shape-99'));
-        $this->assertSame('zone brute-inconnue', AreaNotation::describeInFrench('brute-inconnue'));
+        $this->assertSame('Unique', AreaNotation::describeInFrench('point'));
+        $this->assertSame('Unique', AreaNotation::describeInFrench('line-1x1'));
+        $this->assertSame('Ligne de 9', AreaNotation::describeInFrench('line-1x9'));
+        $this->assertSame('Ligne de 4', AreaNotation::describeInFrench('rect-1x4'));
+        $this->assertSame('Rectangle de 3 par 4', AreaNotation::describeInFrench('rect-3x4'));
+        $this->assertSame('Rectangle de 2 par 2', AreaNotation::describeInFrench('rect-2x2'));
+        $this->assertSame('Croix de 2', AreaNotation::describeInFrench('cross-0-2'));
+        $this->assertSame('Croix de 1 à 2', AreaNotation::describeInFrench('cross-1-2'));
+        $this->assertSame('Rectangle de 5 par 5', AreaNotation::describeInFrench('circle-0-2'));
+        $this->assertSame('Cercle de 1 à 2', AreaNotation::describeInFrench('circle-1-2'));
+        $this->assertSame('Cercle de 2', AreaNotation::describeInFrench('circle-2-2'));
+        $this->assertSame('Forme 99', AreaNotation::describeInFrench('shape-99'));
+        $this->assertSame('brute-inconnue', AreaNotation::describeInFrench('brute-inconnue'));
+        $this->assertSame('line', AreaNotation::displayShape('rect-1x4'));
+        $this->assertSame('point', AreaNotation::displayShape('rect-1x1'));
+        $this->assertSame('rect', AreaNotation::displayShape('circle-0-2'));
+        $this->assertSame('circle', AreaNotation::displayShape('circle-1-2'));
     }
 }

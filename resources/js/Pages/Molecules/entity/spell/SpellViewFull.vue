@@ -24,6 +24,8 @@ import SpellDegreeTabs from '@/Pages/Molecules/entity/spell/SpellDegreeTabs.vue'
 import SpellUsageBlock from '@/Pages/Molecules/entity/spell/SpellUsageBlock.vue';
 import SpellMinimalDegreeFacts from '@/Pages/Molecules/entity/spell/SpellMinimalDegreeFacts.vue';
 import SpellResolutionFormula from '@/Pages/Molecules/entity/spell/SpellResolutionFormula.vue';
+import DegreeValueFlash from '@/Pages/Atoms/feedback/DegreeValueFlash.vue';
+import { buildSpellDegreeFlashSnapshot, provideDegreeFlash } from '@/Composables/spell/degreeValueFlash';
 import { resolveEntityFieldUi, resolveEntityBadgeUi } from '@/Utils/Entity/entity-view-ui';
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
@@ -264,6 +266,10 @@ watch(
  * @returns {import('@/Models/Entity/Spell').Spell|object}
  */
 const usageEntity = computed(() => buildSpellActiveDegreeEntity(spell.value, activeDegree.value));
+
+provideDegreeFlash(
+    computed(() => buildSpellDegreeFlashSnapshot(usageEntity.value, activeDegree.value)),
+);
 
 const freeEffectComment = computed(() => {
     const t = spell.value?.effect != null ? String(spell.value.effect).trim() : '';
@@ -573,7 +579,9 @@ const handleAction = async (actionKey) => {
         <section class="space-y-3">
             <div class="space-y-1.5">
                 <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Résolution</h3>
-                <SpellResolutionFormula :entity="usageEntity" variant="full" class="text-sm text-primary-100" />
+                <DegreeValueFlash name="resolution">
+                    <SpellResolutionFormula :entity="usageEntity" variant="full" class="text-sm text-primary-100" />
+                </DegreeValueFlash>
                 <p v-if="usageEntity.saveSuccessNote" class="text-sm whitespace-pre-wrap break-words text-primary-300">
                     <span class="font-semibold text-primary-400">Si réussite : </span>
                     {{ usageEntity.saveSuccessNote }}

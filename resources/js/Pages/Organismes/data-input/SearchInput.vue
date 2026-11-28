@@ -26,7 +26,10 @@ import {
     useGlobalEntitySearch,
     GLOBAL_SEARCH_TYPE_FILTERS,
     GLOBAL_SEARCH_STATE_FILTERS,
+    shouldOpenGlobalSearchInModal,
 } from "@/Composables/entity/useGlobalEntitySearch";
+import { fetchEntityModelById } from "@/Composables/entity/useEntityTableFetch";
+import { useEntitySurfaceStore } from "@/Composables/store/useEntitySurfaceStore";
 import { globalSearchEntityLabelKey } from "@/Utils/entity/globalSearchEntityLabel";
 import { getEntityStateChipClass, getEntityStateDotClass } from "@/Utils/Entity/SharedConstants.js";
 import { router } from "@inertiajs/vue3";
@@ -163,11 +166,36 @@ const handleInput = (value) => {
     setQuery(value);
 };
 
-const handleSelectResult = (result) => {
+const surface = useEntitySurfaceStore();
+
+/**
+ * Entité de catalogue → modal. Page, section (et plus tard campagne / scénario) → page.
+ *
+ * @param {object} result
+ * @param {object|null} [hydratedEntity]
+ */
+const handleSelectResult = async (result, hydratedEntity = null) => {
+    const type = result?.entityType;
+    const id = result?.id;
+    blurSearch();
+    if (shouldOpenGlobalSearchInModal(type) && id != null && id !== "") {
+        try {
+            const model = hydratedEntity || (await fetchEntityModelById(type, id));
+            if (model) {
+                surface.openView({
+                    entityType: type,
+                    entityId: model.id ?? model._data?.id ?? id,
+                    entity: model,
+                });
+                return;
+            }
+        } catch {
+            // Repli : la page de l’entité.
+        }
+    }
     if (result?.href) {
         router.visit(result.href);
     }
-    blurSearch();
 };
 
 const focusSearchInput = () => {
@@ -493,7 +521,7 @@ watch([loading, groupedResults], () => {
                                                 :result="result"
                                                 density="default"
                                                 :preview-on-hover="true"
-                                                @open="() => handleSelectResult(result)"
+                                                @open="(payload) => handleSelectResult(payload?.result ?? result, payload?.entity)"
                                             />
                                         </li>
                                     </ul>

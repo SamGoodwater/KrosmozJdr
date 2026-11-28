@@ -1249,7 +1249,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "characteristic": "fire",
                         "value": "2d6+Intelligence",
@@ -1276,7 +1276,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "2d8+Intelligence",
@@ -1303,7 +1303,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "3d6+Intelligence",
@@ -2001,7 +2001,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "characteristic": "fire",
                         "value": "2d8+Intelligence",
@@ -2028,7 +2028,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "3d8+Intelligence",
@@ -2082,7 +2082,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "characteristic": "water",
                         "value": "2d6+Chance",
@@ -2094,7 +2094,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "Indéplaçable, 1 tour.",
                         "duration_formula": "1"
@@ -2127,7 +2127,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "characteristic": "water",
                                 "value": "2d8+Chance",
@@ -2139,7 +2139,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "value": "Indéplaçable, 1 tour.",
                                 "duration_formula": "1"
@@ -2199,7 +2199,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "characteristic": "earth",
                         "value": "2d6+Force",
@@ -2211,7 +2211,7 @@
                 },
                 {
                     "slug": "déplacer",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "cells_formula": "1",
                         "movement_kind": "push",
@@ -2221,7 +2221,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "value": "+1d6 aux allié·e·s",
                         "duration_formula": "1"
@@ -2246,7 +2246,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "characteristic": "earth",
                                 "value": "2d8+Force",
@@ -2258,7 +2258,7 @@
                         },
                         {
                             "slug": "déplacer",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "cells_formula": "1",
                                 "movement_kind": "push",
@@ -2268,7 +2268,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "circle-0-1",
+                            "area": "circle-0-2",
                             "params": {
                                 "value": "+2d6",
                                 "duration_formula": "1"

@@ -16,6 +16,7 @@ import SpellUsageAreaColumn from "@/Pages/Molecules/entity/spell/SpellUsageAreaC
 import SpellUsageCharacteristicTooltipPanel from "@/Pages/Molecules/entity/spell/SpellUsageCharacteristicTooltipPanel.vue";
 import { PROPERTY_DISPLAY_MODES } from "@/Utils/Entity/Constants";
 import ActionPointCost from "@/Pages/Molecules/entity/shared/ActionPointCost.vue";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
 import {
     buildSpellCastingRitualPresentation,
     buildSpellCastUsagePresentation,
@@ -193,6 +194,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
             <div :class="labeledRow1Class">
                 <div v-if="showCostGroup" class="min-w-0" data-cy="spell-facts-cost">
                     <p :class="groupLabelClass">Coût</p>
+                    <DegreeValueFlash name="pa" block>
                     <div :class="groupBodyClass">
                         <ActionPointCost
                             v-if="canShowField('pa')"
@@ -209,10 +211,12 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                             Réaction
                         </span>
                     </div>
+                    </DegreeValueFlash>
                 </div>
 
                 <div v-if="showRangeGroup" class="min-w-0" data-cy="spell-facts-range">
                     <p :class="groupLabelClass">Portée</p>
+                    <DegreeValueFlash name="po" block>
                     <div :class="groupBodyClass">
                         <Tooltip
                             v-if="poUsageVisual.hasIcon"
@@ -298,10 +302,12 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                             </Tooltip>
                         </template>
                     </div>
+                    </DegreeValueFlash>
                 </div>
 
                 <div v-if="showZoneGroup" class="min-w-0" data-cy="spell-facts-zone">
                     <p :class="groupLabelClass">Zone</p>
+                    <DegreeValueFlash name="area" block>
                     <div :class="groupBodyClass">
                         <SpellUsageAreaColumn
                             :area="areaValue"
@@ -309,6 +315,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                             class="!self-center !items-start"
                         />
                     </div>
+                    </DegreeValueFlash>
                 </div>
             </div>
 
@@ -319,6 +326,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
             >
                 <div v-if="showTimingGroup" class="min-w-0" data-cy="spell-facts-timing">
                     <p :class="groupLabelClass">Lancers / timing</p>
+                    <DegreeValueFlash name="casts" block>
                     <div :class="groupBodyClass">
                         <Tooltip v-if="castUsage.show && castUsage.metas" placement="top" color="neutral">
                             <template #content>
@@ -442,10 +450,12 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                             </span>
                         </Tooltip>
                     </div>
+                    </DegreeValueFlash>
                 </div>
 
                 <div v-if="showDurationGroup" class="min-w-0" data-cy="spell-facts-duration">
                     <p :class="groupLabelClass">Durée d’incantation</p>
+                    <DegreeValueFlash name="duration" block>
                     <div :class="groupBodyClass">
                         <Tooltip
                             placement="top"
@@ -509,6 +519,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                             </span>
                         </Tooltip>
                     </div>
+                    </DegreeValueFlash>
                 </div>
             </div>
         </template>
@@ -516,15 +527,16 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
         <!-- ========== Layout inline (carte minimale) ========== -->
         <template v-else>
             <div class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+                <DegreeValueFlash v-if="canShowField('pa')" name="pa">
                 <ActionPointCost
-                    v-if="canShowField('pa')"
                     :value="readSpellField(entity, 'pa', 'pa')"
                     :from-wakfu-reserve="paFromWakfuReserve"
                     :icon-px="USAGE_IMG_PX"
                     class="min-w-0"
                 />
+                </DegreeValueFlash>
+                <DegreeValueFlash v-if="canShowField('po')" name="po">
                 <div
-                    v-if="canShowField('po')"
                     class="inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5"
                 >
                     <Tooltip
@@ -611,6 +623,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                         </Tooltip>
                     </template>
                 </div>
+                </DegreeValueFlash>
                 <span
                     v-if="showReaction && canShowField('allows_reaction')"
                     class="badge badge-xs badge-warning font-semibold"
@@ -618,12 +631,13 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                 >
                     Réaction
                 </span>
+                <DegreeValueFlash v-if="areaValue" name="area">
                 <SpellUsageAreaColumn
-                    v-if="areaValue"
                     :area="areaValue"
                     :show-schema="showAreaSchema"
                     class="!self-center !items-start"
                 />
+                </DegreeValueFlash>
             </div>
 
             <div
@@ -631,7 +645,8 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                 class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs"
                 data-cy="spell-minimal-incantation"
             >
-                <Tooltip v-if="castUsage.show && castUsage.metas" placement="top" color="neutral">
+                <DegreeValueFlash v-if="castUsage.show && castUsage.metas" name="casts">
+                <Tooltip placement="top" color="neutral">
                     <template #content>
                         <div class="max-w-xs whitespace-pre-line text-xs">
                             {{ castUsage.tooltip }}
@@ -716,8 +731,9 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                         </template>
                     </span>
                 </Tooltip>
+                </DegreeValueFlash>
+                <DegreeValueFlash v-if="castingRitual.show" name="duration">
                 <Tooltip
-                    v-if="castingRitual.show"
                     placement="top"
                     color="neutral"
                     :accent-style="castingRitualTooltipAccent"
@@ -787,6 +803,7 @@ const groupBodyClass = "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 
                         </span>
                     </span>
                 </Tooltip>
+                </DegreeValueFlash>
             </div>
         </template>
     </div>

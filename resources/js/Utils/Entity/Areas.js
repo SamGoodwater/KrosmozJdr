@@ -1,11 +1,13 @@
 /**
  * Référentiel zones d'impact (Effect, Spell) — source de vérité frontend.
  *
- * Aligné avec App\Support\AreaConstants.
+ * Aligné avec App\Support\AreaNotation::describeInFrench et displayShape.
  * Icônes dans storage/app/public/images/icons/areas/ (point.svg, line.svg, etc.)
  *
  * @see docs/features/effects/README.md
  */
+
+import { parseAreaNotationParts } from '@/Utils/Entity/areaNotation';
 
 const AREA_ICON_BASE = 'icons/areas';
 
@@ -48,14 +50,49 @@ export function getAreaShape(area) {
 }
 
 /**
+ * Forme de l’icône : un rectangle 1×N est une ligne, une case seule est un point.
+ *
+ * @param {string|null|undefined} area
+ * @returns {string|null}
+ *
+ * @example
+ * getAreaDisplayShape('rect-1x4') // 'line'
+ */
+export function getAreaDisplayShape(area) {
+  const parts = parseAreaNotationParts(area);
+  if (parts.mode !== 'known' || !parts.shape) {
+    return getAreaShape(area);
+  }
+  if (parts.shape === 'line') {
+    return (parts.a ?? 1) <= 1 ? 'point' : 'line';
+  }
+  if (parts.shape === 'rect') {
+    const w = parts.a ?? 0;
+    const h = parts.b ?? 0;
+    if (w === 1 && h === 1) return 'point';
+    if (w === 1 || h === 1) return 'line';
+    return 'rect';
+  }
+  if (parts.shape === 'cross') {
+    return (parts.b ?? 0) < 1 ? 'point' : 'cross';
+  }
+  if (parts.shape === 'circle') {
+    if (parts.a === 0 && parts.b === 0) return 'point';
+    if ((parts.a ?? 0) === 0 && (parts.b ?? 0) > 0) return 'rect';
+    return 'circle';
+  }
+  return parts.shape;
+}
+
+/**
  * Retourne le chemin de l'icône pour une notation.
  *
  * @param {string|null} area - Notation zone
  * @returns {string} Chemin icône (ex: "icons/areas/point.svg")
  */
 export function getAreaIcon(area) {
-  const shape = getAreaShape(area);
-  return shape ? AREA_SHAPE_ICONS[shape] : `${AREA_ICON_BASE}/point.svg`;
+  const shape = getAreaDisplayShape(area);
+  return shape && AREA_SHAPE_ICONS[shape] ? AREA_SHAPE_ICONS[shape] : `${AREA_ICON_BASE}/point.svg`;
 }
 
 /**
@@ -75,43 +112,7 @@ export function getAreaShapeLabel(shape) {
  * @returns {string}
  */
 export function getAreaShortLabel(area) {
-  if (area == null || typeof area !== 'string') return '';
-  const raw = area.trim();
-  if (!raw) return '';
-
-  const shape = getAreaShape(area);
-  if (!shape) {
-    if (raw.startsWith('shape-')) {
-      return raw.length > 14 ? `${raw.slice(0, 12)}…` : raw;
-    }
-    return raw.length > 14 ? `${raw.slice(0, 12)}…` : raw;
-  }
-
-  const dashIdx = raw.indexOf('-');
-  const params = dashIdx >= 0 ? raw.slice(dashIdx + 1) : '';
-
-  switch (shape) {
-    case 'point':
-      return '1';
-    case 'line': {
-      const m = /^1x(\d+)$/.exec(params);
-      return m ? `L${m[1]}` : params ? `L ${params}` : 'L';
-    }
-    case 'cross': {
-      const m = /^(\d+)-(\d+)$/.exec(params);
-      return m ? `×${m[1]}-${m[2]}` : params ? `× ${params}` : '×';
-    }
-    case 'circle': {
-      const m = /^(\d+)-(\d+)$/.exec(params);
-      return m ? `○${m[1]}-${m[2]}` : params ? `○ ${params}` : '○';
-    }
-    case 'rect': {
-      const m = /^(\d+)x(\d+)$/.exec(params);
-      return m ? `${m[1]}×${m[2]}` : params ? `▭ ${params}` : '▭';
-    }
-    default:
-      return raw;
-  }
+  return getAreaHumanReadable(area);
 }
 
 /**
@@ -121,69 +122,65 @@ export function getAreaShortLabel(area) {
  * @returns {string}
  */
 export function getAreaSummaryLine(area) {
-  if (area == null || typeof area !== 'string') return '';
-  const raw = area.trim();
-  if (!raw) return '';
-  const shape = getAreaShape(area);
-  const name = getAreaShapeLabel(shape);
-  return name ? `${name} — ${raw}` : raw;
+  return getAreaHumanReadable(area);
 }
 
 /**
- * Libellé lisible joueur (fiches sort, journal d’effets) — « cible unique », « ligne de N cases », etc.
+ * Libellé joueur. Aligné sur {@link AreaNotation::describeInFrench}.
+ * Un cercle plein (0 à R) est un rectangle de côté 2R+1. Un anneau reste un cercle.
  *
  * @param {string|null|undefined} area
  * @returns {string}
+ *
+ * @example
+ * getAreaHumanReadable('circle-0-2') // 'Rectangle de 5 par 5'
+ * getAreaHumanReadable('rect-1x4') // 'Ligne de 4'
  */
 export function getAreaHumanReadable(area) {
-  if (area == null || typeof area !== 'string') return '';
-  const raw = area.trim();
-  if (!raw) return '';
-
-  if (raw === 'point') {
-    return 'Cible unique';
+  const parts = parseAreaNotationParts(area);
+  if (parts.mode === 'empty') return '';
+  if (parts.mode === 'shape') {
+    const id = /^shape-(\d+)/.exec(parts.raw);
+    return id ? `Forme ${id[1]}` : parts.raw;
+  }
+  if (parts.mode !== 'known' || !parts.shape) {
+    return parts.raw;
   }
 
-  const shape = getAreaShape(area);
-  const dashIdx = raw.indexOf('-');
-  const params = dashIdx >= 0 ? raw.slice(dashIdx + 1) : '';
+  if (parts.shape === 'point') return 'Unique';
 
-  if (shape === 'line') {
-    const m = /^1x(\d+)$/.exec(params);
-    if (m) {
-      const n = parseInt(m[1], 10);
-      return `Ligne de ${n} case${n > 1 ? 's' : ''}`;
+  if (parts.shape === 'line') {
+    const n = parts.a ?? 1;
+    return n <= 1 ? 'Unique' : `Ligne de ${n}`;
+  }
+
+  if (parts.shape === 'rect') {
+    const w = parts.a ?? 0;
+    const h = parts.b ?? 0;
+    if (w === 1 && h === 1) return 'Unique';
+    if (w === 1 || h === 1) return `Ligne de ${Math.max(w, h)}`;
+    return `Rectangle de ${w} par ${h}`;
+  }
+
+  if (parts.shape === 'cross') {
+    const a = parts.a ?? 0;
+    const b = parts.b ?? 0;
+    if (b < 1) return 'Unique';
+    if (a <= 0 || a === b) return `Croix de ${a <= 0 ? b : a}`;
+    return `Croix de ${a} à ${b}`;
+  }
+
+  if (parts.shape === 'circle') {
+    const a = parts.a ?? 0;
+    const b = parts.b ?? 0;
+    if (a === 0 && b === 0) return 'Unique';
+    if (a === 0 && b > 0) {
+      const side = 2 * b + 1;
+      return `Rectangle de ${side} par ${side}`;
     }
-    return params ? `Ligne (${params})` : 'Ligne';
+    if (a === b) return `Cercle de ${a}`;
+    return `Cercle de ${a} à ${b}`;
   }
 
-  if (shape === 'cross') {
-    const m = /^(\d+)-(\d+)$/.exec(params);
-    if (m) {
-      return `Croix, portées ${m[1]} à ${m[2]} cases`;
-    }
-    return params ? `Croix (${params})` : 'Croix';
-  }
-
-  if (shape === 'circle') {
-    const m = /^(\d+)-(\d+)$/.exec(params);
-    if (m) {
-      return `Cercle, rayons ${m[1]} à ${m[2]} cases`;
-    }
-    return params ? `Cercle (${params})` : 'Cercle';
-  }
-
-  if (shape === 'rect') {
-    const m = /^(\d+)x(\d+)$/.exec(params);
-    if (m) {
-      return `Rectangle ${m[1]}×${m[2]} cases`;
-    }
-    return params ? `Rectangle (${params})` : 'Rectangle';
-  }
-
-  if (raw.startsWith('shape-')) {
-    return `Forme DofusDB : ${raw}`;
-  }
-
-  return raw;
+  return parts.raw;
 }

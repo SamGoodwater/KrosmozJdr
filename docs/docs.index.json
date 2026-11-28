@@ -7,7 +7,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "La revue complète (`project:review`) sature la machine. Les contrôles ont été lancés un par un. Les conversions de PNJ comparent désormais les points de vie au gabarit du rôle, plus à un chiffre figé. Un anneau de trou en voie Feu donne un bonus de soins, comme la règle des anneaux. La fiche boutique charge l’inventaire déjà en rayon et cherche le reste dans le catalogue, sans embarquer toute la liste."
+    "description": "Sur une fiche de sort, la zone se lit en clair : Unique, Ligne de N, Rectangle de X par Y, Croix de N. Un cercle plein (0 à R) s’affiche en rectangle de côté 2R+1. Un anneau reste un cercle. Les cercles pleins de sort sont au rayon 2 (rectangle de 5 par 5), sauf le rayon 63 qui couvre la carte. Une bande d’une case est une ligne. Quand on change de niveau, ce qui bouge s’allume un instant puis revient doucement à la normale."
   },
   {
     "path": "backend/_ai.md",

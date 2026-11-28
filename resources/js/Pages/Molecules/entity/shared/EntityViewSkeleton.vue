@@ -38,14 +38,17 @@ const items = computed(() => {
 
 <template>
     <div
-        :class="
-            variant === 'line'
-                ? 'flex flex-col gap-2 p-2'
-                : 'flex flex-wrap gap-3 p-2'
-        "
+        class="@container/entity-cards"
         aria-busy="true"
         aria-label="Chargement des entités"
     >
+        <div
+            :class="
+                variant === 'line'
+                    ? 'flex flex-col gap-2 p-2'
+                    : 'grid grid-cols-1 gap-3 p-2 @sm/entity-cards:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] @md/entity-cards:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))]'
+            "
+        >
         <div
             v-for="i in items"
             :key="i"
@@ -53,7 +56,7 @@ const items = computed(() => {
             :class="
                 variant === 'line'
                     ? 'w-full p-3'
-                    : 'flex-[1_1_280px] min-w-[280px] max-w-full p-2'
+                    : 'min-w-0 w-full p-2'
             "
             aria-hidden="true"
         >
@@ -76,6 +79,7 @@ const items = computed(() => {
                     />
                 </div>
             </div>
+        </div>
         </div>
         <span class="sr-only">Chargement…</span>
     </div>

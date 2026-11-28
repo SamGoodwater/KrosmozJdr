@@ -12,6 +12,8 @@
  * @props {Spell} spell - Instance du modèle Spell
  */
 import { computed, ref, watch } from "vue";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
+import { buildSpellDegreeFlashSnapshot, provideDegreeFlash } from "@/Composables/spell/degreeValueFlash";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import EntityStateBadge from "@/Pages/Atoms/data-display/EntityStateBadge.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
@@ -162,6 +164,10 @@ watch(
 const activeDegree = computed(() => displayDegrees.value[activeDegreeIndex.value] || null);
 
 const usageEntity = computed(() => buildSpellActiveDegreeEntity(entity.value, activeDegree.value));
+
+provideDegreeFlash(
+    computed(() => buildSpellDegreeFlashSnapshot(usageEntity.value, activeDegree.value)),
+);
 
 const spellDegreesPayload = computed(() => readSpellDegreesPayload(entity.value));
 const effectsDefinitions = computed(() =>
@@ -380,11 +386,13 @@ const USAGE_IMG_PX = "14";
 
                 <!-- Contracté : résolution + effets (identité / description seulement dans #expanded) -->
                 <div class="mt-1 w-full min-w-0 space-y-1 border-t border-base-300 pt-1.5">
-                    <SpellResolutionFormula
-                        :entity="usageEntity"
-                        variant="compact"
-                        class="mb-1 text-xs text-base-content/75"
-                    />
+                    <DegreeValueFlash name="resolution">
+                        <SpellResolutionFormula
+                            :entity="usageEntity"
+                            variant="compact"
+                            class="mb-1 text-xs text-base-content/75"
+                        />
+                    </DegreeValueFlash>
                     <SpellEffectsJournal
                         v-if="activeDegreeHasRows"
                         v-model="activeDegreeIndex"
@@ -603,11 +611,13 @@ const USAGE_IMG_PX = "14";
                 </div>
 
                 <div class="mt-1 w-full min-w-0 space-y-1 border-t border-base-300 pt-1.5">
-                    <SpellResolutionFormula
-                        :entity="usageEntity"
-                        variant="compact"
-                        class="mb-1 text-xs text-base-content/75"
-                    />
+                    <DegreeValueFlash name="resolution">
+                        <SpellResolutionFormula
+                            :entity="usageEntity"
+                            variant="compact"
+                            class="mb-1 text-xs text-base-content/75"
+                        />
+                    </DegreeValueFlash>
                     <SpellEffectsJournal
                         v-if="activeDegreeHasRows"
                         v-model="activeDegreeIndex"

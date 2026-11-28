@@ -946,7 +946,7 @@
             "sub_effects": [
                 {
                     "slug": "déplacer",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "cells_formula": "2",
                         "movement_kind": "push",
@@ -956,7 +956,7 @@
                 },
                 {
                     "slug": "protéger",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "duration_formula": "1",
                     "params": {
                         "value": "1d4",
@@ -969,7 +969,7 @@
                 },
                 {
                     "slug": "déplacer",
-                    "area": "circle-0-1",
+                    "area": "circle-0-2",
                     "params": {
                         "cells_formula": "1",
                         "movement_kind": "push",
