@@ -59,7 +59,7 @@ final class UtilityConsumableSeederImporter
                 'bonus' => $entry['bonus'],
                 'recipe' => null,
                 'rarity' => $entry['rarity'],
-                'state' => Consumable::STATE_AUTO,
+                'state' => Consumable::STATE_PLAYABLE,
                 'read_level' => 0,
                 'write_level' => 3,
                 'dofus_version' => '3',

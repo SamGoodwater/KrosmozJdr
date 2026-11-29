@@ -70,7 +70,7 @@ final class HealingConsumableSeederImporter
                 'bonus' => HealingConsumableCatalog::bonusJson($entry['heal']),
                 'recipe' => null,
                 'rarity' => 0,
-                'state' => Consumable::STATE_AUTO,
+                'state' => Consumable::STATE_PLAYABLE,
                 'read_level' => 0,
                 'write_level' => 3,
                 'dofus_version' => '3',

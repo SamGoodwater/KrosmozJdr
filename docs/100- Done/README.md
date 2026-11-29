@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Équipements, ressources et consommables jouables
+
+Pious Rose / Violet : +1 compétence au set (Médecine / Perception). Descriptions équipements brouillon niveaux 2–8 au « tu ». Ressources des recettes : prix JDR = prix Dofus × niveau / 5 (min 1). Catalogue consommables JDR (soins, respec, utilitaires) passé en **jouable**, textes au « tu ». Intrépide reste sans recette (cadeau de départ).
+
 ## Novembre 2026 — Rétention des sauvegardes (14 j + ancre mensuelle)
 
 Les archives de plus de **deux semaines** sont purgées, sauf **une ancre par mois** : le backup au jour le plus tôt (1er s’il existe, sinon 2, sinon 3…). Valable pour les backups BDD quotidiens et les complets hebdo.

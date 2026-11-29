@@ -8,6 +8,7 @@
         "description": null,
         "bonus": {
             "6": {
+                "medicine": 1,
                 "life_points_max": 2
             }
         },

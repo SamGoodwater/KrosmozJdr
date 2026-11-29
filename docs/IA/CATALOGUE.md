@@ -120,8 +120,8 @@ Sets Dofus emblématiques des premiers niveaux, pièces **et** bonus de set relu
 | Panoplie | Niveau | Voie / thème | Signature |
 | --- | --- | --- | --- |
 | Piou Vert / Rouge / Bleu / Jaune | 1 | Terre / Feu / Eau / Air | Ceinture +1 tacle ou fuite ; **set complet** = compétence de voie (Athlétisme / Arcanes / Supercherie / Acrobaties) + portée, **sans** carac primaire |
-| Piou Rose | 1 | Vitalité | Anneau +1 soin ; **set complet** = PV max (pas de compétence, pas de soins au palier) |
-| Piou Violet | 1 | Portée | **Set complet** = +1 PO |
+| Piou Rose | 1 | Vitalité | Anneau +1 soin ; **set complet** = Médecine + PV max |
+| Piou Violet | 1 | Portée | **Set complet** = Perception +1 PO |
 | Bouftou | 2 | Terre **et** Feu | Marteau +1 dgt terre, bouclier +1 CA, ceinture +1 tacle, coiffe +1 intimidation ; **8p** = force + intelligence + PA (comme Dofus, les deux caracs seulement au set complet) |
 | Tofu | 2 | Air | Baguette +1 dgt air, ceinture +1 fuite, kaskofu +1 acrobaties ; **7p** = agilité + PM |
 | Prespic | 3 | Sagesse | Anneau +1 soin, bouclier +1 CA, cape +1 discrétion ; **5p** = sagesse |
@@ -161,7 +161,7 @@ Sets Dofus emblématiques des premiers niveaux, pièces **et** bonus de set relu
 | Kwakwa | 5 | Air | Épée +3 dgt air ; **4p** = agilité + PO + acrobaties |
 | Anciens Chafers | 4 | Terre | Marteau +2 dgt terre ; **4p** = force + intimidation |
 
-À ces niveaux, Force / Int / Chance / Agilité sont encore **plafonnées à 0** sur la cape aux niv. 1–2 (formule) : la voie est portée par le **bonus de set complet**, pas par la pièce. Les **Pious** élémentaires n’ont **pas** de carac primaire au palier : Athlétisme / Arcanes / Supercherie / Acrobaties + portée ; le Piou Rose (vitalité) n’a que des PV max. Un set mixte Dofus (Bouftou For+Int) peut porter **les deux** au palier complet seulement, jamais sur les pièces. Les pièces peuvent rester vides. **+1 compétence** (chapeau / cape vides, ou palier complet s’il n’y a pas d’emplacement vide) : impact faible, volontaire, même si la `formula` objet des compétences est à 0. Un set a en général **une** compétence de thème (voie, métier, ou flavour). Le Piou Rose et le Piou Violet n’en ont pas. À partir du niv. 3 la cape prend +1 carac, niv. 5 +2, niv. 7 +3. `auto_update = false`. JSON panoplies : `database/seeders/data/entities/panoplies/` (`PanoplySeeder`, après `ItemSeeder`).
+À ces niveaux, Force / Int / Chance / Agilité sont encore **plafonnées à 0** sur la cape aux niv. 1–2 (formule) : la voie est portée par le **bonus de set complet**, pas par la pièce. Les **Pious** élémentaires n’ont **pas** de carac primaire au palier : Athlétisme / Arcanes / Supercherie / Acrobaties + portée ; le Piou Rose (vitalité) porte **Médecine** + PV max ; le Piou Violet porte **Perception** + portée. Un set mixte Dofus (Bouftou For+Int) peut porter **les deux** au palier complet seulement, jamais sur les pièces. Les pièces peuvent rester vides. **+1 compétence** (chapeau / cape vides, ou palier complet s’il n’y a pas d’emplacement vide) : impact faible, volontaire, même si la `formula` objet des compétences est à 0. Un set a en général **une** compétence de thème (voie, métier, ou flavour). À partir du niv. 3 la cape prend +1 carac, niv. 5 +2, niv. 7 +3. `auto_update = false`. JSON panoplies : `database/seeders/data/entities/panoplies/` (`PanoplySeeder`, après `ItemSeeder`).
 
 ### Liste few-shot panoplies (ce que l’IA doit imiter)
 
@@ -174,7 +174,7 @@ Quand l’IA relit un objet ou un set Dofus, elle ne s’appuie **que** sur les 
 3. Emplacements : cape = For/Int/Cha/Agi ; arme = dégâts fixes ; ceinture = tacle/fuite ; bouclier = CA ; chapeau = vit/sag ; anneau = soins/PO/invoc ; bottes = PM/initiative.
 4. Niv. 1–2 : pas de carac de voie sur la cape → la mettre sur le **set complet**. Pièces vides OK.
 5. Set mixte Dofus (Bouftou) : For **et** Int uniquement au palier complet.
-6. Compétences : **+1** (une par set). Chapeau vide, sinon cape vide, sinon palier complet. Impact faible volontaire. Piou Rose / Violet : aucune.
+6. Compétences : **+1** (une par set). Chapeau vide, sinon cape vide, sinon palier complet. Impact faible volontaire. Piou Rose = Médecine ; Piou Violet = Perception.
 7. Pas de raretés croisées à bas niveau.
 
 **Sets or :** Piou (6), Bouftou, Tofu, Prespic, Mousse, Sanglier, Arakne, Moskito, Champ Champ, Bandit, Jeune Aventurier, Paysan, Champêtre, Homme Ours, Intrépide, Boune, Invisible, Larvesque, Bouftou Royal, Abraknyde, Kwak (4), Kwakwa, Scara (5), Scarabosse Doré, Akwadala, Aerdala, Terrdala, Blop (4), Gelax, Craqueleur, Mulou, Koalak, Kitsou, Wabbit, Cawotte, Tortue, Chef Crocodaille, Boostache, Anciens Chafers.

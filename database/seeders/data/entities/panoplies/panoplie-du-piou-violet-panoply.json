@@ -8,6 +8,7 @@
         "description": null,
         "bonus": {
             "6": {
+                "perception": 1,
                 "range": 1
             }
         },
