@@ -90,6 +90,7 @@ class CreationPagesSeederTest extends TestCase
             'creation-specialisations',
             'creation-sorts',
             'creation-capacites',
+            'creation-aptitudes',
             'creation-monstres',
             'creation-pnj',
             'creation-equipements',

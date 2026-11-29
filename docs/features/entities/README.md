@@ -38,14 +38,15 @@ Le scrap DofusDB crée les états en `raw` (jetons de sort, pas le catalogue JDR
 
 ### Spécialisations : paliers, capacités et aptitudes
 
-Une spécialisation progresse sur **7 paliers** : niveaux 1, 3, 6, 9, 12, 15 et 20 (règle §2.4.2). Chaque palier
-pose un **choix entre** les capacités garanties (2 au palier 1, puis 1) et un **choix entre 2 options**
-(capacités, ou un trait à partir du niveau 12 — **jamais** de points de caractéristique)
-et **1 compétence** (3 au palier 1, choisies parmi **5**). Les **aptitudes** sont des bonus acquis **sans choix**, et il y en a
-exactement **trois**, aux paliers **3, 9 et 15**.
+Une spécialisation progresse sur **7 paliers** : niveaux 1, 3, 6, 9, 12, 15 et 20, selon le **barème** de la règle
+§2.4.6. Chaque palier donne un budget de **points de maîtrise** (6 · 3 · 2 · 2 · 4 · 2 · 4), **1 capacité au choix**
+(2 au palier 6 ; un trait peut la remplacer aux paliers 12 et 15) et, aux paliers **1, 6, 9 et 15**, **1 aptitude au
+choix**. Au palier 20, le joueur achète deux lignes parmi expertise, aptitude et capacité. **Jamais** de points de
+caractéristique. Une seule capacité peut être imposée : la **signature** du palier 1 (`type => 'garantie'`, le joueur
+en choisit alors une seconde). Les capacités de spé sont des utilitaires **sans dégâts**, payés en PA depuis la réserve.
 
-En base, capacités et aptitudes sont toutes des `Capability` liées par `capability_specialization`, dont le
-`level` porte le palier ; l’aptitude se distingue par `is_passive`.
+En base, les capacités sont des `Capability` liées par `capability_specialization` (dont le `level` porte le palier) ;
+les aptitudes sont des `Aptitude` liées par `aptitude_specialization`.
 
 Les **onze fiches jouables** (Érudit, Milicien·ne, Dévot, Artiste, Explorateur·rice, Voleur·euse, Artisan·e, Négociant·e, Sylvain·e, Marin·e, Courtisan·e) sont
 rédigées dans `database/seeders/data/playable-specializations/*.php` : le seed les préfère au HTML legacy
@@ -53,9 +54,10 @@ et les rafraîchit à chaque passage. Les sections de palier portent des **kref*
 jets de sauvegarde, compétences). Une seule section par niveau. Catalogue partagé :
 `_shared-capabilities.php` (signatures + réécritures). Le **niveau d’une capacité** est un **minimum**
 d’accès (on peut l’offrir à un palier plus haut) ; barème D&D → Krosmoz dans §2.4.6. Au palier d’ouverture
-des styles, les choix catalogue portent un marqueur de style (`style` / `data-spe-style`) pour diverger dès le niveau 3. L’**Érudit** est le modèle sans archétypes ;
-l’**Artiste** est le modèle avec (fil rouge, mécanique signature, `archetypes` + `archetype_variants` aux
-paliers 3/9/15 — règle §2.4.2.7). Le HTML
+des styles, les choix catalogue portent un marqueur de style (`style` / `data-spe-style`) pour diverger dès le niveau 3.
+Toutes les fiches ont le format `envelope` 2.4.6 (`progression`, `capacity_pick`, `aptitude_pick`, `style_masteries`,
+éventuellement `archetype_variants` pour une capacité déclinée par style) ; `PlayableSpecializationGabaritTest` et
+`storage/app/recovery/refonte/check-sheet.php` vérifient le barème. Le HTML
 `database/seeders/data/legacy-specializations/` (hors dépôt) reste un repli via
 `LegacySpecializationRealignService`. `draft-specializations.php` reste un point d’entrée vide pour
 d’éventuelles fiches encore en rédaction.

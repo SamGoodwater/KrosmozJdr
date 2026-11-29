@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class BreedTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -24,6 +25,10 @@ class BreedTableController extends Controller
         $this->authorize('viewAny', Breed::class);
 
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
+        $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
+        if (! array_key_exists('state', $filters) && $request->has('state')) {
+            $filters['state'] = $request->get('state');
+        }
         $search = $request->filled('search') ? (string) $request->get('search') : '';
         $sortsPayload = $request->input('sorts');
         $sort = (string) $request->get('sort', 'id');
@@ -60,6 +65,10 @@ class BreedTableController extends Controller
                     ->orWhere('specificity', 'like', "%{$search}%")
                     ->orWhere('mechanics', 'like', "%{$search}%");
             });
+        }
+
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
         $allowedSort = ['id', 'name', 'life_dice', 'dofusdb_id', 'created_at', 'updated_at'];

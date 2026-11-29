@@ -11,6 +11,7 @@ use App\Models\Section;
 use App\Models\User;
 use App\Services\Entity\LegacyEntitySectionImportService;
 use App\Services\Entity\LegacySpecializationRealignService;
+use App\Services\Seeder\Capability\CapabilityDegreesSeedApplier;
 use App\Support\SpecializationImagePaths;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
@@ -473,7 +474,7 @@ class SpecializationSeeder extends Seeder
                 continue;
             }
             $fill = [];
-            foreach (['effect', 'description', 'pa', 'casting_time', 'duration', 'time_before_use_again', 'po'] as $field) {
+            foreach (['effect', 'description', 'pa', 'casting_time', 'duration', 'time_before_use_again', 'po', 'state'] as $field) {
                 if (array_key_exists($field, $entry)) {
                     $fill[$field] = $entry[$field];
                 }
@@ -489,6 +490,44 @@ class SpecializationSeeder extends Seeder
             }
             if ($fill !== []) {
                 $capability->fill($fill)->save();
+            }
+            if (is_array($entry['degrees'] ?? null)) {
+                app(CapabilityDegreesSeedApplier::class)->apply(
+                    $capability,
+                    $entry['degrees'],
+                    filter_var((string) env('SEED_OVERWRITE', 'false'), FILTER_VALIDATE_BOOLEAN),
+                );
+            }
+        }
+
+        $this->seedCatalogDegrees();
+    }
+
+    /**
+     * Paliers des capacités du catalogue proposées par les fiches (`_catalog-degrees*.php` : nom => paliers).
+     */
+    private function seedCatalogDegrees(): void
+    {
+        $overwrite = filter_var((string) env('SEED_OVERWRITE', 'false'), FILTER_VALIDATE_BOOLEAN);
+        $files = glob(database_path('seeders/data/playable-specializations/_catalog-degrees*.php')) ?: [];
+        sort($files);
+        foreach ($files as $file) {
+            /** @var mixed $byName */
+            $byName = require $file;
+            if (! is_array($byName)) {
+                continue;
+            }
+            foreach ($byName as $name => $degrees) {
+                if (! is_array($degrees)) {
+                    continue;
+                }
+                $capability = Capability::query()->where('name', (string) $name)->first();
+                if (! $capability) {
+                    $this->command?->warn("Paliers ignorés : capacité « {$name} » absente.");
+
+                    continue;
+                }
+                app(CapabilityDegreesSeedApplier::class)->apply($capability, $degrees, $overwrite);
             }
         }
     }
@@ -548,6 +587,16 @@ class SpecializationSeeder extends Seeder
             $capability->created_by = $creatorId;
         }
         $capability->save();
+
+        $overwrite = filter_var((string) env('SEED_OVERWRITE', 'false'), FILTER_VALIDATE_BOOLEAN);
+        $degrees = $entry['degrees'] ?? null;
+        if (is_array($degrees)) {
+            app(CapabilityDegreesSeedApplier::class)->apply(
+                $capability,
+                $degrees,
+                $overwrite || $wasNew,
+            );
+        }
     }
 
     /**

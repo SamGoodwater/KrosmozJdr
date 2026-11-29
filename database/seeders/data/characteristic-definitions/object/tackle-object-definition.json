@@ -8,7 +8,7 @@
         "descriptions": "Bonus de tacle conféré par l’équipement (ceintures), opposé à la fuite selon les règles habituelles (2.2.2).",
         "icon": "tackle.webp",
         "icon_false": null,
-        "color": "blue",
+        "color": "lime",
         "value_overrides": null,
         "hide_when_empty": true,
         "hide_when_false": false,
@@ -175,7 +175,9 @@
             "base_price_per_unit": 300,
             "rune_price_per_unit": 600,
             "value_available": null,
-            "item_type_dofus_ids": null,
+            "item_type_dofus_ids": [
+                10
+            ],
             "item_type_ids": null
         }
     },

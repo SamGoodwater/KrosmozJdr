@@ -144,7 +144,8 @@
                     ],
                     "po_max": "6"
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "abattement",
@@ -334,7 +335,8 @@
                     ],
                     "po_max": "4"
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "feu-de-mine",
@@ -740,7 +742,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "eboulement",
@@ -926,7 +929,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "sac-anime",
@@ -1314,7 +1318,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "coup-de-grisou",
@@ -1769,7 +1774,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "decadence",
@@ -1971,7 +1977,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "boite-a-outils",
@@ -2136,7 +2143,8 @@
                     ],
                     "number_between_two_cast": "3"
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "beche-des-anciens",
@@ -2566,7 +2574,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         }
     ]
 }

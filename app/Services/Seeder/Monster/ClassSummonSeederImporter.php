@@ -8,6 +8,7 @@ use App\Enums\EntityState;
 use App\Models\Effect;
 use App\Models\EffectDegree;
 use App\Models\Entity\Creature;
+use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Spell;
 use App\Models\SubEffect;
@@ -68,6 +69,8 @@ final class ClassSummonSeederImporter
             if ($spell !== null) {
                 $creature->spells()->sync([$spell->id]);
             }
+
+            $this->syncTraits($creature, $entry['traits'] ?? [], $label, $skipped);
 
             $wasNew ? $created[] = $label : $updated[] = $label;
         }
@@ -340,5 +343,24 @@ final class ClassSummonSeederImporter
         $stats[$primaryKey] = $primary;
 
         return $stats;
+    }
+
+    /**
+     * @param  list<string>  $names
+     * @param  list<string>  $skipped
+     */
+    private function syncTraits(Creature $creature, array $names, string $monsterName, array &$skipped): void
+    {
+        $ids = [];
+        foreach ($names as $name) {
+            $id = CreatureTrait::query()->where('name', $name)->value('id');
+            if ($id === null) {
+                $skipped[] = $monsterName.' : trait « '.$name.' » introuvable';
+
+                continue;
+            }
+            $ids[] = (int) $id;
+        }
+        $creature->creatureTraits()->sync($ids);
     }
 }

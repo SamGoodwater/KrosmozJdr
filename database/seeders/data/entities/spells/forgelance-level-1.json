@@ -845,7 +845,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "parade",

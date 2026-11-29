@@ -22,6 +22,7 @@ return static function (array $k): array {
                 'title' => 'Philosophie',
                 'html' => '<h2>Aptitudes</h2>'
                     .'<p>Une <strong>aptitude</strong> est un bonus <em>naturel</em> de spécialisation : on l’<em>a</em>, on ne la <em>lance</em> pas. Pas de coût en PA, pas d’élément, pas de Wakfu. Les <strong>capacités</strong> actives (et les passifs de classe) restent des Capacités.</p>'
+                    .'<p>Une spé en donne <strong>une au choix</strong> aux niveaux 1, 6, 9 et 15, et une de plus au niveau 20 si le joueur l’achète (4 à 5 au total). Au niveau 1, la liste est commune (au moins 3). À partir du 6, le joueur voit les aptitudes communes + celles de son <strong>style</strong> : chaque style en a au moins une à lui.</p>'
                     .'<p>Sur une fiche de spé, les aptitudes vivent dans le texte des paliers (krefs <code>aptitudes</code>). Elles sont liées via le pivot <code>aptitude_specialization.level</code>.</p>',
             ],
             [

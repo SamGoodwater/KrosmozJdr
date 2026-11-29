@@ -20,7 +20,11 @@
                 "attack_characteristic_key": "agi",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "dragoune",
@@ -40,7 +44,10 @@
                 "attack_characteristic_key": "intel",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-crapipou",
@@ -60,7 +67,10 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "poupee-sadida",
@@ -80,7 +90,10 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "steamer-harponneuse",
@@ -100,7 +113,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "steamer-gardienne",
@@ -120,7 +137,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "sram-double",
@@ -140,7 +161,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "osamodas-bouftou",
@@ -161,7 +186,10 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "osamodas-ventritofu",
@@ -182,7 +210,11 @@
                 "attack_characteristic_key": "agi",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "osamodas-dragonnet",
@@ -202,7 +234,10 @@
                 "attack_characteristic_key": "intel",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-crapipaud",
@@ -222,7 +257,10 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-bouflourd",
@@ -243,7 +281,10 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "sadida-la-bloqueuse",
@@ -263,7 +304,11 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "sadida-la-gonflable",
@@ -282,7 +327,10 @@
                 "value": "1d4",
                 "resolution_mode": "auto_success",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "steamer-tactirelle",
@@ -302,7 +350,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "ouginak-repaire",
@@ -322,7 +374,10 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "ecaflip-chaton",
@@ -342,7 +397,11 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "cra-balise-tactique",
@@ -362,7 +421,12 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd",
+                "Agile"
+            ]
         },
         {
             "key": "cra-balise-rappel",
@@ -382,7 +446,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "pandawa-pandawasta",
@@ -402,7 +470,10 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "pandawa-bambou",
@@ -422,7 +493,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "sadida-arbre",
@@ -442,7 +517,10 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "xelor-complice",
@@ -462,7 +540,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "xelor-cadran",
@@ -482,7 +564,10 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "enutrof-sac-anime",
@@ -502,7 +587,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "enutrof-pelle-animee",
@@ -522,7 +611,11 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Lourd"
+            ]
         },
         {
             "key": "enutrof-coffre-anime",
@@ -542,7 +635,10 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Lourd"
+            ]
         },
         {
             "key": "sadida-la-sacrifiee",
@@ -562,7 +658,10 @@
                 "attack_characteristic_key": "intel",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "iop-stratege",
@@ -582,7 +681,10 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-scarafoudre",
@@ -603,7 +705,10 @@
                 "attack_characteristic_key": "agi",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-sulfenix",
@@ -623,7 +728,10 @@
                 "attack_characteristic_key": "intel",
                 "resolution_mode": "attack_roll",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-crocolereux",
@@ -643,7 +751,10 @@
                 "attack_characteristic_key": "chance",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille"
+            ]
         },
         {
             "key": "osamodas-craquolosse",
@@ -664,7 +775,11 @@
                 "attack_characteristic_key": "strong",
                 "resolution_mode": "attack_roll",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Grande taille",
+                "Lourd"
+            ]
         },
         {
             "key": "eniripsa-lapino",
@@ -684,7 +799,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "eniripsa-fee",
@@ -704,7 +823,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": true
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         },
         {
             "key": "roublard-bombe",
@@ -724,7 +847,11 @@
                 "attack_characteristic_key": null,
                 "resolution_mode": "auto_success",
                 "is_magic": false
-            }
+            },
+            "traits": [
+                "Petite taille",
+                "Agile"
+            ]
         }
     ]
 }

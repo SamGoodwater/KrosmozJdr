@@ -40,7 +40,13 @@ const level = computed(() => {
 </script>
 
 <template>
-    <span v-if="mode === 'minimal'" class="inline-flex items-center gap-1">
+    <span
+        v-if="mode === 'minimal'"
+        class="inline-flex items-center gap-1"
+        :title="available
+            ? 'Disponible pour un PJ ou un PNJ (classe 4/10/16, spé 12/15).'
+            : 'Réservé aux créatures (monstres, invocations).'"
+    >
         <LevelBadge v-if="level !== null" :level="level" size="xs" class="shrink-0" hide-tooltip />
         <Icon
             v-if="available"
@@ -50,7 +56,11 @@ const level = computed(() => {
             alt="Utilisable par un PJ ou un PNJ"
         />
     </span>
-    <span v-else class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-primary-200">
+    <span
+        v-else
+        class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-primary-200"
+        title="Un trait PJ/PNJ se choisit aux niveaux 4, 10 et 16 de classe (à la place de 2 points de caractéristique) ou aux niveaux 12 et 15 de spécialisation (à la place d’une capacité). Niveau du trait ≤ niveau du personnage."
+    >
         <span v-if="available" class="inline-flex items-center gap-1.5">
             <Icon source="fa-solid fa-user" size="xs" alt="" />
             PJ et PNJ

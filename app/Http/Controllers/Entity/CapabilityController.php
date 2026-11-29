@@ -119,6 +119,7 @@ class CapabilityController extends Controller
             'specializations' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
             'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
             'conditions' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'degrees.conditions' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
         ]);
 
         return Inertia::render('Pages/entity/capability/Show', [
@@ -133,7 +134,7 @@ class CapabilityController extends Controller
      */
     protected function buildCapabilityEditPayload(Capability $capability): array
     {
-        $capability->load(['createdBy', 'specializations', 'creatures', 'conditions']);
+        $capability->load(['createdBy', 'specializations', 'creatures', 'conditions', 'degrees.conditions']);
 
         return [
             'capability' => $capability,

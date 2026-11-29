@@ -52,15 +52,16 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "focus",
             "name": "Focus",
             "dofusdb_id": "14611",
             "official_id": "jdr:eliotrope:focus",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Amélioration"
@@ -250,7 +251,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "rayon-de-wakfu",
@@ -692,8 +694,8 @@
             "name": "Stupeur",
             "dofusdb_id": "14613",
             "official_id": "jdr:eliotrope:stupeur",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Placement"
@@ -767,15 +769,16 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "entraide",
             "name": "Entraide",
             "dofusdb_id": "14619",
             "official_id": "jdr:eliotrope:entraide",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Soin"
@@ -1303,8 +1306,8 @@
             "name": "Interruption",
             "dofusdb_id": "14625",
             "official_id": "jdr:eliotrope:interruption",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Entrave"
@@ -1343,7 +1346,8 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "cabale",
@@ -1387,15 +1391,16 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "conjuration",
             "name": "Conjuration",
             "dofusdb_id": "14629",
             "official_id": "jdr:eliotrope:conjuration",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Dégâts"
@@ -1510,8 +1515,8 @@
             "name": "Sermon",
             "dofusdb_id": "14633",
             "official_id": "jdr:eliotrope:sermon",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Soin"
@@ -1654,7 +1659,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "parasite",

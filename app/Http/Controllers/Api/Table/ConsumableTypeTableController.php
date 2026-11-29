@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class ConsumableTypeTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -56,17 +57,21 @@ class ConsumableTypeTableController extends Controller
             });
         }
 
-        if (array_key_exists('decision', $filters) && $filters['decision'] !== '' && $filters['decision'] !== null) {
-            $decision = (string) $filters['decision'];
-            if (in_array($decision, [ConsumableType::DECISION_PENDING, ConsumableType::DECISION_ALLOWED, ConsumableType::DECISION_BLOCKED], true)) {
-                $query->where('decision', $decision);
+        if ($this->hasFilterValue($filters, 'decision')) {
+            $allowed = [ConsumableType::DECISION_PENDING, ConsumableType::DECISION_ALLOWED, ConsumableType::DECISION_BLOCKED];
+            $decisions = array_values(array_filter(
+                $this->normalizeFilterList($filters['decision']),
+                fn (string $value) => in_array($value, $allowed, true)
+            ));
+            if ($decisions !== []) {
+                $query->whereIn('decision', $decisions);
             }
         }
-        if (array_key_exists('state', $filters) && $filters['state'] !== '' && $filters['state'] !== null) {
-            $query->where('state', (string) $filters['state']);
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
-        if (array_key_exists('id', $filters) && $filters['id'] !== '' && $filters['id'] !== null) {
-            $query->where('id', (int) $filters['id']);
+        if ($this->hasFilterValue($filters, 'id')) {
+            $this->applyEqualityFilter($query, 'id', $filters['id'], 'int');
         }
 
         $whitelist = $request->input('whitelist', $request->input('ids', []));

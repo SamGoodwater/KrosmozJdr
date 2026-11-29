@@ -879,7 +879,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "masque",

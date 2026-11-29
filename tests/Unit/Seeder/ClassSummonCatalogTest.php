@@ -26,6 +26,12 @@ final class ClassSummonCatalogTest extends TestCase
         $this->assertSame('frapper', $entries[0]['action']['kind']);
         $this->assertSame('1d4', $entries[0]['action']['value']);
         $this->assertSame('https://api.dofusdb.fr/img/monsters/9.png', $entries[0]['image'] ?? null);
+        $this->assertNotEmpty($entries[0]['traits'] ?? []);
+        foreach ($entries as $entry) {
+            $this->assertIsArray($entry['traits'] ?? null, $entry['key'].' sans traits');
+            $this->assertGreaterThanOrEqual(1, count($entry['traits']), $entry['key'].' : au moins 1 trait');
+            $this->assertLessThanOrEqual(3, count($entry['traits']), $entry['key'].' : au plus 3 traits');
+        }
     }
 
     public function test_healers_use_soigner(): void

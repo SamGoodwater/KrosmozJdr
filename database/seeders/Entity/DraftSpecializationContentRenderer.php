@@ -114,6 +114,7 @@ final class DraftSpecializationContentRenderer
 
             $parts[] = '<h2>Comment lire un niveau</h2><p>'
                 .'Le tableau ci-dessus dit ce que tu gagnes. En dessous, chaque niveau détaille les listes. '
+                .'À partir du niveau 3, tu choisis parmi les options communes et celles de ton style. '
                 .'Quand c’est écrit <strong>ou</strong>, tu prends un seul côté. '
                 .'Ça ne donne <strong>jamais</strong> de points de caractéristique.'
                 .'</p>';
@@ -249,6 +250,10 @@ final class DraftSpecializationContentRenderer
             if ($save !== '') {
                 $blocks[] = '<p>Tu maîtrises les jets de sauvegarde liés à '.$this->richText($save).'.</p>';
             }
+            $ritualLevel = $this->styleRitualLevel($style);
+            if ($ritualLevel !== null) {
+                $blocks[] = '<p><em>Rituel dès le niveau '.$ritualLevel.'.</em></p>';
+            }
             $applause = trim((string) ($style['applaudissement'] ?? ''));
             if ($applause !== '') {
                 $blocks[] = '<p>'.$this->richText($applause).'</p>';
@@ -256,6 +261,59 @@ final class DraftSpecializationContentRenderer
         }
 
         return implode('', $blocks);
+    }
+
+    /**
+     * Palier d'ouverture du rituel pour un style (`null` = jamais).
+     *
+     * @param  array<string, mixed>  $style
+     */
+    private function styleRitualLevel(array $style): ?int
+    {
+        if (! array_key_exists('ritual', $style)) {
+            return null;
+        }
+
+        $raw = $style['ritual'];
+        if ($raw === null || $raw === false || $raw === '' || $raw === 0 || $raw === '0') {
+            return null;
+        }
+        if ($raw === true) {
+            return null;
+        }
+
+        $level = (int) $raw;
+
+        return $level > 0 ? $level : null;
+    }
+
+    /**
+     * Styles dont le rituel s'ouvre exactement à ce palier.
+     *
+     * @param  array<string, mixed>  $styles
+     * @return list<array{key: string, name: string}>
+     */
+    private function stylesUnlockingRitualAt(array $styles, int $level): array
+    {
+        $out = [];
+        foreach ($styles as $styleKey => $style) {
+            if (! is_array($style)) {
+                continue;
+            }
+            if ($this->styleRitualLevel($style) !== $level) {
+                continue;
+            }
+            $name = trim((string) ($style['name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $key = is_string($styleKey) && ! is_numeric($styleKey)
+                ? $styleKey
+                : strtolower($this->asciiSlug($name));
+            $out[] = ['key' => $key, 'name' => $name];
+        }
+
+        return $out;
     }
 
     /**
@@ -325,17 +383,36 @@ final class DraftSpecializationContentRenderer
             }
         }
 
-        $ritual = trim((string) ($levelData['ritual'] ?? ''));
-        if ($ritual !== '') {
-            $parts[] = '<h2>Rituel</h2><p>'.$this->richText($ritual).'</p>';
+        $styleMasteries = $this->styleMasteriesHtml($levelData['style_masteries'] ?? []);
+        if ($styleMasteries !== '') {
+            $parts[] = '<h2>Maîtrises de ton style</h2><ul>'.$styleMasteries.'</ul>';
+        }
+
+        $ritualStyles = $this->stylesUnlockingRitualAt($this->stylesOf($spec), $level);
+        if ($ritualStyles !== []) {
+            $names = [];
+            foreach ($ritualStyles as $row) {
+                $names[] = $this->styleLabelHtml($row['key'], $row['name']);
+            }
+            $list = implode(', ', $names);
+            $parts[] = '<h2>Rituel</h2>'
+                .'<p>À partir de ce niveau, '.$list
+                .' : tu peux lancer en <strong>rituel</strong> une capacité ou un sort marqué « rituel possible ». '
+                .'Temps de lancement + 10 minutes, aucun PA. Impossible en combat.</p>';
+        } elseif (trim((string) ($levelData['ritual'] ?? '')) !== '') {
+            // Compat : ancienne clé levels[N]['ritual'] (texte libre).
+            $parts[] = '<h2>Rituel</h2><p>'.$this->richText((string) $levelData['ritual']).'</p>';
         }
 
         $aptitudes = $levelData['aptitudes'] ?? [];
         if (is_array($aptitudes) && $aptitudes !== []) {
             $pick = (int) ($levelData['aptitude_pick'] ?? 0);
-            $title = $pick > 0
-                ? 'Aptitudes — choisis-en '.$pick
-                : ($this->envelope ? 'Aptitudes' : 'Aptitude (automatique)');
+            $title = match (true) {
+                $pick > 0 => 'Aptitudes — choisis-en '.$pick,
+                $this->allStyled($aptitudes) => 'Aptitude de ton style (automatique)',
+                $this->envelope => 'Aptitudes',
+                default => 'Aptitude (automatique)',
+            };
             $parts[] = '<h2>'.$title.'</h2>'.$this->namedEffectsList($aptitudes, 'aptitudes');
         }
 
@@ -378,6 +455,8 @@ final class DraftSpecializationContentRenderer
             $label = $this->entityKref($entityType, $name);
             if ($type !== '' && ! $this->envelope) {
                 $label .= ' <em>('.e($this->capacityTypeLabel($type)).')</em>';
+            } elseif ($type === 'garantie' && $this->envelope) {
+                $label .= ' <em>(imposée)</em>';
             }
 
             $style = trim((string) ($entry['style'] ?? ''));
@@ -411,6 +490,56 @@ final class DraftSpecializationContentRenderer
         }
 
         return $items === '' ? '<p>Aucune piste pour l’instant.</p>' : '<ul>'.$items.'</ul>';
+    }
+
+    /**
+     * Maîtrises propres à un style : `[style => texte]` ou `[style => [libellé => texte]]`.
+     */
+    private function styleMasteriesHtml(mixed $byStyle): string
+    {
+        if (! is_array($byStyle)) {
+            return '';
+        }
+
+        $items = '';
+        foreach ($byStyle as $styleKey => $masteries) {
+            $key = trim((string) $styleKey);
+            if ($key === '') {
+                continue;
+            }
+            $lines = is_array($masteries) ? $masteries : ['' => (string) $masteries];
+            foreach ($lines as $label => $text) {
+                $text = trim((string) $text);
+                if ($this->isEmptyMastery($text)) {
+                    continue;
+                }
+                $label = is_string($label) ? trim($label) : '';
+                $items .= '<li data-spe-style="'.e($key).'">'
+                    .($label !== '' ? '<strong>'.e($label).'</strong> ' : '')
+                    .$this->richText($text)
+                    .'</li>';
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $entries
+     */
+    private function allStyled(array $entries): bool
+    {
+        $named = $this->namedEntries($entries);
+        if ($named === []) {
+            return false;
+        }
+        foreach ($named as $entry) {
+            if (trim((string) ($entry['style'] ?? '')) === '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -484,6 +613,9 @@ final class DraftSpecializationContentRenderer
             $options[] = 'un trait';
         }
         $second = $this->entrePhrase($options);
+        if ($this->hasStyledCapacities($levelData)) {
+            $second = $second !== '' ? $second.', ou une capacité de ton style' : 'Une capacité de ton style';
+        }
         if ($second !== '') {
             $parts[] = $second;
         }
@@ -530,12 +662,27 @@ final class DraftSpecializationContentRenderer
         $names = [];
         foreach ($this->namedEntries($levelData['capacities'] ?? []) as $entry) {
             $type = trim((string) ($entry['type'] ?? ''));
-            if (in_array($type, $types, true)) {
+            $styled = trim((string) ($entry['style'] ?? '')) !== '';
+            if (! $styled && in_array($type, $types, true)) {
                 $names[] = (string) $entry['name'];
             }
         }
 
         return $names;
+    }
+
+    /**
+     * @param  array<string, mixed>  $levelData
+     */
+    private function hasStyledCapacities(array $levelData): bool
+    {
+        foreach ($this->namedEntries($levelData['capacities'] ?? []) as $entry) {
+            if (trim((string) ($entry['style'] ?? '')) !== '') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

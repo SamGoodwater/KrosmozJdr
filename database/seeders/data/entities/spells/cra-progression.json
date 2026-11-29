@@ -87,8 +87,8 @@
             "name": "Œil pour œil",
             "dofusdb_id": "32454",
             "official_id": "jdr:cra:oeil-pour-oeil",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Protection"
@@ -781,8 +781,8 @@
             "name": "Représailles",
             "dofusdb_id": null,
             "official_id": "jdr:cra:represailles",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Entrave"
@@ -889,8 +889,8 @@
             "name": "Balise de rappel",
             "dofusdb_id": null,
             "official_id": "jdr:cra:balise-de-rappel",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Invocation"
@@ -1438,8 +1438,8 @@
             "name": "Acuité absolue",
             "dofusdb_id": "32469",
             "official_id": "jdr:cra:acuite-absolue",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Amélioration"
@@ -1553,8 +1553,8 @@
             "name": "Flèche empoisonnée",
             "dofusdb_id": "13060",
             "official_id": "jdr:cra:fleche-empoisonnee",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Entrave"
@@ -1656,8 +1656,8 @@
             "name": "Flèches amoureuses",
             "dofusdb_id": null,
             "official_id": "jdr:cra:fleches-amoureuses",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Amélioration"

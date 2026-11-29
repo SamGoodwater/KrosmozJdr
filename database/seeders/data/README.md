@@ -94,7 +94,7 @@ Un JSON unique `class-passives.json` : 19 capacités passives (une par classe), 
 
 ## Invocations de classe (`entities/monsters/`)
 
-Un JSON unique `class-summons.json` : 19 fiches monstres `auto` (kit 1 Osa / Sadida / Steamer, puis Double, Bouftou, poupées 7, tourelles 7, Repaire, Griffe Joueuse, Arbre, Synchro, Malle Animée, Sacrifiée, Sulfénix). Chaque fiche = Creature (8/12/16 PV selon palier, 1 PM, 3 PA, CA 10–12) + 1 sort-créature (frapper 1d4/1d6/2d4 ou soigner 1d4). Champ `image` : URL DofusDB (`/img/monsters/{gfxId}.png`) ; posée au seed si la créature n’a pas déjà un média local. Upsert sur `official_id` `jdr:summon:{clé}`. `auto_update = false`. Le Coffre Enutrof n’est **pas** une invocation.
+Un JSON unique `class-summons.json` : **36** fiches monstres `playable` (kit Osa / Sadida / Steamer, Double, Bouftou, poupées, tourelles, Repaire, Griffe Joueuse, Arbre, Synchro, Malle Animée, Sacrifiée, Sulfénix…). Chaque fiche = Creature (8/12/16 PV selon palier, 1 PM, 3 PA, CA 10–12) + 1 sort-créature (frapper 1d4/1d6/2d4 ou soigner 1d4) + traits/états prévus. Champ `image` : URL DofusDB (`/img/monsters/{gfxId}.png`) ; posée au seed si la créature n’a pas déjà un média local. Upsert sur `official_id` `jdr:summon:{clé}`. `auto_update = false`. Le Coffre Enutrof n’est **pas** une invocation.
 
 - **Seed** : `Database\Seeders\Entity\MonsterSeeder`, **après** `SubEffectSeeder` / `CapabilitySeeder`, **avant** `SpellSeeder`.
 

@@ -99,9 +99,9 @@
                             "area": "point",
                             "params": {
                                 "value": "Poison d’Air 1d4, 2 tours.",
-                                "duration_formula": "2"
+                                "duration_formula": "1"
                             },
-                            "duration_formula": "2",
+                            "duration_formula": "1",
                             "order": 1
                         },
                         {
@@ -183,9 +183,9 @@
                             "area": "point",
                             "params": {
                                 "value": "Poison d’Air 1d4, 2 tours.",
-                                "duration_formula": "2"
+                                "duration_formula": "1"
                             },
-                            "duration_formula": "2",
+                            "duration_formula": "1",
                             "order": 1
                         },
                         {
@@ -873,7 +873,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "peur",

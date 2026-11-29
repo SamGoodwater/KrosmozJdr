@@ -114,6 +114,7 @@ final class ClassSummonCatalog
                 'description' => (string) ($row['description'] ?? ''),
                 'other_info' => (string) ($row['other_info'] ?? ''),
                 'image' => $this->nullableString($row['image'] ?? null),
+                'traits' => $this->stringList($row['traits'] ?? []),
                 'action' => [
                     'name' => $actionName,
                     'kind' => $kind,
@@ -127,6 +128,28 @@ final class ClassSummonCatalog
         }
 
         return $entries;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function stringList(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+        $out = [];
+        foreach ($raw as $item) {
+            if (! is_string($item) && ! is_int($item)) {
+                continue;
+            }
+            $name = trim((string) $item);
+            if ($name !== '') {
+                $out[] = $name;
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 
     private function nullableString(mixed $value): ?string

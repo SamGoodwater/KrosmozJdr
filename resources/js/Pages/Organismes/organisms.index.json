@@ -942,6 +942,13 @@
     "file": "entity/CapabilityEditFormContent.vue"
   },
   {
+    "name": "CapabilityDegreesEditor",
+    "description": "Éditeur des paliers d’une capacité (paramètres, note, effet, états).",
+    "props": [],
+    "slots": [],
+    "file": "entity/CapabilityDegreesEditor.vue"
+  },
+  {
     "name": "BreedSpellSlotsEditor",
     "description": "Édition des sorts par emplacement de progression (variantes). Affichage des sorts via SpellViewText (aperçu minimal au survol). Ajout via EntityPicker / api.tables.spells (pas de catalogue Inertia massif). Les sorts pivot 0/1 (« hors emplacement ») sont ignorés à l’enregistrement (reliquat Dofus).",
     "props": [],

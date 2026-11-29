@@ -65,15 +65,16 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "percee",
             "name": "Percée",
             "dofusdb_id": "23832",
             "official_id": "jdr:forgelance:percee",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Placement"
@@ -263,7 +264,7 @@
                             "duration_formula": "1",
                             "params": {
                                 "characteristic": "pa",
-                                "value": "1",
+                                "value": "2",
                                 "value_formula": "1",
                                 "effect_direction": "action",
                                 "duration_formula": "1"
@@ -272,7 +273,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "fente",
@@ -706,7 +708,7 @@
             "sub_effects": [
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "+1d4 allié·e·s / bannière.",
                         "duration_formula": "1"
@@ -723,7 +725,7 @@
                     "sub_effects": [
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "+1d4 allié·e·s / bannière.",
                                 "duration_formula": "1"
@@ -740,8 +742,8 @@
             "name": "Galanterie",
             "dofusdb_id": "23836",
             "official_id": "jdr:forgelance:galanterie",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Protection"
@@ -873,8 +875,8 @@
             "name": "Chevalerie",
             "dofusdb_id": "23840",
             "official_id": "jdr:forgelance:chevalerie",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Amélioration"
@@ -1029,7 +1031,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "muspel",
@@ -1065,7 +1068,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "fire",
                         "value": "+Intelligence",
@@ -1077,7 +1080,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Bonus selon nombre d’ennemi·e·s."
                     },
@@ -1092,7 +1095,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "+Intelligence",
@@ -1104,7 +1107,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Bonus selon nombre d’ennemi·e·s."
                             },
@@ -1119,7 +1122,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "+Intelligence",
@@ -1131,7 +1134,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-2",
                             "params": {
                                 "value": "Bonus selon nombre d’ennemi·e·s."
                             },
@@ -1423,8 +1426,8 @@
             "name": "Rempart de Lances",
             "dofusdb_id": "23844",
             "official_id": "jdr:forgelance:rempart-de-lances",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Protection"
@@ -1447,7 +1450,7 @@
             "sub_effects": [
                 {
                     "slug": "protéger",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "duration_formula": "1",
                     "params": {
                         "value": "1d4",
@@ -1467,7 +1470,7 @@
                     "sub_effects": [
                         {
                             "slug": "protéger",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "duration_formula": "1",
                             "params": {
                                 "value": "2d4",
@@ -1535,15 +1538,16 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "jormun",
             "name": "Jormun",
             "dofusdb_id": "23446",
             "official_id": "jdr:forgelance:jormun",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Protection"
@@ -1655,8 +1659,8 @@
             "name": "Mur de Lances",
             "dofusdb_id": "23848",
             "official_id": "jdr:forgelance:mur-de-lances",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Protection"
@@ -1753,7 +1757,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "fer-rouge",
@@ -1789,7 +1794,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "rect-2x2",
                     "params": {
                         "characteristic": "fire",
                         "value": "3d6+Intelligence",
@@ -1808,7 +1813,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "rect-2x2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "3d8+Intelligence",
@@ -1857,7 +1862,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "water",
                         "value": "2d6+Chance",
@@ -1869,7 +1874,7 @@
                 },
                 {
                     "slug": "protéger",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "duration_formula": "1",
                     "params": {
                         "value": "1d6",
@@ -1889,7 +1894,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
                                 "value": "2d8+Chance",
@@ -1901,7 +1906,7 @@
                         },
                         {
                             "slug": "protéger",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "duration_formula": "1",
                             "params": {
                                 "value": "2d4",

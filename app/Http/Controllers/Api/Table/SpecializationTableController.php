@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class SpecializationTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -29,6 +30,11 @@ class SpecializationTableController extends Controller
         // - "entities" : renvoie `entities[]` (données brutes + meta) pour laisser le frontend générer les `cells`.
         //   Objectif : supporter une architecture "field descriptors" (Option B).
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
+
+        $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
+        if (! array_key_exists('state', $filters) && $request->has('state')) {
+            $filters['state'] = $request->get('state');
+        }
 
         $search = $request->filled('search') ? (string) $request->get('search') : '';
 
@@ -62,6 +68,10 @@ class SpecializationTableController extends Controller
                     ->orWhere('short_description', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
             });
+        }
+
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
         if ($request->filled('description')) {

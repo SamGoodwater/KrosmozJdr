@@ -173,4 +173,30 @@ class ResourceTypeTableControllerTest extends TestCase
         $this->assertLessThanOrEqual(5, count($data['entities']));
         $this->assertEquals(5, $data['meta']['query']['limit']);
     }
+
+    /**
+     * Le filtre Catalogue (booléen) restreint les types affichés dans la bibliothèque des ressources.
+     */
+    public function test_filters_show_in_catalog(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
+        ResourceType::factory()->create([
+            'name' => 'Visible catalogue',
+            'show_in_catalog' => true,
+            'created_by' => $user->id,
+        ]);
+        ResourceType::factory()->create([
+            'name' => 'Hors catalogue',
+            'show_in_catalog' => false,
+            'created_by' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/tables/resource-types?format=entities&limit=20&filters[show_in_catalog]=0');
+
+        $response->assertOk();
+        $names = collect($response->json('entities'))->pluck('name');
+        $this->assertTrue($names->contains('Hors catalogue'));
+        $this->assertFalse($names->contains('Visible catalogue'));
+    }
 }

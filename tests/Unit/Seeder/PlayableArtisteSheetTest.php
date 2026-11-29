@@ -8,7 +8,7 @@ use Database\Seeders\Entity\DraftSpecializationContentRenderer;
 use Tests\TestCase;
 
 /**
- * L’Artiste est l’essai d’enveloppe 2.4.6 (tableau + style au niveau 3).
+ * L’Artiste au barème 2.4.6 (tableau, signature imposée, style au niveau 3).
  */
 final class PlayableArtisteSheetTest extends TestCase
 {
@@ -42,6 +42,8 @@ final class PlayableArtisteSheetTest extends TestCase
         $this->assertStringContainsString('Contre-refrain', $html);
         $this->assertStringContainsString('Applaudissement', $html);
         $this->assertStringContainsString('Capacités — choisis-en 2', $html);
+        $this->assertStringContainsString('Applaudissement|Applaudissement]] <em>(imposée)</em>', $html);
+        $this->assertStringContainsString('Aptitudes — choisis-en 1', $html);
         $this->assertStringNotContainsString('Repères', $html);
         $this->assertStringNotContainsString('En bref', $html);
         $this->assertStringNotContainsString('Fil rouge', $html);

@@ -33,6 +33,7 @@ return static function (array $k): array {
                     .'<li>Si ça donne une stat, reste ligne neutre créature, et ce n’est pas un duplicata d’équipement du même niveau.</li>'
                     .'<li><strong>Un monstre : 0–2 traits lisibles.</strong> Une classe : le passif suffit souvent ; le trait ne le double pas.</li>'
                     .'<li>Avant d’en inventer un : un trait déjà jouable suffit-il ? Pour un monstre, privilégier les neuf tags (taille, Vif, Agile, Lourd, poisons). Les traits de caractère (Abrupt, Courageux, Rapide…) sont plutôt pour un personnage.</li>'
+                    .'<li><strong>PJ / PNJ</strong> (<code>available_for_characters</code>) : coché = un personnage peut le prendre aux niv. <strong>4 / 10 / 16</strong> de classe (à la place de 2 pts de carac) ou aux paliers <strong>12 / 15</strong> de spé (à la place d’une capacité). Décoché = réservé aux créatures et invocations. Niveau du trait ≤ niveau du personnage.</li>'
                     .'<li>Ce n’est pas un état (Empoisonné, Étourdi…) — voir [[kref:page:creation-etats|États]].</li>'
                     .'</ol>',
             ],
@@ -40,7 +41,7 @@ return static function (array $k): array {
                 'id' => 'limites',
                 'title' => 'Limites et propriétés',
                 'html' => '<h3>Propriétés de fiche</h3>'
-                    .'<p>Un trait n’a presque pas de chiffres : <code>name</code>, <code>description</code>, image, état, droits. Pas de '.$k['pa'].', pas de dés, pas de niveau. La puissance se lit dans la phrase (avantage / désavantage / immunité).</p>'
+                    .'<p>Champs : <code>name</code>, <code>description</code>, <code>level</code> (1–20), <code>available_for_characters</code> (PJ/PNJ), image, état, droits. Pas de '.$k['pa'].', pas de dés. La puissance se lit dans la phrase (avantage / désavantage / immunité).</p>'
                     .'<h3>Catalogue actuel (à réutiliser)</h3>'
                     .'<ul>'
                     .'<li><strong>Petite taille</strong> — avantage Discrétion, déplacement réduit.</li>'

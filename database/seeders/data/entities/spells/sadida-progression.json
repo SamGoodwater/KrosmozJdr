@@ -54,8 +54,8 @@
             "name": "Rempotage",
             "dofusdb_id": "13565",
             "official_id": "jdr:sadida:rempotage",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Placement",
@@ -831,8 +831,8 @@
             "name": "Miasmes",
             "dofusdb_id": "13562",
             "official_id": "jdr:sadida:miasmes",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Entrave"
@@ -934,8 +934,8 @@
             "name": "Puissance Sylvestre",
             "dofusdb_id": "13530",
             "official_id": "jdr:sadida:puissance-sylvestre",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Placement"
@@ -1120,7 +1120,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "fire",
                         "value": "2d4+Intelligence",
@@ -1132,7 +1132,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Entrave.",
                         "duration_formula": "1"
@@ -1149,7 +1149,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "2d6+Intelligence",
@@ -1161,7 +1161,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Entrave.",
                                 "duration_formula": "1"
@@ -1484,8 +1484,8 @@
             "name": "Sève Paralysante",
             "dofusdb_id": "13533",
             "official_id": "jdr:sadida:seve-paralysante",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Entrave"
@@ -1632,15 +1632,16 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "don-naturel",
             "name": "Don Naturel",
             "dofusdb_id": "13532",
             "official_id": "jdr:sadida:don-naturel",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Soin"
@@ -1808,8 +1809,8 @@
             "name": "Altruisme Végétal",
             "dofusdb_id": "13572",
             "official_id": "jdr:sadida:altruisme-vegetal",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Soin",
@@ -2043,7 +2044,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mangrove",

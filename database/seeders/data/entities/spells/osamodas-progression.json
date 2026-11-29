@@ -785,7 +785,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "laisse-spirituelle",
@@ -1432,7 +1433,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "cri-de-l-ours",
@@ -1762,7 +1764,8 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "2 tours"
         },
         {
             "key": "tandem-animal",
@@ -2276,7 +2279,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         }
     ]
 }

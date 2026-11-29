@@ -172,14 +172,23 @@ export function getCreatureTraitFieldDescriptors(ctx = {}) {
       key: "available_for_characters",
       label: "PJ / PNJ",
       icon: "fa-solid fa-user",
+      tooltip:
+        "Coché : un PJ ou un PNJ peut le choisir (niveaux 4/10/16 de classe : 2 pts carac ou 1 trait ; niveaux 12/15 de spé : à la place d’une capacité). Décoché : réservé aux créatures (monstres, invocations).",
       table: {
         sortable: true,
         filterable: {
           id: "available_for_characters",
           type: "boolean",
           defaultVisible: true,
+          label: "PJ / PNJ",
+          trueLabel: "PJ / PNJ",
+          falseLabel: "Créatures",
         },
-        defaultVisible: { xs: false, sm: true, md: true, lg: true, xl: true },
+        header: {
+          tooltip:
+            "Filtre les traits disponibles pour un personnage (PJ/PNJ) ou réservés aux créatures.",
+        },
+        defaultVisible: { xs: true, sm: true, md: true, lg: true, xl: true },
         cell: { sizes: { xs: { mode: "badge" }, sm: { mode: "badge" }, md: { mode: "badge" }, lg: { mode: "badge" }, xl: { mode: "badge" } } },
       },
       display: {
@@ -196,7 +205,7 @@ export function getCreatureTraitFieldDescriptors(ctx = {}) {
           type: "checkbox",
           required: false,
           showInCompact: true,
-          help: "Coché : un PJ ou un PNJ peut le prendre. Décoché : réservé aux créatures.",
+          help: "Coché : un PJ ou un PNJ peut le choisir (classe niv. 4/10/16, spé niv. 12/15). Décoché : réservé aux créatures.",
           defaultValue: false,
           bulk: { enabled: true, nullable: false },
         },

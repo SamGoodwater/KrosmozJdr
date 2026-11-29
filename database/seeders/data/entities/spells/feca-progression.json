@@ -457,7 +457,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "nimbus",
@@ -965,7 +966,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "ataraxie",
@@ -1838,7 +1840,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "egide",
@@ -2315,7 +2318,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "stratus",
@@ -2417,7 +2421,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "tetanie",
@@ -2501,7 +2506,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         }
     ]
 }

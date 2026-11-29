@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class ScenarioTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -32,14 +33,13 @@ class ScenarioTableController extends Controller
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
 
         $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
-        foreach (['state', 'is_public'] as $k) {
+        foreach (['state', 'progress_state', 'is_public'] as $k) {
             if (! array_key_exists($k, $filters) && $request->has($k)) {
                 $filters[$k] = $request->get($k);
             }
         }
 
         $search = $request->filled('search') ? (string) $request->get('search') : '';
-
 
         $sortsPayload = $request->input('sorts');
         $sort = (string) $request->get('sort', 'id');
@@ -91,11 +91,14 @@ class ScenarioTableController extends Controller
         // read_level = niveau minimal requis pour lire (y compris pour les scénarios publics)
         $query->where('read_level', '<=', $userRole);
 
-        if (array_key_exists('state', $filters) && $filters['state'] !== '' && $filters['state'] !== null) {
-            $query->where('state', (string) $filters['state']);
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
-        if (array_key_exists('is_public', $filters) && $filters['is_public'] !== '' && $filters['is_public'] !== null) {
-            $query->where('is_public', (int) $filters['is_public']);
+        if ($this->hasFilterValue($filters, 'progress_state')) {
+            $this->applyEqualityFilter($query, 'progress_state', $filters['progress_state'], 'int');
+        }
+        if ($this->hasFilterValue($filters, 'is_public')) {
+            $this->applyEqualityFilter($query, 'is_public', $filters['is_public'], 'bool');
         }
 
         $allowedSort = ['id', 'name', 'slug', 'state', 'is_public', 'created_at', 'updated_at'];

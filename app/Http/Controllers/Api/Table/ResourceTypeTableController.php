@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class ResourceTypeTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -31,8 +32,10 @@ class ResourceTypeTableController extends Controller
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
 
         $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
-        if (! array_key_exists('decision', $filters) && $request->has('decision')) {
-            $filters['decision'] = $request->get('decision');
+        foreach (['decision', 'show_in_catalog', 'state'] as $k) {
+            if (! array_key_exists($k, $filters) && $request->has($k)) {
+                $filters[$k] = $request->get($k);
+            }
         }
 
         $search = $request->filled('search') ? (string) $request->get('search') : '';
@@ -57,11 +60,21 @@ class ResourceTypeTableController extends Controller
             });
         }
 
-        if (array_key_exists('decision', $filters) && $filters['decision'] !== '' && $filters['decision'] !== null) {
-            $decision = (string) $filters['decision'];
-            if (in_array($decision, [ResourceType::DECISION_PENDING, ResourceType::DECISION_ALLOWED, ResourceType::DECISION_BLOCKED], true)) {
-                $query->where('decision', $decision);
+        if ($this->hasFilterValue($filters, 'decision')) {
+            $allowed = [ResourceType::DECISION_PENDING, ResourceType::DECISION_ALLOWED, ResourceType::DECISION_BLOCKED];
+            $decisions = array_values(array_filter(
+                $this->normalizeFilterList($filters['decision']),
+                fn (string $value) => in_array($value, $allowed, true)
+            ));
+            if ($decisions !== []) {
+                $query->whereIn('decision', $decisions);
             }
+        }
+        if ($this->hasFilterValue($filters, 'show_in_catalog')) {
+            $this->applyEqualityFilter($query, 'show_in_catalog', $filters['show_in_catalog'], 'bool');
+        }
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
         $allowedSort = ['id', 'name', 'dofusdb_type_id', 'decision', 'seen_count', 'last_seen_at', 'resources_count', 'created_at', 'updated_at'];

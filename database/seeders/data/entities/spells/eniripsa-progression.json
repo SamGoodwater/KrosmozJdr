@@ -345,7 +345,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mot-tapageur",
@@ -665,7 +666,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "choeur-strident",
@@ -912,7 +914,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mot-exsangue",
@@ -1144,7 +1147,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "onguent-ancestral",
@@ -1304,7 +1308,8 @@
                     "cast_per_turn": "3",
                     "cast_per_target": "2"
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "cri-de-guerre",
@@ -1418,7 +1423,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mot-furieux",
@@ -1524,7 +1530,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mot-vivifiant",
@@ -1942,7 +1949,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mot-feerique",
@@ -2218,7 +2226,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "fontaine-de-jouvence",
@@ -2316,7 +2325,7 @@
             "is_magic": true,
             "resolution_mode": "saving_throw",
             "description": "Tu prononces un mot qui dénoue ce qui tient sur la créature.",
-            "effect": "Les effets désenvoutables de la cible prennent fin.",
+            "effect": "Les effets dissipables de la cible prennent fin.",
             "pa": "2",
             "cast_per_turn": "1",
             "cast_per_target": "1",
@@ -2336,7 +2345,7 @@
                     "slug": "autre",
                     "area": "point",
                     "params": {
-                        "value": "Désenvoutement : fin des effets désenvoutables."
+                        "value": "Désenvoutement : fin des effets dissipables."
                     },
                     "order": 0
                 }
@@ -2390,7 +2399,8 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "4 tours"
         },
         {
             "key": "mot-de-solidarite",

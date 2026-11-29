@@ -28,7 +28,7 @@ class SpecializationSeederTest extends TestCase
             'Milicien·ne' => ['Frères d’armes', 'Position d’autorité', 'Général'],
             'Dévot' => ['Refuge du pèlerin', 'Médecine de terrain', 'Haranguer les foules'],
             'Artiste' => ['Présence de scène', 'Oreille du public', 'Manipulateur subtil'],
-            'Explorateur·rice' => ['Jamais vraiment perdu', 'Rituel', 'Œil de l’éclaireur·euse'],
+            'Explorateur·rice' => ['Jamais vraiment perdu', 'Repos de marche', 'Œil de l’éclaireur·euse'],
             'Voleur·euse' => ['Argot des voleurs', 'Furtivité suprême', 'Insaisissable'],
             'Artisan·e' => ['Réseau d’ateliers', 'Gestes économiques', 'Maître d’un geste'],
             'Négociant·e' => ['Remise de comptoir', 'Oreilles partout', 'Réputation de place'],

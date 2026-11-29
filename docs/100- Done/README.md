@@ -1,5 +1,32 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Rituel, sorts des 19 classes, invocations et traits PJ/PNJ
+
+Chaque style de spécialisation a son propre palier d’accès au rituel (ou jamais) : temps de lancement + 10 minutes, sans PA, pour une capacité ou un sort marqué « rituel possible », impossible en combat. Les capacités restent en majorité payées en PA depuis la réserve de Wakfu ; la gratuité est rare (tours de magie). Les guides de création classes/sorts clarifient les **12 choix** (pas « 30 sorts ») et les invocations. Les progressions JSON des 12 classes qui avaient deux emplacements au lieu d’un choix à deux variantes ont été corrigées (audit `audit-class-spells.php` : 19/19 OK). Les 36 invocations ont 1 à 3 traits ; 7 doublons en base ont été archivés. Le filtre et l’infobulle **PJ / PNJ** des traits sont explicites (classe 4/10/16, spé 12/15).
+
+## Novembre 2026 — Les onze spécialisations au barème
+
+Les onze fiches jouables suivent maintenant le barème de la règle 2.4.6. À chaque palier, un budget de points de maîtrise (6 · 3 · 2 · 2 · 4 · 2 · 4). Une aptitude au choix aux niveaux 1, 6, 9 et 15. Une capacité au choix par palier, deux au niveau 6, et au niveau 20 deux achats parmi expertise, aptitude et capacité. Le niveau 1 est commun à la spécialisation ; dès le niveau 3, chaque style a ses compétences, au moins deux capacités et, aux paliers qui en donnent, sa propre aptitude. Les anciennes capacités « garanties » sont devenues des choix, sauf une signature par spé au niveau 1 (Applaudissement, Crochetage, Identification…), affichée « imposée » sur la fiche. Environ 115 aptitudes nouvelles ont été écrites, surtout pour le niveau 1 et le niveau 20. Quatre ordres du Milicien ne donnent plus d'attaque ; Choc des titans n'est plus proposée. Les règles joueur (2.3.2, 2.4.1 à 2.4.5, 3.4.1, 3.4.2, 3.5.3, 5.2.2, récap et index) disent la même chose.
+
+## Novembre 2026 — Règles de création des spés et des capacités
+
+La fiche de création d'une spécialisation (règle 2.4.6) et les pages « Création → Spécialisations / Capacités / Aptitudes » ont été réécrites : barème par niveau (points de maîtrises, aptitudes aux niveaux 1, 6, 9, 15, capacités 1 / 1 / 2 / 1 / 1 / 1, niveau 20 à deux achats), styles présents à chaque palier dès le niveau 3, et capacités définies comme des utilitaires sans dégâts, payées en PA depuis la réserve de Wakfu et renforcées par paliers. Les capacités qui faisaient encore des dégâts ont été corrigées (Agrandir/rétrécir, Choc des titans, Modifier son apparence, Rêve, Venin et antidote, Applaudissement du Musicien). Trois doublons ont été fusionnés (Voir l'invisible, Modifier son apparence, Fou rire) et cinq capacités D&D ajoutées : Ami·e·s, Grande foulée, Contresort, Dissipation de la magie, Contrôle de l'eau.
+## Novembre 2026 — Styles de spécialisation à chaque niveau
+
+Les 11 spécialisations ont des styles choisis au niveau 3 (l’Érudit en gagne quatre : Archiviste, Arcaniste, Naturaliste, Diplomate). À partir de là, chaque niveau propose, pour chaque style, ses propres maîtrises et au moins deux capacités au choix, plus une aptitude de style aux niveaux 3, 9 et 15. Chaque niveau garde aussi des options communes à tous les styles (par exemple l’Invisibilité pour le Voleur). Les anciennes capacités d’octobre ont été reprises comme capacités ou aptitudes de style. Une capacité n’est plus proposée plusieurs fois : elle apparaît à son niveau minimum et monte ensuite en puissance par paliers ; environ 120 capacités D&D du catalogue ont reçu leurs paliers. Sur la fiche, la rubrique « Selon ton style » montre une colonne par style avec maîtrises, aptitude et capacités.
+
+## Novembre 2026 — Récupération du contenu et sauvegardes auto
+
+La base d’octobre a été réalignée sur les fichiers seed de novembre (classes, passifs, sorts, invocations, spécialisations, aptitudes, traits, états, règles en synchro sûre). Un rapport d’écarts et des listes Obsidian / conversations restent dans `storage/app/recovery/` pour validation manuelle. Les sauvegardes planifiées passent par Windows (11h30 / 22h30 BDD seule, complet le dimanche) : `scripts/backup-scheduled.sh` et `scripts/register-backup-tasks.ps1`.
+
+## Novembre 2026 — Paliers des capacités
+
+Une capacité peut évoluer avec le niveau, comme un sort, mais en plus simple. La fiche de base est le premier palier. Les paliers suivants ne gardent que ce qui change : coût, portée, temps, texte d’effet, note courte, et éventuellement la liste d’états. Un champ vide reprend le palier d’avant. Sur la fiche, des onglets « Niv … » changent l’affichage et allument brièvement ce qui bouge. L’édition a un bloc Paliers. Quelques capacités déjà écrites (Ailes, Applaudissement, Pièges, etc.) ont été découpées ; le détail est dans [capability-degrees-inventory.md](./capability-degrees-inventory.md).
+
+## Novembre 2026 — Filtres de catalogue et dissipable
+
+L’interrupteur Dissipable de la bibliothèque des états filtre bien la liste (oui, non, ou tous). Les traits n’ont pas ce filtre : un trait est permanent. Les pastilles d’état des classes, spécialisations, boutiques, campagnes et scénarios s’appliquent vraiment, ainsi que la progression d’une campagne ou d’un scénario et le filtre Catalogue des types de ressources. Les textes qui disaient encore « désenvoutable » (un sort Eniripsa, son effet, et deux passages de règles) disent « dissipable ». Le mot Désenvoûtement reste.
+
 ## Novembre 2026 — Raccourci des favoris
 
 Alt+Shift+F ouvre ou ferme la fenêtre des favoris, sur ordinateur comme sur portable. Alt+F reste au navigateur (menu Chrome ou Edge). Ctrl+Shift+F reste le mode focus de l’éditeur.

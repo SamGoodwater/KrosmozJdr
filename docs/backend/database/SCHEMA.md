@@ -238,6 +238,32 @@ erDiagram
     capability_id : bigint(20) unsigned
     creature_id : bigint(20) unsigned
   }
+  CAPABILITY_DEGREE_CONDITION {
+    capability_degree_id : bigint(20) unsigned
+    condition_id : bigint(20) unsigned
+    created_at : timestamp
+    updated_at : timestamp
+  }
+  CAPABILITY_DEGREES {
+    id : bigint(20) unsigned
+    capability_id : bigint(20) unsigned
+    position : smallint(5) unsigned
+    required_level : smallint(5) unsigned
+    pa : varchar(64)
+    pa_from_wakfu_reserve : tinyint(1)
+    po : varchar(64)
+    po_editable : tinyint(1)
+    time_before_use_again : varchar(255)
+    casting_time : varchar(255)
+    duration : varchar(255)
+    ritual_available : tinyint(1)
+    powerful : varchar(255)
+    effect : longtext
+    note : varchar(255)
+    inherits_conditions : tinyint(1)
+    created_at : timestamp
+    updated_at : timestamp
+  }
   CAPABILITY_SPECIALIZATION {
     capability_id : bigint(20) unsigned
     specialization_id : bigint(20) unsigned
@@ -1745,6 +1771,9 @@ erDiagram
   CAPABILITIES }o--|| USERS : "FK created_by"
   CAPABILITY_CREATURE }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_CREATURE }o--|| CREATURES : "FK creature_id"
+  CAPABILITY_DEGREE_CONDITION }o--|| CAPABILITY_DEGREES : "FK capability_degree_id"
+  CAPABILITY_DEGREE_CONDITION }o--|| CONDITIONS : "FK condition_id"
+  CAPABILITY_DEGREES }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_SPECIALIZATION }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_SPECIALIZATION }o--|| SPECIALIZATIONS : "FK specialization_id"
   CHARACTERISTIC_CONSUMABLE }o--|| CHARACTERISTICS : "FK characteristic_id"

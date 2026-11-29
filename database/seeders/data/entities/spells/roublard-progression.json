@@ -105,8 +105,8 @@
             "name": "Aimantation",
             "dofusdb_id": "13437",
             "official_id": "jdr:roublard:aimantation",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Placement"
@@ -656,7 +656,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "sismobombe",
@@ -882,8 +883,8 @@
             "name": "Casemate",
             "dofusdb_id": "14412",
             "official_id": "jdr:roublard:casemate",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Protection"
@@ -923,7 +924,8 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "roublardise",
@@ -1033,8 +1035,8 @@
             "name": "Imposture",
             "dofusdb_id": "13489",
             "official_id": "jdr:roublard:imposture",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Protection"
@@ -1470,7 +1472,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mousquet",
@@ -1649,8 +1652,8 @@
             "name": "Stratagème",
             "dofusdb_id": "13476",
             "official_id": "jdr:roublard:stratageme",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Protection"
@@ -1750,8 +1753,8 @@
             "name": "Mégabombe",
             "dofusdb_id": "13490",
             "official_id": "jdr:roublard:megabombe",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Amélioration"
@@ -1828,8 +1831,8 @@
             "name": "Rémission",
             "dofusdb_id": "13445",
             "official_id": "jdr:roublard:remission",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Protection"

@@ -8,7 +8,7 @@
         "descriptions": "Tacle temporaire via sous-effet (2.2.2). Jet : 1d20 + mod Chance + bonus, opposé à fuite. Équipement +8, forgemagie +2. Max 10.",
         "icon": "tackle.webp",
         "icon_false": null,
-        "color": "blue",
+        "color": "sky",
         "value_overrides": null,
         "hide_when_empty": false,
         "hide_when_false": false,

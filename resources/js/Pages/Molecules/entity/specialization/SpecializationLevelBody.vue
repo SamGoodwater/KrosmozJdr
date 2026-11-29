@@ -68,6 +68,13 @@ const excludeNames = computed(() => new Set(prepared.value.excludeCapabilityName
 
 const choiceNamesFromHtml = computed(() => new Set(prepared.value.choiceCapabilityNames || []));
 
+const imposedNames = computed(() => new Set(prepared.value.imposedCapabilityNames || []));
+
+/** @param {Capability} cap */
+function isImposed(cap) {
+    return imposedNames.value.has(String(cap?.name || "").trim().toLowerCase());
+}
+
 const capsByName = computed(() => {
     /** @type {Map<string, Capability>} */
     const map = new Map();
@@ -128,10 +135,15 @@ const styleVariantGroups = computed(() => {
         }
         const capKey = String(row.capabilityName || "").trim().toLowerCase();
         groups.get(key).items.push({
+            kind: row.kind || "capability",
             capability: capKey ? capsByName.value.get(capKey) || null : null,
             capabilityName: String(row.capabilityName || "").trim(),
             effectHtml: String(row.effectHtml || "").trim(),
         });
+    }
+    const order = { mastery: 0, aptitude: 1, capability: 2 };
+    for (const group of groups.values()) {
+        group.items.sort((a, b) => (order[a.kind] ?? 2) - (order[b.kind] ?? 2));
     }
     return Array.from(groups.values());
 });
@@ -193,8 +205,16 @@ const capacityTitle = computed(() => {
                             :key="`style-cap-${group.styleKey}-${idx}`"
                             class="min-w-0"
                         >
+                            <RichTextReadonlyView
+                                v-if="item.kind !== 'capability'"
+                                :html="item.effectHtml"
+                                enable-rich-references
+                                :specialization-slug="specializationSlug"
+                                class="spe-style-item text-sm text-base-content/85"
+                                :class="item.kind === 'aptitude' ? 'spe-style-item--aptitude' : 'spe-style-item--mastery'"
+                            />
                             <CapabilityViewText
-                                v-if="item.capability"
+                                v-else-if="item.capability"
                                 :capability="item.capability"
                                 appearance="inline"
                                 trigger="hover"
@@ -230,6 +250,10 @@ const capacityTitle = computed(() => {
                         appearance="inline"
                         trigger="hover"
                     />
+                    <span
+                        v-if="isImposed(c)"
+                        class="badge badge-xs badge-outline badge-primary ml-1 align-middle"
+                    >imposée</span>
                 </li>
             </ul>
         </section>
@@ -325,5 +349,16 @@ const capacityTitle = computed(() => {
 }
 .spe-style-column {
     border-color: color-mix(in oklab, var(--color) 45%, transparent);
+}
+.spe-style-item :deep(p) {
+    margin: 0;
+}
+.spe-style-item--mastery :deep(strong:first-child) {
+    font-weight: 800;
+    color: color-mix(in oklch, hsl(var(--bc)) 98%, transparent);
+}
+.spe-style-item--aptitude {
+    padding-left: 0.5rem;
+    border-left: 2px solid color-mix(in oklab, var(--color) 55%, transparent);
 }
 </style>

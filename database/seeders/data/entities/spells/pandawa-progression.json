@@ -106,8 +106,8 @@
             "name": "Pandanlku",
             "dofusdb_id": "12798",
             "official_id": "jdr:pandawa:pandanlku",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Amélioration"
@@ -743,7 +743,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "brancard",
@@ -994,8 +995,8 @@
             "name": "Fermentation",
             "dofusdb_id": "12819",
             "official_id": "jdr:pandawa:fermentation",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Protection"
@@ -1126,8 +1127,8 @@
             "name": "Varappe",
             "dofusdb_id": "12813",
             "official_id": "jdr:pandawa:varappe",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Amélioration"
@@ -1528,7 +1529,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "gueule-de-bois",
@@ -1681,15 +1683,16 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "stabilisation",
             "name": "Stabilisation",
             "dofusdb_id": "12789",
             "official_id": "jdr:pandawa:stabilisation",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Protection"
@@ -1766,8 +1769,8 @@
             "name": "Prohibition",
             "dofusdb_id": "12817",
             "official_id": "jdr:pandawa:prohibition",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Entrave",
@@ -1851,8 +1854,8 @@
             "name": "Souillure",
             "dofusdb_id": "12792",
             "official_id": "jdr:pandawa:souillure",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Protection"
@@ -1888,7 +1891,8 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "engourdissement",
@@ -2177,7 +2181,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "pandatak",

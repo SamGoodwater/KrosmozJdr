@@ -8,16 +8,18 @@
  * @props {Capability} capability - Instance du modèle Capability
  * @props {Boolean} showActions - Afficher les actions (défaut: true)
  */
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { Link, router } from "@inertiajs/vue3";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import Image from "@/Pages/Atoms/data-display/Image.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
 import EntityPropertyDisplay from "@/Pages/Molecules/entity/shared/EntityPropertyDisplay.vue";
 import MonsterViewText from "@/Pages/Molecules/entity/monster/MonsterViewText.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityDegreeTabs from "@/Pages/Molecules/entity/shared/EntityDegreeTabs.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import { resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
@@ -43,6 +45,16 @@ import {
     getElementPrimaries,
     resolveEntityElementValue,
 } from "@/Utils/Entity/Elements";
+import {
+    capabilityDegreeLevelNumber,
+    capabilityDegreeTabLabel,
+    useCapabilityDegrees,
+} from "@/Composables/capability/useCapabilityDegrees";
+import { buildCapabilityDegreeFlashSnapshot } from "@/Composables/capability/capabilityDegreeFlash";
+import { provideDegreeFlash } from "@/Composables/spell/degreeValueFlash";
+import { buildCapabilityActiveDegreeEntity } from "@/Utils/Entity/capabilityActiveDegreeEntity";
+import { fetchEntityModelById } from "@/Composables/entity/useEntityTableFetch";
+import { Capability as CapabilityModel } from "@/Models/Entity/Capability";
 
 const props = defineProps({
     capability: {
@@ -96,6 +108,65 @@ const { copyToClipboard } = useCopyToClipboard();
 const { downloadPdf } = useDownloadPdf("capability");
 const permissions = usePermissions();
 
+const hydratedCapability = ref(null);
+
+function capabilityHasDegreePayload(cap) {
+    const payload = cap?.capabilityDegrees ?? cap?.capability_degrees ?? cap?._data?.capability_degrees;
+    return Array.isArray(payload?.degrees) && payload.degrees.length > 0;
+}
+
+watch(
+    () => props.capability,
+    async (incoming) => {
+        hydratedCapability.value = null;
+        const id = incoming?.id ?? incoming?._data?.id;
+        if (!id || capabilityHasDegreePayload(incoming)) return;
+        try {
+            const full = await fetchEntityModelById("capabilities", id);
+            if (full && capabilityHasDegreePayload(full)) {
+                hydratedCapability.value =
+                    full instanceof CapabilityModel ? full : new CapabilityModel(full);
+            }
+        } catch {
+            /* payload allégé en repli */
+        }
+    },
+    { immediate: true },
+);
+
+const capabilityEntity = computed(() => hydratedCapability.value || props.capability);
+
+const { degrees: displayDegrees } = useCapabilityDegrees(capabilityEntity);
+const activeDegreeIndex = ref(0);
+const activeDegree = computed(() => displayDegrees.value[activeDegreeIndex.value] || null);
+
+watch(
+    displayDegrees,
+    (list) => {
+        if (!list.length) {
+            activeDegreeIndex.value = 0;
+            return;
+        }
+        if (activeDegreeIndex.value >= list.length) {
+            activeDegreeIndex.value = 0;
+        }
+    },
+    { immediate: true },
+);
+
+const usageEntity = computed(() =>
+    buildCapabilityActiveDegreeEntity(capabilityEntity.value, activeDegree.value),
+);
+
+provideDegreeFlash(
+    computed(() => buildCapabilityDegreeFlashSnapshot(usageEntity.value, activeDegree.value)),
+);
+
+const activeDegreeNote = computed(() => {
+    const note = activeDegree.value?.note;
+    return note && String(note).trim() ? String(note).trim() : "";
+});
+
 const ctx = computed(() => {
     const capabilities = {
         viewAny: permissions.can("capabilities", "viewAny"),
@@ -110,7 +181,7 @@ const ctx = computed(() => {
 const descriptors = computed(() => getCapabilityFieldDescriptors(ctx.value));
 
 const mediaSrc = computed(() => {
-    const c = props.capability;
+    const c = capabilityEntity.value;
     const u = c?.image ?? c?._data?.image;
     return u && String(u).trim() ? String(u) : "";
 });
@@ -133,26 +204,20 @@ const canShowField = (fieldKey) => {
 /** Niveau uniquement sur l’image (pas dans la grille méta). */
 const showLevelBadgeOnImage = computed(() => canShowField("level"));
 
-const powerfulRaw = computed(() => {
-    const v = props.capability?.powerful ?? props.capability?._data?.powerful;
-    if (v === null || v === undefined) return "";
-    return String(v).trim();
-});
-
 /** Chips d’identité hors coût/portée/timing et hors nature Wakfu/Physique (puce dédiée). */
 const identityMetaFields = computed(() =>
-    ["is_passive", "powerful"].filter((fieldKey) => {
-        if (!canShowField(fieldKey)) return false;
-        if (fieldKey === "powerful") return powerfulRaw.value !== "";
-        return true;
-    }),
+    ["is_passive"].filter((fieldKey) => canShowField(fieldKey)),
+);
+
+const showPowerfulChip = computed(
+    () => canShowField("powerful") && String(usageEntity.value?.powerful ?? usageEntity.value?._data?.powerful ?? "").trim() !== "",
 );
 
 const MAGIC_IMG_PX = "16";
 
-const isMagicRaw = computed(() => readSpellField(props.capability, "isMagic", "is_magic"));
+const isMagicRaw = computed(() => readSpellField(capabilityEntity.value, "isMagic", "is_magic"));
 const isMagicDefined = computed(
-    () => props.capability != null && isMagicRaw.value !== null && isMagicRaw.value !== undefined,
+    () => capabilityEntity.value != null && isMagicRaw.value !== null && isMagicRaw.value !== undefined,
 );
 const isMagicOn = computed(() => Boolean(isMagicRaw.value));
 const magicUsageVisual = computed(() =>
@@ -181,11 +246,11 @@ const magicTooltipAccent = computed(() => {
 });
 const showMagicKindChip = computed(() => canShowField("is_magic") && isMagicDefined.value);
 const showIdentityMetaRow = computed(
-    () => identityMetaFields.value.length > 0 || showMagicKindChip.value,
+    () => identityMetaFields.value.length > 0 || showMagicKindChip.value || showPowerfulChip.value,
 );
 
 const elementOverlay = computed(() => {
-    const primaries = getElementPrimaries(resolveEntityElementValue(props.capability));
+    const primaries = getElementPrimaries(resolveEntityElementValue(capabilityEntity.value));
     if (!primaries.length) return null;
     const first = primaries[0];
     if (first === 0 && primaries.length === 1) return null;
@@ -200,7 +265,10 @@ const userCanEditFields = computed(() => ["read_level", "write_level"].filter(ca
 const technicalFields = computed(() => ["created_by", "created_at", "updated_at"].filter(canShowField));
 
 const specializationLinks = computed(() => {
-    const raw = props.capability?.specializations ?? props.capability?._data?.specializations ?? [];
+    const raw =
+        capabilityEntity.value?.specializations
+        ?? capabilityEntity.value?._data?.specializations
+        ?? [];
     const list = Array.isArray(raw) ? raw : [];
     return list
         .map((s) => ({
@@ -211,7 +279,8 @@ const specializationLinks = computed(() => {
 });
 
 const creatureLinks = computed(() => {
-    const raw = props.capability?.creatures ?? props.capability?._data?.creatures ?? [];
+    const raw =
+        capabilityEntity.value?.creatures ?? capabilityEntity.value?._data?.creatures ?? [];
     const list = Array.isArray(raw) ? raw : [];
     return list
         .map((c) => ({
@@ -224,7 +293,15 @@ const creatureLinks = computed(() => {
 const invocationMonsters = computed(() => creatureLinks.value);
 
 const linkedConditions = computed(() => {
-    const raw = props.capability?.conditions ?? props.capability?._data?.conditions ?? [];
+    if (Array.isArray(activeDegree.value?.conditions)) {
+        return activeDegree.value.conditions;
+    }
+    const raw =
+        usageEntity.value?.conditions
+        ?? usageEntity.value?._data?.conditions
+        ?? capabilityEntity.value?.conditions
+        ?? capabilityEntity.value?._data?.conditions
+        ?? [];
     return Array.isArray(raw) ? raw : [];
 });
 
@@ -232,7 +309,7 @@ const hasLinkedConditions = computed(() => linkedConditions.value.length > 0);
 
 /** Effets : HTML riche (pas d’éditeur d’effets structurés comme pour les sorts). */
 const effectHtml = computed(() => {
-    const raw = props.capability?.effect ?? props.capability?._data?.effect;
+    const raw = usageEntity.value?.effect ?? usageEntity.value?._data?.effect;
     if (raw === null || raw === undefined || String(raw).trim() === "") return "";
     return sanitizeHtml(String(raw));
 });
@@ -257,7 +334,14 @@ const getFieldIconStyle = (fieldKey) => {
 };
 
 const getCell = (fieldKey) => {
-    return props.capability.toCell(fieldKey, {
+    const entity = fieldKey === "level" ? capabilityEntity.value : usageEntity.value;
+    if (typeof entity?.toCell === "function") {
+        return entity.toCell(fieldKey, {
+            size: "lg",
+            context: "extended",
+        });
+    }
+    return props.capability.toCell?.(fieldKey, {
         size: "lg",
         context: "extended",
     });
@@ -395,7 +479,7 @@ const handleAction = async (actionKey) => {
 
             <template #title>
                 <component :is="titleTag" class="text-xl font-bold break-words text-primary-100 md:text-2xl">
-                    {{ capability.name }}
+                    {{ capabilityEntity.name }}
                 </component>
             </template>
 
@@ -405,7 +489,7 @@ const handleAction = async (actionKey) => {
                         v-for="fieldKey in identityMetaFields"
                         :key="fieldKey"
                         :field-key="fieldKey"
-                        :entity="capability"
+                        :entity="capabilityEntity"
                         entity-type="capability"
                         display-mode="extended"
                         :descriptors="descriptors"
@@ -414,6 +498,23 @@ const handleAction = async (actionKey) => {
                         size="sm"
                         class="max-w-[18rem] whitespace-normal break-words"
                     />
+
+                    <DegreeValueFlash
+                        v-if="showPowerfulChip"
+                        name="powerful"
+                    >
+                        <EntityPropertyDisplay
+                            field-key="powerful"
+                            :entity="usageEntity"
+                            entity-type="capability"
+                            display-mode="extended"
+                            :descriptors="descriptors"
+                            :table-meta="tableMeta"
+                            variant="inline"
+                            size="sm"
+                            class="max-w-[18rem] whitespace-normal break-words"
+                        />
+                    </DegreeValueFlash>
 
                     <Tooltip
                         v-if="showMagicKindChip"
@@ -457,9 +558,9 @@ const handleAction = async (actionKey) => {
                 </div>
             </template>
 
-            <template v-if="capability.description" #subtitle>
+            <template v-if="capabilityEntity.description" #subtitle>
                 <p class="text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-200 md:text-base">
-                    {{ capability.description }}
+                    {{ capabilityEntity.description }}
                 </p>
             </template>
 
@@ -467,7 +568,7 @@ const handleAction = async (actionKey) => {
                 <div v-if="showActions">
                     <EntityActions
                         entity-type="capabilities"
-                        :entity="capability"
+                        :entity="capabilityEntity"
                         format="buttons"
                         display="icon-only"
                         size="sm"
@@ -480,18 +581,39 @@ const handleAction = async (actionKey) => {
         </EntityViewHeader>
 
         <section class="space-y-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Utilisation</h3>
-            <div class="min-w-0 space-y-2 p-3 bg-base-200 entity-radius-box">
-                <CapabilityMinimalUsageMetaRow
-                    :entity="capability"
-                    :descriptors="descriptors"
-                    :table-meta="tableMeta"
-                    :can-show-field="canShowField"
-                    :show-magic-kind="false"
-                    property-size="sm"
-                    row-class="text-sm gap-x-3 gap-y-2"
-                    hover-inner-gap-class="gap-1.5"
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Utilisation</h3>
+                <EntityDegreeTabs
+                    v-if="displayDegrees.length > 0"
+                    v-model="activeDegreeIndex"
+                    :degrees="displayDegrees"
+                    appearance="buttons"
+                    size="sm"
+                    :tab-label="capabilityDegreeTabLabel"
+                    :level-number="capabilityDegreeLevelNumber"
+                    data-cy="capability-degree-tabs"
                 />
+            </div>
+            <p
+                v-if="activeDegreeNote"
+                class="text-xs italic text-primary-300"
+                data-cy="capability-degree-note"
+            >
+                {{ activeDegreeNote }}
+            </p>
+            <div class="min-w-0 space-y-2 p-3 bg-base-200 entity-radius-box">
+                <DegreeValueFlash name="pa">
+                    <CapabilityMinimalUsageMetaRow
+                        :entity="usageEntity"
+                        :descriptors="descriptors"
+                        :table-meta="tableMeta"
+                        :can-show-field="canShowField"
+                        :show-magic-kind="false"
+                        property-size="sm"
+                        row-class="text-sm gap-x-3 gap-y-2"
+                        hover-inner-gap-class="gap-1.5"
+                    />
+                </DegreeValueFlash>
             </div>
         </section>
 
@@ -531,13 +653,17 @@ const handleAction = async (actionKey) => {
 
         <section v-if="effectHtml" class="space-y-3">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Effets</h3>
-            <!-- eslint-disable-next-line vue/no-v-html -- contenu éditeur riche, sanitizé côté client -->
-            <article class="prose prose-sm prose-invert max-w-none text-primary-100 capability-effect-prose" v-html="effectHtml" />
+            <DegreeValueFlash name="effect">
+                <!-- eslint-disable-next-line vue/no-v-html -- contenu éditeur riche, sanitizé côté client -->
+                <article class="prose prose-sm prose-invert max-w-none text-primary-100 capability-effect-prose" v-html="effectHtml" />
+            </DegreeValueFlash>
         </section>
 
         <section v-if="hasLinkedConditions" class="space-y-3">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Conditions</h3>
-            <ConditionBadges :conditions="linkedConditions" size="sm" />
+            <DegreeValueFlash name="conditions">
+                <ConditionBadges :conditions="linkedConditions" size="sm" />
+            </DegreeValueFlash>
         </section>
 
         <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">

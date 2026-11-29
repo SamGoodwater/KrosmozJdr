@@ -196,4 +196,30 @@ class ShopTableControllerTest extends TestCase
         $this->assertNull($response->json('entities.0.npc'));
         $this->assertSame('Boutique publique', $response->json('entities.0.name'));
     }
+
+    /**
+     * Le filtre État est une liste (`filters[state][]`), comme les pastilles du catalogue.
+     */
+    public function test_filters_state_as_list(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
+        Shop::factory()->create([
+            'name' => 'Boutique jouable',
+            'state' => Shop::STATE_PLAYABLE,
+            'created_by' => $user->id,
+        ]);
+        Shop::factory()->create([
+            'name' => 'Boutique brouillon',
+            'state' => Shop::STATE_DRAFT,
+            'created_by' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/tables/shops?format=entities&limit=20&filters[state][]=playable');
+
+        $response->assertOk();
+        $names = collect($response->json('entities'))->pluck('name');
+        $this->assertTrue($names->contains('Boutique jouable'));
+        $this->assertFalse($names->contains('Boutique brouillon'));
+    }
 }

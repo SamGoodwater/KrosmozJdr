@@ -53,6 +53,7 @@ final class ClassPassiveCatalog
      *     description: string,
      *     effect: string,
      *     previous_name: string,
+     *     degrees: list<array<string, mixed>>|null,
      *     capabilities: list<array{
      *         name: string,
      *         previous_name: string,
@@ -62,7 +63,8 @@ final class ClassPassiveCatalog
      *         duration: string,
      *         time_before_use_again: string,
      *         description: string,
-     *         effect: string
+     *         effect: string,
+     *         degrees: list<array<string, mixed>>|null
      *     }>
      * }>
      */
@@ -91,6 +93,7 @@ final class ClassPassiveCatalog
                 'description' => (string) ($row['description'] ?? ''),
                 'effect' => (string) ($row['effect'] ?? ''),
                 'previous_name' => trim((string) ($row['previous_name'] ?? '')),
+                'degrees' => $this->optionalDegrees($row['degrees'] ?? null),
                 'capabilities' => $this->capabilities($row['capabilities'] ?? []),
             ];
         }
@@ -99,7 +102,7 @@ final class ClassPassiveCatalog
     }
 
     /**
-     * @return list<array{name: string, previous_name: string, level: int, pa: string, is_magic: bool, duration: string, time_before_use_again: string, description: string, effect: string}>
+     * @return list<array{name: string, previous_name: string, level: int, pa: string, is_magic: bool, duration: string, time_before_use_again: string, description: string, effect: string, degrees: list<array<string, mixed>>|null}>
      */
     private function capabilities(mixed $raw): array
     {
@@ -127,9 +130,29 @@ final class ClassPassiveCatalog
                 'time_before_use_again' => (string) ($row['time_before_use_again'] ?? '0'),
                 'description' => (string) ($row['description'] ?? ''),
                 'effect' => (string) ($row['effect'] ?? ''),
+                'degrees' => $this->optionalDegrees($row['degrees'] ?? null),
             ];
         }
 
         return $capabilities;
+    }
+
+    /**
+     * @return list<array<string, mixed>>|null
+     */
+    private function optionalDegrees(mixed $raw): ?array
+    {
+        if (! is_array($raw) || $raw === []) {
+            return null;
+        }
+
+        $out = [];
+        foreach ($raw as $row) {
+            if (is_array($row)) {
+                $out[] = $row;
+            }
+        }
+
+        return $out === [] ? null : $out;
     }
 }

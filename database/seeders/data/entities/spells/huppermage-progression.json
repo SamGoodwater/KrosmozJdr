@@ -48,8 +48,8 @@
             "name": "Contribution",
             "dofusdb_id": "13704",
             "official_id": "jdr:huppermage:contribution",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Protection"
@@ -105,7 +105,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "lame-astrale",
@@ -374,7 +375,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "cataracte",
@@ -649,7 +651,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "empreinte",
@@ -694,8 +697,8 @@
             "name": "Drain Élémentaire",
             "dofusdb_id": "13708",
             "official_id": "jdr:huppermage:drain-elementaire",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Soin"
@@ -845,8 +848,8 @@
             "name": "Astral",
             "dofusdb_id": "13712",
             "official_id": "jdr:huppermage:astral",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Amélioration"
@@ -878,7 +881,8 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "rafale",
@@ -1534,7 +1538,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "manifestation",
@@ -1579,8 +1584,8 @@
             "name": "Surcharge Runique",
             "dofusdb_id": "13716",
             "official_id": "jdr:huppermage:surcharge-runique",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Soin"
@@ -1668,8 +1673,8 @@
             "name": "Gardien Élémentaire",
             "dofusdb_id": "13720",
             "official_id": "jdr:huppermage:gardien-elementaire",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Protection"
@@ -1725,7 +1730,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "convection",
@@ -1765,15 +1771,16 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "courant-quadramental",
             "name": "Courant Quadramental",
             "dofusdb_id": "13724",
             "official_id": "jdr:huppermage:courant-quadramental",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Placement"
@@ -2047,7 +2054,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "rect-2x2",
                     "params": {
                         "characteristic": "water",
                         "value": "2d6+Chance",
@@ -2059,7 +2066,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "rect-2x2",
                     "params": {
                         "value": "Applique Multiélément."
                     },
@@ -2074,7 +2081,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "rect-2x2",
                             "params": {
                                 "characteristic": "water",
                                 "value": "2d8+Chance",
@@ -2086,7 +2093,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "rect-2x2",
                             "params": {
                                 "value": "Applique Multiélément."
                             },
@@ -2175,7 +2182,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         }
     ]
 }

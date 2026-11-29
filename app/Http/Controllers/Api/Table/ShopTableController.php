@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class ShopTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -30,6 +31,11 @@ class ShopTableController extends Controller
         // - "entities" : renvoie `entities[]` (données brutes + meta) pour laisser le frontend générer les `cells`.
         //   Objectif : supporter une architecture "field descriptors" (Option B).
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
+
+        $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
+        if (! array_key_exists('state', $filters) && $request->has('state')) {
+            $filters['state'] = $request->get('state');
+        }
 
         $search = $request->filled('search') ? (string) $request->get('search') : '';
 
@@ -63,6 +69,10 @@ class ShopTableController extends Controller
                             ->whereHas('creature', fn ($qq) => $qq->where('name', 'like', "%{$search}%"));
                     });
             });
+        }
+
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
         $allowedSort = ['id', 'name', 'items_count', 'created_at', 'updated_at'];

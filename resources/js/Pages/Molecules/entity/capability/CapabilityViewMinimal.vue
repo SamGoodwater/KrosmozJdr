@@ -9,7 +9,7 @@
  *
  * @props {Capability} capability - Instance du modèle Capability
  */
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
@@ -17,6 +17,7 @@ import CharacteristicEffectsGrid from "@/Pages/Molecules/data-display/Characteri
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityMinimalCard from "@/Pages/Molecules/entity/shared/EntityMinimalCard.vue";
 import EntityMinimalTitle from "@/Pages/Molecules/entity/shared/EntityMinimalTitle.vue";
+import EntityDegreeTabs from "@/Pages/Molecules/entity/shared/EntityDegreeTabs.vue";
 import { useEntityMinimalShell } from "@/Composables/entity/useEntityMinimalShell";
 import CapabilityMinimalUsageMetaRow from "@/Pages/Molecules/entity/capability/CapabilityMinimalUsageMetaRow.vue";
 import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
@@ -32,6 +33,15 @@ import {
     resolveEntityElementValue,
 } from "@/Utils/Entity/Elements";
 import ConditionBadges from "@/Pages/Molecules/entity/condition/ConditionBadges.vue";
+import {
+    capabilityDegreeLevelNumber,
+    capabilityDegreeTabLabel,
+    useCapabilityDegrees,
+} from "@/Composables/capability/useCapabilityDegrees";
+import { buildCapabilityActiveDegreeEntity } from "@/Utils/Entity/capabilityActiveDegreeEntity";
+import { provideDegreeFlash } from "@/Composables/spell/degreeValueFlash";
+import { buildCapabilityDegreeFlashSnapshot } from "@/Composables/capability/capabilityDegreeFlash";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
 
 const props = defineProps({
     capability: {
@@ -96,8 +106,35 @@ const canShowField = (fieldKey) => {
 
 const entity = computed(() => props.capability);
 
+const { degrees: displayDegrees, degreeLevels } = useCapabilityDegrees(entity);
+const activeDegreeIndex = ref(0);
+const activeDegree = computed(() => displayDegrees.value[activeDegreeIndex.value] || null);
+watch(
+    displayDegrees,
+    (list) => {
+        if (!list.length || activeDegreeIndex.value >= list.length) {
+            activeDegreeIndex.value = 0;
+        }
+    },
+    { immediate: true },
+);
+const usageEntity = computed(() =>
+    buildCapabilityActiveDegreeEntity(entity.value, activeDegree.value),
+);
+provideDegreeFlash(
+    computed(() => buildCapabilityDegreeFlashSnapshot(usageEntity.value, activeDegree.value)),
+);
+
+const evolvesHint = computed(() => {
+    if (!degreeLevels.value.length) return "";
+    return `Évolue aux niv. ${degreeLevels.value.join(", ")}`;
+});
+
 const levelValue = computed(() => {
-    const lv = entity.value?.level ?? entity.value?._data?.level;
+    const lv =
+        activeDegree.value?.required_level
+        ?? entity.value?.level
+        ?? entity.value?._data?.level;
     if (lv == null || lv === "") return null;
     const n = Number(lv);
     return Number.isFinite(n) ? n : null;
@@ -110,7 +147,7 @@ const imageUrl = computed(() => {
 
 const effectItems = computed(() => {
     const cell = buildCharacteristicEffectCell({
-        rawValues: [entity.value?.effect ?? entity.value?._data?.effect],
+        rawValues: [usageEntity.value?.effect ?? usageEntity.value?._data?.effect],
         options: {},
         sourceGroups: ["capability", "spell", "item", "panoply"],
         size: "sm",
@@ -124,7 +161,10 @@ const descriptionFull = computed(() => {
 });
 
 const linkedConditions = computed(() => {
-    const raw = entity.value?.conditions ?? entity.value?._data?.conditions ?? [];
+    if (Array.isArray(activeDegree.value?.conditions)) {
+        return activeDegree.value.conditions;
+    }
+    const raw = usageEntity.value?.conditions ?? usageEntity.value?._data?.conditions ?? [];
     return Array.isArray(raw) ? raw : [];
 });
 
@@ -132,7 +172,7 @@ const hasLinkedConditions = computed(() => linkedConditions.value.length > 0);
 
 /** Texte d’effets (champ `effect`) : extrait pour tooltips / fallback. */
 const effectPlainText = computed(() => {
-    const raw = entity.value?.effect ?? entity.value?._data?.effect;
+    const raw = usageEntity.value?.effect ?? usageEntity.value?._data?.effect;
     if (raw === null || raw === undefined || String(raw).trim() === "") return "";
     const stripped = String(raw)
         .replace(/<[^>]+>/g, " ")
@@ -145,7 +185,7 @@ const hasEffectText = computed(() => Boolean(effectPlainText.value));
 
 /** Effets HTML sanitizés. */
 const effectHtmlSafe = computed(() => {
-    const raw = entity.value?.effect ?? entity.value?._data?.effect;
+    const raw = usageEntity.value?.effect ?? usageEntity.value?._data?.effect;
     if (raw === null || raw === undefined || String(raw).trim() === "") return "";
     return sanitizeHtml(String(raw));
 });
@@ -242,7 +282,7 @@ const cardRootClass = computed(() =>
                             
                         </div>
                         <CapabilityMinimalUsageMetaRow
-                            :entity="entity"
+                            :entity="usageEntity"
                             :descriptors="descriptors"
                             :table-meta="tableMeta"
                             :can-show-field="canShowField"
@@ -250,6 +290,13 @@ const cardRootClass = computed(() =>
                             property-size="xs"
                             row-class="gap-1.5 text-xs"
                         />
+                        <p
+                            v-if="evolvesHint"
+                            class="text-[10px] text-primary-300/80"
+                            data-cy="capability-minimal-evolves"
+                        >
+                            {{ evolvesHint }}
+                        </p>
                         <p
                             v-if="showDescriptionInCompactSlot && descriptionFull"
                             class="text-[11px] leading-snug italic text-base-content/45 max-h-0 opacity-0 overflow-hidden transition-all duration-200 ease-out group-hover/entity-minimal:max-h-32 group-hover/entity-minimal:opacity-100 group-hover/entity-minimal:mt-0.5"
@@ -337,15 +384,27 @@ const cardRootClass = computed(() =>
                                 />
                             </div>
                         </div>
-                        <CapabilityMinimalUsageMetaRow
-                            :entity="entity"
-                            :descriptors="descriptors"
-                            :table-meta="tableMeta"
-                            :can-show-field="canShowField"
-                            magic-kind-always-visible
-                            property-size="xs"
-                            row-class="gap-1.5 text-xs"
+                        <EntityDegreeTabs
+                            v-if="displayDegrees.length > 1"
+                            v-model="activeDegreeIndex"
+                            :degrees="displayDegrees"
+                            appearance="buttons"
+                            size="xs"
+                            :tab-label="capabilityDegreeTabLabel"
+                            :level-number="capabilityDegreeLevelNumber"
+                            data-cy="capability-minimal-degree-tabs"
                         />
+                        <DegreeValueFlash name="pa">
+                            <CapabilityMinimalUsageMetaRow
+                                :entity="usageEntity"
+                                :descriptors="descriptors"
+                                :table-meta="tableMeta"
+                                :can-show-field="canShowField"
+                                magic-kind-always-visible
+                                property-size="xs"
+                                row-class="gap-1.5 text-xs"
+                            />
+                        </DegreeValueFlash>
                         <p
                             v-if="descriptionFull"
                             :class="

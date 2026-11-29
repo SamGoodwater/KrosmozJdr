@@ -12,6 +12,7 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { useEntityEditEmbed } from "@/Composables/entity/useEntityEditEmbed";
 import EntityEditForm from "@/Pages/Organismes/entity/EntityEditForm.vue";
 import ConditionsEditor from "@/Pages/Organismes/entity/ConditionsEditor.vue";
+import CapabilityDegreesEditor from "@/Pages/Organismes/entity/CapabilityDegreesEditor.vue";
 import EntityEditHeader from "@/Pages/Molecules/entity/shared/EntityEditHeader.vue";
 import {
     buildCapabilityFormFieldsConfig,
@@ -58,6 +59,34 @@ const capabilityModel = computed(() =>
 const fixedFooterInsetClass = "left-0 right-0";
 
 const entityEditFormRef = ref(null);
+const capabilityDegreesEditorRef = ref(null);
+
+const capabilityDegreesPayload = computed(() => {
+    const model = capabilityModel.value;
+    return (
+        model?.capabilityDegrees
+        ?? model?._data?.capability_degrees
+        ?? { degrees: [], degree_levels: [], default_index: 0 }
+    );
+});
+
+/**
+ * Enregistre les paliers avant le PATCH de la fiche.
+ * @returns {Promise<boolean|void>}
+ */
+async function beforeCapabilitySubmitAsync() {
+    const editor = capabilityDegreesEditorRef.value;
+    const fn = editor?.flushAll || editor?.flushSave;
+    if (typeof fn !== "function") return;
+    const ok = await fn();
+    if (ok === false) {
+        const detail =
+            editor?.errorMessage?.value
+            || editor?.errorMessage
+            || "Enregistrement des paliers impossible.";
+        throw new Error(typeof detail === "string" ? detail : "Enregistrement des paliers impossible.");
+    }
+}
 
 function onDeleted() {
     const id = capabilityModel.value?.id;
@@ -117,8 +146,18 @@ function onFormSaved() {
             :embedded-in-modal="embeddedInModal"
             :redirect-after-update="redirectAfterUpdate || undefined"
             :shortcuts-active="!embeddedInModal"
+            :before-submit-async="beforeCapabilitySubmitAsync"
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
+        />
+
+        <CapabilityDegreesEditor
+            v-if="capabilityModel.id"
+            ref="capabilityDegreesEditorRef"
+            :capability-id="Number(capabilityModel.id)"
+            :capability="capabilityModel"
+            :capability-degrees="capabilityDegreesPayload"
+            :available-conditions="availableConditions"
         />
 
         <!-- Même éditeur d’états en page et en modal (source unique). -->
@@ -129,8 +168,8 @@ function onFormSaved() {
             :entity-id="capabilityModel.id"
             route-name="entities.capabilities.updateConditions"
             route-param-name="capability"
-            title="États appliqués"
-            help="États que cette capacité peut appliquer. La description de la capacité précise leur interaction avec les créatures."
+            title="États appliqués (base)"
+            help="États de la capacité de base. Les paliers peuvent les surcharger via « États hérités »."
         />
     </div>
 </template>

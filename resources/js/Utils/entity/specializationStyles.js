@@ -108,6 +108,12 @@ const BY_SPECIALIZATION = {
         courtier: styleToken(90, "courtier", "Courtier", "fa-solid fa-handshake", 0.1, 0.68),
         "marche-gris": styleToken(280, "marche-gris", "Marché gris", "fa-solid fa-mask", 0.08, 0.6),
     },
+    erudit: {
+        archiviste: styleToken(215, "archiviste", "Archiviste", "fa-solid fa-book", 0.1, 0.7),
+        arcaniste: styleToken(285, "arcaniste", "Arcaniste", "fa-solid fa-wand-sparkles", 0.13, 0.66),
+        naturaliste: styleToken(135, "naturaliste", "Naturaliste", "fa-solid fa-leaf", 0.11, 0.66),
+        diplomate: styleToken(250, "diplomate", "Diplomate", "fa-solid fa-landmark", 0.09, 0.62),
+    },
     "sylvain-e": {
         meute: styleToken(130, "meute", "Meute", "fa-solid fa-paw", 0.12, 0.64),
         racine: styleToken(100, "racine", "Racine", "fa-solid fa-seedling", 0.12, 0.66),

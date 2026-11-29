@@ -123,6 +123,15 @@ const elementSurfaceStyle = computed(() => ({
 }));
 const elementRingClass = computed(() => getElementSurfaceRingClass(elementSurfaceStyle.value));
 
+const evolvesHint = computed(() => {
+    const levels =
+        entity.value?.degreeLevels
+        ?? entity.value?._data?.degree_levels
+        ?? [];
+    if (!Array.isArray(levels) || levels.length === 0) return "";
+    return `Évolue aux niv. ${levels.join(", ")}`;
+});
+
 </script>
 
 <template>
@@ -169,6 +178,13 @@ const elementRingClass = computed(() => getElementSurfaceRingClass(elementSurfac
                         />
                     </div>
                 </div>
+                <p
+                    v-if="evolvesHint"
+                    class="text-[11px] text-primary-300/80"
+                    data-cy="capability-line-evolves"
+                >
+                    {{ evolvesHint }}
+                </p>
                 <CapabilityMinimalUsageMetaRow
                     :entity="entity"
                     :descriptors="descriptors"

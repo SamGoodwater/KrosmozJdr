@@ -48,15 +48,16 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "surtension",
             "name": "Surtension",
             "dofusdb_id": "13874",
             "official_id": "jdr:steamer:surtension",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Amélioration"
@@ -776,8 +777,8 @@
             "name": "Secourisme",
             "dofusdb_id": "13878",
             "official_id": "jdr:steamer:secourisme",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Soin"
@@ -895,8 +896,8 @@
             "name": "Évolution",
             "dofusdb_id": "13882",
             "official_id": "jdr:steamer:evolution",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Amélioration"
@@ -1280,7 +1281,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "ancrage",
@@ -1504,8 +1506,8 @@
             "name": "Récif",
             "dofusdb_id": "13892",
             "official_id": "jdr:steamer:recif",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Entrave"
@@ -1541,7 +1543,8 @@
                     "order": 0
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "garde-a-vous",
@@ -1572,7 +1575,7 @@
             "sub_effects": [
                 {
                     "slug": "autre",
-                    "area": "circle-0-2",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "+1d4 prochaine attaque allié·e·s ≤3 cases.",
                         "duration_formula": "1"
@@ -1588,8 +1591,8 @@
             "name": "Bathyscaphe",
             "dofusdb_id": "13896",
             "official_id": "jdr:steamer:bathyscaphe",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Placement"

@@ -66,6 +66,66 @@
                             "duration_formula": "1",
                             "params": {
                                 "characteristic": "pm",
+                                "value": "2",
+                                "value_formula": "2",
+                                "effect_direction": "self",
+                                "duration_formula": "1"
+                            },
+                            "order": 0
+                        },
+                        {
+                            "slug": "autre",
+                            "area": "point",
+                            "params": {
+                                "value": "Intaclable.",
+                                "duration_formula": "1"
+                            },
+                            "duration_formula": "1",
+                            "order": 1
+                        }
+                    ]
+                },
+                {
+                    "tier": "II",
+                    "required_creature_level": 13,
+                    "effect": "",
+                    "sub_effects": [
+                        {
+                            "slug": "booster",
+                            "area": "point",
+                            "duration_formula": "1",
+                            "params": {
+                                "characteristic": "pm",
+                                "value": "2",
+                                "value_formula": "2",
+                                "effect_direction": "self",
+                                "duration_formula": "1"
+                            },
+                            "order": 0
+                        },
+                        {
+                            "slug": "autre",
+                            "area": "point",
+                            "params": {
+                                "value": "Intaclable.",
+                                "duration_formula": "1"
+                            },
+                            "duration_formula": "1",
+                            "order": 1
+                        }
+                    ]
+                },
+                {
+                    "tier": "III",
+                    "required_creature_level": 19,
+                    "effect": "",
+                    "sub_effects": [
+                        {
+                            "slug": "booster",
+                            "area": "point",
+                            "duration_formula": "1",
+                            "params": {
+                                "characteristic": "pm",
                                 "value": "3",
                                 "value_formula": "3",
                                 "effect_direction": "self",
@@ -85,7 +145,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "coup-pour-coup",
@@ -234,9 +295,9 @@
                     "area": "rect-2x2",
                     "params": {
                         "characteristic": "air",
-                        "value": "1d8+Agilité",
-                        "value_formula": "1d8+[agi]",
-                        "dice_formula": "1d8+[agi]",
+                        "value": "1d4+Agilité",
+                        "value_formula": "1d4+[agi]",
+                        "dice_formula": "1d4+[agi]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -256,6 +317,35 @@
                 {
                     "tier": "I",
                     "required_creature_level": 9,
+                    "effect": "",
+                    "sub_effects": [
+                        {
+                            "slug": "frapper",
+                            "area": "rect-2x2",
+                            "params": {
+                                "characteristic": "air",
+                                "value": "2d4+Agilité",
+                                "value_formula": "2d4+[agi]",
+                                "dice_formula": "2d4+[agi]",
+                                "effect_direction": "action"
+                            },
+                            "order": 0
+                        },
+                        {
+                            "slug": "déplacer",
+                            "area": "rect-2x2",
+                            "params": {
+                                "cells_formula": "2",
+                                "movement_kind": "push",
+                                "effect_direction": "action"
+                            },
+                            "order": 1
+                        }
+                    ]
+                },
+                {
+                    "tier": "II",
+                    "required_creature_level": 14,
                     "effect": "",
                     "sub_effects": [
                         {
@@ -283,8 +373,8 @@
                     ]
                 },
                 {
-                    "tier": "II",
-                    "required_creature_level": 14,
+                    "tier": "III",
+                    "required_creature_level": 19,
                     "effect": "",
                     "sub_effects": [
                         {
@@ -295,35 +385,6 @@
                                 "value": "2d8+Agilité",
                                 "value_formula": "2d8+[agi]",
                                 "dice_formula": "2d8+[agi]",
-                                "effect_direction": "action"
-                            },
-                            "order": 0
-                        },
-                        {
-                            "slug": "déplacer",
-                            "area": "rect-2x2",
-                            "params": {
-                                "cells_formula": "2",
-                                "movement_kind": "push",
-                                "effect_direction": "action"
-                            },
-                            "order": 1
-                        }
-                    ]
-                },
-                {
-                    "tier": "III",
-                    "required_creature_level": 19,
-                    "effect": "",
-                    "sub_effects": [
-                        {
-                            "slug": "frapper",
-                            "area": "rect-2x2",
-                            "params": {
-                                "characteristic": "air",
-                                "value": "3d6+Agilité",
-                                "value_formula": "3d6+[agi]",
-                                "dice_formula": "3d6+[agi]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -515,9 +576,9 @@
                     "area": "cross-0-1",
                     "params": {
                         "characteristic": "water",
-                        "value": "2d4+Chance",
-                        "value_formula": "2d4+[chance]",
-                        "dice_formula": "2d4+[chance]",
+                        "value": "1d6+Chance",
+                        "value_formula": "1d6+[chance]",
+                        "dice_formula": "1d6+[chance]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -547,9 +608,9 @@
                             "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
-                                "value": "3d4+Chance",
-                                "value_formula": "3d4+[chance]",
-                                "dice_formula": "3d4+[chance]",
+                                "value": "2d4+Chance",
+                                "value_formula": "2d4+[chance]",
+                                "dice_formula": "2d4+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -579,9 +640,9 @@
                             "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
-                                "value": "3d6+Chance",
-                                "value_formula": "3d6+[chance]",
-                                "dice_formula": "3d6+[chance]",
+                                "value": "2d6+Chance",
+                                "value_formula": "2d6+[chance]",
+                                "dice_formula": "2d6+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -611,9 +672,9 @@
                             "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
-                                "value": "4d6+Chance",
-                                "value_formula": "4d6+[chance]",
-                                "dice_formula": "4d6+[chance]",
+                                "value": "2d8+Chance",
+                                "value_formula": "2d8+[chance]",
+                                "dice_formula": "2d8+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -669,9 +730,9 @@
                     "area": "point",
                     "params": {
                         "characteristic": "earth",
-                        "value": "4d4+Force",
-                        "value_formula": "4d4+[strong]",
-                        "dice_formula": "4d4+[strong]",
+                        "value": "2d8+Force",
+                        "value_formula": "2d8+[strong]",
+                        "dice_formula": "2d8+[strong]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -696,9 +757,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "earth",
-                                "value": "5d6+Force",
-                                "value_formula": "5d6+[strong]",
-                                "dice_formula": "5d6+[strong]",
+                                "value": "3d8+Force",
+                                "value_formula": "3d8+[strong]",
+                                "dice_formula": "3d8+[strong]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -723,9 +784,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "earth",
-                                "value": "5d8+Force",
-                                "value_formula": "5d8+[strong]",
-                                "dice_formula": "5d8+[strong]",
+                                "value": "3d10+Force",
+                                "value_formula": "3d10+[strong]",
+                                "dice_formula": "3d10+[strong]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -751,9 +812,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "earth",
-                                "value": "5d10+Force",
-                                "value_formula": "5d10+[strong]",
-                                "dice_formula": "5d10+[strong]",
+                                "value": "4d8+Force",
+                                "value_formula": "4d8+[strong]",
+                                "dice_formula": "4d8+[strong]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -787,7 +848,7 @@
             "resolution_mode": "auto_success",
             "description": "Tu bouscules le temps d’un geste, le tien ou celui d’un·e allié·e.",
             "effect": "Tu gagnes 5 PA pendant 1 tour, puis tu perds des PA le tour d’après. Relance de 3 tours.",
-            "pa": "2",
+            "pa": "3",
             "cast_per_turn": "1",
             "cast_per_target": "1",
             "number_between_two_cast": "3",
@@ -853,7 +914,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "violence",
@@ -1145,9 +1207,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "air",
-                                "value": "3d6+Agilité",
-                                "value_formula": "3d6+[agi]",
-                                "dice_formula": "3d6+[agi]",
+                                "value": "2d8+Agilité",
+                                "value_formula": "2d8+[agi]",
+                                "dice_formula": "2d8+[agi]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1174,9 +1236,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "air",
-                                "value": "4d6+Agilité",
-                                "value_formula": "4d6+[agi]",
-                                "dice_formula": "4d6+[agi]",
+                                "value": "3d6+Agilité",
+                                "value_formula": "3d6+[agi]",
+                                "dice_formula": "3d6+[agi]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1230,9 +1292,9 @@
                     "area": "point",
                     "params": {
                         "characteristic": "fire",
-                        "value": "3d4+Intelligence",
-                        "value_formula": "3d4+[intel]",
-                        "dice_formula": "3d4+[intel]",
+                        "value": "2d6+Intelligence",
+                        "value_formula": "2d6+[intel]",
+                        "dice_formula": "2d6+[intel]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -1284,9 +1346,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "fire",
-                                "value": "4d6+Intelligence",
-                                "value_formula": "4d6+[intel]",
-                                "dice_formula": "4d6+[intel]",
+                                "value": "3d6+Intelligence",
+                                "value_formula": "3d6+[intel]",
+                                "dice_formula": "3d6+[intel]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1338,9 +1400,9 @@
                     "area": "point",
                     "params": {
                         "characteristic": "water",
-                        "value": "2d6+Chance",
-                        "value_formula": "2d6+[chance]",
-                        "dice_formula": "2d6+[chance]",
+                        "value": "2d4+Chance",
+                        "value_formula": "2d4+[chance]",
+                        "dice_formula": "2d4+[chance]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -1380,9 +1442,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "water",
-                                "value": "2d8+Chance",
-                                "value_formula": "2d8+[chance]",
-                                "dice_formula": "2d8+[chance]",
+                                "value": "2d6+Chance",
+                                "value_formula": "2d6+[chance]",
+                                "dice_formula": "2d6+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1422,9 +1484,9 @@
                             "area": "point",
                             "params": {
                                 "characteristic": "water",
-                                "value": "3d6+Chance",
-                                "value_formula": "3d6+[chance]",
-                                "dice_formula": "3d6+[chance]",
+                                "value": "2d8+Chance",
+                                "value_formula": "2d8+[chance]",
+                                "dice_formula": "2d8+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1494,9 +1556,9 @@
                     "area": "cross-0-1",
                     "params": {
                         "characteristic": "earth",
-                        "value": "2d10+Force",
-                        "value_formula": "2d10+[strong]",
-                        "dice_formula": "2d10+[strong]",
+                        "value": "2d8+Force",
+                        "value_formula": "2d8+[strong]",
+                        "dice_formula": "2d8+[strong]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -1513,9 +1575,9 @@
                             "area": "cross-0-1",
                             "params": {
                                 "characteristic": "earth",
-                                "value": "3d10+Force",
-                                "value_formula": "3d10+[strong]",
-                                "dice_formula": "3d10+[strong]",
+                                "value": "3d8+Force",
+                                "value_formula": "3d8+[strong]",
+                                "dice_formula": "3d8+[strong]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1532,9 +1594,9 @@
                             "area": "cross-0-2",
                             "params": {
                                 "characteristic": "earth",
-                                "value": "3d12+Force",
-                                "value_formula": "3d12+[strong]",
-                                "dice_formula": "3d12+[strong]",
+                                "value": "3d10+Force",
+                                "value_formula": "3d10+[strong]",
+                                "dice_formula": "3d10+[strong]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -1746,7 +1808,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "2 tours"
         },
         {
             "key": "massacre",
@@ -1808,7 +1871,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "vertu",
@@ -1983,9 +2047,9 @@
             "description": "Tu lèves l’arme, et une lame s’abat plus loin.",
             "effect": "Dégâts d’Air en zone. 1 fois par tour, relance de 2 tours. Tu n’es pas touché·e.",
             "pa": "4",
-            "cast_per_turn": "2",
-            "cast_per_target": "2",
-            "number_between_two_cast": "0",
+            "cast_per_turn": "1",
+            "cast_per_target": "1",
+            "number_between_two_cast": "2",
             "sight_line": true,
             "cast_in_line": false,
             "cast_in_diagonal": false,
@@ -2003,9 +2067,9 @@
                     "area": "rect-3x3",
                     "params": {
                         "characteristic": "air",
-                        "value": "4d4+Agilité",
-                        "value_formula": "4d4+[agi]",
-                        "dice_formula": "4d4+[agi]",
+                        "value": "2d6+Agilité",
+                        "value_formula": "2d6+[agi]",
+                        "dice_formula": "2d6+[agi]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -2030,9 +2094,9 @@
                             "area": "rect-3x3",
                             "params": {
                                 "characteristic": "air",
-                                "value": "4d6+Agilité",
-                                "value_formula": "4d6+[agi]",
-                                "dice_formula": "4d6+[agi]",
+                                "value": "2d8+Agilité",
+                                "value_formula": "2d8+[agi]",
+                                "dice_formula": "2d8+[agi]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -2088,9 +2152,9 @@
                     "area": "rect-2x2",
                     "params": {
                         "characteristic": "fire",
-                        "value": "4d4+Intelligence",
-                        "value_formula": "4d4+[intel]",
-                        "dice_formula": "4d4+[intel]",
+                        "value": "2d8+Intelligence",
+                        "value_formula": "2d8+[intel]",
+                        "dice_formula": "2d8+[intel]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -2121,9 +2185,9 @@
                             "area": "rect-2x2",
                             "params": {
                                 "characteristic": "fire",
-                                "value": "2d12+Intelligence",
-                                "value_formula": "2d12+[intel]",
-                                "dice_formula": "2d12+[intel]",
+                                "value": "2d10+Intelligence",
+                                "value_formula": "2d10+[intel]",
+                                "dice_formula": "2d10+[intel]",
                                 "effect_direction": "action"
                             },
                             "order": 0
@@ -2144,7 +2208,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "fendoir",
@@ -2184,9 +2249,9 @@
                     "area": "cross-0-1",
                     "params": {
                         "characteristic": "water",
-                        "value": "4d4+Chance",
-                        "value_formula": "4d4+[chance]",
-                        "dice_formula": "4d4+[chance]",
+                        "value": "2d8+Chance",
+                        "value_formula": "2d8+[chance]",
+                        "dice_formula": "2d8+[chance]",
                         "effect_direction": "action"
                     },
                     "order": 0
@@ -2224,9 +2289,9 @@
                             "area": "cross-0-2",
                             "params": {
                                 "characteristic": "water",
-                                "value": "3d10+Chance",
-                                "value_formula": "3d10+[chance]",
-                                "dice_formula": "3d10+[chance]",
+                                "value": "3d8+Chance",
+                                "value_formula": "3d8+[chance]",
+                                "dice_formula": "3d8+[chance]",
                                 "effect_direction": "action"
                             },
                             "order": 0

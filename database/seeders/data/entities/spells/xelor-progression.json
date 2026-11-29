@@ -606,7 +606,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "horloge",
@@ -796,8 +797,8 @@
             "name": "Rémanence",
             "dofusdb_id": "13255",
             "official_id": "jdr:xelor:remanence",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Placement"
@@ -834,13 +835,14 @@
                     "area": "point",
                     "params": {
                         "value": "Retour à la fin de son tour. Téléfrag. 2 tours si Sag ≥ 3.",
-                        "duration_formula": "1"
+                        "duration_formula": "2"
                     },
-                    "duration_formula": "1",
+                    "duration_formula": "2",
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "2 tours"
         },
         {
             "key": "complice",
@@ -893,8 +895,8 @@
             "name": "Fuite du Temps",
             "dofusdb_id": "13251",
             "official_id": "jdr:xelor:fuite-du-temps",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Amélioration",
@@ -1030,8 +1032,8 @@
             "name": "Espace-temps",
             "dofusdb_id": "13297",
             "official_id": "jdr:xelor:espace-temps",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Protection",
@@ -1241,7 +1243,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "fire",
                         "value": "2d4+Intelligence",
@@ -1293,7 +1295,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "2d6+Intelligence",
@@ -1345,7 +1347,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "rect-2x2",
                             "params": {
                                 "characteristic": "fire",
                                 "value": "2d8+Intelligence",
@@ -1543,7 +1545,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "engrenage",
@@ -1726,15 +1729,16 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "3 tours"
         },
         {
             "key": "premonition",
             "name": "Prémonition",
             "dofusdb_id": "13293",
             "official_id": "jdr:xelor:premonition",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Placement"
@@ -1859,8 +1863,8 @@
             "name": "Instabilité",
             "dofusdb_id": "13301",
             "official_id": "jdr:xelor:instabilite",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Entrave"
@@ -1905,7 +1909,8 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "vingt-cinquieme-heure",
@@ -2019,8 +2024,8 @@
             "name": "Glas",
             "dofusdb_id": "13300",
             "official_id": "jdr:xelor:glas",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Dégâts"
@@ -2407,7 +2412,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "regulateur",

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Services\Capability\CapabilityDegreesSerializer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -51,6 +52,10 @@ class CapabilityResource extends JsonResource
             'specializations' => $this->whenLoaded('specializations'),
             'creatures' => $this->whenLoaded('creatures'),
             'conditions' => $this->whenLoaded('conditions', fn () => ConditionResource::collection($this->conditions)->resolve($request)),
+            'capability_degrees' => $this->when(
+                $this->relationLoaded('degrees'),
+                fn () => app(CapabilityDegreesSerializer::class)->serialize($this->resource, $user)
+            ),
 
             // Pivot (ex. capability_specialization.level = palier 1/3/6/…)
             'pivot' => $this->when($this->pivot !== null, function () {

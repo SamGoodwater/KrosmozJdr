@@ -108,7 +108,8 @@ class CapabilityTableController extends Controller
         $query = Capability::query()
             ->visibleToUser($request->user())
             ->with(['createdBy'])
-            ->withCount(['specializations', 'creatures']);
+            ->withCount(['specializations', 'creatures', 'degrees'])
+            ->with(['degrees:id,capability_id,required_level']);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -222,6 +223,13 @@ class CapabilityTableController extends Controller
                     'created_by' => $c->created_by,
                     'specializations_count' => (int) ($c->specializations_count ?? 0),
                     'creatures_count' => (int) ($c->creatures_count ?? 0),
+                    'degrees_count' => (int) ($c->degrees_count ?? 0),
+                    'degree_levels' => $c->degrees
+                        ->sortBy('required_level')
+                        ->pluck('required_level')
+                        ->map(fn ($lvl) => (int) $lvl)
+                        ->values()
+                        ->all(),
                     'createdBy' => $createdBy ? [
                         'id' => $createdBy->id,
                         'name' => $createdBy->name,

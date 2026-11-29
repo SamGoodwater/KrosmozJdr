@@ -273,7 +273,7 @@ php artisan project:backup:delete {name} --yes
 php artisan project:backup:restore {name} --yes
 ```
 
-Admin : `/admin/backup` (lancer, lister, supprimer, restaurer). Cron : `project_backup`. Restauration guidée : [docs/operations/README.md — Sauvegardes](../../docs/operations/README.md#sauvegardes-projectbackup).
+Admin : `/admin/backup` (lancer, lister, supprimer, restaurer). Cron catalogue : `project_backup` (souvent off). **Sauvegardes planifiées WSL** : `scripts/backup-scheduled.sh` (BDD 11h30/22h30 ; `--full` hebdo) + `scripts/register-backup-tasks.ps1` (Planificateur Windows). Détail : [docs/operations/README.md — Sauvegardes automatiques](../../docs/operations/README.md#sauvegardes-automatiques-windows--wsl).
 
 ---
 
@@ -442,7 +442,7 @@ ui: false
 cron: false
 ```
 
-Remplace l’adjectif Dofus « désenvoûtable » par « dissipable » dans les textes déjà en base (sorts, objets, capacités, CMS…). Les prochains scraps le font via `pickLang`. `--dry-run` pour compter sans écrire.
+Remplace l’adjectif Dofus « désenvoûtable » par « dissipable » dans les textes déjà en base (sorts, objets, capacités, CMS, paramètres de section et de degré de sort). Les prochains scraps le font via `pickLang`. `--dry-run` pour compter sans écrire. Le nom Désenvoûtement n’est pas touché.
 
 ```bash
 php artisan game-terms:rewrite-dissipable --dry-run

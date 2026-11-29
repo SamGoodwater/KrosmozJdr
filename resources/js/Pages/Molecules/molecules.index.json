@@ -1161,7 +1161,7 @@
   },
   {
     "name": "SpellDegreeTabs",
-    "description": "Onglets / pastilles de niveau d’un sort (« Niv 1 », « Niv 5 », …). - Plusieurs degrés : pastilles cliquables (outline = inactif, plein = actif), couleur via schéma `level`. - Un seul degré : badge plein au même emplacement (pas d’onglets vides).",
+    "description": "Onglets de niveau d’un sort — enveloppe {@link EntityDegreeTabs}.",
     "props": [],
     "slots": [],
     "file": "entity/spell/SpellDegreeTabs.vue"
@@ -1706,6 +1706,13 @@
     "props": [],
     "slots": [],
     "file": "entity/shared/EntityEditContainer.vue"
+  },
+  {
+    "name": "EntityDegreeTabs",
+    "description": "Onglets / pastilles de niveau génériques (« Niv 1 », « Niv 5 », …). Partagé par sorts et capacités. Les libellés sont injectés via `tabLabel` / `levelNumber`.",
+    "props": [],
+    "slots": [],
+    "file": "entity/shared/EntityDegreeTabs.vue"
   },
   {
     "name": "ActionPointCost",

@@ -54,8 +54,9 @@ final class RewriteDesenvoutableCommand extends Command
      * @var array<string, list<string>>
      */
     private const JSON_COLUMNS = [
-        'sections' => ['data', 'settings'],
+        'sections' => ['data', 'settings', 'params'],
         'effect_sub_effect' => ['params'],
+        'spell_degree_effects' => ['params'],
         'sub_effects' => ['param_schema'],
     ];
 

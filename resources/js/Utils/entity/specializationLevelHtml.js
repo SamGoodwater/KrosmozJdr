@@ -102,6 +102,35 @@ function parseStyleVariantLi(li) {
 }
 
 /**
+ * Sort de la narrative les maîtrises / aptitudes marquées `data-spe-style` (colonnes par style).
+ * Le titre disparaît si la liste devient vide.
+ *
+ * @param {Element} h2
+ * @param {'mastery'|'aptitude'} kind
+ * @param {{ styleKey: string, kind?: string, capabilityName: string, effectHtml: string }[]} out
+ */
+function extractStyledNarrativeItems(h2, kind, out) {
+    const list = h2.nextElementSibling;
+    if (!list || list.tagName !== "UL") return;
+    for (const li of Array.from(list.children)) {
+        if (li.tagName !== "LI") continue;
+        const styleKey = String(li.getAttribute("data-spe-style") || "").trim();
+        if (!styleKey) continue;
+        out.push({
+            styleKey,
+            kind,
+            capabilityName: "",
+            effectHtml: String(li.innerHTML || "").trim(),
+        });
+        li.remove();
+    }
+    if (!list.querySelector("li")) {
+        list.remove();
+        h2.remove();
+    }
+}
+
+/**
  * Remplace les titres de style (h3 Musicien…) par des pastilles `.spe-style`.
  *
  * @param {Element} root
@@ -151,7 +180,8 @@ export function decorateSpecializationStyleHtml(html, specializationSlug = "arti
  *   capacityPick: number,
  *   excludeCapabilityNames: string[],
  *   choiceCapabilityNames: string[],
- *   styleVariants: { styleKey: string, capabilityName: string, effectHtml: string }[],
+ *   imposedCapabilityNames: string[],
+ *   styleVariants: { styleKey: string, kind?: 'mastery'|'aptitude'|'capability', capabilityName: string, effectHtml: string }[],
  * }}
  */
 export function prepareSpecializationLevelHtml(html, options = {}) {
@@ -162,6 +192,8 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
     const excludeCapabilityNames = [];
     /** @type {string[]} */
     const choiceCapabilityNames = [];
+    /** @type {string[]} */
+    const imposedCapabilityNames = [];
     /** @type {{ styleKey: string, capabilityName: string, effectHtml: string }[]} */
     const styleVariants = [];
 
@@ -172,6 +204,7 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
             capacityPick: picks.capacityPick,
             excludeCapabilityNames: [],
             choiceCapabilityNames: [],
+            imposedCapabilityNames: [],
             styleVariants: [],
         };
     }
@@ -209,6 +242,15 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
     const headings = Array.from(root.querySelectorAll("h2"));
     for (const h2 of headings) {
         const title = String(h2.textContent || "").trim();
+        const narrativeKind = /^Maîtrises de ton style\b/i.test(title)
+            ? "mastery"
+            : /^Aptitudes?\b/i.test(title)
+              ? "aptitude"
+              : "";
+        if (narrativeKind) {
+            extractStyledNarrativeItems(h2, narrativeKind, styleVariants);
+            continue;
+        }
         if (!/^Capacités\b/i.test(title) && !/^Selon ton style\b/i.test(title)) continue;
 
         const list = h2.nextElementSibling;
@@ -231,9 +273,14 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
                         styleVariants.push(row);
                     }
                 } else {
-                    choiceCapabilityNames.push(...collectCapabilityNames(child));
+                    const childNames = collectCapabilityNames(child);
+                    choiceCapabilityNames.push(...childNames);
                     const strongName = capabilityNameFromLi(child);
                     if (strongName) choiceCapabilityNames.push(strongName);
+                    if (/\(imposée\)/i.test(String(child.textContent || ""))) {
+                        imposedCapabilityNames.push(...childNames);
+                        if (strongName) imposedCapabilityNames.push(strongName);
+                    }
                 }
             }
         }
@@ -272,6 +319,9 @@ export function prepareSpecializationLevelHtml(html, options = {}) {
                     .filter(Boolean)
                     .map((n) => n.toLowerCase()),
             ),
+        ),
+        imposedCapabilityNames: Array.from(
+            new Set(imposedCapabilityNames.map((n) => String(n || "").trim().toLowerCase()).filter(Boolean)),
         ),
         styleVariants,
     };

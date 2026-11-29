@@ -7,7 +7,7 @@ namespace Tests\Unit\Seeder;
 use Tests\TestCase;
 
 /**
- * Fiches jouables : gabarit legacy 2.4.2.6, ou enveloppe 2.4.6 (Artiste essai).
+ * Fiches jouables : barème 2.4.6 (points de maîtrise, aptitudes 1/6/9/15/20, capacités par palier, styles).
  */
 final class PlayableSpecializationGabaritTest extends TestCase
 {
@@ -17,6 +17,12 @@ final class PlayableSpecializationGabaritTest extends TestCase
         'Connaissance des créatures', 'Dressage', 'Perception', 'Survie', 'Herbaliste',
         'Persuasion', 'Représentation', 'Supercherie', 'Intimidation',
     ];
+
+    private const LEVELS = [1, 3, 6, 9, 12, 15, 20];
+
+    private const CAPACITY_PICKS = [1 => [1, 2], 3 => [1], 6 => [2], 9 => [1], 12 => [1], 15 => [1], 20 => [1]];
+
+    private const APTITUDE_LEVELS = [1, 6, 9, 15, 20];
 
     /**
      * @return list<string>
@@ -34,16 +40,7 @@ final class PlayableSpecializationGabaritTest extends TestCase
         return $files;
     }
 
-    /**
-     * @param  array<string, mixed>  $spec
-     */
-    private function isEnvelope(array $spec): bool
-    {
-        return ($spec['envelope'] ?? '') === '2.4.6'
-            || (is_array($spec['progression'] ?? null) && $spec['progression'] !== []);
-    }
-
-    public function test_all_playable_sheets_share_the_same_gabarit(): void
+    public function test_all_playable_sheets_follow_the_bareme(): void
     {
         $this->assertCount(11, $this->sheetPaths());
 
@@ -51,84 +48,166 @@ final class PlayableSpecializationGabaritTest extends TestCase
             $spec = require $path;
             $name = (string) ($spec['name'] ?? basename($path));
             $this->assertTrue($spec['playable'] ?? false, $name);
-            $this->assertSame([1, 3, 6, 9, 12, 15, 20], array_keys($spec['levels'] ?? []), $name);
-
-            if ($this->isEnvelope($spec)) {
-                $this->assertEnvelopeSheet($spec, $name);
-
-                continue;
-            }
+            $this->assertSame('2.4.6', $spec['envelope'] ?? null, $name);
+            $this->assertSame(self::LEVELS, array_keys($spec['levels'] ?? []), $name);
+            $this->assertSame(self::LEVELS, array_map('intval', array_keys($spec['progression'] ?? [])), $name.' : progression incomplète.');
+            $this->assertSame(3, (int) ($spec['styles_at'] ?? 3), $name.' : styles au niveau 3.');
+            $this->assertTrue((bool) ($spec['levels'][3]['unlock_style'] ?? false), $name.' : unlock_style attendu au niveau 3.');
 
             $skillsLine = (string) ($spec['levels'][1]['masteries']['Compétences'] ?? '');
-            $found = [];
-            foreach (self::SKILL_NAMES as $skill) {
-                if (str_contains($skillsLine, $skill)) {
-                    $found[] = $skill;
-                }
-            }
-            $this->assertCount(5, $found, $name.' : liste de compétences = '.json_encode($found, JSON_UNESCAPED_UNICODE));
+            $found = array_filter(self::SKILL_NAMES, static fn (string $skill): bool => str_contains($skillsLine, $skill));
+            $this->assertGreaterThanOrEqual(4, count($found), $name.' : liste de compétences niv. 1 trop courte.');
 
-            $aptitudes = [];
             foreach ($spec['levels'] as $level => $data) {
-                $caps = $data['capacities'] ?? [];
-                $types = array_count_values(array_column($caps, 'type'));
-                $this->assertGreaterThanOrEqual(1, $types['garantie'] ?? 0, $name.' palier '.$level.' sans garantie.');
-                $this->assertGreaterThanOrEqual(2, $types['choix'] ?? 0, $name.' palier '.$level.' sans option.');
+                $label = $name.' palier '.$level;
+                $this->assertNotSame('', trim((string) ($data['masteries']['Points'] ?? '')), $label.' : budget de points manquant.');
+                $this->assertContains((int) ($data['capacity_pick'] ?? 0), self::CAPACITY_PICKS[$level], $label.' : capacity_pick.');
 
-                foreach ($data['aptitudes'] ?? [] as $aptitude) {
-                    $aptitudes[(int) $level] = $aptitude['name'] ?? '';
+                if (in_array($level, self::APTITUDE_LEVELS, true)) {
+                    $this->assertSame(1, (int) ($data['aptitude_pick'] ?? 0), $label.' : aptitude_pick.');
+                } else {
+                    $this->assertSame([], $data['aptitudes'] ?? [], $label.' : pas d’aptitude à ce palier.');
+                }
+
+                $imposed = array_filter($data['capacities'] ?? [], static fn (array $cap): bool => ($cap['type'] ?? '') === 'garantie');
+                if ($imposed !== []) {
+                    $this->assertSame(1, $level, $label.' : capacité imposée hors niveau 1.');
+                    $this->assertCount(1, $imposed, $label.' : une seule signature.');
+                    $this->assertSame(2, (int) $data['capacity_pick'], $label.' : signature + 1 choix.');
                 }
             }
 
-            foreach ([3, 9, 15] as $milestone) {
-                $this->assertArrayHasKey($milestone, $aptitudes, $name.' : aptitude manquante au niveau '.$milestone.'.');
+            $level1 = $spec['levels'][1];
+            $this->assertGreaterThanOrEqual(3, count($level1['aptitudes'] ?? []), $name.' : 3 aptitudes au niveau 1.');
+            $this->assertSame([], array_filter(array_column($this->styledEntries($level1['aptitudes'] ?? []), 1)), $name.' : aptitudes du niveau 1 communes.');
+            $this->assertSame([], array_filter(array_column($this->styledEntries($level1['capacities'] ?? []), 1)), $name.' : capacités du niveau 1 communes.');
+        }
+    }
+
+    /**
+     * Dès le niveau 3, chaque style a ses maîtrises et au moins deux capacités à chaque palier,
+     * et sa propre aptitude aux niveaux 6, 9, 15 et 20.
+     */
+    public function test_each_style_has_its_own_content_from_level_three(): void
+    {
+        foreach ($this->sheetPaths() as $path) {
+            $spec = require $path;
+            $name = (string) ($spec['name'] ?? basename($path));
+            $styleKeys = array_keys($spec['styles'] ?? []);
+            $this->assertGreaterThanOrEqual(3, count($styleKeys), $name.' : au moins 3 styles.');
+
+            foreach ($spec['levels'] as $level => $data) {
+                $level = (int) $level;
+                $capStyles = array_column($this->styledEntries($data['capacities'] ?? []), 1);
+                $aptStyles = array_column($this->styledEntries($data['aptitudes'] ?? []), 1);
+                foreach (array_merge($capStyles, $aptStyles) as $style) {
+                    if ($style !== null) {
+                        $this->assertContains($style, $styleKeys, $name.' palier '.$level.' : style inconnu « '.$style.' ».');
+                    }
+                }
+                if ($level < 3) {
+                    continue;
+                }
+
+                $masteryStyles = array_keys($data['style_masteries'] ?? []);
+                foreach ($styleKeys as $style) {
+                    $count = count(array_filter($capStyles, static fn (?string $s): bool => $s === $style));
+                    $this->assertGreaterThanOrEqual(2, $count, $name.' palier '.$level.' : moins de 2 capacités pour le style '.$style.'.');
+                    $this->assertContains($style, $masteryStyles, $name.' palier '.$level.' : maîtrises manquantes pour le style '.$style.'.');
+                    if (in_array($level, self::APTITUDE_LEVELS, true)) {
+                        $this->assertContains($style, $aptStyles, $name.' palier '.$level.' : aptitude manquante pour le style '.$style.'.');
+                    }
+                }
             }
         }
     }
 
     /**
-     * @param  array<string, mixed>  $spec
+     * Une capacité ou une aptitude n’est proposée qu’une fois à un même public (commun ou style) :
+     * la montée en puissance passe par ses paliers (`degrees`), pas par une répétition.
      */
-    private function assertEnvelopeSheet(array $spec, string $name): void
+    public function test_an_entry_is_not_repeated_across_levels_for_the_same_style(): void
     {
-        $this->assertArrayHasKey('progression', $spec, $name);
-        $this->assertSame(
-            [1, 3, 6, 9, 12, 15, 20],
-            array_map('intval', array_keys($spec['progression'])),
-            $name.' : progression incomplète.'
-        );
-
-        $styles = $spec['styles'] ?? $spec['archetypes'] ?? [];
-        $this->assertIsArray($styles);
-        $this->assertNotEmpty($styles, $name.' : styles manquants.');
-        $this->assertSame(3, (int) ($spec['styles_at'] ?? 3), $name.' : styles au niveau 3.');
-
-        $skillsLine = (string) ($spec['levels'][1]['masteries']['Compétences'] ?? '');
-        $found = [];
-        foreach (self::SKILL_NAMES as $skill) {
-            if (str_contains($skillsLine, $skill)) {
-                $found[] = $skill;
+        foreach ($this->sheetPaths() as $path) {
+            $spec = require $path;
+            $name = (string) ($spec['name'] ?? basename($path));
+            foreach (['capacities', 'aptitudes'] as $kind) {
+                /** @var array<string, list<array{int, ?string}>> $seen */
+                $seen = [];
+                foreach ($spec['levels'] as $level => $data) {
+                    foreach ($this->styledEntries($data[$kind] ?? []) as [$entryName, $style]) {
+                        foreach ($seen[$entryName] ?? [] as [$otherLevel, $otherStyle]) {
+                            if ($otherLevel === (int) $level) {
+                                continue;
+                            }
+                            $overlap = $style === null || $otherStyle === null || $style === $otherStyle;
+                            $this->assertFalse(
+                                $overlap,
+                                $name.' : « '.$entryName.' » proposée aux niveaux '.$otherLevel.' et '.$level
+                                    .' pour le même public ('.($style ?? 'commun').' / '.($otherStyle ?? 'commun').').'
+                            );
+                        }
+                        $seen[$entryName][] = [(int) $level, $style];
+                    }
+                }
             }
         }
-        $this->assertGreaterThanOrEqual(2, count($found), $name.' : liste de compétences niv. 1 trop courte.');
+    }
 
-        $this->assertTrue(
-            (bool) ($spec['levels'][3]['unlock_style'] ?? false),
-            $name.' : unlock_style attendu au niveau 3.'
-        );
-
-        foreach ([3, 9, 15] as $level) {
-            $variantCaps = array_values(array_filter(
-                $spec['levels'][$level]['capacities'] ?? [],
-                static fn (array $cap): bool => isset($cap['archetype_variants'])
-            ));
-            $this->assertNotEmpty($variantCaps, $name.' palier '.$level.' : variante de style attendue.');
-            $this->assertSame(
-                array_keys($styles),
-                array_keys($variantCaps[0]['archetype_variants']),
-                $name.' palier '.$level.' : variantes ≠ styles.'
-            );
+    public function test_capacities_and_aptitudes_deal_no_damage(): void
+    {
+        $pattern = '/(\d+d\d+[^.]{0,30}(d[ée]g[âa]ts|dommages)|(d[ée]g[âa]ts|dommages)[^.]{0,25}(de plus|suppl[ée]mentaires|bonus)|\binflige)/iu';
+        foreach ($this->sheetPaths() as $path) {
+            $spec = require $path;
+            foreach ($spec['levels'] as $level => $data) {
+                foreach (['capacities', 'aptitudes'] as $kind) {
+                    foreach ($data[$kind] ?? [] as $entry) {
+                        $variants = $entry['archetype_variants'] ?? [$entry];
+                        foreach ($variants as $variant) {
+                            $texts = [(string) ($variant['effect'] ?? '')];
+                            foreach ($variant['degrees'] ?? [] as $degree) {
+                                $texts[] = (string) ($degree['effect'] ?? '');
+                            }
+                            foreach ($texts as $text) {
+                                $this->assertDoesNotMatchRegularExpression(
+                                    $pattern,
+                                    (string) preg_replace('/d[ée]g[âa]ts de chute/iu', '', $text),
+                                    basename($path).' palier '.$level.' — '.($variant['name'] ?? $entry['name'] ?? '?')
+                                );
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    /**
+     * @param  array<int|string, mixed>  $entries
+     * @return list<array{string, ?string}>
+     */
+    private function styledEntries(array $entries): array
+    {
+        $out = [];
+        foreach ($entries as $entry) {
+            if (! is_array($entry) || trim((string) ($entry['name'] ?? '')) === '') {
+                continue;
+            }
+            $style = trim((string) ($entry['style'] ?? ''));
+            $variants = $entry['archetype_variants'] ?? null;
+            if (is_array($variants) && $variants !== []) {
+                foreach ($variants as $key => $variant) {
+                    if (is_array($variant) && trim((string) ($variant['name'] ?? '')) !== '') {
+                        $out[] = [trim((string) $variant['name']), (string) $key];
+                    }
+                }
+
+                continue;
+            }
+            $out[] = [trim((string) $entry['name']), $style !== '' ? $style : null];
+        }
+
+        return $out;
     }
 
     public function test_wakfu_costs_are_written_in_pa_from_the_reserve(): void

@@ -43,8 +43,8 @@ Les numéros renvoient aux fichiers du livre. Changelog et historique : [[kref:p
 
 ## Création et progression
 
-- **Aptitudes** (passives, automatiques aux niv. 3 / 9 / 15) : 2.4.3 · jeu : 3.4.1
-- **Capacités** (actives, choix entre les garanties puis les options) : 2.4.4 · activation : 3.4.2
+- **Aptitudes** (passives, 1 au choix aux niv. 1 / 6 / 9 / 15, et 20) : 2.4.3 · jeu : 3.4.1
+- **Capacités** (utilitaires, 1 au choix par palier, 2 au niv. 6, jamais de dégâts) : 2.4.4 · activation : 3.4.2
 - **Caractéristiques** (scores, mods, plafond = 14 + ⌊niv/2⌋) : 2.2.1, 2.2.3
 - **Classes** (19) : 2.3.1
 - **Compétences** (liste unique ; 3 au niv. 1 puis 1 par palier, 2 si la fiche le dit) : 3.5.1, 2.4.5

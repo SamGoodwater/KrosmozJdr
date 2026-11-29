@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Entity;
 
+use App\Models\CapabilityDegree;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Condition;
 use App\Models\Entity\Creature;
@@ -47,6 +48,8 @@ class CapabilityNestedVisibilityTest extends TestCase
                 return in_array($playable['condition']->id, $ids, true)
                     && ! in_array($draft['condition']->id, $ids, true);
             })
+            ->has('capability.data.capability_degrees.degrees')
+            ->where('capability.data.capability_degrees.degree_levels', [5])
         );
     }
 
@@ -121,10 +124,18 @@ class CapabilityNestedVisibilityTest extends TestCase
 
         $capability = Capability::factory()->create([
             'name' => 'Coup public',
+            'level' => '1',
             'state' => Capability::STATE_PLAYABLE,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $author->id,
+        ]);
+        CapabilityDegree::query()->create([
+            'capability_id' => $capability->id,
+            'position' => 1,
+            'required_level' => 5,
+            'pa' => '3',
+            'note' => 'Niv 5',
         ]);
         $capability->specializations()->attach([
             $playableSpecialization->id,

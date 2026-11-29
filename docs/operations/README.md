@@ -105,6 +105,32 @@ php artisan project:backup:delete project-backup_2026-10-05_04-00-00_1234.zip --
 php artisan project:backup:restore project-backup_2026-10-05_04-00-00_1234.zip --yes
 ```
 
+### Sauvegardes automatiques (Windows + WSL)
+
+Le cron WSL est peu fiable (service souvent arrêté, distro pas toujours allumée). Préférer le **Planificateur de tâches Windows**, qui appelle `wsl`.
+
+| Fréquence | Contenu | Script |
+|-----------|---------|--------|
+| 11h30 et 22h30 | BDD seule (`--no-storage --no-game --no-seeder-data`) | `scripts/backup-scheduled.sh` |
+| Dimanche 22h35 | Complet (BDD + storage + `private/game`, sans export seeders) | `scripts/backup-scheduled.sh --full` → `storage/app/backups/weekly/`, rétention **56 j** |
+
+- Log : `storage/logs/backup-scheduled.log`
+- Rétention BDD quotidienne : **30 j** (purge via `project:backup`)
+- Export seeders **désactivé** dans les runs auto (réécrit des fichiers versionnés → action manuelle seulement)
+- Option : copie de la dernière archive BDD vers kDrive (`…/KrosmozJDR/_backups/latest-db-backup.zip`) si le montage existe
+- Enregistrement des tâches : `scripts/register-backup-tasks.ps1` (PowerShell côté Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File \\wsl$\krosmozdebian\var\www\KrosmozJdr\scripts\register-backup-tasks.ps1
+```
+
+Test manuel :
+
+```bash
+wsl -d krosmozdebian -u goodwater -- bash /var/www/KrosmozJdr/scripts/backup-scheduled.sh
+wsl -d krosmozdebian -u goodwater -- bash /var/www/KrosmozJdr/scripts/backup-scheduled.sh --full
+```
+
 ### Restauration
 
 **Recommandé (ZIP v2)** : `project:backup:restore {name} --yes` ou bouton Restaurer sur `/admin/backup` (retaper le nom exact). Enchaîne : vérification manifeste/checksums → sauvegarde de secours → mode maintenance → restauration BDD + `storage/app` (répertoire backups préservé) + `private/game` → sortie maintenance. Verrou global fichier partagé avec les sauvegardes.

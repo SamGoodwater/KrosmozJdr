@@ -126,6 +126,24 @@ export class Capability extends BaseModel {
         return this._data.conditions || [];
     }
 
+    /**
+     * Progression des paliers (`{ degrees, degree_levels, default_index }`).
+     * @returns {{ degrees: Array, degree_levels: number[], default_index: number }|null}
+     */
+    get capabilityDegrees() {
+        return this._data.capability_degrees || this._data.capabilityDegrees || null;
+    }
+
+    get degreeLevels() {
+        const fromPayload = this.capabilityDegrees?.degree_levels;
+        if (Array.isArray(fromPayload)) {
+            return fromPayload.map((n) => Number(n)).filter((n) => Number.isFinite(n));
+        }
+        return Array.isArray(this._data.degree_levels)
+            ? this._data.degree_levels.map((n) => Number(n)).filter((n) => Number.isFinite(n))
+            : [];
+    }
+
     get specializationsCount() {
         return Number(this._data.specializations_count ?? this.specializations.length ?? 0);
     }

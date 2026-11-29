@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class MonsterRaceTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -53,14 +54,14 @@ class MonsterRaceTableController extends Controller
             });
         }
 
-        if (array_key_exists('state', $filters) && $filters['state'] !== '' && $filters['state'] !== null) {
-            $query->where('state', (string) $filters['state']);
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
-        if (array_key_exists('id', $filters) && $filters['id'] !== '' && $filters['id'] !== null) {
-            $query->where('id', (int) $filters['id']);
+        if ($this->hasFilterValue($filters, 'id')) {
+            $this->applyEqualityFilter($query, 'id', $filters['id'], 'int');
         }
-        if (array_key_exists('id_super_race', $filters) && $filters['id_super_race'] !== '' && $filters['id_super_race'] !== null) {
-            $query->where('id_super_race', (int) $filters['id_super_race']);
+        if ($this->hasFilterValue($filters, 'id_super_race')) {
+            $this->applyEqualityFilter($query, 'id_super_race', $filters['id_super_race'], 'int');
         }
 
         $whitelist = $request->input('whitelist', $request->input('ids', []));

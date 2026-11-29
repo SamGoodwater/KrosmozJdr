@@ -115,8 +115,9 @@ return [
                     'title' => 'Philosophie',
                     'html' => '<h2>Classes</h2>'
                         .'<p>Une classe de Krosmoz part de sa classe de Dofus. Elle garde le nom, l’univers et les sorts qu’on reconnaît, mais elle se joue autour d’une table : moins de sorts, de vrais choix, des effets qu’on lit en quelques secondes. '.$kClassesLivre.' · '.$kClassesEq.'.</p>'
-                        .'<p>Une classe a un passif, trois capacités de classe (aux niveaux 3, 9 et 14), parfois une mécanique à elle (la pièce de l’Ecaflip), et <strong>12 choix de sorts</strong>. À chaque choix, le personnage prend une variante. Il finit avec 12 sorts.</p>'
-                        .'<p>Elle a aussi <strong>quatre voies</strong>, une par élément : Feu, Terre, Eau, Air. Chaque voie a une orientation propre à la classe : dégâts, protection, soin, amélioration, entrave, placement… L’élément ne décide pas de l’orientation. Le Crâ entrave par l’Eau, l’Iop s’y protège.</p>'
+                        .'<p>Une classe a un passif (niv. 1), des capacités de classe aux niveaux <strong>3, 9 et 14</strong>, parfois une mécanique à elle (la pièce de l’Ecaflip), et <strong>12 choix de sorts</strong> (1 à 4 variantes chacun ; le joueur n’en apprend qu’une → 12 sorts actifs). Progression des choix : 3 au niv. 1, puis un aux niv. <strong>2, 4, 5, 6, 7, 8, 10, 11, 12</strong> ([[kref:page:regle-2-3-2-systeme-de-progression|2.3.2]]).</p>'
+                        .'<p>Elle a aussi <strong>quatre voies</strong>, une par élément : Feu, Terre, Eau, Air. Chaque voie a une orientation propre à la classe : dégâts, protection, soin, amélioration, entrave, placement… L’élément ne décide pas de l’orientation. Le Crâ entrave par l’Eau, l’Iop s’y protège. Aux niv. 4 / 10 / 16 : <strong>2 points de carac ou 1 trait</strong> (liste PJ).</p>'
+                        .'<p>Un sort peut être <strong>rituel</strong> si marqué et si le style de spé l’a ouvert ([[kref:page:regle-3-4-2-capacites|3.4.2]]). Une <strong>invocation</strong> est un monstre <code>jdr:summon:…</code> (traits, états, sort-créature, stats).</p>'
                         .'<p>Les stats de combat vivent sur la créature liée (comme un [[kref:page:creation-monstres|monstre]]). Sur une fiche jouable, les liaisons masquent les brouillons.</p>',
                 ],
                 [
@@ -126,11 +127,12 @@ return [
                         .'<ol>'
                         .'<li><strong>L’identité.</strong> Résume la classe en une phrase (« frappe fort au contact et protège les siens »), puis donne une orientation à chacune des quatre voies.</li>'
                         .'<li><strong>Trier ses sorts Dofus.</strong> D’un côté, ceux qui font des dégâts d’un élément. De l’autre, ceux qui ne frappent pas : déplacement, bouclier, bonus, contrôle. C’est l’élément et les dégâts qui rangent un sort, pas son effet. Un sort qui ne frappe pas ne va pas dans une voie, même si son effet lui irait bien.</li>'
-                        .'<li><strong>Les sorts élémentaires.</strong> Chaque voie a quatre sorts, appris aux niveaux 1, 4, 7 et 12, du plus simple au plus fort. Ils viennent des sorts Dofus de son élément, et tous font des dégâts. Prends de préférence ceux dont l’effet suit déjà l’orientation (une repousse pour une voie de placement). Sinon, garde un sort qui frappe dans cet élément et change son effet pour qu’il colle à la voie. Les dégâts restent ceux de Dofus, l’effet peut s’en éloigner.</li>'
-                        .'<li><strong>Les sorts généraux.</strong> Les autres choix offrent deux variantes chacun. On les prend dans les sorts Dofus qui ne frappent pas et n’ont pas d’élément marqué. Ils doivent servir à plusieurs voies, et les deux variantes d’un même choix ne font pas la même chose : l’une déplace, l’autre protège, par exemple. Le joueur choisit vraiment. Une exception se garde quand l’adaptation la justifie.</li>'
-                        .'<li><strong>La progression.</strong> Un sort élémentaire grandit à quelques niveaux. Un sort général grandit peu, parfois pas du tout. Chaque sort a sa fiche, ligne par ligne.</li>'
-                        .'<li><strong>Le reste.</strong> Passif, capacités et mécanique viennent ensuite. Calibre le dé de vie et les caractéristiques sur la ligne <strong>neutre</strong> des chartes au niveau 1, puis vérifie les niveaux 10 et 20.</li>'
-                        .'<li>Lie sorts, capacités et traits <em>après</em> les avoir eux-mêmes équilibrés. Catalogue : [[kref:page:bibliotheque-breed|Classes]].</li>'
+                        .'<li><strong>Les sorts élémentaires (grille de contenu).</strong> Chaque voie a quatre sorts aux niveaux 1, 4, 7 et 12 — ce n’est pas la table de progression des 12 choix, c’est comment on remplit le grimoire. Ils viennent des sorts Dofus de son élément, et tous font des dégâts. Prends de préférence ceux dont l’effet suit déjà l’orientation. Sinon, garde un sort qui frappe dans cet élément et change son effet. Les dégâts restent ceux de Dofus, l’effet peut s’en éloigner.</li>'
+                        .'<li><strong>Les sorts généraux.</strong> Les autres choix offrent 1 à 4 variantes (souvent 2). On les prend dans les sorts Dofus qui ne frappent pas. Ils doivent servir à plusieurs voies, et les variantes d’un même choix ne font pas la même chose. Le joueur choisit vraiment.</li>'
+                        .'<li><strong>La progression et l’intensification.</strong> Un sort élémentaire grandit à quelques niveaux. Un sort général grandit peu. Chaque sort a sa fiche et son tableau d’intensification (§3.3.6).</li>'
+                        .'<li><strong>Invocations.</strong> Si un sort invoque : fiche monstre (niveau du sort, PV/PA/PM, 1–3 traits, états, 1 sort-créature), liée par <code>invoquer</code>.</li>'
+                        .'<li><strong>Le reste.</strong> Passif, capacités 3/9/14 et mécanique. Calibre le dé de vie et les caractéristiques sur la ligne <strong>neutre</strong> au niveau 1, puis vérifie les niveaux 10 et 20.</li>'
+                        .'<li>Lie sorts, capacités et traits <em>après</em> les avoir eux-mêmes équilibrés. Catalogue : [[kref:page:bibliotheque-breed|Classes]]. Sorts : [[kref:page:creation-sorts|Sorts]].</li>'
                         .'</ol>'
                         .'<p><strong>Exemple :</strong> chez l’Iop, Pression frappe en Terre : c’est un sort de la voie Terre. Bond ne frappe pas : c’est un sort général, même si la voie Air est une voie de placement.</p>'
                         .'<h3>Résolution et caractéristiques des sorts généraux</h3>'
@@ -158,25 +160,52 @@ return [
                     'slug' => 'creation-specialisations-intro',
                     'title' => 'Philosophie',
                     'html' => '<h2>Spécialisations</h2>'
-                        .'<p>La spé <strong>oriente</strong> une [[kref:page:creation-classes|classe]] : elle ne la remplace pas. Capacités, aptitudes, compétences, parfois métiers ou objets liés. Un PJ « dans le rôle » de la spé est au maximum ; un PJ qui l’ignore reste jouable, juste plus faible dans ce registre. '.$kSpeLivre.' · '.$kClassesEq.'.</p>'
-                        .'<p><strong>Structure imposée</strong> : 7 paliers (niveaux 1, 3, 6, 9, 12, 15, 20). Chaque palier pose un choix entre les garanties, un choix entre les options (capacités, ou 1 trait dès le palier 12) et 1 compétence — 3 au palier 1, 2 seulement si la fiche l’écrit. Pas de points de caractéristique. Les paliers 3, 9 et 15 donnent en plus 1 aptitude automatique, soit 3 au total.</p>'
-                        .'<p><strong>Fil rouge</strong> : une phrase qui tient toute la fiche. <strong>Archétypes</strong> (optionnels) : sous-choix au niveau 1 (outils, JS, compétences, teinte d’une mécanique signature). Modèle sans archétypes : [[kref:page:bibliotheque-specialization|Érudit]]. Modèle avec : <strong>Artiste</strong> (Musicien, Saltimbanque, Troubadour, Voyant). Règles : [[kref:page:regles-2-4-choisir-sa-specialisation|2.4.2]].</p>',
+                        .'<p>La spé <strong>oriente</strong> une [[kref:page:creation-classes|classe]] : elle ne la remplace pas. La classe apporte les sorts et les dégâts. La spé apporte le hors-combat : maîtrises, aptitudes, capacités utilitaires, la 2ᵉ sauvegarde, parfois un métier. '.$kSpeLivre.' · '.$kClassesEq.'.</p>'
+                        .'<p><strong>Même budget pour toutes</strong> : 7 paliers (niveaux 1, 3, 6, 9, 12, 15, 20) et 23 points de maîtrises. Ce qui change d’une spé à l’autre, ce sont les lignes ouvertes, les listes et les styles. Pas de points de caractéristique.</p>'
+                        .'<p><strong>Fil rouge</strong> : une phrase qui tient toute la fiche (« tenir la salle », « tenir la ligne »). <strong>Styles</strong> : 3 à 5, choisis au niveau 3, présents à chaque palier ensuite. Le barème est un guide : on s’en écarte si c’est pertinent, et on écrit ce que l’écart compense.</p>',
+                ],
+                [
+                    'slug' => 'creation-specialisations-bareme',
+                    'title' => 'Ce qu’on gagne par niveau',
+                    'html' => '<h3>Le barème</h3>'
+                        .'<table><thead><tr><th>Niveau</th><th>Points</th><th>Fixes</th><th>Aptitude</th><th>Capacité</th></tr></thead><tbody>'
+                        .'<tr><td><strong>1</strong></td><td>6</td><td>2 compétences, 1 kit d’outils, 1 sauvegarde, le commun</td><td>1 au choix</td><td>1 au choix (0 à 2)</td></tr>'
+                        .'<tr><td><strong>3</strong></td><td>3</td><td>Style, 2ᵉ sauvegarde (celle du style)</td><td>—</td><td>1 au choix</td></tr>'
+                        .'<tr><td><strong>6</strong></td><td>2</td><td>1 compétence</td><td>1 au choix</td><td>2 au choix</td></tr>'
+                        .'<tr><td><strong>9</strong></td><td>2</td><td>—</td><td>1 au choix</td><td>1 au choix</td></tr>'
+                        .'<tr><td><strong>12</strong></td><td>4</td><td>1 compétence</td><td>—</td><td>1 au choix (ou 1 trait)</td></tr>'
+                        .'<tr><td><strong>15</strong></td><td>2</td><td>—</td><td>1 au choix</td><td>1 au choix (ou 1 trait)</td></tr>'
+                        .'<tr><td><strong>20</strong></td><td>4</td><td colspan="3">2 achats parmi expertise, aptitude, capacité (2 points chacun)</td></tr>'
+                        .'</tbody></table>'
+                        .'<p><strong>Points</strong> (1 par maîtrise) : langues, outils, instruments, jeux, compétences en plus. <strong>Métier</strong> : 2 points (0 à 2 sur la carrière, 3 pour une spé-métier). <strong>Expertise</strong> : 2 points, dès le niveau 9, sur une compétence que la fiche nomme et déjà maîtrisée — rare, la plupart des spés n’en ouvrent pas. On dépense tout le budget du palier ; rien ne se reporte.</p>'
+                        .'<p>Au niveau 20 : 4 à 5 aptitudes, 7 à 8 capacités, 2 sauvegardes, 4 à 8 compétences.</p>'
+                        .'<h3>Les styles à chaque niveau</h3>'
+                        .'<ul>'
+                        .'<li>Chaque style fixe la 2ᵉ sauvegarde, ce qu’il met en avant dans les maîtrises, et le <strong>palier de rituel</strong> (un niveau ou jamais).</li>'
+                        .'<li>Aux niveaux 6, 9, 12, 15 et 20, chaque style a <strong>sa liste de compétences</strong>, <strong>au moins 2 capacités à lui</strong> par capacité gagnée, et <strong>au moins 1 aptitude à lui</strong> quand le palier en donne une.</li>'
+                        .'<li>Le joueur voit les options communes + celles de son style : 3 à 8 noms, idéalement 5 ou 6.</li>'
+                        .'<li>Une option commune à tous les styles est bienvenue quand elle fait l’identité de la spé (l’Invisibilité du Voleur). Une capacité imposée prend la place du choix du palier.</li>'
+                        .'</ul>'
+                        .'<h3>Le rituel</h3>'
+                        .'<p>Temps de lancement + 10 minutes, sans '.$pa.', pour une capacité ou un sort marqué « rituel possible ». Impossible en combat. <strong>Chaque style</strong> a son propre palier (ou jamais) : Érudit Archiviste/Arcaniste/Naturaliste dès le 1, Diplomate au 3 ; Dévot (Officiant, Soignant) et Sylvain (Meute, Racine) au 3 ; Artiste (Musicien, Voyant) et Artisan (Alchimiste) au 6 ; un style tardif possible (Explorateur Campeur, Marin Pêcheur) au 12 ; les autres, jamais. Détail : [[kref:page:3-4-2-capacites|3.4.2 Capacités]].</p>',
                 ],
                 [
                     'slug' => 'creation-specialisations-methode',
                     'title' => 'Comment la créer',
                     'html' => '<h3>Marche à suivre</h3>'
                         .'<ol>'
-                        .'<li><strong>Fil rouge</strong> en une phrase (« tenir la salle », « tenir la ligne »). Tout ce qui ne sert pas ce fil saute.</li>'
-                        .'<li>Décide si tu as besoin d’<strong>archétypes</strong> (2–4 max). Sinon, une seule liste de maîtrises au palier 1 suffit (modèle Érudit).</li>'
-                        .'<li>Si oui : une <strong>mécanique signature</strong> payée en '.$pa.' de réserve (pas une 2ᵉ jauge), teintée par archétype ; numéros d’archétype surtout aux paliers 3, 9, 15.</li>'
-                        .'<li>Paliers 1–3 : effets simples ; 6–9 modérés ; 12–15 puissants ; 20 exceptionnel — jamais un effet de palier 20 dès le 3.</li>'
-                        .'<li>Écris <strong>2 garanties au palier 1</strong> (le joueur en prend une), puis 1 garantie ; et <strong>2 options à chaque palier</strong>. Liste fermée de <strong>5 compétences</strong> au palier 1 (en prendre 3) — une liste par archétype s’il y en a. Chaque capacité a un coût ('.$pa.', fréquence).</li>'
-                        .'<li>Écris exactement <strong>3 aptitudes</strong>, aux paliers 3, 9 et 15 : passives ou contextuelles, gratuites, sans choix (voir [[kref:page:creation-capacites|Capacités]]).</li>'
-                        .'<li>Inspire-toi de D&D si tu veux (inspiration, manœuvres…), mais <strong>réécris</strong> pour Dofus : court, compatible avec les sorts de classe.</li>'
+                        .'<li><strong>Fil rouge</strong> en une phrase. Tout ce qui ne sert pas ce fil saute.</li>'
+                        .'<li><strong>Socle du niveau 1</strong>, commun à toute la spé : liste de 4 compétences ou plus (en prendre 2), kit offert, sauvegarde, menu des 6 points, 3 aptitudes au choix, une liste de capacités (ou une signature imposée + une au choix).</li>'
+                        .'<li><strong>3 à 5 styles</strong> : nom, phrase, sauvegarde, compétences et maîtrises poussées, rituel (palier ou jamais). Un style qui ne change que l’ambiance se fond dans un autre.</li>'
+                        .'<li><strong>Chaque palier à partir du 3</strong> : les options communes, puis pour chaque style ses maîtrises, ses capacités (2 au moins) et son aptitude (1 au moins, aux paliers qui en donnent).</li>'
+                        .'<li><strong>Capacités</strong> : pioche d’abord dans le catalogue, surtout les classiques utilitaires de D&D. Le niveau d’une capacité est un minimum (barème D&D → Krosmoz : 1 → 1–3 ; 2 → 3–5 ; 3 → 5–6 ; 4 → 7–8 ; 5 → 8–10 ; 6 → 11–12 ; 7 → 12–13 ; 8 → 14–15 ; 9 → 16+). Pas de dégâts ; coût en '.$pa.' depuis la réserve de Wakfu (gratuité rare : tours de magie) ; privilégier le <strong>rituel</strong> pour lancer sans PA ; renforcement par paliers. Une ou deux capacités uniques par spé. Détail : [[kref:page:creation-capacites|Capacités]].</li>'
+                        .'<li><strong>Pas de répétition</strong> : une capacité n’apparaît qu’une fois dans la progression d’un même joueur. Pour la faire grandir, donne-lui des paliers.</li>'
+                        .'<li><strong>Aptitudes</strong> : bonus qu’on a (passif, contextuel ou réactif), sans '.$pa.'. Une aptitude complète peut être seule. Si l’aptitude du palier est large, la capacité reste modeste. Détail : [[kref:page:creation-aptitudes|Aptitudes]].</li>'
+                        .'<li><strong>Écrire pour la table</strong> : une phrase d’ambiance par niveau et par style ; « Tu maîtrises les jets de sauvegarde liés à la Chance » ; une compétence se prend dans une liste nommée ; les distances hors combat en mètres ; un test et un DD quand l’effet se perce (DD 12 au niveau 1, 15 vers le 6, 18 dès le 9).</li>'
+                        .'<li><strong>Combos</strong> : 4 à 6 classes, le style qui colle, ce que ça change à la table. On évite les combos qui doublent un même bouton.</li>'
                         .'<li>Catalogue : [[kref:page:bibliotheque-specialization|Spécialisations]]. Relis à voix haute. Publie en jouable seulement si c’est clair.</li>'
                         .'</ol>'
-                        .'<p><strong>À éviter :</strong> une spé qui vaut une panoplie ; copier-coller un collège de barde ; archétypes qui cassent le gabarit à 7 paliers ; effets qui doublent un sort de classe.</p>',
+                        .'<p><strong>À éviter :</strong> une spé qui vaut une panoplie ; des capacités qui font des dégâts ou doublent un sort de classe ; un style qui disparaît après le niveau 3 ; la même capacité proposée à deux paliers ; copier-coller une classe de D&D.</p>',
                 ],
                 [
                     'slug' => 'creation-specialisations-catalog',
@@ -188,6 +217,7 @@ return [
         ],
         $toCmsPage($iaGuides['spell'] ?? []),
         $toCmsPage($iaGuides['capability'] ?? []),
+        $toCmsPage($iaGuides['aptitude'] ?? []),
         $toCmsPage($iaGuides['monster'] ?? []),
         [
             'title' => 'PNJ',

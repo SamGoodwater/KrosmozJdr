@@ -351,14 +351,21 @@ def los_flags(text: str) -> dict:
     }
 
 
-def usage_dict(row: dict) -> dict:
+def los_text(row: dict, spell: dict | None = None) -> str:
+    spell = spell or {}
+    return " ".join(
+        [row.get("los") or "", row.get("po") or "", spell.get("meta") or "", spell.get("resolution") or ""]
+    )
+
+
+def usage_dict(row: dict, spell: dict | None = None) -> dict:
     usage = {
         "pa": str(to_int(row["pa"])),
         "cast_per_turn": str(to_int(row["tour"])),
         "cast_per_target": str(to_int(row["cible"])),
         "number_between_two_cast": str(to_int(row["relance"], 0)),
     }
-    usage.update(los_flags(row["los"]))
+    usage.update(los_flags(los_text(row, spell)))
     po = parse_po(row["po"])
     if po and po != ("?", "?"):
         usage["po_min"] = str(po[0])
@@ -475,7 +482,7 @@ def apply_spell(entry: dict, spell: dict) -> str:
     rows = resolve_rows(spell["rows"])
     if not rows or rows[0]["niv"] != learn_level(entry):
         return "ignored"
-    base = usage_dict(rows[0])
+    base = usage_dict(rows[0], spell)
     for key, value in base.items():
         entry[key] = value
     paint_effects(entry.get("sub_effects") or [], rows[0])
@@ -507,7 +514,7 @@ def apply_spell(entry: dict, spell: dict) -> str:
             "effect": (source or {}).get("effect") or "",
             "sub_effects": subs,
         }
-        for key, value in usage_dict(row).items():
+        for key, value in usage_dict(row, spell).items():
             if base.get(key) != value:
                 tier[key] = value
         built.append(tier)
@@ -590,16 +597,7 @@ def audit_spell(spell: dict, entry: dict | None) -> list[str]:
                 problems.append(f"PO modifiable {po[1] > 0} ≠ {got['po_editable']}")
         elif po == ("?", "?"):
             problems.append(f"PO illisible « {row['po']} »")
-        los = los_flags(
-            " ".join(
-                [
-                    row.get("los") or "",
-                    row.get("po") or "",
-                    spell.get("meta") or "",
-                    spell.get("resolution") or "",
-                ]
-            )
-        )
+        los = los_flags(los_text(row, spell))
         if los["sight_line"] != bool(got["sight_line"]):
             problems.append(f"ligne de vue {los['sight_line']} ≠ {got['sight_line']}")
         if los["cast_in_line"] != bool(got["cast_in_line"]):

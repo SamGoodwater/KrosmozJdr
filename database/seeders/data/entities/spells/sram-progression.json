@@ -343,7 +343,7 @@
                             "duration_formula": "1",
                             "params": {
                                 "characteristic": "pm",
-                                "value": "1",
+                                "value": "2",
                                 "value_formula": "1",
                                 "effect_direction": "action",
                                 "duration_formula": "1"
@@ -393,7 +393,7 @@
                             "duration_formula": "1",
                             "params": {
                                 "characteristic": "pm",
-                                "value": "1",
+                                "value": "2",
                                 "value_formula": "1",
                                 "effect_direction": "action",
                                 "duration_formula": "1"
@@ -420,7 +420,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "piege-sournois",
@@ -1185,9 +1186,9 @@
                             "area": "point",
                             "params": {
                                 "value": "Marque mortuaire.",
-                                "duration_formula": "1"
+                                "duration_formula": "2"
                             },
-                            "duration_formula": "1",
+                            "duration_formula": "2",
                             "order": 0
                         }
                     ]
@@ -1370,7 +1371,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "piege-de-derive",
@@ -2096,9 +2098,9 @@
                     "area": "cross-0-2",
                     "params": {
                         "value": "Effrayé + soins /2 si sauvegarde ratée. Toute créature, toi compris.",
-                        "duration_formula": "2"
+                        "duration_formula": "1"
                     },
-                    "duration_formula": "2",
+                    "duration_formula": "1",
                     "order": 0
                 }
             ],
@@ -2120,7 +2122,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "injection-toxique",
@@ -2386,14 +2389,15 @@
                             "area": "point",
                             "params": {
                                 "value": "Intaclable pour toi et allié·e·s de la zone.",
-                                "duration_formula": "1"
+                                "duration_formula": "2"
                             },
-                            "duration_formula": "1",
+                            "duration_formula": "2",
                             "order": 1
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "attaque-mortelle",

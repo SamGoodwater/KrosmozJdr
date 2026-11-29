@@ -69,11 +69,14 @@ return static function (array $k): array {
                 'id' => 'classe',
                 'title' => 'Sorts de classe',
                 'html' => '<h3>Sorts de classe</h3>'
-                    .'<p>Une classe a un passif, des voies (Air / Feu / Eau / Terre) et environ <strong>30 sorts</strong> répartis en choix (souvent 2 variantes, parfois 4 sur les voies). Le joueur n’en apprend qu’une variante par choix.</p>'
+                    .'<p>Une classe a un passif, des voies (Air / Feu / Eau / Terre) et <strong>12 choix de sorts</strong>. Chaque choix propose <strong>1 à 4 variantes</strong> (souvent 2 ; parfois 4 sur une voie). Le joueur n’apprend <strong>qu’une</strong> variante par choix → <strong>12 sorts actifs</strong>. Le catalogue JSON (~30–32 lignes) liste les variantes, pas les sorts appris.</p>'
                     .'<ul>'
-                    .'<li><strong>Voies</strong> : sorts qui font des dégâts de l’élément, aux niveaux 1, 4, 7 et 12. Le niveau 1 frappe simple ; les effets forts viennent plus tard.</li>'
-                    .'<li><strong>Généraux</strong> : sorts utiles (placement, protection…) sans forcément d’élément. Les deux variantes d’un choix ne font pas la même chose.</li>'
-                    .'<li>Deux sorts d’une même voie ne doivent pas être des copies.</li>'
+                    .'<li><strong>Progression des choix</strong> : 3 au niveau 1, puis un choix aux niveaux <strong>2, 4, 5, 6, 7, 8, 10, 11, 12</strong> (table [[kref:page:regle-2-3-2-systeme-de-progression|2.3.2]]).</li>'
+                    .'<li><strong>Voies (grille de contenu)</strong> : 4 sorts élémentaires par voie aux niveaux 1, 4, 7 et 12 — ce n’est pas la table de progression ; c’est comment on remplit le grimoire.</li>'
+                    .'<li><strong>Généraux</strong> : placement, protection, outil… sans forcément d’élément. Les variantes d’un même choix ne font pas la même chose.</li>'
+                    .'<li><strong>Intensification</strong> : tableau par sort (§3.3.6), pas un 13ᵉ choix.</li>'
+                    .'<li><strong>Rituel</strong> : un sort marqué <code>ritual_available</code> se lance en temps de lancement + 10 min, sans '.$pa.', si le <strong>style</strong> de spé du personnage a ouvert le rituel ([[kref:page:regle-3-4-2-capacites|3.4.2]]). Impossible en combat.</li>'
+                    .'<li><strong>Invocation</strong> : sous-effet <code>invoquer</code> + monstre <code>jdr:summon:…</code> (PV/PA/PM, 1–3 traits, états, 1 sort-créature). Catalogue : <code>class-summons.json</code>.</li>'
                     .'</ul>'
                     .'<p>Détail de la conversion d’une classe : [[kref:page:creation-classes|Classes]]. En combat, seuls les sorts de classe utilisent les '.$pa.' rendus chaque tour ; le reste puise dans la réserve de Wakfu.</p>',
             ],
@@ -105,7 +108,7 @@ return static function (array $k): array {
                     .'<tr><td>11–15</td><td>3d6+mod à 4d6+mod</td><td>3d4+mod à 4d4+mod</td></tr>'
                     .'<tr><td>16–20</td><td>4d6+mod à 5d6+mod</td><td>4d4+mod à 5d4+mod</td></tr>'
                     .'</tbody></table>'
-                    .'<p>Sort à 5+ '.$pa.' → un cran plus fort. Large zone → un cran plus faible par cible. Créature faible −20–30 % ; boss +50–100 % <em>ou</em> des phases (pas les deux à fond).</p>'
+                    .'<p>Repère MJ ci-dessus. Barème officiel de dégâts / soins : [[kref:page:regle-5-3-1-resistances-et-degats|5.3.1]]. Sort à 5+ '.$pa.' → un cran plus fort. Large zone → un cran plus faible par cible. Créature faible −20–30 % ; boss +50–100 % <em>ou</em> des phases (pas les deux à fond).</p>'
                     .'<h3>Coûts usuels</h3>'
                     .'<ul>'
                     .'<li>Action simple : 3–4 '.$pa.'</li>'

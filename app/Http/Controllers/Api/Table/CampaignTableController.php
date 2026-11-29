@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class CampaignTableController extends Controller
 {
+    use InterpretsEntityTableFilters;
     use InterpretsEntityTableSort;
     use PaginatesEntityTable;
 
@@ -91,20 +92,20 @@ class CampaignTableController extends Controller
         // read_level = niveau minimal requis pour lire (y compris pour les campagnes publiques)
         $query->where('read_level', '<=', $userRole);
 
-        if (array_key_exists('state', $filters) && $filters['state'] !== '' && $filters['state'] !== null) {
-            $query->where('state', (string) $filters['state']);
+        if ($this->hasFilterValue($filters, 'state')) {
+            $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
-        if (array_key_exists('progress_state', $filters) && $filters['progress_state'] !== '' && $filters['progress_state'] !== null) {
-            $query->where('progress_state', (int) $filters['progress_state']);
+        if ($this->hasFilterValue($filters, 'progress_state')) {
+            $this->applyEqualityFilter($query, 'progress_state', $filters['progress_state'], 'int');
         }
-        if (array_key_exists('is_public', $filters) && $filters['is_public'] !== '' && $filters['is_public'] !== null) {
-            $query->where('is_public', (int) $filters['is_public']);
+        if ($this->hasFilterValue($filters, 'is_public')) {
+            $this->applyEqualityFilter($query, 'is_public', $filters['is_public'], 'bool');
         }
-        if (array_key_exists('read_level', $filters) && $filters['read_level'] !== '' && $filters['read_level'] !== null) {
-            $query->where('read_level', (int) $filters['read_level']);
+        if ($this->hasFilterValue($filters, 'read_level')) {
+            $this->applyEqualityFilter($query, 'read_level', $filters['read_level'], 'int');
         }
-        if (array_key_exists('write_level', $filters) && $filters['write_level'] !== '' && $filters['write_level'] !== null) {
-            $query->where('write_level', (int) $filters['write_level']);
+        if ($this->hasFilterValue($filters, 'write_level')) {
+            $this->applyEqualityFilter($query, 'write_level', $filters['write_level'], 'int');
         }
 
         $allowedSort = ['id', 'name', 'slug', 'progress_state', 'state', 'read_level', 'write_level', 'is_public', 'created_at', 'updated_at'];

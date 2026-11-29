@@ -107,7 +107,7 @@ final class ClassPassiveSeederImporter
     }
 
     /**
-     * @param  array{name: string, engine: string, is_magic: bool, description: string, effect: string, previous_name: string}  $entry
+     * @param  array{name: string, engine: string, is_magic: bool, description: string, effect: string, previous_name: string, degrees?: list<array<string, mixed>>}  $entry
      * @return array{created: bool, model: Capability}|null Null = existant conservé (pas d’overwrite)
      */
     private function upsertPassive(array $entry, bool $overwrite): ?array
@@ -135,11 +135,11 @@ final class ClassPassiveSeederImporter
             'is_magic' => $entry['is_magic'],
             'is_passive' => true,
             'powerful' => $entry['engine'] !== '' ? $entry['engine'] : null,
-        ]);
+        ], $entry['degrees'] ?? null);
     }
 
     /**
-     * @param  array{name: string, previous_name: string, level: int, pa: string, is_magic: bool, duration: string, time_before_use_again: string, description: string, effect: string}  $entry
+     * @param  array{name: string, previous_name: string, level: int, pa: string, is_magic: bool, duration: string, time_before_use_again: string, description: string, effect: string, degrees?: list<array<string, mixed>>}  $entry
      * @return array{created: bool, model: Capability}|null Null = existant conservé (pas d’overwrite)
      */
     private function upsertClassCapability(Breed $breed, array $entry, bool $overwrite): ?array
@@ -164,16 +164,22 @@ final class ClassPassiveSeederImporter
             'is_magic' => $entry['is_magic'],
             'is_passive' => false,
             'powerful' => null,
-        ]);
+        ], $entry['degrees'] ?? null);
     }
 
     /**
      * @param  array<string, mixed>  $attributes
+     * @param  list<array<string, mixed>>|null  $degrees
      * @return array{created: bool, model: Capability}|null
      */
-    private function save(?Capability $existing, bool $overwrite, array $attributes): ?array
+    private function save(?Capability $existing, bool $overwrite, array $attributes, ?array $degrees = null): ?array
     {
         if ($existing !== null && ! $overwrite) {
+            // Même sans overwrite, on peut poser les paliers s’ils manquent encore.
+            if ($degrees !== null && $degrees !== []) {
+                app(CapabilityDegreesSeedApplier::class)->apply($existing, $degrees, false);
+            }
+
             return null;
         }
 
@@ -195,6 +201,8 @@ final class ClassPassiveSeederImporter
 
         $capability->fill($attributes);
         $capability->save();
+
+        app(CapabilityDegreesSeedApplier::class)->apply($capability, $degrees, $overwrite || $wasNew);
 
         return [
             'created' => $wasNew,

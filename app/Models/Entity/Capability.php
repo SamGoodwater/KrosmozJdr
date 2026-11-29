@@ -2,6 +2,7 @@
 
 namespace App\Models\Entity;
 
+use App\Models\CapabilityDegree;
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\User;
@@ -9,6 +10,7 @@ use Database\Factories\CapabilityFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -46,6 +48,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $creatures_count
  * @property-read Collection<int, Specialization> $specializations
  * @property-read int|null $specializations_count
+ *
  * @method static \Database\Factories\Entity\CapabilityFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability newQuery()
@@ -76,15 +79,22 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability whereWriteLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability withoutTrashed()
+ *
  * @property-read MediaCollection<int, Media> $media
  * @property-read int|null $media_count
  * @property-read Collection<int, Breed> $breeds
  * @property-read int|null $breeds_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability whereIsPassive($value)
+ *
  * @property-read Collection<int, Condition> $conditions
  * @property-read int|null $conditions_count
+ * @property-read Collection<int, CapabilityDegree> $degrees
+ * @property-read int|null $degrees_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability wherePaFromWakfuReserve($value)
+ *
  * @mixin \Eloquent
  */
 class Capability extends Model implements HasMedia
@@ -182,6 +192,16 @@ class Capability extends Model implements HasMedia
     {
         return $this->belongsToMany(Condition::class, 'condition_capability')
             ->withTimestamps();
+    }
+
+    /**
+     * Paliers de progression (hors base : la fiche elle-même est le palier 0).
+     *
+     * @return HasMany<CapabilityDegree, $this>
+     */
+    public function degrees(): HasMany
+    {
+        return $this->hasMany(CapabilityDegree::class)->orderBy('position');
     }
 
     /**

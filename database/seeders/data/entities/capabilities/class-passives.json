@@ -128,7 +128,7 @@
             "engine": "zone",
             "is_magic": false,
             "description": "Le sol ment. Tes pièges sont cachés ; il faut les chercher.",
-            "effect": "<p>Tu poses des pièges cachés et non magiques, jamais sous une créature. Leur nombre suit le plafond des zones. Si tu dépasses, le plus ancien disparaît.</p><p>Pour les voir, un jet de Perception : Modéré jusqu’au niveau 10, Difficile à partir du niveau 11.</p><p>Toi et tes allié·e·s subissez l’effet. Une créature poussée ou attirée dans un piège le déclenche.</p>",
+            "effect": "<p>Tu poses des pièges cachés et non magiques, jamais sous une créature. Leur nombre suit le plafond des zones. Si tu dépasses, le plus ancien disparaît.</p><p>Pour les voir, un jet de Perception : Modéré.</p><p>Toi et tes allié·e·s subissez l’effet. Une créature poussée ou attirée dans un piège le déclenche.</p>",
             "capabilities": [
                 {
                     "name": "Doigts de fée",
@@ -160,6 +160,13 @@
                     "description": "Le coup part avant que la cible comprenne.",
                     "effect": "<p>Une fois par repos long : une attaque de classe qui touche une cible qui ne te voit pas est un coup critique, et chaque dé compte son maximum avant d’être doublé.</p>"
                 }
+            ],
+            "degrees": [
+                {
+                    "required_level": 11,
+                    "note": "Perception Difficile",
+                    "effect": "<p>Tu poses des pièges cachés et non magiques, jamais sous une créature. Leur nombre suit le plafond des zones. Si tu dépasses, le plus ancien disparaît.</p><p>Pour les voir, un jet de Perception : Difficile.</p><p>Toi et tes allié·e·s subissez l’effet. Une créature poussée ou attirée dans un piège le déclenche.</p>"
+                }
             ]
         },
         {
@@ -168,7 +175,7 @@
             "engine": "tempo",
             "is_magic": false,
             "description": "Tu portes le temps sur toi. Une créature que tu déplaces est en Téléfrag ; tu arrives toujours à l’heure pile.",
-            "effect": "<p>Tu as l’avantage à tes jets d’initiative, et tu ne peux pas être surpris·e. Hors combat, tu connais toujours l’heure exacte et le temps écoulé. Une créature déplacée par un de tes sorts est en Téléfrag (jeton de table, jusqu’à la fin de ton prochain tour). À partir du niveau 10, au début d’un combat, tu peux échanger ton initiative avec celle d’un·e allié·e consentant·e.</p>",
+            "effect": "<p>Tu as l’avantage à tes jets d’initiative, et tu ne peux pas être surpris·e. Hors combat, tu connais toujours l’heure exacte et le temps écoulé. Une créature déplacée par un de tes sorts est en Téléfrag (jeton de table, jusqu’à la fin de ton prochain tour).</p>",
             "capabilities": [
                 {
                     "name": "Retard",
@@ -199,6 +206,13 @@
                     "time_before_use_again": "repos long",
                     "description": "Le monde s'arrête. Toi, non.",
                     "effect": "<p>Une fois par repos long, à la fin de ton tour, tu joues un tour de plus, entier. Pendant ce tour, dès que tu infliges des dégâts à une créature, ou qu'un de tes effets en affecte une autre que toi, le tour s'arrête.</p>"
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 10,
+                    "note": "Échange d’initiative",
+                    "effect": "<p>Tu as l’avantage à tes jets d’initiative, et tu ne peux pas être surpris·e. Hors combat, tu connais toujours l’heure exacte et le temps écoulé. Une créature déplacée par un de tes sorts est en Téléfrag (jeton de table, jusqu’à la fin de ton prochain tour). Au début d’un combat, tu peux échanger ton initiative avec celle d’un·e allié·e consentant·e.</p>"
                 }
             ]
         },
@@ -250,7 +264,7 @@
             "engine": "",
             "is_magic": true,
             "description": "Soin, bouclier ou buff : la cible est encouragée.",
-            "effect": "<p>Quand un de tes sorts soigne une créature, lui donne un bouclier ou un buff, elle est <strong>encouragée</strong> jusqu’à la fin de son prochain tour, toi compris·e. C’est un jeton de table, pas un état de la base. Ça ne se cumule pas.</p><p>Une créature encouragée a +1 à ses jets de sauvegarde. À partir du niveau 10, elle a aussi +1 à ses jets d’attaque.</p>",
+            "effect": "<p>Quand un de tes sorts soigne une créature, lui donne un bouclier ou un buff, elle est <strong>encouragée</strong> jusqu’à la fin de son prochain tour, toi compris·e. C’est un jeton de table, pas un état de la base. Ça ne se cumule pas.</p><p>Une créature encouragée a +1 à ses jets de sauvegarde.</p>",
             "capabilities": [
                 {
                     "name": "Ailes",
@@ -260,7 +274,24 @@
                     "duration": "0",
                     "time_before_use_again": "0",
                     "description": "Tu es petit·e, et tes ailes te portent.",
-                    "effect": "<p>Tu peux voler, à volonté. Le vol suit la règle commune (3.2.2.4). Hauteur max : 2 cases (3 m) au niveau 3 ; 5 cases (7,5 m) au niveau 9 ; 10 cases (15 m) au niveau 14 ; aucune limite à partir du niveau 17.</p>"
+                    "effect": "<p>Tu peux voler, à volonté. Le vol suit la règle commune (3.2.2.4). Hauteur max : 2 cases (3 m).</p>",
+                    "degrees": [
+                        {
+                            "required_level": 9,
+                            "note": "Hauteur 5 cases",
+                            "effect": "<p>Tu peux voler, à volonté. Le vol suit la règle commune (3.2.2.4). Hauteur max : 5 cases (7,5 m).</p>"
+                        },
+                        {
+                            "required_level": 14,
+                            "note": "Hauteur 10 cases",
+                            "effect": "<p>Tu peux voler, à volonté. Le vol suit la règle commune (3.2.2.4). Hauteur max : 10 cases (15 m).</p>"
+                        },
+                        {
+                            "required_level": 17,
+                            "note": "Hauteur illimitée",
+                            "effect": "<p>Tu peux voler, à volonté. Le vol suit la règle commune (3.2.2.4). Aucune limite de hauteur.</p>"
+                        }
+                    ]
                 },
                 {
                     "name": "Mot d'urgence",
@@ -281,6 +312,13 @@
                     "time_before_use_again": "repos long",
                     "description": "Tu rappelles quelqu’un qui vient de partir.",
                     "effect": "<p>Une fois par repos long, tu touches une créature morte depuis moins d’une minute (10 tours). Elle revient avec 1 PV, et elle est encouragée. En combat, ça te prend tout ton tour (pas d’autres sorts ou capacité, tu peux te déplacer).</p>"
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 10,
+                    "note": "+1 aux jets d’attaque",
+                    "effect": "<p>Quand un de tes sorts soigne une créature, lui donne un bouclier ou un buff, elle est <strong>encouragée</strong> jusqu’à la fin de son prochain tour, toi compris·e. C’est un jeton de table, pas un état de la base. Ça ne se cumule pas.</p><p>Une créature encouragée a +1 à ses jets de sauvegarde et +1 à ses jets d’attaque.</p>"
                 }
             ]
         },
@@ -392,7 +430,6 @@
                     "description": "Tu disparais derrière ton arbre.",
                     "effect": "<p>Une fois par repos court, en réaction : quand une attaque te vise, tu échanges ta place avec un de tes arbres à 6 cases ou moins. L’attaque vise l’arbre à ta place.</p>"
                 },
-
                 {
                     "name": "Forêt",
                     "level": 14,
@@ -442,7 +479,15 @@
                     "duration": "2 tours",
                     "time_before_use_again": "repos long",
                     "description": "Tu entres en transe, et ta douleur devient ce que tu veux.",
-                    "effect": "<p>Une fois par repos long, pour 3 PA pris dans ta réserve de Wakfu. Pendant 2 tours (3 dès le niveau 17), tu choisis ton niveau de Souffrance au début de chacun de tes tours, sans perdre de PV. Tes vrais PV continuent de compter pour tout le reste.</p>"
+                    "effect": "<p>Une fois par repos long, pour 3 PA pris dans ta réserve de Wakfu. Pendant 2 tours, tu choisis ton niveau de Souffrance au début de chacun de tes tours, sans perdre de PV. Tes vrais PV continuent de compter pour tout le reste.</p>",
+                    "degrees": [
+                        {
+                            "required_level": 17,
+                            "note": "Durée 3 tours",
+                            "duration": "3",
+                            "effect": "<p>Une fois par repos long, pour 3 PA pris dans ta réserve de Wakfu. Pendant 3 tours, tu choisis ton niveau de Souffrance au début de chacun de tes tours, sans perdre de PV. Tes vrais PV continuent de compter pour tout le reste.</p>"
+                        }
+                    ]
                 }
             ]
         },
@@ -625,7 +670,6 @@
                     "description": "Tu glisses d’une case que personne n’avait prévue.",
                     "effect": "<p>Une fois par repos court, en réaction : quand une créature que tu vois termine un déplacement à ton contact, tu te téléportes sur une case libre à 2 cases ou moins, sans dépenser de PA.</p>"
                 },
-
                 {
                     "name": "Réseau ouvert",
                     "level": 9,
@@ -714,7 +758,15 @@
                     "duration": "2 tours (3 dès niv. 11) ; hors combat 10 min × niveau",
                     "time_before_use_again": "0",
                     "description": "La meute prend le dessus. Griffes dehors.",
-                    "effect": "<p>Coût : 6 PA Wakfu, ou 6 POINTS DE RAGE (Rage seulement dès le niveau 11). Sorts de classe au contact ; +6 dégâts aux attaques ; PM doublés ; intaclable ; +6 dégâts subis par attaque. Durée : 2 tours en combat (3 dès 11) ; hors combat 10 min × niveau (1 h dès 6, 2 h dès 14).</p>"
+                    "effect": "<p>Coût : 6 PA Wakfu, ou 6 POINTS DE RAGE. Sorts de classe au contact ; +6 dégâts aux attaques ; PM doublés ; intaclable ; +6 dégâts subis par attaque. Durée : 2 tours en combat ; hors combat 10 min × niveau (1 h dès 6, 2 h dès 14).</p>",
+                    "degrees": [
+                        {
+                            "required_level": 11,
+                            "note": "Rage seule + 3 tours",
+                            "duration": "3",
+                            "effect": "<p>Coût : 6 PA Wakfu, ou 6 POINTS DE RAGE (Rage seulement). Sorts de classe au contact ; +6 dégâts aux attaques ; PM doublés ; intaclable ; +6 dégâts subis par attaque. Durée : 3 tours en combat ; hors combat 10 min × niveau (1 h dès 6, 2 h dès 14).</p>"
+                        }
+                    ]
                 },
                 {
                     "name": "Acharnement",

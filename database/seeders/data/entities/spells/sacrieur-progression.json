@@ -48,8 +48,8 @@
             "name": "Pénitence",
             "dofusdb_id": "12764",
             "official_id": "jdr:sacrieur:penitence",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Entrave"
@@ -679,8 +679,8 @@
             "name": "Pacte de Sang",
             "dofusdb_id": "12762",
             "official_id": "jdr:sacrieur:pacte-de-sang",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Protection"
@@ -795,8 +795,8 @@
             "name": "Perfusion",
             "dofusdb_id": "12758",
             "official_id": "jdr:sacrieur:perfusion",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Soin"
@@ -898,7 +898,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "air",
                         "value": "2d4+Agilité",
@@ -910,7 +910,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Furie."
                     },
@@ -925,7 +925,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "air",
                                 "value": "2d6+Agilité",
@@ -937,7 +937,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Furie."
                             },
@@ -952,7 +952,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "air",
                                 "value": "2d8+Agilité",
@@ -964,7 +964,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Furie."
                             },
@@ -1080,7 +1080,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "nervosite",
@@ -1113,7 +1114,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "water",
                         "value": "2d6+Chance",
@@ -1125,7 +1126,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Nervosité."
                     },
@@ -1140,7 +1141,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
                                 "value": "2d8+Chance",
@@ -1152,7 +1153,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Nervosité."
                             },
@@ -1167,7 +1168,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "water",
                                 "value": "3d6+Chance",
@@ -1179,7 +1180,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Nervosité."
                             },
@@ -1221,7 +1222,7 @@
             "sub_effects": [
                 {
                     "slug": "frapper",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "characteristic": "earth",
                         "value": "2d4+Force",
@@ -1233,7 +1234,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Afflux."
                     },
@@ -1248,7 +1249,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "earth",
                                 "value": "2d6+Force",
@@ -1260,7 +1261,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Afflux."
                             },
@@ -1275,7 +1276,7 @@
                     "sub_effects": [
                         {
                             "slug": "frapper",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "characteristic": "earth",
                                 "value": "2d8+Force",
@@ -1287,7 +1288,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Afflux."
                             },
@@ -1351,8 +1352,8 @@
             "name": "Libation",
             "dofusdb_id": "12759",
             "official_id": "jdr:sacrieur:libation",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Soin"
@@ -1393,7 +1394,8 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "punition",
@@ -1454,8 +1456,8 @@
             "name": "Coagulation",
             "dofusdb_id": "12737",
             "official_id": "jdr:sacrieur:coagulation",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Protection"
@@ -1578,8 +1580,8 @@
             "name": "Rituel de Jashin",
             "dofusdb_id": "14000",
             "official_id": "jdr:sacrieur:rituel-de-jashin",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Protection"
@@ -1777,7 +1779,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "dechainement",

@@ -32,6 +32,16 @@ describe("specializationLevelHtml", () => {
         expect(narrativeHtml).not.toContain("Applaudissement");
     });
 
+    it("repère la capacité imposée (signature du niveau 1)", () => {
+        const html =
+            "<h2>Capacités — choisis-en 2</h2><ul>" +
+            "<li><strong>[[kref:entity:capabilities:1:Crochetage]]</strong> <em>(imposée)</em></li>" +
+            "<li><strong>[[kref:entity:capabilities:2:Déguisement]]</strong></li></ul>";
+        const { choiceCapabilityNames, imposedCapabilityNames } = prepareSpecializationLevelHtml(html);
+        expect(choiceCapabilityNames).toEqual(["crochetage", "déguisement"]);
+        expect(imposedCapabilityNames).toEqual(["crochetage"]);
+    });
+
     it("extrait les variantes même avec krefs résolus (span.kref)", () => {
         const html =
             "<h2>Capacités — choisis-en 1</h2><ul>" +
@@ -58,6 +68,27 @@ describe("specializationLevelHtml", () => {
         expect(excludeCapabilityNames).toEqual(
             expect.arrayContaining(["numéro de scène", "contre-refrain", "culbute"]),
         );
+    });
+
+    it("range les maîtrises et aptitudes de style dans les colonnes de style", () => {
+        const html =
+            "<h2>Maîtrises</h2><ul><li><strong>Outils</strong> Crochets.</li></ul>" +
+            '<h2>Maîtrises de ton style</h2><ul><li data-spe-style="ombre"><strong>Compétence</strong> Discrétion.</li></ul>' +
+            "<h2>Aptitude de ton style (automatique)</h2><ul>" +
+            '<li data-spe-style="ombre"><strong>Furtivité</strong> — effet.</li>' +
+            '<li data-spe-style="gouttiere"><strong>Pied sûr</strong> — effet.</li>' +
+            "</ul>";
+        const { narrativeHtml, styleVariants } = prepareSpecializationLevelHtml(html, {
+            specializationSlug: "voleur-euse",
+        });
+        expect(narrativeHtml).toContain("Crochets.");
+        expect(narrativeHtml).not.toContain("Maîtrises de ton style");
+        expect(narrativeHtml).not.toContain("Aptitude de ton style");
+        expect(styleVariants).toEqual([
+            expect.objectContaining({ styleKey: "ombre", kind: "mastery" }),
+            expect.objectContaining({ styleKey: "ombre", kind: "aptitude" }),
+            expect.objectContaining({ styleKey: "gouttiere", kind: "aptitude" }),
+        ]);
     });
 
     it("pose une pastille sur un style d’une autre spécialisation", () => {

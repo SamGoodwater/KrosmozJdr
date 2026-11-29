@@ -168,4 +168,34 @@ class CampaignTableControllerTest extends TestCase
         $this->assertCount(5, $data['entities']);
         $this->assertEquals(5, $data['meta']['query']['limit']);
     }
+
+    /**
+     * La progression est un filtre multi : une pastille ne doit pas devenir l’entier 1 pour toute liste.
+     */
+    public function test_filters_progress_state_as_list(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN]);
+        Campaign::factory()->create([
+            'name' => 'Campagne en cours',
+            'progress_state' => 1,
+            'state' => Campaign::STATE_PLAYABLE,
+            'created_by' => $user->id,
+            'read_level' => 0,
+        ]);
+        Campaign::factory()->create([
+            'name' => 'Campagne finie',
+            'progress_state' => 2,
+            'state' => Campaign::STATE_PLAYABLE,
+            'created_by' => $user->id,
+            'read_level' => 0,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/tables/campaigns?format=entities&limit=20&filters[progress_state][]=2');
+
+        $response->assertOk();
+        $names = collect($response->json('entities'))->pluck('name');
+        $this->assertTrue($names->contains('Campagne finie'));
+        $this->assertFalse($names->contains('Campagne en cours'));
+    }
 }

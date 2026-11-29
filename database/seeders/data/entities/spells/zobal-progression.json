@@ -8,8 +8,8 @@
             "name": "Reuche",
             "dofusdb_id": "13409",
             "official_id": "jdr:zobal:reuche",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 2,
             "types": [
                 "Placement"
@@ -114,7 +114,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "retention",
@@ -728,7 +729,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "mascarade",
@@ -813,8 +815,8 @@
             "name": "Transe",
             "dofusdb_id": null,
             "official_id": "jdr:zobal:transe",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 5,
             "types": [
                 "Amélioration"
@@ -902,8 +904,8 @@
             "name": "Gafanhoto",
             "dofusdb_id": null,
             "official_id": "jdr:zobal:gafanhoto",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 6,
             "types": [
                 "Amélioration"
@@ -1216,7 +1218,7 @@
             "sub_effects": [
                 {
                     "slug": "déplacer",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "cells_formula": "1",
                         "movement_kind": "teleport",
@@ -1239,7 +1241,7 @@
                 },
                 {
                     "slug": "autre",
-                    "area": "point",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "Téléport diagonal 1, puis croix 1."
                     },
@@ -1254,7 +1256,7 @@
                     "sub_effects": [
                         {
                             "slug": "déplacer",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "cells_formula": "1",
                                 "movement_kind": "teleport",
@@ -1277,7 +1279,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Téléport diagonal 1, puis croix 1."
                             },
@@ -1292,7 +1294,7 @@
                     "sub_effects": [
                         {
                             "slug": "déplacer",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "cells_formula": "1",
                                 "movement_kind": "teleport",
@@ -1315,7 +1317,7 @@
                         },
                         {
                             "slug": "autre",
-                            "area": "point",
+                            "area": "cross-0-1",
                             "params": {
                                 "value": "Téléport diagonal 1, puis croix 1."
                             },
@@ -1440,7 +1442,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         },
         {
             "key": "masque-du-renegat",
@@ -1487,8 +1490,8 @@
             "name": "Armadura",
             "dofusdb_id": null,
             "official_id": "jdr:zobal:armadura",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 8,
             "types": [
                 "Protection"
@@ -1551,8 +1554,8 @@
             "name": "Festa",
             "dofusdb_id": "13449",
             "official_id": "jdr:zobal:festa",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 10,
             "types": [
                 "Placement"
@@ -1653,7 +1656,8 @@
                     "order": 1
                 }
             ],
-            "intensification": []
+            "intensification": [],
+            "duration": "1 tour"
         },
         {
             "key": "apostasie",
@@ -1684,7 +1688,7 @@
             "sub_effects": [
                 {
                     "slug": "autre",
-                    "area": "circle-0-2",
+                    "area": "cross-0-1",
                     "params": {
                         "value": "+1d4 prochaine attaque aux allié·e·s à 3 cases ou moins.",
                         "duration_formula": "1"
@@ -1700,8 +1704,8 @@
             "name": "Defesa Final",
             "dofusdb_id": "13453",
             "official_id": "jdr:zobal:defesa-final",
-            "slot_index": 2,
-            "choice_order": 0,
+            "slot_index": 1,
+            "choice_order": 1,
             "character_level": 11,
             "types": [
                 "Protection"
@@ -2116,7 +2120,8 @@
                         }
                     ]
                 }
-            ]
+            ],
+            "duration": "1 tour"
         }
     ]
 }
