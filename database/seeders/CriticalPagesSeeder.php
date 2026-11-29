@@ -381,7 +381,7 @@ class CriticalPagesSeeder extends Seeder
                 .'<ul>'
                 .'<li><strong>Retours de jeu</strong> — playtest, relecture, signalement de coquilles</li>'
                 .'<li><strong>Contenu</strong> — sorts, monstres, classes, textes (selon les droits sur ton compte)</li>'
-                .'<li><strong>Communauté</strong> — [[kref:page:nous-rejoindre|Nous rejoindre]] pour Discord, GitHub et la demande d’accès éditeur</li>'
+                .'<li><strong>Communauté</strong> — [[kref:page:nous-rejoindre|Nous rejoindre]] pour Discord, GitHub ; plus de droits d’édition = message privé Discord</li>'
                 .'</ul>'
                 .'<p>Tu peux aussi passer par la page <a href="/contribuer">Contribuer</a> — elle te redirige vers les bonnes ressources.</p>'
             ),

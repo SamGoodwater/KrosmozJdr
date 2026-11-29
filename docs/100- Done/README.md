@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Essentiel aligné (rituel, 11 spés) et contribution
+
+L’Essentiel ajoute le **rituel**, les **11 spécialisations jouables** (plus « 6 / 11 prévues ») et le barème 2.4.6. **Nous rejoindre** : plus de droits d’édition (textes, monstres, classes, spés…) = message privé Discord avec le nom de compte du site.
+
+## Novembre 2026 — Suite récupération : Essentiel, règles CMS, passifs, ton
+
+L’Essentiel combat reprend Épargne et cible consentante. Les 75 sections règles en conflit ont pris le contenu des `.md` (0 conflit restant). Passifs Obsidian Féca / Forgelance / Iop / Pandawa alignés sur le JSON. Ton amical et formulations inclusives rejoués sur le livre, puis réimport. Vault Obsidian : « désenvoûtable » → « dissipable » (le nom Désenvoûtement reste).
+
 ## Novembre 2026 — Classes jouables, états des invocations, doc alignée
 
 Les **19 classes** sont `playable` (JSON + reseed overwrite qui applique `state`). Les **36 invocations** portent des états innés quand c’est pertinent (tourelles / balises / arbre / bombe → Indéplaçable, Double → Invisible, etc.) via `conditions` → `condition_creature`. La doc (`_ai.md`, README entités, seeders) dit bien **36** invocations et **12 choix** de sorts (plus « 19 fiches auto » / « 24 sorts »).

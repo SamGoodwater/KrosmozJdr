@@ -271,7 +271,7 @@ SPELLS = [
                 other("Intacable jusqu'au prochain tour ; allié·e·s aussi si Vit ≥ 3.", zone(r), turns="1")],
      {"spares_chosen_targets": True}),
     ("mot-de-declin", "Mot de Déclin", 1, 1, ["Entrave"], None, "intel",
-     lambda r: [other("Désenvoutement : fin des effets désenvoutables.")], {}),
+     lambda r: [other("Désenvoutement : fin des effets dissipables.")], {}),
     # Niv. 11
     ("mot-de-reconstitution", "Mot de Reconstitution", 1, 0, ["Soin"], None, None,
      lambda r: [heal("PV max"),

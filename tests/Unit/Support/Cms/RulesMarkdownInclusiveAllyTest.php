@@ -30,4 +30,18 @@ class RulesMarkdownInclusiveAllyTest extends TestCase
 
         $this->assertSame($input, RulesMarkdownInclusiveAlly::apply($input));
     }
+
+    #[Test]
+    public function it_is_idempotent_on_phrase_prefixes_and_collapses_stacks(): void
+    {
+        $once = RulesMarkdownInclusiveAlly::apply('bonus à mon allié. sur mon allié Eniripsa.');
+        $this->assertSame('bonus à mon allié·e. sur mon allié·e Eniripsa.', $once);
+        $this->assertSame($once, RulesMarkdownInclusiveAlly::apply($once));
+
+        $stacked = 'mon allié·e·e·e·e·e et des allié·e·e·s';
+        $this->assertSame(
+            'mon allié·e et des allié·e·s',
+            RulesMarkdownInclusiveAlly::apply($stacked)
+        );
+    }
 }

@@ -47,8 +47,8 @@ class PageSeeder extends Seeder
             'contribution-intro',
             'Contribution au projet',
             '<h2>Contribution au projet</h2>'
-            .'<p>Cette section regroupe les ressources pour participer à <strong>Krosmoz JDR</strong> : rejoindre la communauté et obtenir les accès d’édition.</p>'
-            .'<p>Commence par <strong>Nous rejoindre</strong> pour Discord, GitHub et la procédure de demande de droits.</p>',
+            .'<p>Cette section regroupe les ressources pour participer à <strong>Krosmoz JDR</strong> : rejoindre la communauté et demander plus de droits d’édition.</p>'
+            .'<p>Commence par <strong>Nous rejoindre</strong> pour Discord, GitHub, et un message privé Discord si tu veux éditer textes, monstres, classes, spécialisations, etc.</p>',
             1,
             $creatorId
         );
@@ -92,8 +92,8 @@ class PageSeeder extends Seeder
 <p><strong>Krosmoz JDR</strong> est un jeu de rôle sur table inspiré du Krosmoz (Dofus, Wakfu). Ce site rassemble les règles, outils et chartes ; le développement du contenu et du code est collaboratif.</p>
 
 <h3>Discord</h3>
-<p>Rejoins le serveur pour échanger, suivre les annonces et demander l’accès au contenu éditorial.</p>
-<p><strong>Droits de modification :</strong> pour créer ou modifier des pages et des entités (créatures, objets, sorts, etc.) dans l’interface, ouvre un fil sur Discord et indique clairement ton <strong>nom de compte</strong> sur cette plateforme — le même identifiant que ton compte utilisateur Krosmoz JDR — afin que l’équipe puisse t’attribuer les permissions adaptées.</p>
+<p>Rejoins le serveur pour échanger, suivre les annonces et participer au projet.</p>
+<p><strong>Plus de droits sur le site :</strong> si tu veux éditer des textes, des monstres, des classes, des spécialisations, des sorts ou d’autres fiches, <strong>envoie-moi un message privé sur Discord</strong>. Indique ton <strong>nom de compte</strong> sur ce site (le même que ton identifiant Krosmoz JDR) pour que je puisse t’ouvrir les permissions adaptées.</p>
 <p><a href="https://discord.com/invite/XVu4VWFskj" target="_blank" rel="noopener noreferrer">Rejoindre le Discord</a></p>
 
 <h3>GitHub</h3>

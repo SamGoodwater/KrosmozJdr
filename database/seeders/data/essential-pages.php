@@ -131,7 +131,7 @@ return [
                     .'<tr><td>Charisme</td><td>[[kref:characteristic:chance_creature|Chance]] — <strong style="color:#93c5fd">Eau</strong>, social, et le [[kref:characteristic:tackle_creature|Tacle]]</td></tr>'
                     .'</tbody></table>'
                     .'<p>Mod. = ⌊(score − 10) / 2⌋. Création : les six à <strong>8</strong>, <strong>10 points</strong> (une carac à 6, une fois, pour +2). Plafond de score <strong>14 + ⌊niv./2⌋</strong> (14 au niv. 1, 24 au niv. 20), plus <strong>+8</strong> d’équipement. Aux niv. <strong>4, 10, 16</strong> : <strong>2 points ou 1 trait</strong> (jusqu’à 6 pts via la classe).</p>'
-                    .'<p><strong>19 classes</strong> Dofus, une seule (pas de multiclassage). La <strong>spécialisation</strong> (6 jouables, 11 prévues) remplace la race et l’historique : paliers 1, 3, 6, 9, 12, 15, 20. L’historique et les neuf alignements restent narratifs.</p>'
+                    .'<p><strong>19 classes</strong> Dofus, une seule (pas de multiclassage). La <strong>spécialisation</strong> (<strong>11 jouables</strong>) remplace la race et l’historique : paliers 1, 3, 6, 9, 12, 15, 20. L’historique et les neuf alignements restent narratifs.</p>'
                     .'<p>Sauvegarde = 1d20 + modificateur. La maîtrise s’ajoute seulement si une fiche l’accorde.</p>'
                     .'<p>→ [[kref:page:essentiels-creation-personnage|Créer son personnage]] · [[kref:page:regles-2-4-choisir-sa-specialisation|Spécialisations]]</p>',
             ],
@@ -203,7 +203,7 @@ return [
                 'title' => 'Les cinq étapes',
                 'html' => '<ol>'
                     .'<li><strong>Classe</strong> — <strong>19 classes</strong>, 4 voies (une orientation par voie, selon la fiche), 3 sorts au départ parmi 8 variantes environ, un passif, dé de vie → [[kref:page:bibliotheque-breed|Classes]]</li>'
-                    .'<li><strong>Spé</strong> — <strong>6 jouables</strong> (11 prévues) ; paliers 1, 3, 6, 9, 12, 15, 20 → [[kref:page:bibliotheque-specialization|Spés]]</li>'
+                    .'<li><strong>Spé</strong> — <strong>11 jouables</strong> ; paliers 1, 3, 6, 9, 12, 15, 20 → [[kref:page:bibliotheque-specialization|Spés]]</li>'
                     .'<li><strong>Caracs</strong> — 6×8, <strong>10 pts</strong> (option : 1 score à 6 → +2 pts). Plafond niv. 1 : score <strong>14</strong> (mod +2)</li>'
                     .'<li><strong>Perso</strong> — alignement, historique, quête</li>'
                     .'<li><strong>Matos</strong> — équipement de classe + kamas (indicatifs)</li>'
@@ -221,7 +221,7 @@ return [
                 'slug' => 'classe-spe',
                 'title' => 'Classe et spé',
                 'html' => '<p><strong>Classe</strong> : identité, 12 choix de sorts, mécanique, passif, capacités de classe (niv. 3, 9, 14) — [[kref:page:regles-2-3-choisir-sa-classe|Choisir sa classe]].</p>'
-                    .'<p><strong>Spé</strong> : 6 jouables / 11 prévues ; paliers 1, 3, 6, 9, 12, 15, 20 — à chacun choix entre les garanties, choix entre les options (capacités, ou un trait dès le niv. 12) + 1 compétence (2 si la fiche le dit). Pas de points de carac. Aptitudes automatiques aux niv. 3, 9, 15 — [[kref:page:regles-2-4-choisir-sa-specialisation|Choisir sa spé]].</p>'
+                    .'<p><strong>Spé</strong> : <strong>11 jouables</strong> ; paliers 1, 3, 6, 9, 12, 15, 20 (barème [[kref:page:regles-2-4-choisir-sa-specialisation|2.4.6]]). Points de maîtrises à chaque palier ; style choisi au niv. 3. Capacités au choix (souvent 1, 2 au niv. 6 ; signature imposée possible au niv. 1). Aptitudes au choix aux niv. 1, 6, 9, 15 (et au 20 parmi expertise / aptitude / capacité). Trait possible à la place d’une capacité dès le niv. 12. Pas de points de carac. Rituel : palier selon le style. — [[kref:page:regles-2-4-choisir-sa-specialisation|Choisir sa spé]].</p>'
                     .'<p><strong>Compétences</strong> : Athlétisme, Acrobaties, Discrétion, Escamotage, Arcanes, Histoire, Investigation, Nature, Religion, Connaissance des créatures, Dressage, Médecine, Perception, Perspicacité, Survie, Herbaliste, Persuasion, Représentation, Supercherie, Intimidation (For ou Cha). → [[kref:page:regles-3-5-competences|3.5.1]]</p>',
             ],
             [
@@ -402,20 +402,26 @@ return [
                     .'<li><strong>Appris</strong> — parchemin ou maître (2 j × niveau, ÷4 avec maître)</li>'
                     .'<li><strong>Parchemin jetable</strong> — une fois ; détruit si le sort réussit</li>'
                     .'<li><strong>Capacités</strong> — de la spé, et 1 à 3 de la classe (niv. 3, 9, 14) ; leurs [[kref:characteristic:action_points_creature|PA]] sont toujours pris dans la réserve de Wakfu, même en combat (coût noté « x PA depuis la réserve de Wakfu »)</li>'
-                    .'<li><strong>Aptitudes</strong> — de la spé ; passives / déclenchées, gratuites, automatiques aux niv. 3, 9, 15</li>'
+                    .'<li><strong>Aptitudes</strong> — de la spé ; passives / déclenchées, gratuites ; au choix aux niv. 1, 6, 9, 15 (et au 20)</li>'
                     .'</ul>'
                     .'<p>→ [[kref:page:bibliotheque-spell|Sorts]] · [[kref:page:bibliotheque-capability|Capacités]]</p>',
             ],
             [
                 'slug' => 'lancement',
                 'title' => 'Lancer',
-                'html' => '<p>Touche, sauvegarde, retraits : même tableau que [[kref:pageSection:essentiels-combat@essentiels-combat-resoudre|Combat — Résoudre]]. Pas de moitié par défaut. Cible consentante : réussite auto si la fiche le dit.</p>'
+                'html' => '<p>Touche, sauvegarde, retraits : même tableau que [[kref:pageSection:essentiels-combat@essentiels-combat-resoudre|Combat — Résoudre]]. Pas de moitié par défaut. Cible consentante : aucun jet contre elle (règle générale, les fiches ne la rappellent pas) ; elle prend aussi les dégâts. <strong>Épargne</strong> : seulement si la fiche le dit — pas de dégâts, le reste s’applique.</p>'
                     .'<p>→ [[kref:page:regles-3-3-sorts|3.3.2]]</p>',
+            ],
+            [
+                'slug' => 'rituel',
+                'title' => 'Rituel',
+                'html' => '<p>Une capacité ou un sort de classe marqué <strong>« rituel possible »</strong> se lance hors combat si ton <strong>style</strong> de spécialisation a ouvert le rituel (palier propre à chaque style, ou jamais). Effet : temps de lancement <strong>+ 10 minutes</strong>, <strong>0 [[kref:characteristic:action_points_creature|PA]]</strong>. Impossible en combat. Les fiches non marquées ne peuvent pas être rituelles.</p>'
+                    .'<p>→ [[kref:page:regles-3-4-aptitudes-et-capacites|3.4.2]] · [[kref:page:regles-3-3-sorts|3.3.2]] · [[kref:page:regles-2-4-choisir-sa-specialisation|2.4.6]]</p>',
             ],
             [
                 'slug' => 'wakfu',
                 'title' => 'Wakfu',
-                'html' => '<p>Hors combat (ou combat sans enjeu) : 1 pt de réserve = une fois tes [[kref:characteristic:action_points_creature|PA]] max. Combat sérieux : les [[kref:characteristic:action_points_creature|PA]] reviennent chaque tour pour tes sorts de classe ; capacités et sorts appris puisent toujours dans la réserve. Soin « gratuit en PA » : seulement tant que le combat a un enjeu. Récup : repos long (plein) ; repos court : 1 pt si une capacité le permet.</p>',
+                'html' => '<p>Hors combat (ou combat sans enjeu) : 1 pt de réserve = une fois tes [[kref:characteristic:action_points_creature|PA]] max. Combat sérieux : les [[kref:characteristic:action_points_creature|PA]] reviennent chaque tour pour tes sorts de classe ; capacités et sorts appris puisent toujours dans la réserve. Gratuité rare (tours de magie) ; hors combat on privilégie le rituel si la fiche et le style le permettent. Récup : repos long (plein) ; repos court : 1 pt si une capacité le permet.</p>',
             ],
             [
                 'slug' => 'rappels',

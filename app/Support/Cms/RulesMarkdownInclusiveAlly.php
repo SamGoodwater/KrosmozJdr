@@ -63,7 +63,8 @@ final class RulesMarkdownInclusiveAlly
 
     public static function apply(string $markdown): string
     {
-        $text = str_replace(array_keys(self::PHRASE_REPLACEMENTS), array_values(self::PHRASE_REPLACEMENTS), $markdown);
+        $text = self::collapseStackedInclusive($markdown);
+        $text = str_replace(array_keys(self::PHRASE_REPLACEMENTS), array_values(self::PHRASE_REPLACEMENTS), $text);
 
         $wordReplacements = [
             'alliées' => 'allié·e·s',
@@ -83,10 +84,23 @@ final class RulesMarkdownInclusiveAlly
             $text = preg_replace('/\b'.preg_quote($from, '/').'\b/u', $to, $text) ?? $text;
         }
 
-        return str_replace(
+        $text = str_replace(
             ['un·e un·e', 'allié·e·e·s', 'Un·e Un·e', 'Une allié·e'],
             ['un·e', 'allié·e·s', 'Un·e', 'Un·e allié·e'],
             $text
         );
+
+        // Idempotence : les phrases type « sur mon allié » matchent aussi « sur mon allié·e ».
+        return self::collapseStackedInclusive($text);
+    }
+
+    /**
+     * Réduit allié·e·e… / allié·e·e·s vers allié·e / allié·e·s.
+     */
+    private static function collapseStackedInclusive(string $text): string
+    {
+        $text = preg_replace('/allié(?:·e)+·s/u', 'allié·e·s', $text) ?? $text;
+
+        return preg_replace('/allié(?:·e)+/u', 'allié·e', $text) ?? $text;
     }
 }
