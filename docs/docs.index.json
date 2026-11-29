@@ -7,7 +7,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur une fiche de sort, la zone se lit en clair : Unique, Ligne de N, Rectangle de X par Y, Croix de N. Un cercle plein (0 à R) s’affiche en rectangle de côté 2R+1. Un anneau reste un cercle. Les cercles pleins de sort sont au rayon 2 (rectangle de 5 par 5), sauf le rayon 63 qui couvre la carte. Une bande d’une case est une ligne. Quand on change de niveau, ce qui bouge s’allume un instant puis revient doucement à la normale."
+    "description": "Alt+Shift+F ouvre ou ferme la fenêtre des favoris, sur ordinateur comme sur portable. Alt+F reste au navigateur (menu Chrome ou Edge). Ctrl+Shift+F reste le mode focus de l’éditeur."
   },
   {
     "path": "backend/_ai.md",

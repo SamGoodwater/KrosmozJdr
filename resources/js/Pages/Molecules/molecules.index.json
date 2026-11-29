@@ -519,6 +519,13 @@
     "file": "layout/ToggleHeader.vue"
   },
   {
+    "name": "SiteShortcutsModal",
+    "description": "Fenêtre listant les raccourcis clavier et souris du site.",
+    "props": [],
+    "slots": [],
+    "file": "layout/SiteShortcutsModal.vue"
+  },
+  {
     "name": "PageHeader",
     "description": "PageHeader — En-tête universel d’une page (titre, sous-titre, retour, actions, enregistrement).",
     "props": [
@@ -618,6 +625,13 @@
     "file": "layout/Drawer.vue"
   },
   {
+    "name": "NotificationMenu",
+    "description": "Menu des notifications (cloche + liste).",
+    "props": [],
+    "slots": [],
+    "file": "header/NotificationMenu.vue"
+  },
+  {
     "name": "LoginHeaderContainer",
     "description": "LoginHeaderContainer Molecule (Header Auth - Utilisateur non connecté)",
     "props": [
@@ -638,19 +652,8 @@
   {
     "name": "LoggedHeaderContainer",
     "description": "LoggedHeaderContainer Molecule (Header Auth - Utilisateur connecté)",
-    "props": [
-      {
-        "name": "(récupère",
-        "type": "Aucune",
-        "desc": "l'utilisateur via usePage)"
-      }
-    ],
-    "slots": [
-      {
-        "name": "default",
-        "desc": "- (non utilisé)"
-      }
-    ],
+    "props": [],
+    "slots": [],
     "file": "header/LoggedHeaderContainer.vue"
   },
   {
@@ -669,7 +672,7 @@
   },
   {
     "name": "AccountMenuPanel",
-    "description": "AccountMenuPanel — Contenu du menu « Mon compte » (GlassMenu). Partagé entre le header desktop et le dock mobile.",
+    "description": "AccountMenuPanel — Contenu du menu « Mon compte » (GlassMenu). Partagé entre le header desktop et le dock mobile. Sur portable, l’en-tête du menu porte les notifications (et les favoris si le dock n’a pas la place). Rien de tout cela en tablette ou ordinateur.",
     "props": [],
     "slots": [],
     "file": "header/AccountMenuPanel.vue"

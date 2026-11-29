@@ -748,7 +748,7 @@
   },
   {
     "name": "FavoritesModal",
-    "description": "FavoritesModal — Modal global des favoris (ouvert depuis le header).",
+    "description": "FavoritesModal — Modal global des favoris (ouvert depuis le header). Alt+Shift+F ouvre ou ferme la fenêtre, y compris sur portable.",
     "props": [],
     "slots": [],
     "file": "entity/FavoritesModal.vue"
