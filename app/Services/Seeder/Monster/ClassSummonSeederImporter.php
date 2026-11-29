@@ -7,6 +7,7 @@ namespace App\Services\Seeder\Monster;
 use App\Enums\EntityState;
 use App\Models\Effect;
 use App\Models\EffectDegree;
+use App\Models\Entity\Condition;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Monster;
@@ -71,6 +72,7 @@ final class ClassSummonSeederImporter
             }
 
             $this->syncTraits($creature, $entry['traits'] ?? [], $label, $skipped);
+            $this->syncConditions($creature, $entry['conditions'] ?? [], $label, $skipped);
 
             $wasNew ? $created[] = $label : $updated[] = $label;
         }
@@ -362,5 +364,26 @@ final class ClassSummonSeederImporter
             $ids[] = (int) $id;
         }
         $creature->creatureTraits()->sync($ids);
+    }
+
+    /**
+     * États innés à l’apparition (`condition_creature`).
+     *
+     * @param  list<string>  $names
+     * @param  list<string>  $skipped
+     */
+    private function syncConditions(Creature $creature, array $names, string $monsterName, array &$skipped): void
+    {
+        $ids = [];
+        foreach ($names as $name) {
+            $id = Condition::query()->where('name', $name)->value('id');
+            if ($id === null) {
+                $skipped[] = $monsterName.' : état « '.$name.' » introuvable';
+
+                continue;
+            }
+            $ids[] = (int) $id;
+        }
+        $creature->conditions()->sync($ids);
     }
 }

@@ -27,11 +27,18 @@ final class ClassSummonCatalogTest extends TestCase
         $this->assertSame('1d4', $entries[0]['action']['value']);
         $this->assertSame('https://api.dofusdb.fr/img/monsters/9.png', $entries[0]['image'] ?? null);
         $this->assertNotEmpty($entries[0]['traits'] ?? []);
+        $this->assertIsArray($entries[0]['conditions'] ?? null);
         foreach ($entries as $entry) {
             $this->assertIsArray($entry['traits'] ?? null, $entry['key'].' sans traits');
             $this->assertGreaterThanOrEqual(1, count($entry['traits']), $entry['key'].' : au moins 1 trait');
             $this->assertLessThanOrEqual(3, count($entry['traits']), $entry['key'].' : au plus 3 traits');
+            $this->assertIsArray($entry['conditions'] ?? null, $entry['key'].' sans conditions');
         }
+        $byKey = array_column($entries, null, 'key');
+        $this->assertContains('Indéplaçable', $byKey['steamer-gardienne']['conditions']);
+        $this->assertContains('Invisible', $byKey['sram-double']['conditions']);
+        $this->assertContains('Enraciné', $byKey['sadida-arbre']['conditions']);
+        $this->assertSame([], $byKey['tofu']['conditions']);
     }
 
     public function test_healers_use_soigner(): void

@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Classes jouables, états des invocations, doc alignée
+
+Les **19 classes** sont `playable` (JSON + reseed overwrite qui applique `state`). Les **36 invocations** portent des états innés quand c’est pertinent (tourelles / balises / arbre / bombe → Indéplaçable, Double → Invisible, etc.) via `conditions` → `condition_creature`. La doc (`_ai.md`, README entités, seeders) dit bien **36** invocations et **12 choix** de sorts (plus « 19 fiches auto » / « 24 sorts »).
+
 ## Novembre 2026 — Rituel, sorts des 19 classes, invocations et traits PJ/PNJ
 
 Chaque style de spécialisation a son propre palier d’accès au rituel (ou jamais) : temps de lancement + 10 minutes, sans PA, pour une capacité ou un sort marqué « rituel possible », impossible en combat. Les capacités restent en majorité payées en PA depuis la réserve de Wakfu ; la gratuité est rare (tours de magie). Les guides de création classes/sorts clarifient les **12 choix** (pas « 30 sorts ») et les invocations. Les progressions JSON des 12 classes qui avaient deux emplacements au lieu d’un choix à deux variantes ont été corrigées (audit `audit-class-spells.php` : 19/19 OK). Les 36 invocations ont 1 à 3 traits ; 7 doublons en base ont été archivés. Le filtre et l’infobulle **PJ / PNJ** des traits sont explicites (classe 4/10/16, spé 12/15).

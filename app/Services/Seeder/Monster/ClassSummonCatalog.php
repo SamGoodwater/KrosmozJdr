@@ -115,6 +115,7 @@ final class ClassSummonCatalog
                 'other_info' => (string) ($row['other_info'] ?? ''),
                 'image' => $this->nullableString($row['image'] ?? null),
                 'traits' => $this->stringList($row['traits'] ?? []),
+                'conditions' => $this->stringList($row['conditions'] ?? []),
                 'action' => [
                     'name' => $actionName,
                     'kind' => $kind,

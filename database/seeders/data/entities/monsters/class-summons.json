@@ -24,7 +24,8 @@
             "traits": [
                 "Petite taille",
                 "Agile"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "dragoune",
@@ -47,7 +48,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-crapipou",
@@ -70,7 +72,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "poupee-sadida",
@@ -93,7 +96,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "steamer-harponneuse",
@@ -117,6 +121,9 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -141,6 +148,9 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -165,6 +175,9 @@
             "traits": [
                 "Petite taille",
                 "Agile"
+            ],
+            "conditions": [
+                "Invisible"
             ]
         },
         {
@@ -189,7 +202,8 @@
             },
             "traits": [
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-ventritofu",
@@ -214,7 +228,8 @@
             "traits": [
                 "Petite taille",
                 "Agile"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-dragonnet",
@@ -237,7 +252,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-crapipaud",
@@ -260,7 +276,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-bouflourd",
@@ -284,7 +301,8 @@
             },
             "traits": [
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "sadida-la-bloqueuse",
@@ -308,6 +326,9 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -330,7 +351,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "steamer-tactirelle",
@@ -354,6 +376,9 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -377,6 +402,9 @@
             },
             "traits": [
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -401,7 +429,8 @@
             "traits": [
                 "Petite taille",
                 "Agile"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "cra-balise-tactique",
@@ -426,6 +455,9 @@
                 "Petite taille",
                 "Lourd",
                 "Agile"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -450,6 +482,9 @@
             "traits": [
                 "Petite taille",
                 "Agile"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -473,7 +508,8 @@
             },
             "traits": [
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "pandawa-bambou",
@@ -497,6 +533,9 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -520,6 +559,10 @@
             },
             "traits": [
                 "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable",
+                "Enraciné"
             ]
         },
         {
@@ -544,7 +587,8 @@
             "traits": [
                 "Petite taille",
                 "Agile"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "xelor-cadran",
@@ -567,6 +611,9 @@
             },
             "traits": [
                 "Petite taille"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -591,7 +638,8 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "enutrof-pelle-animee",
@@ -615,7 +663,8 @@
             "traits": [
                 "Petite taille",
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "enutrof-coffre-anime",
@@ -637,6 +686,10 @@
                 "is_magic": false
             },
             "traits": [
+                "Lourd"
+            ],
+            "conditions": [
+                "Indéplaçable",
                 "Lourd"
             ]
         },
@@ -661,7 +714,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "iop-stratege",
@@ -684,7 +738,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-scarafoudre",
@@ -708,7 +763,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-sulfenix",
@@ -731,7 +787,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-crocolereux",
@@ -754,7 +811,8 @@
             },
             "traits": [
                 "Petite taille"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "osamodas-craquolosse",
@@ -779,7 +837,8 @@
             "traits": [
                 "Grande taille",
                 "Lourd"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "eniripsa-lapino",
@@ -803,7 +862,8 @@
             "traits": [
                 "Petite taille",
                 "Agile"
-            ]
+            ],
+            "conditions": []
         },
         {
             "key": "eniripsa-fee",
@@ -827,6 +887,9 @@
             "traits": [
                 "Petite taille",
                 "Agile"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         },
         {
@@ -851,6 +914,9 @@
             "traits": [
                 "Petite taille",
                 "Agile"
+            ],
+            "conditions": [
+                "Indéplaçable"
             ]
         }
     ]

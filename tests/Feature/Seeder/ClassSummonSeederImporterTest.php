@@ -10,6 +10,8 @@ use App\Models\Entity\Spell;
 use App\Models\Type\SpellType;
 use App\Services\Seeder\Monster\ClassSummonCatalog;
 use App\Services\Seeder\Monster\ClassSummonSeederImporter;
+use Database\Seeders\Entity\ConditionSeeder;
+use Database\Seeders\Entity\CreatureTraitSeeder;
 use Database\Seeders\SubEffectSeeder;
 use Tests\TestCase;
 
@@ -18,6 +20,8 @@ final class ClassSummonSeederImporterTest extends TestCase
     public function test_imports_twenty_summons_and_is_idempotent(): void
     {
         $this->seed(SubEffectSeeder::class);
+        $this->seed(CreatureTraitSeeder::class);
+        $this->seed(ConditionSeeder::class);
         $this->seedSpellTypes();
 
         $importer = app(ClassSummonSeederImporter::class);
@@ -43,6 +47,8 @@ final class ClassSummonSeederImporterTest extends TestCase
         $this->assertSame('https://api.dofusdb.fr/img/monsters/9.png', $creature->image);
         $this->assertSame(Creature::STATE_PLAYABLE, $creature->state);
         $this->assertSame(1, $creature->spells()->count());
+        $this->assertTrue($creature->creatureTraits()->where('name', 'Petite taille')->exists());
+        $this->assertSame(0, $creature->conditions()->count());
 
         $bec = $creature->spells()->first();
         $this->assertSame(Spell::CATEGORY_CREATURE, $bec?->category);
@@ -52,6 +58,7 @@ final class ClassSummonSeederImporterTest extends TestCase
 
         $gardienne = Monster::query()->where('official_id', 'jdr:summon:steamer-gardienne')->with([
             'creature.spells.effects.degrees.effectSubEffects.subEffect',
+            'creature.conditions',
         ])->first();
         $this->assertNotNull($gardienne);
         $soin = $gardienne->creature?->spells->first();
@@ -59,6 +66,10 @@ final class ClassSummonSeederImporterTest extends TestCase
             'soigner',
             $soin?->effects->first()?->degrees->first()?->effectSubEffects->first()?->subEffect?->slug
         );
+        $this->assertTrue($gardienne->creature?->conditions->contains('name', 'Indéplaçable'));
+
+        $double = Monster::query()->where('official_id', 'jdr:summon:sram-double')->with('creature.conditions')->first();
+        $this->assertTrue($double?->creature?->conditions->contains('name', 'Invisible'));
 
         $second = $importer->import();
         $this->assertSame([], $second['created']);

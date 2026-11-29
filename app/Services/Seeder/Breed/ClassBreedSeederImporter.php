@@ -94,11 +94,10 @@ final class ClassBreedSeederImporter
         if ($entry['official_id'] !== null) {
             $attributes['official_id'] = $entry['official_id'];
         }
-        if ($wasNew) {
-            $attributes['state'] = $entry['state'];
-            $attributes['read_level'] = $entry['read_level'];
-            $attributes['write_level'] = $entry['write_level'];
-        }
+        // En overwrite (ou création), l’état et les niveaux suivent le JSON seed.
+        $attributes['state'] = $entry['state'];
+        $attributes['read_level'] = $entry['read_level'];
+        $attributes['write_level'] = $entry['write_level'];
 
         $breed->fill($attributes);
         $breed->save();

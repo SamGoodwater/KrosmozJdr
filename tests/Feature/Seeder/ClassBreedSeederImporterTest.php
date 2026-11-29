@@ -97,14 +97,14 @@ final class ClassBreedSeederImporterTest extends TestCase
         $this->assertSame(count($entries), $sacrieur->spells()->count());
     }
 
-    public function test_upserts_existing_breed_found_by_name_without_changing_state(): void
+    public function test_upserts_existing_breed_found_by_name_and_applies_seed_state(): void
     {
         $existing = Breed::factory()->create([
             'name' => 'Sacrieur',
             'dofusdb_id' => null,
-            'state' => Breed::STATE_PLAYABLE,
+            'state' => Breed::STATE_DRAFT,
             'read_level' => 2,
-            'write_level' => 3,
+            'write_level' => 4,
             'auto_update' => true,
             'created_by' => null,
         ]);
@@ -116,12 +116,13 @@ final class ClassBreedSeederImporterTest extends TestCase
         $existing->refresh();
         $this->assertSame('11', $existing->dofusdb_id);
         $this->assertSame(Breed::STATE_PLAYABLE, $existing->state);
-        $this->assertSame(2, $existing->read_level);
+        $this->assertSame(0, $existing->read_level);
+        $this->assertSame(3, $existing->write_level);
         $this->assertFalse($existing->auto_update);
         $this->assertSame('tank', $existing->elementOrientations()->where('element', BreedElementOrientation::ELEMENT_EARTH)->value('orientation_key'));
     }
 
-    public function test_updates_scraped_breeds_without_changing_state(): void
+    public function test_overwrite_promotes_scraped_breeds_to_seed_state(): void
     {
         $feca = Breed::factory()->create([
             'name' => 'Féca',
@@ -150,7 +151,7 @@ final class ClassBreedSeederImporterTest extends TestCase
 
         $feca->refresh();
         $cra->refresh();
-        $this->assertSame(Breed::STATE_DRAFT, $feca->state);
+        $this->assertSame(Breed::STATE_PLAYABLE, $feca->state);
         $this->assertFalse($feca->auto_update);
         $this->assertSame('Protecteur', $feca->description_fast);
         $this->assertSame(
@@ -158,7 +159,7 @@ final class ClassBreedSeederImporterTest extends TestCase
             $this->orientationsOf($feca)
         );
 
-        $this->assertSame(Breed::STATE_RAW, $cra->state);
+        $this->assertSame(Breed::STATE_PLAYABLE, $cra->state);
         $this->assertFalse($cra->auto_update);
         $this->assertSame(
             ['air' => 'placement', 'earth' => 'degats', 'fire' => 'amelioration', 'water' => 'entrave'],
