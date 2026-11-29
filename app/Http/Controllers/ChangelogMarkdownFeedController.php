@@ -11,7 +11,7 @@ use Illuminate\Http\Response;
 /**
  * @description Export Markdown assemblé (intro + navigation + fichier `changelog/{semver}.md`) pour le template CMS `legal_markdown`.
  *
- * @example `GET /changelog/feed/1.3.2` — route `changelog.feed`.
+ * @example `GET /changelog/feed/1.3.4` — route `changelog.feed`.
  */
 final class ChangelogMarkdownFeedController extends Controller
 {

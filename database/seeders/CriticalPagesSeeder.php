@@ -539,7 +539,7 @@ class CriticalPagesSeeder extends Seeder
     {
         $v = trim((string) config('releases.public_changelog_semver'));
 
-        return $v !== '' ? $v : '1.3.2';
+        return $v !== '' ? $v : '1.3.4';
     }
 
     private function ensureLegalMarkdownSection(
@@ -783,7 +783,7 @@ MD;
         return <<<'MD'
 ## 1.3 · Déjà là
 
-Le jeu se joue : personnage, combat, sorts, règles et bibliothèques.
+Le jeu se joue : personnage, combat, sorts, règles et bibliothèques. La **1.3.4** (alpha) refond les spécialisations et le rituel.
 
 ## 1.4 · Prochaine version
 
@@ -798,30 +798,48 @@ MD;
     private function defaultChangelogPriorVersionMarkdown(): string
     {
         return <<<'MD'
-# Version 1.3.1
+# Version 1.3.3
 
-Première mise en ligne : le site, les comptes et les règles.
+*Novembre 2026*
+
+Le jeu et le site se stabilisent après la première mise en ligne : plus de classes jouables, des bibliothèques plus complètes, et des réglages pour jouer confortablement à la table.
+
+## Le jeu
+
+- Les **19 classes** sont jouables, avec leurs sorts, passifs et invocations.
+- Les états, traits et conditions sont mieux cadrés (dont **dissipable** à la place de l’ancien « désenvoutable »).
+- **L’Essentiel** et le livre restent la référence courte pour la table.
+
+## Le site
+
+- Recherche, favoris, notifications et raccourcis clavier pour naviguer plus vite.
+- Catalogues et fiches plus lisibles (zones de sort, cartes, filtres).
+- Contribution : Discord, GitHub et e-mail pour rejoindre ou signaler un souci.
 MD;
     }
 
     private function defaultChangelogVersionMarkdown(): string
     {
         return <<<'MD'
-# Version 1.3
+# Version 1.3.4 (alpha)
 
-On peut préparer et jouer une partie : les règles sont en ligne, et le site rassemble ce qu’il faut pour s’en servir.
+*Novembre 2026*
+
+Version **alpha** : la refonte des spécialisations et du rituel. Le cœur du jeu (création, combat, sorts) reste celui de la 1.3 ; ce qui change, c’est surtout la progression hors classe.
 
 ## Le jeu
 
-- Créer un personnage : caractéristiques, classe, sorts et équipement.
-- Combattre : points d’action, déplacement, portée, classe d’armure, points de vie et sorts.
-- S’appuyer sur L’Essentiel à la table, sans relire tout le livre.
+- Les **11 spécialisations** suivent le barème de la règle **2.4.6** (points de maîtrise, aptitudes, capacités).
+- Dès le **niveau 3**, chaque **style** a ses propres options ; le niveau 1 reste commun à la spécialisation.
+- Les **capacités** évoluent par **paliers** ; beaucoup sont payées en PA depuis la réserve de Wakfu.
+- Le **rituel** : hors combat, temps long, pour une capacité ou un sort marqué « rituel possible » (selon le style).
+- **L’Essentiel** et les règles joueur disent la même chose (rituel, 11 spés jouables, barème).
 
 ## Le site
 
-- Les bibliothèques (classes, sorts, monstres, objets…) pour préparer une séance.
-- La recherche pour trouver une page ou une fiche.
-- Les meneurs préparent le contenu du jeu directement sur le site.
+- Fiches de spécialisation : styles en colonnes, capacités et aptitudes au bon palier.
+- Guides de création (classes, spés, capacités, aptitudes) alignés sur ce barème.
+- Page **Nous rejoindre** recentrée sur Discord, GitHub et l’e-mail.
 MD;
     }
 

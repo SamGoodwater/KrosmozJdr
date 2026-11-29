@@ -87,22 +87,14 @@ class PageSeeder extends Seeder
 
     private function nousRejoindreIntroHtml(): string
     {
+        // Affichage public : vue Vue `Pages/statics/Contribute` (PageController).
+        // Ce HTML sert de source éditoriale / repli CMS.
         return <<<'HTML'
-<h2>Nous rejoindre</h2>
-<p><strong>Krosmoz JDR</strong> est un jeu de rôle sur table inspiré du Krosmoz (Dofus, Wakfu). Ce site rassemble les règles, outils et chartes ; le développement du contenu et du code est collaboratif.</p>
-
-<h3>Discord</h3>
-<p>Rejoins le serveur pour échanger, suivre les annonces et participer au projet.</p>
-<p><strong>Plus de droits sur le site :</strong> si tu veux éditer des textes, des monstres, des classes, des spécialisations, des sorts ou d’autres fiches, <strong>envoie-moi un message privé sur Discord</strong>. Indique ton <strong>nom de compte</strong> sur ce site (le même que ton identifiant Krosmoz JDR) pour que je puisse t’ouvrir les permissions adaptées.</p>
-<p><a href="https://discord.com/invite/XVu4VWFskj" target="_blank" rel="noopener noreferrer">Rejoindre le Discord</a></p>
-
-<h3>GitHub</h3>
-<p>Le code source (Laravel, Vue), les issues et les propositions de correctifs ou de fonctionnalités.</p>
-<p><a href="https://github.com/SamGoodwater/KrosmozJdr" target="_blank" rel="noopener noreferrer">Ouvrir le dépôt GitHub</a></p>
-
-<h3>Plateforme collaborative</h3>
-<p>Fichiers et discussions autour du projet (inscription requise).</p>
-<p><a href="https://project.krosmoz-jdr.fr" target="_blank" rel="noopener noreferrer">Projet Krosmoz JDR (Nextcloud)</a></p>
+<p><strong>Krosmoz JDR</strong> est un jeu de rôle sur table inspiré du Krosmoz (Dofus, Wakfu). Ce site rassemble les règles, les bibliothèques et les outils — et se construit avec la communauté.</p>
+<p>Sur chaque page, le bouton en <strong>bas à droite</strong> (bulle) permet de signaler un problème ou de proposer une amélioration.</p>
+<p><strong>Discord</strong> — échanges et annonces. Pour plus de droits d’édition (textes, monstres, classes, spécialisations, sorts…), envoie un <strong>message privé</strong> avec ton nom de compte sur ce site. <a href="https://discord.com/invite/XVu4VWFskj" target="_blank" rel="noopener noreferrer">Rejoindre le Discord</a></p>
+<p><strong>GitHub</strong> — code (Laravel, Vue), issues et correctifs. <a href="https://github.com/SamGoodwater/KrosmozJdr" target="_blank" rel="noopener noreferrer">Voir le dépôt</a></p>
+<p>E-mail : <a href="mailto:contact@krosmoz-jdr.fr">contact@krosmoz-jdr.fr</a></p>
 HTML;
     }
 

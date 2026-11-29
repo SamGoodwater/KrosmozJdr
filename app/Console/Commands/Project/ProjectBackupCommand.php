@@ -26,7 +26,7 @@ class ProjectBackupCommand extends Command
         {--no-game : Exclure private/game}
         {--no-seeder-data : Ne pas réécrire les fichiers de seed depuis la base (hors production)}
         {--path= : Répertoire des sauvegardes (défaut : config ou storage/app/backups)}
-        {--retention-days= : Jours de conservation des fichiers (défaut : config, 30)}
+        {--retention-days= : Jours de conservation des fichiers (défaut : config, 14 ; ancres mensuelles conservées)}
         {--no-prune : Ne pas supprimer les sauvegardes plus anciennes que la rétention}
         {--prune-only : Exécuter uniquement la purge (pas de nouvelle sauvegarde)}
         {--dry-run : Avec --prune-only ou --no-prune absent : afficher les fichiers qui seraient supprimés}

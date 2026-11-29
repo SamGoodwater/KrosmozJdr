@@ -10,7 +10,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Assemble et enregistre le journal public (fichiers Markdown, pas la base).
  *
- * @example Fichiers sous `storage/app/public/changelog/` : `intro.md`, `roadmap.md`, `1.3.2.md`.
+ * @example Fichiers sous `storage/app/public/changelog/` : `intro.md`, `roadmap.md`, `1.3.4.md`.
  */
 final class ChangelogMarkdownService
 {

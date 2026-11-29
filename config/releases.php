@@ -12,5 +12,5 @@ return [
     |
     */
 
-    'public_changelog_semver' => env('PUBLIC_CHANGELOG_SEMVER', '1.3.2'),
+    'public_changelog_semver' => env('PUBLIC_CHANGELOG_SEMVER', '1.3.4'),
 ];

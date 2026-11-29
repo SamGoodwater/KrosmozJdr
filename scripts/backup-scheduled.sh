@@ -18,14 +18,14 @@ LOG_DIR="${ROOT}/storage/logs"
 LOG_FILE="${LOG_DIR}/backup-scheduled.log"
 LOCK_FILE="${ROOT}/storage/logs/backup-scheduled.lock"
 MODE="db"
-RETENTION_DAYS=30
+# 14 j + ancre mensuelle (1er backup du mois conservé) côté ProjectBackupService
+RETENTION_DAYS=14
 BACKUP_PATH=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --full)
       MODE="full"
-      RETENTION_DAYS=56
       BACKUP_PATH="${ROOT}/storage/app/backups/weekly"
       shift
       ;;

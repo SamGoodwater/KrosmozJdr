@@ -290,7 +290,7 @@ const levelSummary = (item) => {
                     <Route route="legal.cookies">
                         <Btn color="neutral" variant="outline" size="sm">Cookies</Btn>
                     </Route>
-                    <Route :href="route('changelog.feed', { version: '1.3.2' })">
+                    <Route :href="route('changelog.feed', { version: '1.3.4' })">
                         <Btn color="neutral" variant="outline" size="sm">Changelog</Btn>
                     </Route>
                 </div>

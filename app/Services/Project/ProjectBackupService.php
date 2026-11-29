@@ -43,6 +43,7 @@ class ProjectBackupService
         private readonly int $archiveTimeout = 7200,
         private readonly int $lockTtl = 7200,
         private readonly int $manifestVersion = 2,
+        private readonly bool $keepEarliestPerMonth = true,
     ) {}
 
     /**
@@ -74,13 +75,14 @@ class ProjectBackupService
 
         return new self(
             backupRoot: $root,
-            retentionDays: max(1, $retentionOverride ?? (int) config('project-backup.retention_days', 30)),
+            retentionDays: max(1, $retentionOverride ?? (int) config('project-backup.retention_days', 14)),
             mysqldumpBinary: (string) config('project-backup.mysqldump_path', '') ?: 'mysqldump',
             filenamePrefix: (string) config('project-backup.filename_prefix', '') ?: 'project-backup',
             dumpTimeout: max(60, (int) config('project-backup.dump_timeout', 3600)),
             archiveTimeout: max(60, (int) config('project-backup.archive_timeout', 7200)),
             lockTtl: max(60, (int) config('project-backup.lock_ttl', 7200)),
             manifestVersion: max(1, (int) config('project-backup.manifest_version', 2)),
+            keepEarliestPerMonth: (bool) config('project-backup.keep_earliest_per_month', true),
         );
     }
 
@@ -551,6 +553,11 @@ class ProjectBackupService
     }
 
     /**
+     * Purge les archives plus anciennes que {@see $retentionDays}, sauf les ancres mensuelles.
+     *
+     * Ancre mensuelle : pour chaque mois civil, la sauvegarde au jour le plus tôt
+     * (préférence jour 1, sinon 2, sinon 3…) — jamais supprimée.
+     *
      * @param  callable(string): void  $log
      * @param  callable(string): void  $error
      */
@@ -560,10 +567,22 @@ class ProjectBackupService
             return 0;
         }
 
+        $items = $this->listBackups();
+        $keepers = $this->keepEarliestPerMonth
+            ? $this->monthlyKeeperNames($items)
+            : [];
         $cutoff = time() - ($this->retentionDays * 86400);
         $removed = 0;
 
-        foreach ($this->listBackups() as $item) {
+        foreach ($items as $item) {
+            if (isset($keepers[$item['name']])) {
+                if ($item['mtime'] < $cutoff) {
+                    $log('Conservé (ancre mensuelle) : '.$item['name']);
+                }
+
+                continue;
+            }
+
             if ($item['mtime'] >= $cutoff) {
                 continue;
             }
@@ -582,6 +601,78 @@ class ProjectBackupService
         }
 
         return $removed;
+    }
+
+    /**
+     * Noms d’archives à conserver indéfiniment : une par mois civil (jour le plus tôt).
+     *
+     * @param  list<array{name: string, mtime: int, run_id: string, created_at: string|null}>  $items
+     * @return array<string, true>
+     */
+    public function monthlyKeeperNames(array $items): array
+    {
+        /** @var array<string, array{name: string, day: int, sort: string}> $byMonth */
+        $byMonth = [];
+
+        foreach ($items as $item) {
+            $stamp = $this->backupCalendarStamp($item);
+            if ($stamp === null) {
+                continue;
+            }
+
+            [$yearMonth, $day, $sort] = $stamp;
+            $current = $byMonth[$yearMonth] ?? null;
+            if ($current === null
+                || $day < $current['day']
+                || ($day === $current['day'] && $sort < $current['sort'])) {
+                $byMonth[$yearMonth] = [
+                    'name' => $item['name'],
+                    'day' => $day,
+                    'sort' => $sort,
+                ];
+            }
+        }
+
+        $keepers = [];
+        foreach ($byMonth as $chosen) {
+            $keepers[$chosen['name']] = true;
+        }
+
+        return $keepers;
+    }
+
+    /**
+     * @param  array{name: string, mtime: int, run_id: string, created_at: string|null}  $item
+     * @return array{0: string, 1: int, 2: string}|null [Y-m, dayOfMonth, sortKey]
+     */
+    private function backupCalendarStamp(array $item): ?array
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/', $item['run_id'], $m) === 1) {
+            return [
+                $m[1].'-'.$m[2],
+                (int) $m[3],
+                $m[1].$m[2].$m[3].$m[4].$m[5].$m[6].'_'.$item['name'],
+            ];
+        }
+
+        if (is_string($item['created_at']) && preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $item['created_at'], $m) === 1) {
+            return [
+                $m[1].'-'.$m[2],
+                (int) $m[3],
+                $item['created_at'].'_'.$item['name'],
+            ];
+        }
+
+        $mtime = (int) $item['mtime'];
+        if ($mtime <= 0) {
+            return null;
+        }
+
+        return [
+            date('Y-m', $mtime),
+            (int) date('j', $mtime),
+            date('YmdHis', $mtime).'_'.$item['name'],
+        ];
     }
 
     /**

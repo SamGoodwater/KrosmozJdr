@@ -21,10 +21,25 @@ return [
     |--------------------------------------------------------------------------
     |
     | Archives plus anciennes que cette durée sont purgées lors d’un run
-    | (sauf si --no-prune). Défaut : 30 jours (~1 mois).
+    | (sauf si --no-prune). Défaut : 14 jours. Les ancres mensuelles
+    | (jour le plus tôt de chaque mois) restent si keep_earliest_per_month.
     |
     */
-    'retention_days' => (int) env('PROJECT_BACKUP_RETENTION_DAYS', 30),
+    'retention_days' => (int) env('PROJECT_BACKUP_RETENTION_DAYS', 14),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ancre mensuelle
+    |--------------------------------------------------------------------------
+    |
+    | Pour chaque mois civil, conserve indéfiniment la sauvegarde au jour le
+    | plus tôt (1er du mois s’il existe, sinon le 2, puis le 3…).
+    |
+    */
+    'keep_earliest_per_month' => filter_var(
+        env('PROJECT_BACKUP_KEEP_MONTHLY', true),
+        FILTER_VALIDATE_BOOL
+    ),
 
     /*
     |--------------------------------------------------------------------------

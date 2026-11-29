@@ -26,12 +26,12 @@ class LegalAndChangelogMarkdownRoutesTest extends TestCase
 
     public function test_changelog_feed_composes_navigation_and_intro(): void
     {
-        $response = $this->get(route('changelog.feed', ['version' => '1.3.2']));
+        $response = $this->get(route('changelog.feed', ['version' => '1.3.4']));
         $response->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=UTF-8');
         $body = $response->getContent() ?: '';
         $this->assertStringContainsString('### Versions', $body);
-        $this->assertStringContainsString('**1.3.2**', $body);
-        $this->assertStringContainsString('/changelog/feed/1.3.1', $body);
+        $this->assertStringContainsString('**1.3.4**', $body);
+        $this->assertStringContainsString('/changelog/feed/1.3.3', $body);
     }
 
     public function test_unknown_changelog_semver_returns_404(): void

@@ -139,6 +139,18 @@ class PageController extends Controller
             return $this->renderLinkedEntityPage($page, $linked, $user);
         }
 
+        // Page d’accueil communautaire : mise en page dédiée (logos, contact, FAB retours).
+        if ($page->slug === 'nous-rejoindre') {
+            return Inertia::render('Pages/statics/Contribute', [
+                'page' => [
+                    'id' => $page->id,
+                    'title' => $page->title,
+                    'slug' => $page->slug,
+                ],
+                'canUpdate' => $user?->can('update', $page) ?? false,
+            ]);
+        }
+
         // OPTIMISATION : Charger toutes les relations en une seule requête
         $page->load([
             'users',

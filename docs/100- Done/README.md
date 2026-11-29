@@ -1,5 +1,17 @@
 # Ce qui a été fait
 
+## Novembre 2026 — Rétention des sauvegardes (14 j + ancre mensuelle)
+
+Les archives de plus de **deux semaines** sont purgées, sauf **une ancre par mois** : le backup au jour le plus tôt (1er s’il existe, sinon 2, sinon 3…). Valable pour les backups BDD quotidiens et les complets hebdo.
+
+## Novembre 2026 — Journal en 1.3.4 alpha
+
+Le journal public pointe sur la **1.3.4** (alpha) : refonte des spécialisations, styles, rituel, Essentiel aligné. La **1.3.3** reste dans l’historique (classes jouables, polish site). Frise et `PUBLIC_CHANGELOG_SEMVER` suivent.
+
+## Novembre 2026 — Page Nous rejoindre / nous contacter
+
+La page `/pages/nous-rejoindre` a une mise en page dédiée (pastilles glass, logos Discord / GitHub blanchi, sections aérées) : Discord + MP pour les droits d’édition, bouton bulle bas à droite pour bugs et idées, GitHub, e-mail. Plus de plateforme Nextcloud.
+
 ## Novembre 2026 — Essentiel aligné (rituel, 11 spés) et contribution
 
 L’Essentiel ajoute le **rituel**, les **11 spécialisations jouables** (plus « 6 / 11 prévues ») et le barème 2.4.6. **Nous rejoindre** : plus de droits d’édition (textes, monstres, classes, spés…) = message privé Discord avec le nom de compte du site.

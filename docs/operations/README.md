@@ -86,7 +86,7 @@ Voir aussi : [SECRET_SCAN.md](./SECRET_SCAN.md) (hook pre-push + CI gitleaks).
 | Contenu ZIP | `manifest.json`, `database/mysql.sql.gz` ou `database/sqlite.db.gz`, `storage/app/…`, `private/game/…` |
 | Seeders (hors prod) | `scrapping:seeders:export` + `items:seeder-export --versioned` ; `--no-seeder-data` pour skip (écritures dépôt, hors ZIP) |
 | Répertoire | `PROJECT_BACKUP_PATH` (sous la racine projet) ou défaut `storage/app/backups` |
-| Rétention | `PROJECT_BACKUP_RETENTION_DAYS` (défaut **30** j) ; purge par archive complète |
+| Rétention | `PROJECT_BACKUP_RETENTION_DAYS` (défaut **14** j) ; **ancre mensuelle** (jour le plus tôt du mois) jamais purgée (`PROJECT_BACKUP_KEEP_MONTHLY`, défaut on) |
 | Cron | clé catalogue `project_backup` ; seed `.env` : `PROJECT_BACKUP_ENABLED=false`, `PROJECT_BACKUP_CRON="0 4 * * *"` ; `withoutOverlapping(180)` |
 | UI | `/admin/backup` : lancer, lister, supprimer, restaurer (super_admin + mot de passe) ; panneau de suivi restauration (fichier local, poll même pendant `artisan down`) |
 | Crash / reboot | `ProjectBackupRecovery` : si le PID de restauration a disparu, statut `interrupted`, nettoyage `.staging_*` / `.restore_*`, levée auto du mode maintenance orphelin |
@@ -112,10 +112,10 @@ Le cron WSL est peu fiable (service souvent arrêté, distro pas toujours allum�
 | Fréquence | Contenu | Script |
 |-----------|---------|--------|
 | 11h30 et 22h30 | BDD seule (`--no-storage --no-game --no-seeder-data`) | `scripts/backup-scheduled.sh` |
-| Dimanche 22h35 | Complet (BDD + storage + `private/game`, sans export seeders) | `scripts/backup-scheduled.sh --full` → `storage/app/backups/weekly/`, rétention **56 j** |
+| Dimanche 22h35 | Complet (BDD + storage + `private/game`, sans export seeders) | `scripts/backup-scheduled.sh --full` → `storage/app/backups/weekly/` |
 
 - Log : `storage/logs/backup-scheduled.log`
-- Rétention BDD quotidienne : **30 j** (purge via `project:backup`)
+- Rétention auto : **14 j** + **ancre mensuelle** (1er backup du mois civil : jour 1 s’il existe, sinon 2, sinon 3… ; jamais supprimée) — BDD et weekly, chacun dans son dossier
 - Export seeders **désactivé** dans les runs auto (réécrit des fichiers versionnés → action manuelle seulement)
 - Option : copie de la dernière archive BDD vers kDrive (`…/KrosmozJDR/_backups/latest-db-backup.zip`) si le montage existe
 - Enregistrement des tâches : `scripts/register-backup-tasks.ps1` (PowerShell côté Windows)
