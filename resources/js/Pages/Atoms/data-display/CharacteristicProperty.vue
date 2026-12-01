@@ -243,6 +243,7 @@ const textSizeClass = computed(() => {
 const isCard = computed(() => props.layout === CHARACTERISTIC_PROPERTY_LAYOUT.card);
 const isShort = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.short);
 const isIconOnly = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.iconOnly);
+const isFull = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.full);
 const useBadge = computed(
     () =>
         props.badge === CHARACTERISTIC_PROPERTY_BADGE.solid ||
@@ -306,14 +307,20 @@ const valueOverflowClass = computed(() =>
             >{{ displayText }}</span>
         </Badge>
 
-        <!-- Carte (hors badge) -->
+        <!-- Carte (hors badge) : alignée à gauche dès qu’il y a du libellé / contenu dense -->
         <div
             v-else-if="isCard"
-            class="characteristic-property text-base-content flex min-w-0 flex-col items-center justify-center gap-1 rounded-box border border-base-content/15 px-2.5 py-2 text-center backdrop-blur-sm transition-shadow"
-            :class="(wrapValue || fill) ? 'h-full w-full' : 'inline-flex'"
+            class="characteristic-property text-base-content flex min-w-0 flex-col gap-1 rounded-box border border-base-content/15 px-2.5 py-2 backdrop-blur-sm transition-shadow"
+            :class="[
+                (wrapValue || fill) ? 'h-full w-full' : 'inline-flex',
+                showLabel ? 'items-start justify-start text-left' : 'items-center justify-center text-center',
+            ]"
             :style="containerStyle"
         >
-            <div class="flex max-w-full items-center justify-center gap-1.5">
+            <div
+                class="flex max-w-full gap-1.5"
+                :class="showLabel ? 'items-center justify-start' : 'items-center justify-center'"
+            >
                 <span
                     class="font-semibold leading-none"
                     :class="[cardValueSizeClass, valueOverflowClass, valueTextClass]"
@@ -330,15 +337,20 @@ const valueOverflowClass = computed(() =>
             </div>
             <p
                 v-if="showLabel && model.name"
-                class="text-xs leading-tight text-base-content/90 whitespace-normal break-words"
+                class="text-xs leading-tight text-base-content/90 whitespace-normal break-words text-left"
             >{{ model.name }}</p>
         </div>
 
-        <!-- Inline -->
+        <!-- Inline : wrap / libellés longs → gauche ; densités compactes restent centrées verticalement -->
         <span
             v-else
             class="characteristic-property text-base-content inline-flex max-w-full min-w-0 gap-1"
-            :class="[textSizeClass, wrapValue ? 'w-full flex-wrap items-start' : 'items-center']"
+            :class="[
+                textSizeClass,
+                wrapValue || (!isIconOnly && showLabel && isFull)
+                    ? 'w-full flex-wrap items-start justify-start text-left'
+                    : 'items-center',
+            ]"
         >
             <Icon
                 v-if="showIcon && model.icon"

@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Caractéristiques alignées à gauche
+
+Sur les fiches (densités labeled / spacious), les piles Force…Sagesse et les
+cartes de caractéristiques à libellé long sont alignées à gauche pour éviter
+le centrage illisible.
+
 ## Décembre 2026 — Sorts invocateur en vue texte
 
 Sur la fiche et l’édition monstre, les sorts qui invoquent la créature

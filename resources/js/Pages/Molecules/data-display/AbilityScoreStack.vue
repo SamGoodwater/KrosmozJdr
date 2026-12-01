@@ -62,7 +62,8 @@ const columnClass = computed(() => {
     if (d === CHARACTERISTIC_CARD_DENSITY.icon) {
         return "ability-score-col flex flex-col items-center gap-0.5 rounded-md bg-base-200/40 px-1 py-1";
     }
-    return "ability-score-col flex flex-col items-center gap-1 rounded-lg border border-base-300/70 bg-base-100/60 px-2 py-2";
+    // labeled / spacious : textes longs (libellés complets) → alignement à gauche
+    return "ability-score-col flex min-w-0 flex-col items-stretch gap-1 rounded-lg border border-base-300/70 bg-base-100/60 px-2.5 py-2 text-left";
 });
 
 const propertyDensity = computed(() => {
@@ -115,12 +116,17 @@ function formulaViewModel(item) {
     return vm;
 }
 
-const STACK_PARTS = [
-    { slot: "score", class: "opacity-80" },
-    { slot: "modifier", class: "font-semibold scale-110 origin-center" },
-    { slot: "save", class: "opacity-90 text-[0.9em]" },
-    { slot: "saveDc", class: "opacity-90 text-[0.9em]" },
-];
+const isCompactIcon = computed(() => props.density === CHARACTERISTIC_CARD_DENSITY.icon);
+
+const STACK_PARTS = computed(() => {
+    const origin = isCompactIcon.value ? "origin-center" : "origin-left";
+    return [
+        { slot: "score", class: "opacity-80" },
+        { slot: "modifier", class: `font-semibold scale-110 ${origin}` },
+        { slot: "save", class: "opacity-90 text-[0.9em]" },
+        { slot: "saveDc", class: "opacity-90 text-[0.9em]" },
+    ];
+});
 </script>
 
 <template>
@@ -139,8 +145,9 @@ const STACK_PARTS = [
                         :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
                         :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                         size="sm"
+                        :wrap-value="!isCompactIcon"
                         :prefer-decomposition-popover="useDecompositionPopover"
-                        :class="part.class"
+                        :class="[part.class, !isCompactIcon && 'w-full justify-start text-left']"
                     />
                 </DegreeValueFlash>
             </template>
