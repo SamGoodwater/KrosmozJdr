@@ -233,15 +233,16 @@ const handleAction = async (actionKey) => {
         <template #compact>
             <div
                 data-cy="entity-minimal-card-compact"
-                class="relative p-2 flex flex-col gap-1.5 transition-colors"
+                class="relative flex flex-col gap-1.5 p-2 transition-colors"
             >
+                <!-- Ligne 1 : vignette | identité (nom, méta, description) -->
                 <div class="flex gap-2">
                     <EntityThumb
                         size="compact"
                         :src="imageUrl || ''"
                         :label="creatureName || 'Monstre'"
                     />
-                    <div class="flex-1 min-w-0 flex flex-col gap-1 pl-0.5">
+                    <div class="flex min-w-0 flex-1 flex-col gap-1 pl-0.5">
                         <div class="flex items-center gap-1.5">
                             <LevelBadge v-if="levelValue != null" :level="levelValue" size="xs" class="shrink-0" />
                             <MonsterBossMark
@@ -279,18 +280,6 @@ const handleAction = async (actionKey) => {
                                 class="inline-flex text-[11px] text-base-content/85"
                             />
                         </div>
-                        <div
-                            v-if="summaryCharacteristicGroups.length"
-                            class="w-full border-t border-primary/20 bg-primary/5 pt-1.5"
-                        >
-                            <CharacteristicsCard
-                                :entity="cardEntityForCompetences"
-                                :groups="summaryCharacteristicGroups"
-                                :runtime="effectiveRuntime"
-                                :density="CHARACTERISTIC_CARD_DENSITY.icon"
-                                class="border-0 bg-transparent p-0 shadow-none ring-0"
-                            />
-                        </div>
                         <p
                             v-if="showDescriptionInCompactSlot && descriptionFull"
                             class="text-[11px] leading-snug italic text-base-content/45 max-h-0 opacity-0 overflow-hidden transition-all duration-200 ease-out group-hover/entity-minimal:max-h-32 group-hover/entity-minimal:opacity-100 group-hover/entity-minimal:mt-0.5"
@@ -298,20 +287,34 @@ const handleAction = async (actionKey) => {
                         >
                             {{ descriptionFull }}
                         </p>
-                        <div
-                            v-if="hasLinkedLanguages"
-                            class="flex flex-wrap gap-1"
-                            role="region"
-                            aria-label="Langues"
-                        >
-                            <LanguageViewMinimal
-                                v-for="lang in linkedLanguages"
-                                :key="lang.id"
-                                :language="lang"
-                                class="min-w-0 max-w-[11rem]"
-                            />
-                        </div>
                     </div>
+                </div>
+
+                <!-- Sous l’en-tête : blocs pleine largeur -->
+                <div
+                    v-if="summaryCharacteristicGroups.length"
+                    class="minimal-monster-full-chars w-full border-t border-primary/20 bg-primary/5 pt-1.5"
+                >
+                    <CharacteristicsCard
+                        :entity="cardEntityForCompetences"
+                        :groups="summaryCharacteristicGroups"
+                        :runtime="effectiveRuntime"
+                        :density="CHARACTERISTIC_CARD_DENSITY.icon"
+                        class="border-0 bg-transparent p-0 shadow-none ring-0"
+                    />
+                </div>
+                <div
+                    v-if="hasLinkedLanguages"
+                    class="flex w-full flex-wrap gap-1"
+                    role="region"
+                    aria-label="Langues"
+                >
+                    <LanguageViewMinimal
+                        v-for="lang in linkedLanguages"
+                        :key="lang.id"
+                        :language="lang"
+                        class="min-w-0 max-w-[11rem]"
+                    />
                 </div>
             </div>
         </template>
