@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Garde-fous édition de sections
+
+La modal paramètres ne renvoie plus le HTML `data` (évite d’écraser TipTap). Les autosaves fusionnent content/settings/titre et séquencent les PATCH. Déplacer une section exige le droit d’édition sur la page cible.
+
 ## Décembre 2026 — Checkbox lisible et déconnexion complète
 
 Les cases à cocher (ex. « Se souvenir de moi ») affichent à nouveau le tick : plus de `bg-transparent` qui écrasait le fond DaisyUI. La déconnexion Inertia force un rechargement complet de l’app (session, menus, déblocage admin).

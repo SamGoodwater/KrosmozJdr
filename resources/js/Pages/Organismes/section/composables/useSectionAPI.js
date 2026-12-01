@@ -72,7 +72,7 @@ export function useSectionAPI() {
       
       // Ziggy attend un objet avec la clé correspondant au paramètre de la route
       const routeParams = { section: sectionId };
-      const { silent = false, ...visitOptions } = options || {};
+      const { silent = false, signal = undefined, ...visitOptions } = options || {};
       const payload = sanitizeSectionUpdatePayload(updates);
       const patchWithInertia = () => {
         router.patch(route('sections.update', routeParams), payload, {
@@ -97,6 +97,7 @@ export function useSectionAPI() {
         axios
           .patch(route('sections.update', routeParams), payload, {
             withCredentials: true,
+            signal,
             headers: {
               Accept: 'application/json',
               'X-Requested-With': 'XMLHttpRequest',
@@ -114,6 +115,10 @@ export function useSectionAPI() {
             resolve(response?.data);
           })
           .catch((error) => {
+            if (signal?.aborted || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED') {
+              reject(error);
+              return;
+            }
             const status = error?.response?.status;
             // En cas de problème session/CSRF/auth, on retente via Inertia (flux historique fiable).
             if (status === 401 || status === 403 || status === 419) {

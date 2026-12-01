@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Section;
 use App\Models\User;
 use App\Support\SectionRichReferencesValidator;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -181,6 +182,14 @@ class SectionService
             }
 
             $data = self::stripDeferredContentPlaceholders($section, $data);
+
+            // Déplacement de page : exige le droit d’édition sur la page cible.
+            if (array_key_exists('page_id', $data) && (int) $data['page_id'] !== (int) $section->page_id) {
+                $targetPage = Page::query()->find($data['page_id']);
+                if ($targetPage === null || ! $user->can('update', $targetPage)) {
+                    throw new AuthorizationException('Tu ne peux pas déplacer cette section vers cette page.');
+                }
+            }
 
             // Fusionner les settings et data existants avec les nouveaux
             // Cela permet de mettre à jour seulement une partie des données sans perdre le reste

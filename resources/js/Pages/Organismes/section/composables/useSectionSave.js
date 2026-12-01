@@ -1,34 +1,24 @@
 /**
  * Composable pour gérer la sauvegarde des sections
- * 
+ *
  * @description
- * Gère l'auto-save des sections avec debounce pour éviter les appels API trop fréquents.
- * Utilise `useSectionAPI` en interne pour centraliser les appels backend.
- * 
- * **Fonctionnalités :**
- * - `saveSection()` : Sauvegarde avec debounce (500ms par défaut) - idéal pour l'auto-save
- * - `saveSectionImmediate()` : Sauvegarde immédiate sans debounce - pour les actions utilisateur
- * 
- * **Gestion du debounce :**
- * - Chaque section a sa propre fonction debounced
- * - Si une nouvelle sauvegarde est déclenchée avant la fin du délai, la précédente est annulée
- * - Les fonctions debounced sont nettoyées après succès ou erreur
- * 
+ * Auto-save avec debounce + file d’attente par section.
+ * - Fusionne les payloads successifs (content + settings + title) au lieu de les annuler.
+ * - Séquence les PATCH in-flight (AbortController) pour éviter un last-write-wins inversé.
+ *
  * @example
- * // Auto-save avec debounce (recommandé pour les modifications en temps réel)
  * const { saveSection } = useSectionSave();
- * watch(content, (newContent) => {
- *   saveSection(sectionId, { data: { content: newContent } });
- * });
- * 
- * // Sauvegarde immédiate (pour les actions utilisateur comme "Enregistrer")
- * const { saveSectionImmediate } = useSectionSave();
+ * saveSection(sectionId, { data: { content: newContent } });
  * saveSectionImmediate(sectionId, { title: 'Nouveau titre' });
  */
 import { useSectionAPI } from './useSectionAPI';
 
 /**
- * Fonction debounce simple avec cancel
+ * Debounce avec cancel.
+ *
+ * @param {Function} func
+ * @param {number} wait
+ * @returns {Function & { cancel: Function }}
  */
 function debounce(func, wait) {
   let timeout;
@@ -40,25 +30,48 @@ function debounce(func, wait) {
     clearTimeout(timeout);
     timeout = setTimeout(later, wait);
   };
-  
+
   debouncedFn.cancel = () => {
     clearTimeout(timeout);
   };
-  
+
   return debouncedFn;
 }
 
-// Map pour stocker les fonctions debounced par section ID
-const debouncedSaves = new Map();
+/**
+ * Fusion profonde superficielle des clés `data` / `settings` / `params`.
+ *
+ * @param {Object} base
+ * @param {Object} next
+ * @returns {Object}
+ */
+function mergeSectionUpdates(base, next) {
+  const out = { ...(base || {}) };
+  for (const [key, value] of Object.entries(next || {})) {
+    if (
+      value !== null
+      && typeof value === 'object'
+      && !Array.isArray(value)
+      && typeof out[key] === 'object'
+      && out[key] !== null
+      && !Array.isArray(out[key])
+    ) {
+      out[key] = { ...out[key], ...value };
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
 
-// Instance partagée de useSectionAPI
+/** @type {Map<string|number, { pending: Object, timer: Function|null, abort: AbortController|null, chain: Promise<void> }>} */
+const queues = new Map();
+
 const sectionAPI = useSectionAPI();
 
 /**
- * Normalise les options de sauvegarde.
- *
- * @param {Number|Object} delayOrOptions - Délai legacy (number) ou options.
- * @returns {{delay:number,onQueued:function|null,onSuccess:function|null,onError:function|null}}
+ * @param {Number|Object} delayOrOptions
+ * @returns {{delay:number,onQueued:Function|null,onSuccess:Function|null,onError:Function|null}}
  */
 const normalizeSaveOptions = (delayOrOptions) => {
   if (typeof delayOrOptions === 'number') {
@@ -80,76 +93,121 @@ const normalizeSaveOptions = (delayOrOptions) => {
 };
 
 /**
- * Sauvegarde une section avec debounce (auto-save)
- * 
- * @param {Number|String} sectionId - ID de la section
- * @param {Object} updates - Données à mettre à jour { data, settings, title, etc. }
- * @param {Number|Object} delayOrOptions - Délai legacy (number) ou options { delay, onQueued, onSuccess, onError }
+ * @param {number|string} sectionId
+ */
+function ensureQueue(sectionId) {
+  if (!queues.has(sectionId)) {
+    queues.set(sectionId, {
+      pending: {},
+      timer: null,
+      abort: null,
+      chain: Promise.resolve(),
+    });
+  }
+  return queues.get(sectionId);
+}
+
+/**
+ * Envoie le payload fusionné, en abortant une requête précédente encore ouverte.
+ *
+ * @param {number|string} sectionId
+ * @param {Object} updates
+ * @param {{onSuccess?: Function, onError?: Function}} options
+ * @returns {Promise<void>}
+ */
+function flushSection(sectionId, updates, options = {}) {
+  const queue = ensureQueue(sectionId);
+
+  if (queue.abort) {
+    queue.abort.abort();
+    queue.abort = null;
+  }
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  queue.abort = controller;
+
+  return sectionAPI.updateSection(sectionId, updates, {
+    silent: true,
+    signal: controller?.signal,
+    onSuccess: () => options?.onSuccess?.(),
+    onError: (errors) => {
+      if (controller?.signal?.aborted) {
+        return;
+      }
+      console.error('Erreur lors de la sauvegarde de la section:', errors);
+      options?.onError?.(errors);
+    },
+  }).catch((err) => {
+    if (controller?.signal?.aborted || err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+      return;
+    }
+  }).finally(() => {
+    if (queue.abort === controller) {
+      queue.abort = null;
+    }
+  });
+}
+
+/**
+ * Planifie un flush après debounce, en fusionnant avec le pending.
+ *
+ * @param {number|string} sectionId
+ * @param {Object} updates
+ * @param {Number|Object} delayOrOptions
  */
 const saveSection = (sectionId, updates, delayOrOptions = 500) => {
   const options = normalizeSaveOptions(delayOrOptions);
+  const queue = ensureQueue(sectionId);
 
-  // Si une sauvegarde debounced existe déjà, l'annuler
-  if (debouncedSaves.has(sectionId)) {
-    debouncedSaves.get(sectionId).cancel();
+  queue.pending = mergeSectionUpdates(queue.pending, updates);
+
+  if (queue.timer) {
+    queue.timer.cancel();
   }
-  
-  // Créer une nouvelle fonction debounced
+
   const debouncedFn = debounce(() => {
-    sectionAPI.updateSection(sectionId, updates, {
-      silent: true,
-      onSuccess: () => {
-        options.onSuccess?.();
-        // Nettoyer après sauvegarde réussie
-        debouncedSaves.delete(sectionId);
-      },
-      onError: (errors) => {
-        console.error('Erreur lors de la sauvegarde de la section:', errors);
-        options.onError?.(errors);
-        debouncedSaves.delete(sectionId);
-      }
-    }).catch(() => {
-      // Erreur déjà gérée dans onError
-      debouncedSaves.delete(sectionId);
-    });
+    const payload = queue.pending;
+    queue.pending = {};
+    queue.timer = null;
+
+    queue.chain = queue.chain
+      .catch(() => {})
+      .then(() => flushSection(sectionId, payload, {
+        onSuccess: options.onSuccess,
+        onError: options.onError,
+      }));
   }, options.delay);
-  
-  // Stocker la fonction debounced
-  debouncedSaves.set(sectionId, debouncedFn);
-  
-  // Appeler la fonction debounced
+
+  queue.timer = debouncedFn;
   debouncedFn();
   options.onQueued?.();
 };
 
 /**
- * Sauvegarde immédiate d'une section (sans debounce)
- * 
- * @param {Number|String} sectionId - ID de la section
- * @param {Object} updates - Données à mettre à jour
- * @param {Object} options - Options { onSuccess, onError }
+ * Flush immédiat : fusionne avec le pending, annule le timer, enchaîne après l’in-flight.
+ *
+ * @param {number|string} sectionId
+ * @param {Object} updates
+ * @param {Object} options
  */
 const saveSectionImmediate = (sectionId, updates, options = {}) => {
-  // Annuler toute sauvegarde debounced en cours
-  if (debouncedSaves.has(sectionId)) {
-    debouncedSaves.get(sectionId).cancel();
-    debouncedSaves.delete(sectionId);
+  const queue = ensureQueue(sectionId);
+
+  if (queue.timer) {
+    queue.timer.cancel();
+    queue.timer = null;
   }
-  
-  sectionAPI.updateSection(sectionId, updates, {
-    silent: true,
-    onSuccess: () => options?.onSuccess?.(),
-    onError: (errors) => {
-      console.error('Erreur lors de la sauvegarde immédiate de la section:', errors);
-      options?.onError?.(errors);
-    },
-  });
+
+  const payload = mergeSectionUpdates(queue.pending, updates);
+  queue.pending = {};
+
+  queue.chain = queue.chain
+    .catch(() => {})
+    .then(() => flushSection(sectionId, payload, options));
 };
 
 /**
- * Composable pour gérer la sauvegarde des sections
- * 
- * @returns {Object} { saveSection, saveSectionImmediate }
+ * @returns {{ saveSection: Function, saveSectionImmediate: Function }}
  */
 export function useSectionSave() {
   return {
@@ -157,4 +215,3 @@ export function useSectionSave() {
     saveSectionImmediate,
   };
 }
-

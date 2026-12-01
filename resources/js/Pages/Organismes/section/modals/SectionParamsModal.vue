@@ -18,7 +18,7 @@
  * @props {String} sectionTemplate - Template de section
  * @props {Object} section - Instance Section normalisée (depuis useSectionUI)
  * @emits close - Événement émis quand le modal se ferme
- * @emits validated - Événement émis avec { title, slug, order, read_level, write_level, state, settings } validés
+ * @emits validated - Métadonnées + settings uniquement (pas `data` : le contenu vit dans le template d’édition)
  */
 import { ref, computed, watch, nextTick } from 'vue';
 import { router } from '@inertiajs/vue3';
@@ -147,8 +147,7 @@ const initializeFormData = () => {
     const title = getSectionValue('title') || '';
     const existingSlug = getSectionValue('slug') || '';
     const sectionSettings = getSectionValue('settings') || {};
-    const sectionData = getSectionValue('data') || {};
-    
+
     // Générer le slug si vide (depuis le titre ou l'ID)
     const slug = existingSlug || generateSlug(title, sectionId);
     
@@ -174,8 +173,7 @@ const initializeFormData = () => {
         read_level: getSectionValue('read_level') ?? 0,
         write_level: getSectionValue('write_level') ?? 4,
         state: getSectionValue('state') || 'draft',
-        data: { ...sectionData },
-        // Settings (inclut classes et customCss)
+        // Settings (inclut classes et customCss) — le HTML `data` n’est pas édité ici
         settings: {
             classes: sectionSettings.classes || '',
             customCss: sectionSettings.customCss || '',
@@ -207,7 +205,6 @@ const formData = ref({
     read_level: 0,
     write_level: 4,
     state: 'draft',
-    data: {},
     settings: {
         classes: '',
         customCss: ''
@@ -350,6 +347,8 @@ const handleValidate = () => {
         }
     }
     
+    // Ne jamais renvoyer `data` : un snapshot figé à l’ouverture écraserait
+    // le HTML autosauvegardé depuis l’éditeur TipTap.
     emit('validated', {
         title: formData.value.title || null,
         slug: slug || null,
@@ -357,7 +356,6 @@ const handleValidate = () => {
         read_level: formData.value.read_level,
         write_level: formData.value.write_level,
         state: formData.value.state,
-        data: formData.value.data || {},
         settings: cleanedSettings,
     });
 };
