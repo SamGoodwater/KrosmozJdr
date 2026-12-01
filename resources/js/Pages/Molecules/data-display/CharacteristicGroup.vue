@@ -27,6 +27,7 @@ import {
 } from "@/Composables/entity/useCharacteristicViewModel";
 import { shouldHideCharacteristicLine } from "@/Composables/entity/useCharacteristicDisplay";
 import { formatCreatureSkillDisplay } from "@/Utils/Entity/buildCreatureCompetenceGroups";
+import { isLevelAwareStatInput } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import {
     CHARACTERISTIC_PROPERTY_BADGE,
     CHARACTERISTIC_PROPERTY_DENSITY,
@@ -50,7 +51,7 @@ const props = defineProps({
         validator: (v) => v === "" || Object.values(CHARACTERISTIC_CARD_DENSITY).includes(v),
     },
     runtime: { type: Object, default: null },
-    /** Mode « Formule » : les valeurs saisies en formule ou table s'affichent telles quelles (tronquées). */
+    /** Mode « Brut » : les valeurs saisies en formule ou table s'affichent telles quelles (tronquées). */
     showFormulas: { type: Boolean, default: false },
 });
 
@@ -154,6 +155,9 @@ function formulaViewModel(item) {
     }
     if (props.showFormulas && vm.totalRaw) {
         vm.displayValue = truncateFormula(vm.totalRaw);
+    } else if (vm.total != null && vm.total !== "" && isLevelAwareStatInput(vm.displayValue)) {
+        // Niveau choisi : ne jamais laisser une table/formule masquer le total évalué.
+        vm.displayValue = String(vm.total);
     }
     vm.itemContributions = itemContributionsForKey(key);
     return vm;

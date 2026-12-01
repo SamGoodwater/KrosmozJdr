@@ -9,8 +9,9 @@
  * - un niveau du domaine (`1,2,5`, `[5-8]`, `1d4`…) ; défaut = le plus petit ;
  * - « Personnalisé » : n'importe quel niveau 1–30, calculé à la volée (`resolved-stats?level=N`),
  *   sans rien enregistrer ;
- * - « Formule » (si le niveau est une formule) : les valeurs saisies en formule ou en table
- *   s'affichent telles quelles, tronquées, la formule complète restant dans l'infobulle.
+ * - « Brut » : les valeurs saisies en formule ou en table s'affichent telles quelles (tronquées),
+ *   la formule complète restant dans l'infobulle. Proposé dès qu'une stat a un `total_raw`
+ *   ou que le niveau lui-même est une formule.
  *
  * @example
  * const selection = useCreatureLevelSelection({ levelRaw, creatureId, baseRuntime });
@@ -84,15 +85,29 @@ export function useCreatureLevelSelection({ levelRaw, creatureId, baseRuntime, e
     const isFormula = computed(() => isLevelFormula(raw.value));
     const formulaLabel = computed(() => truncateFormula(raw.value));
 
-    /** Niveau du domaine, ou LEVEL_MODE_CUSTOM / LEVEL_MODE_FORMULA. */
+    /** Niveau du domaine, ou LEVEL_MODE_CUSTOM / LEVEL_MODE_FORMULA (« Brut »). */
     const selection = ref(null);
     const customLevel = ref(MIN_PLAYABLE_LEVEL);
+
+    const hasRawStatInputs = computed(() => {
+        const levels = toValue(baseRuntime)?.levels;
+        if (!Array.isArray(levels)) return false;
+        return levels.some((entry) =>
+            Object.values(entry?.characteristics ?? {}).some(
+                (row) => row && row.total_raw != null && String(row.total_raw).trim() !== "",
+            ),
+        );
+    });
+
+    /** Option « Brut » : niveau formule, ou au moins une stat en formule/table. */
+    const showBrutOption = computed(() => isFormula.value || hasRawStatInputs.value);
 
     watch(
         options,
         (next) => {
             const current = selection.value;
-            if (current === LEVEL_MODE_CUSTOM || (current === LEVEL_MODE_FORMULA && isFormula.value)) return;
+            if (current === LEVEL_MODE_CUSTOM) return;
+            if (current === LEVEL_MODE_FORMULA && showBrutOption.value) return;
             if (current === null || !next.includes(Number(current))) {
                 selection.value = domain.value.defaultLevel;
                 customLevel.value = domain.value.defaultLevel ?? MIN_PLAYABLE_LEVEL;
@@ -100,6 +115,12 @@ export function useCreatureLevelSelection({ levelRaw, creatureId, baseRuntime, e
         },
         { immediate: true },
     );
+
+    watch(showBrutOption, (allowed) => {
+        if (!allowed && selection.value === LEVEL_MODE_FORMULA) {
+            selection.value = domain.value.defaultLevel;
+        }
+    });
 
     const levelEffective = computed(() => {
         if (selection.value === LEVEL_MODE_CUSTOM) return clampPlayableLevel(customLevel.value);
@@ -126,6 +147,7 @@ export function useCreatureLevelSelection({ levelRaw, creatureId, baseRuntime, e
         options,
         isFormula,
         formulaLabel,
+        showBrutOption,
         selection,
         customLevel,
         levelEffective,

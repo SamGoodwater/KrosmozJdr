@@ -233,19 +233,52 @@ export function levelTableFromRuntime(runtime, characteristicKey) {
  * @param {string} characteristicKey
  * @returns {object|null}
  */
+/** Alias db_column → clé runtime quand la meta Inertia n’est pas encore chargée. */
+const RUNTIME_KEY_ALIASES = {
+    life: "life_points_creature",
+    ca: "armor_class_creature",
+    touch: "hit_bonus_creature",
+    ini: "initiative_creature",
+    strong: "strength_creature",
+    intel: "intelligence_creature",
+    agi: "agility_creature",
+    sagesse: "wisdom_creature",
+    po: "range_creature",
+    pa: "action_points_creature",
+    pm: "movement_points_creature",
+    invocation: "summoning_creature",
+};
+
+/**
+ * @param {string} characteristicKey
+ * @returns {string[]}
+ */
+function runtimeKeyCandidates(characteristicKey) {
+    const key = String(characteristicKey || "").trim();
+    if (!key) return [];
+    const out = [key];
+    if (RUNTIME_KEY_ALIASES[key]) out.push(RUNTIME_KEY_ALIASES[key]);
+    if (!key.endsWith("_creature")) out.push(`${key}_creature`);
+    return [...new Set(out)];
+}
+
 export function characteristicAtLevel(runtime, levelEffective, characteristicKey) {
     if (!runtime || !characteristicKey) return null;
     const levels = Array.isArray(runtime.levels) ? runtime.levels : [];
+    const keys = runtimeKeyCandidates(characteristicKey);
     if (levels.length > 0 && levelEffective != null && levelEffective !== "") {
         const match = levels.find((entry) => Number(entry.level) === Number(levelEffective));
-        if (match?.characteristics?.[characteristicKey]) {
-            return match.characteristics[characteristicKey];
+        for (const key of keys) {
+            if (match?.characteristics?.[key]) return match.characteristics[key];
         }
-        if (levels[0]?.characteristics?.[characteristicKey]) {
-            return levels[0].characteristics[characteristicKey];
+        for (const key of keys) {
+            if (levels[0]?.characteristics?.[key]) return levels[0].characteristics[key];
         }
     }
-    return runtime.computed?.[characteristicKey] ?? null;
+    for (const key of keys) {
+        if (runtime.computed?.[key]) return runtime.computed[key];
+    }
+    return null;
 }
 
 /**

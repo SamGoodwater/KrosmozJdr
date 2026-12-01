@@ -72,7 +72,21 @@ export function parseLevelList(raw) {
 }
 
 /**
- * Le niveau saisi est-il une formule (ni nombre seul, ni liste) ?
+ * Domaine de niveau énumérable sans variables (plage, dé nu) — pas le mode « Brut ».
+ *
+ * @param {string} raw
+ * @returns {boolean}
+ */
+function isEnumerableLevelDomain(raw) {
+    if (parseLevelList(raw) !== null) return true;
+    if (/^\[?\s*\d+\s*(?:-|–|\.\.)\s*\d+\s*\]?$/.test(raw)) return true;
+    if (/^\{\[\s*\d+\s*(?:-|–|\.\.)\s*\d+\s*\]\}$/.test(raw)) return true;
+    if (/^\d*[dD]\d+$/.test(raw) || /^\{\d*[dD]\d+\}$/.test(raw)) return true;
+    return false;
+}
+
+/**
+ * Le niveau saisi est-il une vraie formule (ex. `{[invocateur]/2}`), hors nombre / liste / plage / dé ?
  *
  * @param {string|number|null|undefined} levelStr
  * @returns {boolean}
@@ -80,8 +94,9 @@ export function parseLevelList(raw) {
 export function isLevelFormula(levelStr) {
     const raw = String(levelStr ?? '').trim();
     if (raw === '' || /^\d+$/.test(raw)) return false;
+    if (isEnumerableLevelDomain(raw)) return false;
 
-    return parseLevelList(raw) === null;
+    return true;
 }
 
 /**

@@ -19,10 +19,19 @@ describe("useCharacteristicLevel", () => {
         expect(useCharacteristicLevel("{[pa] * 2}")).toEqual({ options: [1], defaultLevel: 1 });
     });
 
-    it("distingue formule, nombre et liste", () => {
+    it("distingue formule, nombre, liste et plage", () => {
         expect(isLevelFormula("7")).toBe(false);
         expect(isLevelFormula("1,2,5")).toBe(false);
+        expect(isLevelFormula("10-20")).toBe(false);
+        expect(isLevelFormula("[5-8]")).toBe(false);
         expect(isLevelFormula("{8 + [1d4]}")).toBe(true);
+        expect(isLevelFormula("{[invocateur]/2}")).toBe(true);
+    });
+
+    it("évalue une plage 10-20 sans la traiter comme formule", () => {
+        expect(useCharacteristicLevel("10-20").options).toEqual([
+            10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+        ]);
     });
 });
 

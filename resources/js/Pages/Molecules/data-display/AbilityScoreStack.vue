@@ -24,6 +24,7 @@ import {
     mergeRuntimeIntoViewModel,
     viewModelFromFormulaGroupItem,
 } from "@/Composables/entity/useCharacteristicViewModel";
+import { isLevelAwareStatInput } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import {
     CHARACTERISTIC_PROPERTY_BADGE,
     CHARACTERISTIC_PROPERTY_DENSITY,
@@ -39,7 +40,7 @@ const props = defineProps({
         default: CHARACTERISTIC_CARD_DENSITY.labeled,
     },
     runtime: { type: Object, default: null },
-    /** Mode « Formule » : les scores saisis en formule ou table s'affichent tels quels (tronqués). */
+    /** Mode « Brut » : les scores saisis en formule ou table s'affichent tels quels (tronqués). */
     showFormulas: { type: Boolean, default: false },
 });
 
@@ -107,6 +108,8 @@ function formulaViewModel(item) {
     }
     if (props.showFormulas && vm.totalRaw) {
         vm.displayValue = truncateFormula(vm.totalRaw);
+    } else if (vm.total != null && vm.total !== "" && isLevelAwareStatInput(vm.displayValue)) {
+        vm.displayValue = String(vm.total);
     }
     vm.itemContributions = itemContributionsForKey(key);
     return vm;

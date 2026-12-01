@@ -162,37 +162,65 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
 }
 
 /**
- * Résout une valeur colonne : total explicite créature, sinon total calculé par le runtime serveur.
+ * Saisie créature non numérique (formule `{…}` ou table `{1:3, 6:4}`).
+ *
+ * @param {unknown} raw
+ * @returns {boolean}
+ */
+export function isLevelAwareStatInput(raw) {
+    if (raw === null || raw === undefined) return false;
+    const text = String(raw).trim();
+    if (text === "" || /^-?\d+(\.\d+)?$/.test(text)) return false;
+    return true;
+}
+
+/**
+ * Résout une valeur colonne : total runtime évalué si la fiche porte une formule/table,
+ * sinon total explicite, sinon runtime.
  *
  * @param {Object} creature
  * @param {string} dbColumn
  * @param {Object} def
  * @param {Object|null} runtime
+ * @param {number|string|null} [levelEffective]
  * @returns {string|number|null}
  */
-export function resolveCreatureDbValue(creature, dbColumn, def, runtime) {
-    const raw = creature?.[dbColumn];
-    if (raw !== null && raw !== undefined && raw !== "") {
-        return raw;
-    }
-
+export function resolveCreatureDbValue(creature, dbColumn, def, runtime, levelEffective = null) {
     const key = def?.key || `${dbColumn}_creature`;
-    const fromRuntime = runtimeDisplayValue(runtime, key) ?? runtimeDisplayValue(runtime, `${dbColumn}_creature`);
+    const fromRuntime =
+        runtimeDisplayValue(runtime, key, levelEffective)
+        ?? runtimeDisplayValue(runtime, `${dbColumn}_creature`, levelEffective);
+
+    const raw = creature?.[dbColumn];
+    const hasRaw = raw !== null && raw !== undefined && raw !== "";
+
+    // Formule / table en colonne : toujours afficher le total évalué quand le runtime l’a.
+    if (hasRaw && isLevelAwareStatInput(raw) && fromRuntime !== null && fromRuntime !== undefined && fromRuntime !== "") {
+        return fromRuntime;
+    }
+    if (hasRaw) return raw;
+
     return fromRuntime;
 }
 
 /**
  * @param {Object|null} runtime
  * @param {string} key
+ * @param {number|string|null} [levelEffective]
  * @returns {string|number|null}
  */
-function runtimeDisplayValue(runtime, key) {
+function runtimeDisplayValue(runtime, key, levelEffective = null) {
     if (!runtime || !key) return null;
     const levels = runtime.levels;
     if (Array.isArray(levels) && levels.length > 0) {
-        const row = levels[0]?.characteristics?.[key];
-        if (row && row.total != null && row.total !== "") return row.total;
-        if (row && row.value != null && row.value !== "") return row.value;
+        const row =
+            levelEffective != null && levelEffective !== ""
+                ? levels.find((entry) => Number(entry.level) === Number(levelEffective))?.characteristics?.[key]
+                : null;
+        const fallback = levels[0]?.characteristics?.[key];
+        const picked = row || fallback;
+        if (picked && picked.total != null && picked.total !== "") return picked.total;
+        if (picked && picked.value != null && picked.value !== "") return picked.value;
     }
     const computed = runtime.computed;
     if (computed && typeof computed === "object") {
