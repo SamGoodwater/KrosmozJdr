@@ -10,7 +10,7 @@
  *
  * Grille desktop (sheet 2 cols) :
  * 1) Coquille | Race (note lecture seule si invocation issue d’un sort)
- * 2) Niveau & caractéristiques (pleine largeur)
+ * 2) Caractéristiques (pleine largeur, un champ niveau)
  * 3) Sorts & capacités (pleine largeur)
  * 4) Équipements & consommables (pleine largeur)
  * 5) Langues & traits | Butin
