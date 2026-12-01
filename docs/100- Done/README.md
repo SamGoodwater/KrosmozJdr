@@ -1,5 +1,15 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Niveaux variables des monstres
+
+Le niveau d’un monstre peut être une liste (`1,2,5`), une plage, un dé ou une formule.
+Sur la fiche, on choisit un niveau du domaine, une valeur personnalisée 1–30 ou la
+formule (tronquée, complète en infobulle) ; le plus petit niveau est sélectionné par
+défaut et les stats clignotent au changement. Les totaux et bonus contextuels acceptent
+une formule ou une table par niveau (arrondi inférieur), avec les limites et le bouton
+« ? » en édition. Sorts et capacités hors portée du niveau choisi sont masqués ; on les
+édite depuis la fiche monstre. L’aide à la création a été mise à jour.
+
 ## Décembre 2026 — Fiches monstres plus lisibles et butin
 
 Les fiches monstres (Minimal et Full) affichent la pastille d'état et le bouton Éditer pour les admins,

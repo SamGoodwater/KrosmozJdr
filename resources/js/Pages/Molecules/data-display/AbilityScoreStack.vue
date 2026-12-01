@@ -16,6 +16,8 @@
  */
 import { computed } from "vue";
 import CharacteristicProperty from "@/Pages/Atoms/data-display/CharacteristicProperty.vue";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
+import { truncateFormula } from "@/Composables/entity/creatureLevelSelection";
 import {
     characteristicAtLevel,
     levelTableFromRuntime,
@@ -37,6 +39,8 @@ const props = defineProps({
         default: CHARACTERISTIC_CARD_DENSITY.labeled,
     },
     runtime: { type: Object, default: null },
+    /** Mode « Formule » : les scores saisis en formule ou table s'affichent tels quels (tronqués). */
+    showFormulas: { type: Boolean, default: false },
 });
 
 const list = computed(() => (Array.isArray(props.columns) ? props.columns : []));
@@ -101,9 +105,19 @@ function formulaViewModel(item) {
     if (table.length > 0) {
         vm.levelTable = table;
     }
+    if (props.showFormulas && vm.totalRaw) {
+        vm.displayValue = truncateFormula(vm.totalRaw);
+    }
     vm.itemContributions = itemContributionsForKey(key);
     return vm;
 }
+
+const STACK_PARTS = [
+    { slot: "score", class: "opacity-80" },
+    { slot: "modifier", class: "font-semibold scale-110 origin-center" },
+    { slot: "save", class: "opacity-90 text-[0.9em]" },
+    { slot: "saveDc", class: "opacity-90 text-[0.9em]" },
+];
 </script>
 
 <template>
@@ -114,46 +128,19 @@ function formulaViewModel(item) {
             :class="columnClass"
             role="listitem"
         >
-            <CharacteristicProperty
-                v-if="col.score"
-                :view-model="formulaViewModel(col.score)"
-                :density="propertyDensity"
-                :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
-                :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
-                size="sm"
-                :prefer-decomposition-popover="useDecompositionPopover"
-                class="opacity-80"
-            />
-            <CharacteristicProperty
-                v-if="col.modifier"
-                :view-model="formulaViewModel(col.modifier)"
-                :density="propertyDensity"
-                :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
-                :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
-                size="sm"
-                :prefer-decomposition-popover="useDecompositionPopover"
-                class="font-semibold scale-110 origin-center"
-            />
-            <CharacteristicProperty
-                v-if="col.save"
-                :view-model="formulaViewModel(col.save)"
-                :density="propertyDensity"
-                :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
-                :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
-                size="sm"
-                :prefer-decomposition-popover="useDecompositionPopover"
-                class="opacity-90 text-[0.9em]"
-            />
-            <CharacteristicProperty
-                v-if="col.saveDc"
-                :view-model="formulaViewModel(col.saveDc)"
-                :density="propertyDensity"
-                :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
-                :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
-                size="sm"
-                :prefer-decomposition-popover="useDecompositionPopover"
-                class="opacity-90 text-[0.9em]"
-            />
+            <template v-for="part in STACK_PARTS" :key="part.slot">
+                <DegreeValueFlash v-if="col[part.slot]" :name="col[part.slot].def?.key ?? `${col.stat}:${part.slot}`">
+                    <CharacteristicProperty
+                        :view-model="formulaViewModel(col[part.slot])"
+                        :density="propertyDensity"
+                        :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
+                        :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
+                        size="sm"
+                        :prefer-decomposition-popover="useDecompositionPopover"
+                        :class="part.class"
+                    />
+                </DegreeValueFlash>
+            </template>
         </div>
     </div>
 </template>

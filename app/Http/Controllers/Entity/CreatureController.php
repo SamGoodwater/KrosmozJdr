@@ -94,18 +94,23 @@ class CreatureController extends Controller
      * Autorisé si le monstre / PNJ lié est `view` pour le visiteur (fiches jouables sans compte).
      * Les objets agrégés sont limités à ceux `visibleToUser` (un équipement brouillon n’entre pas dans les totaux publics).
      *
-     * Query : entity=monster|class|npc (défaut monster) — aligné sur les surcharges characteristic_creature.
+     * Query : entity=monster|class|npc (défaut monster) — aligné sur les surcharges characteristic_creature ;
+     * level=1–30 (optionnel) calcule ce seul niveau, même hors du domaine de la créature.
      */
     public function resolvedStats(Request $request, Creature $creature, CreatureRuntimeStatsService $runtimeStats): JsonResponse
     {
         $this->authorize('viewResolvedStats', $creature);
 
+        $validated = $request->validate([
+            'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:30'],
+        ]);
         $entity = (string) $request->query('entity', 'monster');
         $creature->load([
             'items' => fn ($q) => $q->visibleToUser($request->user()),
         ]);
+        $level = isset($validated['level']) ? (int) $validated['level'] : null;
 
-        return response()->json($runtimeStats->resolve($creature, $entity));
+        return response()->json($runtimeStats->resolve($creature, $entity, [], $level));
     }
 
     public function edit(Creature $creature)

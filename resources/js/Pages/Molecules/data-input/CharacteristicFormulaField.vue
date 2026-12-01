@@ -16,6 +16,12 @@ import {
     enumerateFormulaOutcomes,
     validateFormulaValue,
 } from "@/Utils/characteristic/formulaGrammar";
+import { decodeFormulaConfig, describeLevelInput } from "@/Utils/characteristic/formulaConfig";
+import {
+    MAX_PLAYABLE_LEVEL,
+    MIN_PLAYABLE_LEVEL,
+    parseLevelList,
+} from "@/Utils/Entity/useCharacteristicLevel";
 
 const props = defineProps({
     modelValue: { type: [String, Number], default: "" },
@@ -29,6 +35,8 @@ const props = defineProps({
     suggestions: { type: Array, default: () => [] },
     disabled: { type: Boolean, default: false },
     placeholder: { type: String, default: "12 ou {[niveau] / 3}+" },
+    /** Accepte une table par niveau (`{1:3, 6:4}`), pour les totaux et bonus créature. */
+    allowTables: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -38,10 +46,36 @@ const raw = computed({
     set: (v) => emit("update:modelValue", v),
 });
 
-const errors = computed(() => validateFormulaValue(raw.value, { allowDomains: props.allowDomains }));
+const table = computed(() => (props.allowTables ? decodeFormulaConfig(raw.value) : null));
+const isTable = computed(() => table.value?.type === "table");
+
+/** Champ niveau : liste explicite `1,2,5` acceptée en plus des domaines. */
+const levelList = computed(() => (props.allowDomains ? parseLevelList(raw.value) : null));
+
+const errors = computed(() => {
+    if (levelList.value !== null) {
+        const outOfRange = String(raw.value)
+            .split(",")
+            .map((part) => part.trim())
+            .filter((part) => part !== "" && !levelList.value.includes(parseInt(part, 10)));
+        return outOfRange.length
+            ? [`Niveaux hors limites (${MIN_PLAYABLE_LEVEL} à ${MAX_PLAYABLE_LEVEL}) : ${outOfRange.join(", ")}.`]
+            : [];
+    }
+    if (!isTable.value) return validateFormulaValue(raw.value, { allowDomains: props.allowDomains });
+    const out = [];
+    if (!["level", "level_creature"].includes(table.value.characteristic)) {
+        out.push("Une table doit dépendre du niveau (ex. {1:3, 6:4}).");
+    }
+    for (const entry of table.value.entries) {
+        if (entry.from < 1 || entry.from > 30) out.push(`Seuil de niveau ${entry.from} hors limites (1 à 30).`);
+    }
+    return out;
+});
 
 const preview = computed(() => {
     if (errors.value.length > 0 || String(raw.value).trim() === "") return [];
+    if (isTable.value) return [describeLevelInput(raw.value)];
     return enumerateFormulaOutcomes(raw.value, props.previewVariables, 12);
 });
 </script>
@@ -64,13 +98,23 @@ const preview = computed(() => {
                         <ul class="list-disc space-y-1 pl-4 text-xs opacity-90">
                             <li>Nombre simple : <code>12</code>, <code>-3</code></li>
                             <li>Formule : <code>{[niveau] / 3}+</code></li>
-                            <li>
+                            <li v-if="allowTables">
+                                Arrondi après <code>}</code> :
+                                rien ou <code>-</code> = inférieur, <code>+</code> = supérieur
+                            </li>
+                            <li v-else>
                                 Arrondi après <code>}</code> :
                                 rien = normal, <code>+</code> = supérieur, <code>-</code> = inférieur
                             </li>
                             <li>Référence : <code>[cle]</code> (ex. <code>[vitalite]</code>, <code>[level]</code>)</li>
+                            <li v-if="allowTables">
+                                Table par niveau : <code>{1:3, 6:4}</code> = 3 du niveau 1 au 5, puis 4 dès le
+                                niveau 6. Résultat arrondi à l’inférieur.
+                            </li>
                             <li v-if="allowDomains">
-                                Domaines (niveau seulement) : <code>{[5-8]}</code>, <code>{8 + [1d4]}</code>
+                                Domaines (niveau seulement) : liste
+                                <code>1,2,5,12</code>, plage <code>{[5-8]}</code> / <code>1-4</code>, dé
+                                <code>{8 + [1d4]}</code>, formule <code>{[invocateur]/2}</code>
                             </li>
                             <li v-else>Fourchettes et dés réservés au champ niveau.</li>
                         </ul>

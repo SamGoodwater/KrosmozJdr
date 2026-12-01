@@ -11,6 +11,7 @@
  * @props {Object|null} creature - Créature (souvent `monster.creature`) avec relation `spells`
  * @props {Object} [tableMeta] - Meta tableau / contexte pour les cellules
  * @props {Object|null} [characteristicRuntime] - Runtime tooltips (optionnel)
+ * @props {number|string|null} [levelEffective] - Niveau de lecture : masque les sorts hors portée
  * @props {string} [title] - Libellé de section (défaut : « Sorts »)
  * @props {string} [sectionClass] - Classes du conteneur de section
  */
@@ -18,11 +19,13 @@ import { computed } from "vue";
 import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
 import SpellViewMinimal from "@/Pages/Molecules/entity/spell/SpellViewMinimal.vue";
 import { Spell } from "@/Models/Entity/Spell";
+import { filterEntitiesUsableAtLevel } from "@/Utils/Entity/entityUsableAtLevel";
 
 const props = defineProps({
     creature: { type: Object, default: null },
     tableMeta: { type: Object, default: () => ({}) },
     characteristicRuntime: { type: Object, default: null },
+    levelEffective: { type: [Number, String], default: null },
     title: { type: String, default: "Sorts" },
     sectionClass: { type: String, default: "" },
 });
@@ -30,7 +33,9 @@ const props = defineProps({
 const spellModels = computed(() => {
     const raw = props.creature?.spells;
     if (!Array.isArray(raw) || raw.length === 0) return [];
-    return raw.map((row) => (row instanceof Spell ? row : new Spell(row)));
+    return filterEntitiesUsableAtLevel(raw, props.levelEffective).map((row) =>
+        row instanceof Spell ? row : new Spell(row),
+    );
 });
 </script>
 

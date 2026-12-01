@@ -2,24 +2,31 @@
  * Utilitaire pour parser une chaîne level en options pour sélecteur.
  *
  * @description
- * Le niveau est la seule caractéristique qui accepte un domaine variable : nombre, fourchette
- * ou dé, éventuellement dans une formule. Cet utilitaire s'appuie sur la grammaire partagée
- * ({@link formulaGrammar}) et reste aligné sur LevelDomainResolver côté serveur.
+ * Le niveau est la seule caractéristique qui accepte un domaine variable : nombre, liste,
+ * fourchette ou dé, éventuellement dans une formule. Cet utilitaire s'appuie sur la grammaire
+ * partagée ({@link formulaGrammar}) et reste aligné sur LevelDomainResolver côté serveur :
+ * niveaux jouables entre 1 et 30, 20 options au plus, défaut = le plus petit niveau.
  *
- * Utilisé par CharacteristicsCard quand le level est variable.
+ * Utilisé par CharacteristicsCard / useCreatureLevelSelection quand le level est variable.
  * Retourne { options: number[], defaultLevel: number|null }.
  *
  * @example
  * useCharacteristicLevel('5')            → { options: [5], defaultLevel: 5 }
+ * useCharacteristicLevel('1,2,5,12')     → { options: [1,2,5,12], defaultLevel: 1 }
  * useCharacteristicLevel('1d4')          → { options: [1,2,3,4], defaultLevel: 1 }
  * useCharacteristicLevel('[5-8]')        → { options: [5,6,7,8], defaultLevel: 5 }
  * useCharacteristicLevel('{8 + [1d4]}')  → { options: [9,10,11,12], defaultLevel: 9 }
+ * useCharacteristicLevel('{[pa] * 2}')   → { options: [1], defaultLevel: 1 } (non énumérable)
  */
 
 import { enumerateFormulaOutcomes } from '@/Utils/characteristic/formulaGrammar';
 
 /** Nombre maximal de niveaux proposés (aligné sur LevelDomainResolver::MAX_LEVELS). */
 export const MAX_LEVEL_OPTIONS = 20;
+
+/** Bornes des niveaux jouables (LevelDomainResolver::MIN/MAX_PLAYABLE_LEVEL). */
+export const MIN_PLAYABLE_LEVEL = 1;
+export const MAX_PLAYABLE_LEVEL = 30;
 
 /**
  * Ramène les écritures historiques (`1d4`, `[5-8]`, `5-8`) à la forme canonique `{...}`.
@@ -36,6 +43,48 @@ function normalizeLegacySyntax(raw) {
 }
 
 /**
+ * @param {number} value
+ * @returns {boolean}
+ */
+function isPlayable(value) {
+    return Number.isInteger(value) && value >= MIN_PLAYABLE_LEVEL && value <= MAX_PLAYABLE_LEVEL;
+}
+
+/**
+ * Liste explicite de niveaux (`1,2,5,12`) : entiers jouables, dédoublonnés et triés.
+ * Retourne null si la saisie n'est pas une liste (au moins une virgule).
+ *
+ * @param {string|number|null|undefined} raw
+ * @returns {number[]|null}
+ */
+export function parseLevelList(raw) {
+    const value = String(raw ?? '');
+    if (!/^\s*\d+\s*(?:,\s*\d+\s*)+,?\s*$/.test(value)) return null;
+
+    const levels = value
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part !== '')
+        .map((part) => parseInt(part, 10))
+        .filter(isPlayable);
+
+    return [...new Set(levels)].sort((a, b) => a - b);
+}
+
+/**
+ * Le niveau saisi est-il une formule (ni nombre seul, ni liste) ?
+ *
+ * @param {string|number|null|undefined} levelStr
+ * @returns {boolean}
+ */
+export function isLevelFormula(levelStr) {
+    const raw = String(levelStr ?? '').trim();
+    if (raw === '' || /^\d+$/.test(raw)) return false;
+
+    return parseLevelList(raw) === null;
+}
+
+/**
  * @param {string|number|null|undefined} levelStr
  * @param {number} maxOptions
  * @returns {{ options: number[], defaultLevel: number|null }}
@@ -44,10 +93,18 @@ export function useCharacteristicLevel(levelStr, maxOptions = MAX_LEVEL_OPTIONS)
     const raw = String(levelStr ?? '').trim();
     if (raw === '') return { options: [], defaultLevel: null };
 
-    const outcomes = enumerateFormulaOutcomes(normalizeLegacySyntax(raw), {}, maxOptions);
-    const options = [...new Set(outcomes.map((value) => Math.round(value)).filter((value) => value >= 0))].sort(
-        (a, b) => a - b,
-    );
+    const list = parseLevelList(raw);
+    let options;
+    if (list !== null) {
+        options = list.slice(0, maxOptions);
+    } else {
+        const outcomes = enumerateFormulaOutcomes(normalizeLegacySyntax(raw), {}, maxOptions);
+        options = [...new Set(outcomes.map((value) => Math.round(value)).filter(isPlayable))].sort(
+            (a, b) => a - b,
+        );
+    }
+    // Formule non énumérable (ou hors bornes) : repli sur le niveau 1, comme le serveur.
+    if (options.length === 0) options = [MIN_PLAYABLE_LEVEL];
 
-    return { options, defaultLevel: options.length ? options[0] : null };
+    return { options, defaultLevel: options[0] };
 }

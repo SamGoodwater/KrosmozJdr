@@ -9,6 +9,7 @@ use App\Models\Characteristic;
 use App\Models\CharacteristicCreature;
 use App\Models\Entity\Creature;
 use App\Services\Characteristic\Domain\LevelDomainResolver;
+use App\Services\Characteristic\Formula\FormulaConfigDecoder;
 use App\Services\Characteristic\Formula\FormulaExpressionParser;
 use App\Services\Characteristic\Formula\FormulaResolutionService;
 use App\Services\Characteristic\Formula\FormulaVariableResolver;
@@ -57,15 +58,21 @@ final class CreatureRuntimeStatsService
      *   items: array{aggregated: array<string, int>, lines: list<array{item_id: int, name: string, quantity: int, bonuses: array<string, int>}>}
      * }
      */
-    public function resolve(Creature $creature, string $entity = 'monster', array $ephemeralValues = []): array
-    {
+    public function resolve(
+        Creature $creature,
+        string $entity = 'monster',
+        array $ephemeralValues = [],
+        ?int $levelOverride = null
+    ): array {
         if (! in_array($entity, ['monster', 'class', 'npc'], true)) {
             $entity = 'monster';
         }
 
         $creature->loadMissing('items');
 
-        $levels = $this->levelDomain->resolve($creature->level);
+        $levels = $levelOverride !== null
+            ? [max(LevelDomainResolver::MIN_PLAYABLE_LEVEL, min(LevelDomainResolver::MAX_PLAYABLE_LEVEL, $levelOverride))]
+            : $this->levelDomain->resolve($creature->level);
         $itemTotals = $this->itemBonusLimiter->apply(
             $this->itemBonusAggregator->aggregateTotals($creature->items)
         );
@@ -118,6 +125,7 @@ final class CreatureRuntimeStatsService
                 'substituted' => $row['substituted'],
                 'placeholders' => $row['placeholders'],
                 'context_raw' => $row['context_raw'],
+                'total_raw' => $row['total_raw'] ?? null,
             ];
         }
 
@@ -197,7 +205,7 @@ final class CreatureRuntimeStatsService
             if (! $creature->hasExplicitTotal($column)) {
                 continue;
             }
-            $explicit = $this->parseNumeric($creature->getAttribute($column));
+            $explicit = $this->evaluateLevelAware($creature->getAttribute($column), $permanentVars) ?? 0.0;
             $object = (float) ($objectByKey[$key] ?? 0);
             $contextRaw = $creature->contextBonusRaw($column);
             $context = $this->evaluateContext($contextRaw, $permanentVars);
@@ -215,7 +223,8 @@ final class CreatureRuntimeStatsService
                 $entity,
                 compact('basePermanent', 'object', 'context', 'ephemeral', 'permanent', 'capped', 'total'),
                 'total_column',
-                $contextRaw
+                $contextRaw,
+                is_numeric(trim((string) $creature->getAttribute($column))) ? null : (string) $creature->getAttribute($column)
             );
             $resolvedKeys[$key] = true;
         }
@@ -420,7 +429,8 @@ final class CreatureRuntimeStatsService
         string $entity,
         array $layers,
         string $source,
-        ?string $contextRaw
+        ?string $contextRaw,
+        ?string $totalRaw = null
     ): void {
         $characteristics[$key] = $this->buildCharacteristicRow(
             $key,
@@ -436,6 +446,7 @@ final class CreatureRuntimeStatsService
             $contextRaw,
             $variables
         );
+        $characteristics[$key]['total_raw'] = $totalRaw;
         $variables[$key] = $layers['total'];
         $permanentVars[$key] = $layers['permanent'];
     }
@@ -662,12 +673,33 @@ final class CreatureRuntimeStatsService
      */
     private function evaluateContext(?string $raw, array $variables): float
     {
-        if ($raw === null || trim($raw) === '') {
-            return 0.0;
-        }
-        $value = $this->expressionParser->evaluate($raw, $variables, SafeExpressionEvaluator::DICE_MODE_MIN);
+        return $this->evaluateLevelAware($raw, $variables) ?? 0.0;
+    }
 
-        return $value ?? 0.0;
+    /**
+     * Évalue une saisie créature dépendant du niveau : nombre, formule `{…}` ou table par niveau
+     * (`{1:3,6:4}` / JSON). Arrondi à l'inférieur par défaut (`{…}` vaut `{…}-`) ; seul `}+` arrondit au supérieur.
+     *
+     * @param  array<string, float|int>  $variables
+     */
+    private function evaluateLevelAware(mixed $raw, array $variables): ?float
+    {
+        if ($raw === null || trim((string) $raw) === '') {
+            return null;
+        }
+        $raw = trim((string) $raw);
+        if (is_numeric($raw)) {
+            return (float) $raw;
+        }
+        if (str_starts_with($raw, '{') && str_ends_with($raw, '}') && ! FormulaConfigDecoder::isTable($raw)) {
+            $raw .= '-';
+        }
+
+        $value = FormulaConfigDecoder::isTable($raw)
+            ? $this->formulas->evaluate($raw, $variables, SafeExpressionEvaluator::DICE_MODE_MIN)
+            : $this->expressionParser->evaluate($raw, $variables, SafeExpressionEvaluator::DICE_MODE_MIN);
+
+        return $value === null ? null : (float) floor($value + 1e-9);
     }
 
     /**
@@ -760,18 +792,6 @@ final class CreatureRuntimeStatsService
         }
 
         return $out;
-    }
-
-    private function parseNumeric(mixed $value): float
-    {
-        if ($value === null || $value === '') {
-            return 0.0;
-        }
-        if (is_numeric($value)) {
-            return (float) $value;
-        }
-
-        return 0.0;
     }
 
     /**

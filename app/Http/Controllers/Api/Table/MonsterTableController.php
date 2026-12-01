@@ -209,6 +209,7 @@ class MonsterTableController extends Controller
                             ->orderBy('name')
                             ->with([
                                 'spellTypes',
+                                'degrees:id,spell_id,position,required_level',
                                 'effects.degrees.effectSubEffects.subEffect',
                             ]),
                         'items' => fn ($iq) => $iq

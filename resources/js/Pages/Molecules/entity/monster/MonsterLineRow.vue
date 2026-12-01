@@ -21,6 +21,11 @@ import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCrea
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import { getRowEntity } from "@/Utils/Entity/rowEntity";
 import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
 import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
@@ -83,8 +88,16 @@ const creature = computed(() => entity.value?.creature ?? entity.value?._data?.c
 const creatureIdForStats = computed(() => creature.value?.id ?? null);
 const { runtime: fetchedRuntime } = useCreatureResolvedStats(creatureIdForStats);
 
-const characteristicRuntime = computed(
-    () => props.tableMeta?.characteristicRuntime ?? fetchedRuntime.value ?? null,
+const levelSelection = useCreatureLevelSelection({
+    levelRaw: () => creature.value?.level ?? null,
+    creatureId: creatureIdForStats,
+    baseRuntime: () => props.tableMeta?.characteristicRuntime ?? fetchedRuntime.value ?? null,
+});
+provideCreatureLevelSelection(levelSelection);
+const characteristicRuntime = levelSelection.runtime;
+const levelEffective = levelSelection.levelEffective;
+const hasVariableLevel = computed(
+    () => levelSelection.options.value.length > 1 || levelSelection.isFormula.value,
 );
 
 /** Compétences : totaux calculés (mod + maîtrise×bonus + bonus BDD/objets), y compris palier 0. */
@@ -124,11 +137,8 @@ const cellForKey = (fieldKey) => {
     );
 };
 const levelValue = computed(() => {
-    const c = entity.value?.creature ?? entity.value?._data?.creature;
-    const lv = c?.level;
-    if (lv == null || lv === "") return null;
-    const n = Number(lv);
-    return Number.isFinite(n) ? n : null;
+    const n = Number(levelEffective.value);
+    return levelEffective.value != null && Number.isFinite(n) ? n : null;
 });
 
 const nameCell = computed(() => getCell("creature_name"));
@@ -225,6 +235,13 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                         <div class="min-w-0 flex-1">
                             <span class="block truncate font-semibold">{{ nameCell?.value || "—" }}</span>
                         </div>
+                        <CreatureLevelSelect
+                            v-if="hasVariableLevel"
+                            size="xs"
+                            hide-label
+                            class="shrink-0"
+                            @click.stop
+                        />
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-sm">
                         <CellRenderer

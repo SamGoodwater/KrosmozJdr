@@ -43,12 +43,29 @@ return static function (array $k): array {
                     .'<ol>'
                     .'<li><strong>Identité</strong> : une phrase (« oiseau bruyant qui picore et fuit »).</li>'
                     .'<li><strong>Puissance</strong> : sbire, normal, élite ou boss (voir tableau).</li>'
-                    .'<li><strong>Niveau</strong> (ou fourchette) et dé de vie ; calibre les '.$pv.' et la '.$ca.' sur la charte.</li>'
-                    .'<li><strong>Sorts</strong> : reprends Dofus, coupe au repère du tableau. Détail : [[kref:page:creation-sorts|Sorts]].</li>'
+                    .'<li><strong>Niveau</strong> (fixe, liste, plage, dé ou formule) et dé de vie ; calibre les '.$pv.' et la '.$ca.' sur la charte.</li>'
+                    .'<li><strong>Sorts et capacités</strong> : kit court ; la fiche ne montre que ce qui est utilisable au niveau choisi. Détail sorts : [[kref:page:creation-sorts|Sorts]].</li>'
                     .'<li><strong>Traits</strong> du catalogue (souvent 0–2 ; un de plus s’il colle vraiment).</li>'
                     .'<li><strong>Relire</strong> le paquet monstre + sorts ensemble. Publier en jouable seulement si c’est clair.</li>'
                     .'</ol>'
                     .'<p>Le bestiaire Incarnam / Amakna est encore en <strong>brouillon</strong> : sers-t’en comme modèles, valide avant de republier.</p>',
+            ],
+            [
+                'id' => 'niveaux-stats',
+                'title' => 'Niveaux et stats qui suivent',
+                'html' => '<h3>Modes de niveau</h3>'
+                    .'<p>Le champ niveau de la créature accepte (bornes 1–30, 20 valeurs max) :</p>'
+                    .'<ul>'
+                    .'<li><strong>Fixe</strong> : <code>6</code>.</li>'
+                    .'<li><strong>Liste</strong> : <code>1,2,5,12</code>.</li>'
+                    .'<li><strong>Plage</strong> : <code>1-4</code> ou <code>{[5-8]}</code>.</li>'
+                    .'<li><strong>Dé / formule</strong> : <code>1d4+5</code>, <code>{8+[1d4]}</code>, <code>{[invocateur]/2}</code>.</li>'
+                    .'</ul>'
+                    .'<p>Sur la fiche, le sélecteur propose ces niveaux (plus petit par défaut), une valeur <strong>Personnalisée</strong> 1–30 (affichage seulement) et, si besoin, l’option <strong>Formule</strong> (libellé tronqué, formule complète en infobulle).</p>'
+                    .'<h3>Stats qui scalent</h3>'
+                    .'<p>Total explicite ou bonus contextuel : nombre, formule <code>{[level]/2}</code> (arrondi inférieur) ou table par niveau <code>{1:3, 6:4}</code>. Le bouton « ? » ouvre le barème ; les limites min / défaut / max sont rappelées sous chaque ligne.</p>'
+                    .'<h3>Kit et butin</h3>'
+                    .'<p>Sorts et capacités filtrés par <code>required_level</code> ≤ niveau affiché. Butin : quantité ndX (<code>1d3</code>) et chance de drop (<code>25</code> % ou <code>1d20</code>).</p>',
             ],
             [
                 'id' => 'points',

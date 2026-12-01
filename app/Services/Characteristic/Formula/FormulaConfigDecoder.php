@@ -10,6 +10,7 @@ namespace App\Services\Characteristic\Formula;
  * Le champ peut contenir :
  * - Une formule simple (chaîne) : ex. "[vitality]*10+[level]*2"
  * - Un tableau par caractéristique (JSON) : ex. {"characteristic":"level","1":0,"7":2,"14":4}
+ * - La forme courte d'une table par niveau : ex. {1:3,2:4,6:4} ou {"1":3,"6":4} (caractéristique `level`)
  *
  * @see docs/features/characteristics/README.md
  */
@@ -32,7 +33,13 @@ final class FormulaConfigDecoder
         if (str_starts_with($trimmed, '{')) {
             $decoded = json_decode($trimmed, true);
             if (! is_array($decoded)) {
+                $decoded = self::decodeShortLevelTable($trimmed);
+            }
+            if (! is_array($decoded)) {
                 return ['type' => 'formula', 'expression' => $formula];
+            }
+            if (! isset($decoded['characteristic']) && $decoded !== [] && self::allKeysNumeric($decoded)) {
+                $decoded['characteristic'] = 'level';
             }
             $char = $decoded['characteristic'] ?? null;
             if (! is_string($char) || $char === '') {
@@ -94,5 +101,43 @@ final class FormulaConfigDecoder
         $decoded = self::decode($formula);
 
         return $decoded['type'] === 'table';
+    }
+
+    /**
+     * Forme courte d'une table par niveau, sans guillemets : `{1:3, 2:4, 6:[level]/2}`.
+     * Les formules `{...}` n'utilisent jamais `:`, ce qui évite toute ambiguïté.
+     *
+     * @return array<string, int|float|string>|null
+     */
+    private static function decodeShortLevelTable(string $raw): ?array
+    {
+        if (preg_match('/^\{\s*(\d+\s*:\s*[^,{}]+?\s*)(,\s*\d+\s*:\s*[^,{}]+?\s*)*,?\s*\}$/', $raw) !== 1) {
+            return null;
+        }
+
+        $out = [];
+        foreach (explode(',', trim($raw, "{} \t")) as $pair) {
+            if (trim($pair) === '') {
+                continue;
+            }
+            [$from, $value] = array_map('trim', explode(':', $pair, 2));
+            $out[(string) (int) $from] = is_numeric($value) ? (float) $value : $value;
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $decoded
+     */
+    private static function allKeysNumeric(array $decoded): bool
+    {
+        foreach (array_keys($decoded) as $key) {
+            if (! is_numeric($key)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

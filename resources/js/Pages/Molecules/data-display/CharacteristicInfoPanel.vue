@@ -2,7 +2,7 @@
 /**
  * Fiche joueur d'une caractéristique (tooltip / popover).
  *
- * Contenu : nom, icône, description, min / défaut / max, formula_display,
+ * Contenu : nom, icône, description, min / défaut / max, saisie de la fiche (formule / table), formula_display,
  * « Avec tes valeurs » si runtime fourni, table par niveau.
  * Pas de décomposition des couches (réservée au panneau MJ).
  */
@@ -14,7 +14,7 @@ import {
     normalizeCharacteristicIcon,
 } from "@/Utils/Entity/characteristicTooltipLabels";
 import { formatCharacteristicLimitLine } from "@/Utils/Entity/entity-view-ui";
-import { buildFormulaTableView } from "@/Utils/characteristic/formulaConfig";
+import { buildFormulaTableView, describeLevelInput } from "@/Utils/characteristic/formulaConfig";
 import CharacteristicFormulaRichText from "@/Pages/Molecules/data-display/CharacteristicFormulaRichText.vue";
 import { useCharacteristicCard } from "@/Composables/characteristic/useCharacteristicCard";
 
@@ -84,6 +84,16 @@ const hasCalculation = computed(
                 termRows.value.length,
         ),
 );
+
+/** Valeur fixée et bonus de contexte saisis en formule / table (affichés en entier, sans troncature). */
+const sheetInputs = computed(() => {
+    const lines = [];
+    const total = String(vm.value?.totalRaw ?? "").trim();
+    if (total !== "") lines.push({ label: "Valeur", text: describeLevelInput(total) });
+    const context = String(vm.value?.contextRaw ?? "").trim();
+    if (context !== "") lines.push({ label: "Bonus de contexte", text: describeLevelInput(context) });
+    return lines;
+});
 
 const levelRows = computed(() => {
     const table = vm.value?.levelTable;
@@ -186,6 +196,15 @@ function inferGroupFromKey(key) {
         <p v-if="limitLine" class="text-xs leading-relaxed" :class="softerClass">
             {{ limitLine }}
         </p>
+
+        <div v-if="sheetInputs.length" class="space-y-1" :class="boxClass" data-cy="characteristic-sheet-inputs">
+            <p class="text-[10px] font-semibold uppercase tracking-wider" :class="mutedClass">
+                Saisie de la fiche
+            </p>
+            <p v-for="line in sheetInputs" :key="line.label" class="text-xs leading-snug break-words" :class="softClass">
+                <span :class="mutedClass">{{ line.label }} · </span>{{ line.text }}
+            </p>
+        </div>
 
         <div v-if="hasCalculation" class="space-y-2" :class="boxClass">
             <p class="text-[10px] font-semibold uppercase tracking-wider" :class="mutedClass">

@@ -10,14 +10,15 @@ use App\Services\Characteristic\Formula\FormulaExpressionParser;
  * Résout le niveau d'une entité en liste de niveaux possibles.
  *
  * Le niveau est la seule caractéristique qui accepte un domaine variable : un nombre (`7`),
- * une fourchette (`{[5-8]}`) ou un dé (`{8 + [1d4]}`). Toutes les autres caractéristiques se
- * calculent ensuite niveau par niveau.
+ * une liste (`1,2,5`), une fourchette (`{[5-8]}`) ou un dé (`{8 + [1d4]}`). Toutes les autres
+ * caractéristiques se calculent ensuite niveau par niveau.
  *
  * Niveaux retenus : entiers strictement positifs, plafonnés à {@see MAX_PLAYABLE_LEVEL}.
  * Le niveau `0` est ignoré ; si aucun niveau valide n’est produit, repli sur {@see FALLBACK_LEVEL}.
  *
  * @example
  *   $resolver->resolve('7');            // [7]
+ *   $resolver->resolve('1,2,5');        // [1, 2, 5]
  *   $resolver->resolve('{[5-8]}');      // [5, 6, 7, 8]
  *   $resolver->resolve('{8 + [1d4]}');  // [9, 10, 11, 12]
  *   $resolver->resolve('1d4');          // [1, 2, 3, 4] (forme héritée, sans accolades)
@@ -53,6 +54,13 @@ final class LevelDomainResolver
             return [self::FALLBACK_LEVEL];
         }
 
+        $list = self::parseList($raw);
+        if ($list !== null) {
+            $list = array_slice($list, 0, $maxLevels);
+
+            return $list !== [] ? $list : [self::FALLBACK_LEVEL];
+        }
+
         $outcomes = $this->parser->enumerateOutcomes($this->normalizeLegacySyntax($raw), [], $maxLevels);
 
         $levels = [];
@@ -86,6 +94,36 @@ final class LevelDomainResolver
     public function isVariable(int|string|null $level): bool
     {
         return count($this->resolve($level)) > 1;
+    }
+
+    /**
+     * Liste explicite de niveaux (`1,2,5,12`) : entiers 1–30 dédoublonnés et triés.
+     * Retourne null si la saisie n’est pas une liste (au moins une virgule, que des entiers).
+     *
+     * @example LevelDomainResolver::parseList('5, 1,5,40') // [1, 5]
+     *
+     * @return list<int>|null
+     */
+    public static function parseList(string $raw): ?array
+    {
+        if (preg_match('/^\s*\d+\s*(?:,\s*\d+\s*)+,?\s*$/', $raw) !== 1) {
+            return null;
+        }
+
+        $levels = [];
+        foreach (explode(',', $raw) as $part) {
+            $part = trim($part);
+            if ($part === '') {
+                continue;
+            }
+            $value = (int) $part;
+            if ($value >= self::MIN_PLAYABLE_LEVEL && $value <= self::MAX_PLAYABLE_LEVEL) {
+                $levels[$value] = $value;
+            }
+        }
+        sort($levels);
+
+        return array_values($levels);
     }
 
     /**

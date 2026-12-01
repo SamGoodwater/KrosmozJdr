@@ -47,6 +47,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    availableCapabilities: {
+        type: Array,
+        default: () => [],
+    },
     availableLanguages: {
         type: Array,
         default: () => [],
@@ -86,6 +90,13 @@ const vitalityModifier = computed(() => {
     return Math.floor((score - 10) / 2);
 });
 
+const creatureSpells = computed(
+    () => monster.value.creature?.spells ?? monster.value._data?.creature?.spells ?? [],
+);
+const creatureCapabilities = computed(
+    () => monster.value.creature?.capabilities ?? monster.value._data?.creature?.capabilities ?? [],
+);
+
 setPageTitle(`Modifier le monstre : ${monsterName.value}`);
 </script>
 
@@ -114,6 +125,7 @@ setPageTitle(`Modifier le monstre : ${monsterName.value}`);
 
         <p class="text-xs text-base-content/60 px-1">
             Nom et statistiques (totaux / bonus) sont portés par la créature associée.
+            <a href="/pages/creation-monstres" class="link link-primary ml-1">Aide à la création</a>
         </p>
 
         <EntityEditForm
@@ -185,6 +197,59 @@ setPageTitle(`Modifier le monstre : ${monsterName.value}`);
                             route-param-name="monster"
                             title="Traits du monstre"
                             help="Traits innés du monstre. Ces traits sont attachés directement à sa créature et n'ont pas de niveau d'activation."
+                        />
+                    </div>
+                </EntityEditContainer>
+
+                <EntityEditContainer
+                    v-if="monster.creature && monster.id"
+                    title="Sorts & capacités"
+                    icon="fa-solid fa-wand-magic-sparkles"
+                    :span="2"
+                    collapsible
+                    :default-open="false"
+                    root-class="lg:col-span-2"
+                >
+                    <p class="mb-2 text-xs text-base-content/60">
+                        Kit de la créature. Sur la fiche, seuls les sorts et capacités utilisables au
+                        niveau choisi sont affichés (degré
+                        <code>required_level</code>
+                        ≤ niveau effectif).
+                    </p>
+                    <div class="space-y-4">
+                        <EntityRelationsManager
+                            :relations="creatureSpells"
+                            :available-items="availableSpells"
+                            :entity-id="monster.id"
+                            entity-type="monsters"
+                            relation-type="spells"
+                            relation-name="Sorts du monstre"
+                            :config="{
+                                displayFields: ['name', 'description', 'level'],
+                                searchFields: ['name', 'description'],
+                                routeName: 'entities.monsters.updateSpells',
+                                itemLabel: 'sort',
+                                itemLabelPlural: 'sorts',
+                                relatedEntityType: 'spells',
+                                searchApiEntityType: 'spells',
+                            }"
+                        />
+                        <EntityRelationsManager
+                            :relations="creatureCapabilities"
+                            :available-items="availableCapabilities"
+                            :entity-id="monster.id"
+                            entity-type="monsters"
+                            relation-type="capabilities"
+                            relation-name="Capacités du monstre"
+                            :config="{
+                                displayFields: ['name', 'description', 'level'],
+                                searchFields: ['name', 'description'],
+                                routeName: 'entities.monsters.updateCapabilities',
+                                itemLabel: 'capacité',
+                                itemLabelPlural: 'capacités',
+                                relatedEntityType: 'capabilities',
+                                searchApiEntityType: 'capabilities',
+                            }"
                         />
                     </div>
                 </EntityEditContainer>

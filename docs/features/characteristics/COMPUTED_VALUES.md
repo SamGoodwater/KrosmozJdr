@@ -53,6 +53,7 @@ Portée : bonus contextuel, niveau, et plus tard bonus d’équipement.
 | Référence | `[level]`, `[vitalite]`, `[force]` | Alias FR acceptés |
 | Fourchette | `{[5-8]}` | Domaine 5…8 (**niveau seulement**) |
 | Dé | `{8 + [1d4]}` | Domaine 9…12 (**niveau seulement**) |
+| Liste | `1,2,5,12` | Domaine explicite, trié, 1–30, max 20 (**niveau seulement**) |
 
 Fonctions autorisées : `floor`, `ceil`, `round`, `sqrt`, `abs`, `exp`, `log`,
 `cos`, `sin`, `tan`, `asin`, `acos`, `atan`, `pow`, `min`, `max`.
@@ -61,20 +62,23 @@ Implémentation :
 
 - PHP : `app/Services/Characteristic/Formula/FormulaExpressionParser.php`
 - JS (aperçu UI) : `resources/js/Utils/characteristic/formulaGrammar.js`
-- Domaine de niveau : `app/Services/Characteristic/Domain/LevelDomainResolver.php`
+- Domaine de niveau : `app/Services/Characteristic/Domain/LevelDomainResolver.php` (+ `parseList`, miroir `useCharacteristicLevel.js`)
 
 ## Seul le niveau porte un domaine variable
 
 Toute caractéristique peut **dépendre** d’autres caractéristiques, mais la seule valeur
-modifiable à la main sous forme de fourchette ou de dé est le **niveau**.
-Les autres caractéristiques se calculent ensuite niveau par niveau.
+modifiable à la main sous forme de fourchette, de liste ou de dé est le **niveau**.
+Les autres caractéristiques se calculent ensuite niveau par niveau (contexte `*_context` :
+formule ou table JSON, évaluée via `FormulaResolutionService`, arrondi inférieur).
 
-L’UI affiche d’abord la valeur du **premier niveau possible**, avec un sélecteur qui
-recalcule toute la fiche sans nouvel aller-retour (payload `levels[]` de
-`GET /entities/creatures/{id}/resolved-stats`). L’endpoint est public pour les fiches
-consultables, mais `CreaturePolicy::viewResolvedStats` n’autorise que si le **monstre
-ou le PNJ lié** est `view` pour le visiteur (un brouillon n’est pas lisible par id
-créature). Les bonus d’objets agrégés ne gardent que les équipements `visibleToUser`.
+L’UI affiche d’abord la valeur du **premier niveau possible** (le plus petit), avec un
+sélecteur (`CreatureLevelSelect` : niveaux du domaine, Personnalisé 1–30, Formule
+tronquée) qui recalcule la fiche (`levels[]` de
+`GET /entities/creatures/{id}/resolved-stats`, éventuellement `?level=N`). L’endpoint est
+public pour les fiches consultables, mais `CreaturePolicy::viewResolvedStats` n’autorise
+que si le **monstre ou le PNJ lié** est `view` pour le visiteur (un brouillon n’est pas
+lisible par id créature). Les bonus d’objets agrégés ne gardent que les équipements
+`visibleToUser`.
 
 ## Décomposition UI
 
