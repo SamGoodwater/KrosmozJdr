@@ -47,4 +47,14 @@ class LevelDomainResolverTest extends TestCase
         $this->assertSame([1], $this->resolver->resolve('99'));
         $this->assertSame([28, 29, 30], $this->resolver->resolve('{[28-32]}'));
     }
+
+    public function test_it_resolves_explicit_level_lists(): void
+    {
+        $this->assertSame([1, 2, 5, 12], $this->resolver->resolve('12,1,2,5'));
+        $this->assertSame([1, 5], $this->resolver->resolve(' 5, 1 ,5, 40'));
+        $this->assertSame([1], $this->resolver->resolve('0,99'));
+        $this->assertSame(range(1, 20), $this->resolver->resolve(implode(',', range(1, 30))));
+        $this->assertNull(LevelDomainResolver::parseList('7'));
+        $this->assertNull(LevelDomainResolver::parseList('1d4,2'));
+    }
 }

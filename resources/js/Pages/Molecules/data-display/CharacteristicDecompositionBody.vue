@@ -11,7 +11,7 @@ import {
     mapPlaceholdersForPlayer,
     normalizeCharacteristicIcon,
 } from "@/Utils/Entity/characteristicTooltipLabels";
-import { buildFormulaTableView } from "@/Utils/characteristic/formulaConfig";
+import { buildFormulaTableView, describeLevelInput } from "@/Utils/characteristic/formulaConfig";
 import CharacteristicFormulaRichText from "@/Pages/Molecules/data-display/CharacteristicFormulaRichText.vue";
 
 const props = defineProps({
@@ -79,7 +79,7 @@ const hasLayers =
                 <div class="font-semibold leading-snug">{{ model.name }}</div>
                 <div class="text-lg font-semibold tabular-nums">{{ model.displayValue ?? "—" }}</div>
                 <p v-if="model.source === 'total_column'" class="text-xs opacity-70">
-                    Valeur fixée sur la fiche
+                    Valeur fixée sur la fiche<template v-if="model.totalRaw"> : {{ describeLevelInput(model.totalRaw) }}</template>
                 </p>
                 <p v-else-if="model.source === 'composed'" class="text-xs opacity-70">
                     Calculée : base, équipement et bonus de contexte
@@ -98,7 +98,7 @@ const hasLayers =
             <dt class="opacity-70">Contexte</dt>
             <dd class="text-right tabular-nums">
                 {{ fmt(model.context) }}
-                <span v-if="model.contextRaw" class="ml-1 opacity-60">({{ model.contextRaw }})</span>
+                <span v-if="model.contextRaw" class="ml-1 opacity-60">({{ describeLevelInput(model.contextRaw) }})</span>
             </dd>
             <template v-if="hasEphemeral">
                 <dt class="opacity-70">Effets temporaires</dt>

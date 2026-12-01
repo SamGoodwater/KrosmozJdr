@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Classes : même filtre de visibilité que les autres fiches, édition admin only. Menus d’actions : droits `can.*` de la fiche, plus d’heuristique « auteur ». CMS : vider classes/CSS/rangée envoie `null` (clé retirée), et seuls les admins changent `read_level` / `write_level` sur pages et sections. Paliers de capacités orphelins (capacité absente) purgés."
+    "description": "Les fiches monstres (Minimal et Full) affichent la pastille d'état et le bouton Éditer pour les admins,"
   },
   {
     "path": "backend/_ai.md",

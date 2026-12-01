@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Concerns;
 
+use App\Services\Characteristic\Domain\LevelDomainResolver;
 use App\Services\Characteristic\Formula\ContextFormulaValidator;
 use App\Services\Characteristic\Formula\CreatureFormulaPlaceholderValidator;
 use App\Services\Characteristic\Formula\FormulaExpressionParser;
@@ -119,7 +120,11 @@ trait ValidatesCreatureComposableCharacteristics
         }
     }
 
-    protected function validateCreatureLevelField(Validator $validator, string $field = 'level'): void
+    /**
+     * Niveau : nombre, liste `1,2,5`, fourchette / dé ou formule. Les bornes viennent du pivot
+     * de l'entité (`monster` : 1–30, autres créatures : 1–20).
+     */
+    protected function validateCreatureLevelField(Validator $validator, string $field = 'level', string $entity = 'creature'): void
     {
         if (! $this->exists($field)) {
             return;
@@ -131,12 +136,23 @@ trait ValidatesCreatureComposableCharacteristics
         }
 
         $stringValue = is_string($raw) ? $raw : (string) $raw;
+        $limits = app(CharacteristicLimitService::class);
+        $list = LevelDomainResolver::parseList($stringValue);
+        if ($list !== null) {
+            $raw = array_map(static fn (string $part): int => (int) trim($part), array_filter(
+                explode(',', $stringValue),
+                static fn (string $part): bool => trim($part) !== ''
+            ));
+            foreach (array_unique($raw) as $level) {
+                foreach ($limits->validateSingle('level_creature', $level, $entity)->getErrors() as $err) {
+                    $validator->errors()->add($field, $err['message'] ?? 'Niveau hors limites.');
+                }
+            }
+
+            return;
+        }
         if (is_numeric(trim($stringValue))) {
-            $limitResult = app(CharacteristicLimitService::class)->validateSingle(
-                'level_creature',
-                (int) (float) trim($stringValue),
-                'creature'
-            );
+            $limitResult = $limits->validateSingle('level_creature', (int) (float) trim($stringValue), $entity);
             if (! $limitResult->isValid()) {
                 foreach ($limitResult->getErrors() as $err) {
                     $validator->errors()->add($field, $err['message'] ?? 'Niveau hors limites.');

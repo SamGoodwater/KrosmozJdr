@@ -1,6 +1,10 @@
 <script setup>
 /**
  * Ligne d’édition : total explicite + bonus contextuel pour une colonne composable.
+ *
+ * @description
+ * Chaque champ accepte un nombre, une formule `{…}` ou une table par niveau `{1:3, 6:4}`.
+ * La ligne rappelle les limites (min / défaut / max) ; le bouton « ? » ouvre le barème MJ.
  */
 import { computed } from "vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
@@ -18,15 +22,27 @@ const props = defineProps({
     entity: { type: String, default: "*" },
 });
 
-const def = computed(() => getByDbColumn("creature", props.dbColumn) || {});
+const def = computed(
+    () => getByDbColumn("creature", props.dbColumn, props.entity === "*" ? "" : props.entity) || {},
+);
 const label = computed(() => def.value.short_name || def.value.name || props.dbColumn);
 const characteristicKey = computed(() => def.value.key || "");
 const contextKey = computed(() => contextColumnForComposable(props.dbColumn));
 
+/** « Min -12 · Défaut 6 · Max 12 » (parties absentes omises). */
+const limitsLine = computed(() => {
+    const parts = [];
+    const { limit_min: min, default_value: fallback, limit_max: max } = def.value;
+    if (min != null && String(min) !== "") parts.push(`Min ${min}`);
+    if (fallback != null && String(fallback) !== "") parts.push(`Défaut ${fallback}`);
+    if (max != null && String(max) !== "") parts.push(`Max ${max}`);
+    return parts.join(" · ");
+});
+
 const totalHint =
-    "Total explicite : s’il est renseigné, il est affiché tel quel (priorité sur base + objets + contexte). Laissez vide pour composer. Les bonus d’équipement ne s’écrivent pas ici.";
+    "Total explicite : s’il est renseigné, il est affiché tel quel (priorité sur base + objets + contexte). Nombre, formule ou table par niveau ({1:3, 6:4}). Laissez vide pour composer. Les bonus d’équipement ne s’écrivent pas ici.";
 const contextHint =
-    "Bonus contextuel propre à ce monstre / PNJ (nombre ou formule, sans fourchette ni dé). Pas de bonus d’équipement : ils s’ajoutent automatiquement.";
+    "Bonus contextuel propre à ce monstre / PNJ : nombre, formule (sans fourchette ni dé) ou table par niveau ({1:0, 10:2}). Pas de bonus d’équipement : ils s’ajoutent automatiquement.";
 </script>
 
 <template>
@@ -35,7 +51,12 @@ const contextHint =
         :data-composable-column="dbColumn"
     >
         <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-semibold text-base-content">{{ label }}</p>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-base-content">{{ label }}</p>
+                <p v-if="limitsLine" class="text-xs text-base-content/70" data-cy="composable-limits">
+                    {{ limitsLine }}
+                </p>
+            </div>
             <CharacteristicGmButton
                 v-if="characteristicKey"
                 :characteristic-key="characteristicKey"
@@ -52,6 +73,7 @@ const contextHint =
                 :hint="totalHint"
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
+                allow-tables
             />
             <CharacteristicFormulaField
                 v-model="form[contextKey]"
@@ -59,6 +81,7 @@ const contextHint =
                 :hint="contextHint"
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
+                allow-tables
             />
         </div>
         <p v-if="errors[dbColumn]" class="text-xs text-error">{{ errors[dbColumn] }}</p>

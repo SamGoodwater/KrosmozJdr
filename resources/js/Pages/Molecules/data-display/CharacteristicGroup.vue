@@ -17,6 +17,8 @@ import CharacteristicProperty from "@/Pages/Atoms/data-display/CharacteristicPro
 import CharacteristicBoolean from "@/Pages/Atoms/data-display/CharacteristicBoolean.vue";
 import CharacteristicBadges from "@/Pages/Atoms/data-display/CharacteristicBadges.vue";
 import AbilityScoreStack from "@/Pages/Molecules/data-display/AbilityScoreStack.vue";
+import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
+import { truncateFormula } from "@/Composables/entity/creatureLevelSelection";
 import {
     characteristicAtLevel,
     levelTableFromRuntime,
@@ -48,6 +50,8 @@ const props = defineProps({
         validator: (v) => v === "" || Object.values(CHARACTERISTIC_CARD_DENSITY).includes(v),
     },
     runtime: { type: Object, default: null },
+    /** Mode « Formule » : les valeurs saisies en formule ou table s'affichent telles quelles (tronquées). */
+    showFormulas: { type: Boolean, default: false },
 });
 
 const isAbilityStack = computed(() => props.kind === "abilityStack");
@@ -148,6 +152,9 @@ function formulaViewModel(item) {
     if (table.length > 0) {
         vm.levelTable = table;
     }
+    if (props.showFormulas && vm.totalRaw) {
+        vm.displayValue = truncateFormula(vm.totalRaw);
+    }
     vm.itemContributions = itemContributionsForKey(key);
     return vm;
 }
@@ -165,6 +172,7 @@ function formulaViewModel(item) {
             v-if="isAbilityStack"
             :columns="list"
             :level-effective="levelEffective"
+            :show-formulas="showFormulas"
             :density="resolvedDensity"
             :runtime="runtime"
         />
@@ -174,25 +182,28 @@ function formulaViewModel(item) {
                     v-if="item.type === 'formula' && !shouldHideCharacteristicLine(item.def, formulaViewModel(item).rawValue ?? item.value)"
                 >
                     <div v-if="spread" :class="spreadCellClass">
+                        <DegreeValueFlash :name="item.def?.key ?? String(i)" :block="isCardLayout">
+                            <CharacteristicProperty
+                                :view-model="formulaViewModel(item)"
+                                :density="propertyDensity"
+                                :layout="propertyLayout"
+                                :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
+                                size="sm"
+                                :fill="isCardLayout"
+                                :prefer-decomposition-popover="useDecompositionPopover"
+                            />
+                        </DegreeValueFlash>
+                    </div>
+                    <DegreeValueFlash v-else :name="item.def?.key ?? String(i)">
                         <CharacteristicProperty
                             :view-model="formulaViewModel(item)"
                             :density="propertyDensity"
                             :layout="propertyLayout"
                             :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                             size="sm"
-                            :fill="isCardLayout"
                             :prefer-decomposition-popover="useDecompositionPopover"
                         />
-                    </div>
-                    <CharacteristicProperty
-                        v-else
-                        :view-model="formulaViewModel(item)"
-                        :density="propertyDensity"
-                        :layout="propertyLayout"
-                        :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
-                        size="sm"
-                        :prefer-decomposition-popover="useDecompositionPopover"
-                    />
+                    </DegreeValueFlash>
                 </template>
                 <template v-else-if="item.type === 'boolean'">
                     <div v-if="spread" :class="spreadCellClass">

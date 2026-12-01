@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
+use App\Http\Requests\Concerns\ValidatesCreatureComposableCharacteristics;
 use App\Models\Entity\Monster;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /**
  * FormRequest pour la création d'un Monster.
@@ -16,9 +18,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreMonsterRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
+    use ValidatesCreatureComposableCharacteristics;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -52,6 +54,17 @@ class StoreMonsterRequest extends FormRequest
             'read_level' => ['nullable', 'integer', 'min:0', 'max:4'],
             'write_level' => ['nullable', 'integer', 'min:0', 'max:4'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+            $this->rejectUnauthorizedPlayableState($validator);
+            $this->validateCreatureLevelField($validator, 'level', 'monster');
+        });
     }
 
     protected function playableModelClass(): string

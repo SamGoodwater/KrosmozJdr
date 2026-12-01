@@ -3,25 +3,30 @@
  * CharacteristicsCard — Organisme : carte d'affichage des caractéristiques d'une entité.
  *
  * @description
- * Conteneur qui affiche un ou plusieurs CharacteristicGroup. Gère le level effectif (state)
- * et un sélecteur de level quand celui-ci est variable (1d4, [5-8]).
+ * Conteneur qui affiche un ou plusieurs CharacteristicGroup. Le niveau de lecture vient de la
+ * sélection partagée de la fiche (`provideCreatureLevelSelection`, select dans l'en-tête) ;
+ * à défaut, la carte gère sa propre sélection et affiche son select quand le niveau est variable
+ * (liste, fourchette, dé ou formule). Les valeurs qui changent avec le niveau s'allument brièvement.
  * Densités : `icon` (minimal), `labeled` (modal), `spacious` (page).
  *
- * @props {Object} [entity] - Entité avec au minimum level
+ * @props {Object} [entity] - Entité avec au minimum level (et id pour le niveau personnalisé)
  * @props {Array<{title?: string, characteristics: Array}>} groups
- * @props {Array<number>} [levelOptions]
  * @props {'icon'|'labeled'|'spacious'} [density]
  * @props {boolean} [dense] - Alias BC : true → density icon
  */
-import { computed, ref, useId, watch } from "vue";
+import { computed, watch } from "vue";
 import CharacteristicGroup from "@/Pages/Molecules/data-display/CharacteristicGroup.vue";
-import { useCharacteristicLevel } from "@/Utils/Entity/useCharacteristicLevel";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
+import {
+    injectCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
+import { provideDegreeFlash } from "@/Composables/spell/degreeValueFlash";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 
 const props = defineProps({
     entity: { type: Object, default: null },
     groups: { type: Array, default: () => [] },
-    levelOptions: { type: Array, default: () => [] },
     /** @deprecated Préférer `density`. true → icon */
     dense: { type: Boolean, default: false },
     density: {
@@ -59,59 +64,49 @@ const spaceClass = computed(() => {
     return "space-y-3";
 });
 
-const levelFromEntity = computed(() => props.entity?.level ?? null);
-const parsedLevel = computed(() => useCharacteristicLevel(levelFromEntity.value));
+const shared = injectCreatureLevelSelection();
+const local = shared
+    ? null
+    : useCreatureLevelSelection({
+          levelRaw: () => props.entity?.level ?? null,
+          creatureId: () => props.entity?.id ?? null,
+          baseRuntime: () => props.runtime,
+          entity: () => props.runtime?.entity ?? "monster",
+      });
+const selection = shared ?? local;
 
-const options = computed(() => {
-    if (Array.isArray(props.levelOptions) && props.levelOptions.length > 0) {
-        return props.levelOptions;
-    }
-    return parsedLevel.value.options;
-});
+const hasLocalSelector = computed(
+    () => Boolean(local) && (local.options.value.length > 1 || local.isFormula.value),
+);
 
-const hasLevelSelector = computed(() => options.value.length > 1);
+const levelEffective = computed(() => selection.levelEffective.value);
+const showFormulas = computed(() => selection.showFormulas.value);
+const effectiveRuntime = computed(() => selection.runtime.value ?? props.runtime);
 
-const levelEffective = ref(null);
-
-function initLevelEffective() {
-    if (options.value.length > 0) {
-        const defaultVal = parsedLevel.value.defaultLevel ?? options.value[0];
-        if (levelEffective.value === null || !options.value.includes(Number(levelEffective.value))) {
-            levelEffective.value = defaultVal;
-        }
-    } else {
-        levelEffective.value = null;
-    }
-}
-
-watch([options, () => props.entity?.level], initLevelEffective, { immediate: true });
-
-watch(levelEffective, (v) => {
-    emit("update:levelEffective", v);
-});
+watch(levelEffective, (v) => emit("update:levelEffective", v), { immediate: true });
 
 const groupsList = computed(() => (Array.isArray(props.groups) ? props.groups : []));
 
-const levelSelectId = useId();
+/** Instantané clé → valeur au niveau lu : chaque valeur modifiée s'allume au changement de niveau. */
+provideDegreeFlash(
+    computed(() => {
+        const levels = effectiveRuntime.value?.levels;
+        const row = Array.isArray(levels)
+            ? levels.find((entry) => Number(entry.level) === Number(levelEffective.value))
+            : null;
+        const snap = {};
+        for (const [key, rc] of Object.entries(row?.characteristics ?? {})) {
+            snap[key] = showFormulas.value && rc?.total_raw ? `f:${rc.total_raw}` : String(rc?.total ?? "");
+        }
+        return snap;
+    }),
+);
 </script>
 
 <template>
     <div :class="cardClass">
-        <div v-if="hasLevelSelector" class="mb-2 flex items-center gap-2">
-            <label :for="levelSelectId" class="text-xs font-medium opacity-90">Niveau</label>
-            <select
-                :id="levelSelectId"
-                v-model="levelEffective"
-                class="select select-bordered select-sm max-w-32"
-            >
-                <option
-                    v-for="opt in options"
-                    :key="opt"
-                    :value="opt"
-                >
-                    {{ opt }}
-                </option>
-            </select>
+        <div v-if="hasLocalSelector" class="mb-2 flex items-center gap-2">
+            <CreatureLevelSelect :selection="local" size="sm" />
         </div>
 
         <div :class="spaceClass">
@@ -123,8 +118,9 @@ const levelSelectId = useId();
                 :spread="Boolean(group.spread)"
                 :characteristics="group.characteristics"
                 :level-effective="levelEffective"
+                :show-formulas="showFormulas"
                 :density="resolvedDensity"
-                :runtime="runtime"
+                :runtime="effectiveRuntime"
             />
         </div>
     </div>

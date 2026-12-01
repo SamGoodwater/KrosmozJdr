@@ -7,6 +7,7 @@ namespace Tests\Feature\Entity;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Resource;
+use App\Models\Entity\Spell;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -107,5 +108,30 @@ class MonsterKitAndLootTest extends TestCase
                 ->where('monster.data.creature.capabilities.0.id', $capability->id)
                 ->where('monster.data.creature.resources.0.pivot.quantity', '2d4')
                 ->where('monster.data.creature.resources.0.pivot.drop_rate', '10'));
+    }
+
+    public function test_admin_can_sync_creature_spells_and_capabilities(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $spell = Spell::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+        $capability = Capability::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.updateSpells', $monster), [
+                'spells' => [$spell->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.updateCapabilities', $monster), [
+                'capabilities' => [$capability->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($monster->creature->spells()->whereKey($spell->id)->exists());
+        $this->assertTrue($monster->creature->capabilities()->whereKey($capability->id)->exists());
     }
 }

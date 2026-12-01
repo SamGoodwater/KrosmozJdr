@@ -59,6 +59,14 @@ final class SpellNestedPreviewSerializer
                     'icon' => $t->icon ?? null,
                 ])->values()->all()
                 : [],
+            // Degrés allégés : filtre kit monstre par niveau effectif (required_level).
+            'degrees' => $spell->relationLoaded('degrees')
+                ? $spell->degrees->map(static fn ($d) => [
+                    'id' => $d->id,
+                    'position' => $d->position,
+                    'required_level' => $d->required_level,
+                ])->values()->all()
+                : [],
         ];
     }
 

@@ -71,4 +71,19 @@ class FormulaConfigDecoderTest extends TestCase
         $this->assertFalse(FormulaConfigDecoder::isTable('[level]*2'));
         $this->assertTrue(FormulaConfigDecoder::isTable('{"characteristic":"level","1":0}'));
     }
+
+    public function test_short_level_tables_default_to_level(): void
+    {
+        $short = FormulaConfigDecoder::decode('{1:3, 2:4, 6:[level]/2}');
+        $this->assertSame('table', $short['type']);
+        $this->assertSame('level', $short['characteristic']);
+        $this->assertSame([1, 2, 6], array_column($short['entries'], 'from'));
+        $this->assertSame('[level]/2', $short['entries'][2]['value']);
+
+        $json = FormulaConfigDecoder::decode('{"1":3,"6":4}');
+        $this->assertSame('level', $json['characteristic']);
+
+        $this->assertFalse(FormulaConfigDecoder::isTable('{[level] / 3}+'));
+        $this->assertFalse(FormulaConfigDecoder::isTable('{8 + [1d4]}'));
+    }
 }

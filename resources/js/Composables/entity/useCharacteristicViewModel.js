@@ -192,6 +192,7 @@ export function mergeRuntimeIntoViewModel(vm, rc) {
     if (rc.capped != null) next.capped = Boolean(rc.capped);
     if (rc.source != null) next.source = rc.source;
     if (rc.context_raw != null) next.contextRaw = rc.context_raw;
+    if (rc.total_raw != null) next.totalRaw = rc.total_raw;
     if (Array.isArray(rc.levelTable)) next.levelTable = rc.levelTable;
     if (Array.isArray(rc.itemContributions)) next.itemContributions = rc.itemContributions;
 

@@ -158,6 +158,47 @@ final class CreatureRuntimeEphemeralLimitsTest extends TestCase
         );
     }
 
+    public function test_level_tables_and_formulas_follow_each_level_and_floor(): void
+    {
+        $monster = Monster::factory()->create();
+        $creature = $monster->creature;
+        $creature->forceFill([
+            'level' => '1,3,6',
+            'pa' => '{1:3, 6:4}',
+            'pm' => '{[level] / 2}',
+            'po_context' => '{"characteristic":"level","1":0,"3":1}',
+        ])->save();
+
+        $resolved = app(CreatureRuntimeStatsService::class)->resolve($creature->fresh(), 'monster');
+        $byLevel = collect($resolved['levels'])->keyBy('level');
+
+        $this->assertSame([1, 3, 6], $byLevel->keys()->all());
+        $this->assertSame(3.0, (float) $byLevel[1]['characteristics']['action_points_creature']['total']);
+        $this->assertSame(3.0, (float) $byLevel[3]['characteristics']['action_points_creature']['total']);
+        $this->assertSame(4.0, (float) $byLevel[6]['characteristics']['action_points_creature']['total']);
+        $this->assertSame('{1:3, 6:4}', $byLevel[6]['characteristics']['action_points_creature']['total_raw']);
+        $this->assertSame(1.0, (float) $byLevel[3]['characteristics']['movement_points_creature']['total']);
+        $this->assertSame(3.0, (float) $byLevel[6]['characteristics']['movement_points_creature']['total']);
+
+        $range = $byLevel[3]['characteristics']['range_creature'] ?? null;
+        if ($range !== null) {
+            $this->assertSame(1.0, (float) $range['context']);
+        }
+    }
+
+    public function test_level_override_resolves_a_single_level_outside_the_domain(): void
+    {
+        $monster = Monster::factory()->create();
+        $creature = $monster->creature;
+        $creature->forceFill(['level' => '1,2', 'pa' => '{1:3, 10:5}'])->save();
+
+        $resolved = app(CreatureRuntimeStatsService::class)->resolve($creature->fresh(), 'monster', [], 12);
+
+        $this->assertCount(1, $resolved['levels']);
+        $this->assertSame(12, $resolved['levels'][0]['level']);
+        $this->assertSame(5.0, (float) $resolved['levels'][0]['characteristics']['action_points_creature']['total']);
+    }
+
     public function test_wakfu_reserve_is_clamped_via_min_max_definition(): void
     {
         $getter = app(CharacteristicGetterService::class);

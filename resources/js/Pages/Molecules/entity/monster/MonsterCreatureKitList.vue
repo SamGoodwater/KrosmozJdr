@@ -13,6 +13,7 @@
  * @props {'capabilities'|'consumables'|'resources'} kind - Relation affichée
  * @props {Object} [tableMeta]
  * @props {Object|null} [characteristicRuntime]
+ * @props {number|string|null} [levelEffective] - Filtre les capacités hors portée (sorts via SpellsList)
  * @props {string} [title] - Libellé de section (défaut selon `kind`)
  * @props {string} [sectionClass]
  *
@@ -29,6 +30,7 @@ import { Capability } from "@/Models/Entity/Capability";
 import { Consumable } from "@/Models/Entity/Consumable";
 import { Resource } from "@/Models/Entity/Resource";
 import { formatCreatureDropQuantity, formatCreatureDropRate } from "@/Utils/Entity/creatureDropRate";
+import { filterEntitiesUsableAtLevel } from "@/Utils/Entity/entityUsableAtLevel";
 
 const KIND_CONFIG = Object.freeze({
     capabilities: {
@@ -66,6 +68,7 @@ const props = defineProps({
     },
     tableMeta: { type: Object, default: () => ({}) },
     characteristicRuntime: { type: Object, default: null },
+    levelEffective: { type: [Number, String], default: null },
     title: { type: String, default: "" },
     sectionClass: { type: String, default: "" },
 });
@@ -75,8 +78,12 @@ const config = computed(() => KIND_CONFIG[props.kind]);
 const rows = computed(() => {
     const raw = props.creature?.[props.kind];
     if (!Array.isArray(raw) || raw.length === 0) return [];
+    const filtered =
+        props.kind === "capabilities"
+            ? filterEntitiesUsableAtLevel(raw, props.levelEffective)
+            : raw;
     const { Model } = config.value;
-    return raw.map((row) => {
+    return filtered.map((row) => {
         const pivot = row?.pivot ?? row?._data?.pivot ?? null;
         return {
             model: row instanceof Model ? row : new Model(row),

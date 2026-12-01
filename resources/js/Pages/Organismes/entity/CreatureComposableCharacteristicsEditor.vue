@@ -115,8 +115,9 @@ function onCalculatorApply(payload) {
             <CharacteristicFormulaField
                 v-model="form.level"
                 label="Niveau"
-                hint="Fourchettes et dés autorisés ici uniquement (ex. {[5-8]})."
+                hint="Écritures acceptées (1–30) : fixe `6`, liste `1,2,5,12`, plage `1-4` / `{[5-8]}`, dé `1d4+5` / `{8+[1d4]}`, formule `{[invocateur]/2}`."
                 :allow-domains="true"
+                placeholder="6 ou 1,2,5 ou {[5-8]}"
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
                 class="flex-1 min-w-[12rem]"

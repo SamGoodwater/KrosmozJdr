@@ -62,7 +62,7 @@ class UpdateMonsterRequest extends FormRequest
             $this->rejectUnauthorizedPlayableState($validator);
         });
         $validator->after(function (Validator $validator): void {
-            $this->validateCreatureLevelField($validator);
+            $this->validateCreatureLevelField($validator, 'level', 'monster');
             $this->validateCreatureComposableFields($validator);
         });
     }

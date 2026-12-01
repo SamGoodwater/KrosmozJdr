@@ -20,6 +20,11 @@ import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCrea
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
 import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
 import MonsterBossMark from "@/Pages/Molecules/entity/monster/MonsterBossMark.vue";
@@ -110,8 +115,16 @@ const creatureIdForStats = computed(
 
 const { runtime: fetchedRuntime } = useCreatureResolvedStats(creatureIdForStats);
 
-const effectiveRuntime = computed(
-    () => props.characteristicRuntime ?? fetchedRuntime.value ?? null,
+const levelSelection = useCreatureLevelSelection({
+    levelRaw: () => creatureData.value?.level ?? null,
+    creatureId: creatureIdForStats,
+    baseRuntime: () => props.characteristicRuntime ?? fetchedRuntime.value ?? null,
+});
+provideCreatureLevelSelection(levelSelection);
+const effectiveRuntime = levelSelection.runtime;
+const levelEffective = levelSelection.levelEffective;
+const hasVariableLevel = computed(
+    () => levelSelection.options.value.length > 1 || levelSelection.isFormula.value,
 );
 
 provideCharacteristicRuntime(effectiveRuntime);
@@ -131,10 +144,8 @@ const fullCharacteristicGroups = computed(() =>
 );
 
 const levelValue = computed(() => {
-    const lv = creatureData.value?.level;
-    if (lv == null || lv === "") return null;
-    const n = Number(lv);
-    return Number.isFinite(n) ? n : null;
+    const n = Number(levelEffective.value);
+    return levelEffective.value != null && Number.isFinite(n) ? n : null;
 });
 
 const imageUrl = computed(() => {
@@ -328,6 +339,13 @@ const handleAction = async (actionKey) => {
                             <div class="min-w-0">
                                 <EntityMinimalTitle :label="creatureName" @open="openQuickView" />
                             </div>
+                            <CreatureLevelSelect
+                                v-if="hasVariableLevel"
+                                size="xs"
+                                hide-label
+                                class="shrink-0"
+                                @click.stop
+                            />
                             <div
                                 v-if="showActions || entityState"
                                 data-entity-actions
@@ -435,6 +453,7 @@ const handleAction = async (actionKey) => {
                     :creature="creatureData"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
                 <MonsterCreatureKitList
@@ -443,6 +462,7 @@ const handleAction = async (actionKey) => {
                     kind="capabilities"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
 

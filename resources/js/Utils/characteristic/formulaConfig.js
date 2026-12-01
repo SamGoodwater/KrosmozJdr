@@ -5,6 +5,7 @@
  * - Une formule simple (chaîne) : ex. "[vitality]*10+[level]*2"
  * - Un tableau par caractéristique (JSON) : ex. {"characteristic":"level","1":0,"7":2,"14":4}
  *   → pour chaque valeur X de la caractéristique, on prend la plus grande clé ≤ X.
+ * - La forme courte d'une table par niveau : ex. {1:3,2:4,6:4} ou {"1":3,"6":4} (caractéristique `level`)
  *
  * @see app/Services/Characteristic/FormulaConfigDecoder.php
  */
@@ -25,7 +26,10 @@ export function decodeFormulaConfig(formula) {
     }
     if (trimmed.startsWith('{')) {
         try {
-            const decoded = JSON.parse(trimmed);
+            let decoded = parseTableObject(trimmed);
+            if (decoded && decoded.characteristic === undefined && isAllNumericKeys(decoded)) {
+                decoded = { ...decoded, characteristic: 'level' };
+            }
             if (decoded && typeof decoded.characteristic === 'string' && decoded.characteristic !== '') {
                 const entries = [];
                 for (const [key, value] of Object.entries(decoded)) {
@@ -51,6 +55,41 @@ export function decodeFormulaConfig(formula) {
         return { type: 'formula', expression: formula };
     }
     return { type: 'formula', expression: formula };
+}
+
+const SHORT_LEVEL_TABLE = /^\{\s*(\d+\s*:\s*[^,{}]+?\s*)(,\s*\d+\s*:\s*[^,{}]+?\s*)*,?\s*\}$/;
+
+/**
+ * JSON, ou forme courte d'une table par niveau sans guillemets (`{1:3, 6:[level]/2}`).
+ * Les formules `{...}` n'utilisent jamais `:`, d'où l'absence d'ambiguïté.
+ *
+ * @param {string} trimmed
+ * @returns {object|null}
+ */
+function parseTableObject(trimmed) {
+    try {
+        const decoded = JSON.parse(trimmed);
+        return decoded && typeof decoded === 'object' && !Array.isArray(decoded) ? decoded : null;
+    } catch {
+        if (!SHORT_LEVEL_TABLE.test(trimmed)) return null;
+        const out = {};
+        for (const pair of trimmed.replace(/^\{|\}$/g, '').split(',')) {
+            if (pair.trim() === '') continue;
+            const [from, ...rest] = pair.split(':');
+            const value = rest.join(':').trim();
+            out[String(parseInt(from, 10))] = value !== '' && Number.isFinite(Number(value)) ? Number(value) : value;
+        }
+        return out;
+    }
+}
+
+/**
+ * @param {object} decoded
+ * @returns {boolean}
+ */
+function isAllNumericKeys(decoded) {
+    const keys = Object.keys(decoded);
+    return keys.length > 0 && keys.every((key) => /^\d+$/.test(key));
 }
 
 /**
@@ -110,6 +149,23 @@ export function formulaTableRangeLabel(from, nextFrom) {
         return String(start);
     }
     return `${start}\u2013${next - 1}`;
+}
+
+/**
+ * Saisie créature lisible : une table par niveau devient « Niv. 1–5 : 3 · Niv. 6+ : 4 »,
+ * une formule ou un nombre est rendu tel quel.
+ *
+ * @param {string|number|null|undefined} raw
+ * @returns {string}
+ *
+ * @example
+ * describeLevelInput('{1:3,6:4}') // 'Niv. 1–5 : 3 · Niv. 6+ : 4'
+ */
+export function describeLevelInput(raw) {
+    const text = String(raw ?? '').trim();
+    const view = buildFormulaTableView(text);
+    if (!view) return text;
+    return view.rows.map((row) => `Niv. ${row.range} : ${row.value}`).join(' · ');
 }
 
 /**

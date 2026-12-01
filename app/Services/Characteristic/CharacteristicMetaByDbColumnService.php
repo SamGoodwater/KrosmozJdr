@@ -494,8 +494,9 @@ final class CharacteristicMetaByDbColumnService
 
     /**
      * Limites du pivot (`min` / `max`) ; une borne dépendant du niveau prend sa valeur la plus large (niveaux 1 à 20).
+     * Ajoute la valeur par défaut du pivot quand elle existe.
      *
-     * @return array{limit_min?: string, limit_max?: string, limit_absolute?: bool}
+     * @return array{limit_min?: string, limit_max?: string, limit_absolute?: bool, default_value?: string}
      */
     private function pivotLimitExtra(object $row): array
     {
@@ -510,6 +511,10 @@ final class CharacteristicMetaByDbColumnService
         }
         if (! empty($row->limit_absolute ?? null)) {
             $extra['limit_absolute'] = true;
+        }
+        $default = $row->default_value ?? null;
+        if ($default !== null && trim((string) $default) !== '') {
+            $extra['default_value'] = trim((string) $default);
         }
 
         return $extra;

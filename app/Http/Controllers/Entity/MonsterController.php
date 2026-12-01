@@ -13,6 +13,7 @@ use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\MonsterResource;
 use App\Models\Entity\Campaign;
+use App\Models\Entity\Capability;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Language;
@@ -121,6 +122,7 @@ class MonsterController extends Controller
                     ->orderBy('name')
                     ->with([
                         'spellTypes',
+                        'degrees:id,spell_id,position,required_level',
                         'effects.degrees.effectSubEffects.subEffect',
                     ]),
                 'items' => fn ($iq) => $iq
@@ -171,6 +173,8 @@ class MonsterController extends Controller
         $monster->load([
             'creature' => fn ($q) => $q->with([
                 'creatureTraits',
+                'spells' => fn ($sq) => $sq->orderBy('name'),
+                'capabilities' => fn ($cq) => $cq->orderBy('level')->orderBy('name'),
                 'resources' => fn ($rq) => $rq->orderBy('name'),
             ]),
             'monsterRace', 'scenarios', 'campaigns', 'spellInvocations', 'languages',
@@ -210,11 +214,20 @@ class MonsterController extends Controller
                 ->get()
         )->toArray(request());
 
+        $availableCapabilities = Capability::query()
+            ->visibleToUser($request->user())
+            ->select('id', 'name', 'description', 'level', 'is_passive')
+            ->orderBy('level')
+            ->orderBy('name')
+            ->limit(200)
+            ->get();
+
         return Inertia::render('Pages/entity/monster/Edit', [
             'monster' => new MonsterResource($monster),
             'availableScenarios' => $availableScenarios,
             'availableCampaigns' => $availableCampaigns,
             'availableSpells' => $availableSpells,
+            'availableCapabilities' => $availableCapabilities,
             'availableLanguages' => $availableLanguages,
             'availableCreatureTraits' => $availableCreatureTraits,
         ]);
@@ -285,6 +298,52 @@ class MonsterController extends Controller
 
         return redirect()->back()
             ->with('success', 'Traits du monstre mis à jour.');
+    }
+
+    /**
+     * Synchronise les sorts de la créature du monstre.
+     */
+    public function updateSpells(Request $request, Monster $monster): RedirectResponse
+    {
+        $this->authorize('update', $monster);
+        $creature = $monster->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['spells' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        $request->validate([
+            'spells' => ['nullable', 'array', 'max:50'],
+            'spells.*' => ['integer', 'exists:spells,id'],
+        ]);
+
+        $creature->spells()->sync($request->input('spells', []));
+
+        return redirect()->back()
+            ->with('success', 'Sorts du monstre mis à jour.');
+    }
+
+    /**
+     * Synchronise les capacités de la créature du monstre.
+     */
+    public function updateCapabilities(Request $request, Monster $monster): RedirectResponse
+    {
+        $this->authorize('update', $monster);
+        $creature = $monster->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['capabilities' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        $request->validate([
+            'capabilities' => ['nullable', 'array', 'max:50'],
+            'capabilities.*' => ['integer', 'exists:capabilities,id'],
+        ]);
+
+        $creature->capabilities()->sync($request->input('capabilities', []));
+
+        return redirect()->back()
+            ->with('success', 'Capacités du monstre mises à jour.');
     }
 
     /**
