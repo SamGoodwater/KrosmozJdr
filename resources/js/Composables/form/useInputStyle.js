@@ -150,6 +150,38 @@ export const COLOR_MAP = {
         warning: 'textarea-warning',
         error: 'textarea-error'
     },
+    // DaisyUI 5 : le tick/dot utilise `currentColor` + fond `--input-color`.
+    // Ne pas retomber sur `input-*` (casse le contraste du check).
+    checkbox: {
+        neutral: 'checkbox-neutral',
+        primary: 'checkbox-primary',
+        secondary: 'checkbox-secondary',
+        accent: 'checkbox-accent',
+        info: 'checkbox-info',
+        success: 'checkbox-success',
+        warning: 'checkbox-warning',
+        error: 'checkbox-error',
+    },
+    radio: {
+        neutral: 'radio-neutral',
+        primary: 'radio-primary',
+        secondary: 'radio-secondary',
+        accent: 'radio-accent',
+        info: 'radio-info',
+        success: 'radio-success',
+        warning: 'radio-warning',
+        error: 'radio-error',
+    },
+    toggle: {
+        neutral: 'toggle-neutral',
+        primary: 'toggle-primary',
+        secondary: 'toggle-secondary',
+        accent: 'toggle-accent',
+        info: 'toggle-info',
+        success: 'toggle-success',
+        warning: 'toggle-warning',
+        error: 'toggle-error',
+    },
     // Par défaut, utilise les classes input-*
     default: COLORS
 };
@@ -254,27 +286,32 @@ const NUMERICAL_INPUT_CONFIG = {
 };
 
 /**
- * Configuration pour les inputs de sélection (checkbox, radio, toggle)
+ * Configuration pour les checkboxes.
+ *
+ * Important (DaisyUI 5) : ne pas poser `bg-transparent` / `bg-*` Tailwind ici.
+ * Ces utilitaires écrasent le fond `:checked` (`--input-color`) et laissent le
+ * tick (`currentColor` = *-content) invisible sur fond sombre.
+ * Couleur via COLOR_MAP.checkbox (checkbox-primary, …).
  */
 const SELECTION_INPUT_CONFIG = {
     glass: {
-        classes: ['checkbox', 'checkbox-primary', 'bg-transparent'],
+        classes: ['checkbox'],
         animations: ['hover:scale-110', 'checked:scale-110', 'transition-transform', 'duration-200']
     },
     dash: {
-        classes: ['checkbox', 'checkbox-primary', 'bg-gray-50'],
+        classes: ['checkbox'],
         animations: ['hover:scale-110', 'checked:scale-110', 'transition-transform', 'duration-200']
     },
     outline: {
-        classes: ['checkbox', 'checkbox-primary', 'bg-transparent'],
+        classes: ['checkbox'],
         animations: ['hover:scale-110', 'checked:scale-110', 'transition-transform', 'duration-200']
     },
     ghost: {
-        classes: ['checkbox', 'checkbox-primary', 'bg-transparent'],
+        classes: ['checkbox'],
         animations: ['hover:scale-110', 'checked:scale-110', 'transition-transform', 'duration-200']
     },
     soft: {
-        classes: ['checkbox', 'checkbox-primary', 'bg-transparent'],
+        classes: ['checkbox'],
         animations: ['hover:scale-110', 'checked:scale-110', 'transition-transform', 'duration-200']
     }
 };

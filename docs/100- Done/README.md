@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Checkbox lisible et déconnexion complète
+
+Les cases à cocher (ex. « Se souvenir de moi ») affichent à nouveau le tick : plus de `bg-transparent` qui écrasait le fond DaisyUI. La déconnexion Inertia force un rechargement complet de l’app (session, menus, déblocage admin).
+
 ## Décembre 2026 — Paliers des passifs de classe restants
 
 Les passifs qui montaient encore « en texte » (Glyphes, Jardin, Sang du Sacrieur, Masque, Faille, Contraste, Proie, Estoc) ont des paliers structurés, comme Ailes ou Pièges. Les moteurs à formule (Troupeau, Tourelle, Mèche, La pelle) et les aptitudes / effets uniques restent en texte unique. Inventaire à jour : [capability-degrees-inventory.md](./capability-degrees-inventory.md).

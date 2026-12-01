@@ -197,145 +197,32 @@ function onKeydown(e) {
 </template>
 
 <style scoped lang="scss">
-// Styles spécifiques pour CheckboxCore
-// Utilisation des classes utilitaires glassmorphisme et var(--color) pour les couleurs
+// CheckboxCore : DaisyUI 5 gère fond (`--input-color`) + tick (`currentColor`).
+// On n’impose plus de `background-color` sur les variants glass/outline/etc. :
+// ça écrasait le fond `:checked` et rendait le tick illisible en thème sombre.
 
-input[type="checkbox"] {
-    // Styles de base pour tous les checkboxes
+input[type="checkbox"].checkbox {
     outline: none;
-    transition: all 0.2s ease-in-out;
     cursor: pointer;
-    --color: var(--color-primary-500); // Couleur par défaut (sera surchargée par color-{name})
-    
-    // États de focus
-    &:focus {
-        outline: none;
-    }
-    
-    // États disabled
+    transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+
     &:disabled {
         opacity: 0.6;
         cursor: not-allowed;
     }
-    
-    // Variant Glass - Effet glassmorphisme
-    &.bg-transparent.border {
-        border-color: color-mix(in srgb, var(--color) 30%, transparent);
-        background-color: color-mix(in srgb, var(--color) 10%, transparent);
-        
-        &:hover {
-            border-color: color-mix(in srgb, var(--color) 50%, transparent);
-            background-color: color-mix(in srgb, var(--color) 15%, transparent);
-        }
-        
-        &:checked {
-            background-color: var(--color);
-            border-color: var(--color);
-            box-shadow: 
-                0 0 0 3px color-mix(in srgb, var(--color) 20%, transparent),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
-        }
+
+    // Filet de sécurité : si un utilitaire Tailwind a forcé un fond transparent,
+    // rétablir le fond sémantique DaisyUI une fois coché.
+    &:checked,
+    &[aria-checked="true"] {
+        background-color: var(--input-color, var(--color-primary));
+        border-color: var(--input-color, var(--color-primary));
     }
-    
-    // Variant Dash - Style pointillé
-    &.border-dashed.border-2 {
-        border-style: dashed;
-        background-color: color-mix(in srgb, var(--color) 5%, transparent);
-        
-        &:hover {
-            background-color: color-mix(in srgb, var(--color) 10%, transparent);
-        }
-        
-        &:checked {
-            background-color: var(--color);
-            border-color: var(--color);
-        }
-    }
-    
-    // Variant Outline - Bordure visible
-    &.border-2.bg-transparent {
-        border-width: 2px;
-        background-color: transparent;
-        
-        &:hover {
-            background-color: color-mix(in srgb, var(--color) 5%, transparent);
-        }
-        
-        &:checked {
-            background-color: var(--color);
-            border-color: var(--color);
-            box-shadow: 0 0 0 3px color-mix(in srgb, var(--color) 20%, transparent);
-        }
-    }
-    
-    // Variant Ghost - Transparent
-    &.border.border-transparent.bg-transparent {
-        background-color: transparent;
-        border-color: transparent;
-        
-        &:hover {
-            background-color: color-mix(in srgb, var(--color) 5%, transparent);
-            border-color: color-mix(in srgb, var(--color) 10%, transparent);
-        }
-        
-        &:checked {
-            background-color: var(--color);
-            border-color: var(--color);
-        }
-    }
-    
-    // Variant Soft - Bordure inférieure uniquement
-    &.border-b-2.bg-transparent.rounded-none {
-        border-bottom-width: 2px;
-        border-radius: 0;
-        background-color: transparent;
-        
-        &:hover {
-            background-color: color-mix(in srgb, var(--color) 5%, transparent);
-        }
-        
-        &:checked {
-            background-color: var(--color);
-            border-bottom-color: var(--color);
-        }
-    }
-    
-    // États spéciaux
-    &:indeterminate {
-        background-color: var(--color);
-        border-color: var(--color);
-        
-        &::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 60%;
-            height: 2px;
-            background-color: white;
-            border-radius: 1px;
-        }
-    }
-    
-    // Animations
-    &.transition-transform {
-        transition: transform 0.2s ease-in-out;
-    }
-    
-    &.duration-200 {
-        transition-duration: 200ms;
+
+    &:indeterminate,
+    &[aria-checked="mixed"] {
+        background-color: var(--input-color, var(--color-primary));
+        border-color: var(--input-color, var(--color-primary));
     }
 }
-
-// Application des classes color-* pour définir --color
-// Ces classes sont générées par useInputStyle via getInputStyle
-.color-primary { --color: var(--color-primary-500); }
-.color-secondary { --color: var(--color-secondary-500); }
-.color-accent { --color: var(--color-accent-500); }
-.color-info { --color: var(--color-info-500); }
-.color-success { --color: var(--color-success-500); }
-.color-warning { --color: var(--color-warning-500); }
-.color-error { --color: var(--color-error-500); }
-.color-neutral { --color: var(--color-neutral-500); }
 </style>
