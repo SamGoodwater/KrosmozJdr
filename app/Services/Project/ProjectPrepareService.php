@@ -6,6 +6,7 @@ namespace App\Services\Project;
 
 use App\Console\YesNoFlags;
 use Illuminate\Console\Command;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -103,7 +104,16 @@ class ProjectPrepareService
         $commands = ['ide-helper:generate', 'ide-helper:eloquent', 'ide-helper:meta'];
         foreach ($commands as $cmd) {
             $process = new Process([$php, $artisan, $cmd], base_path());
-            $process->run();
+            // WSL / machine chargée : meta peut dépasser 60 s (défaut Symfony).
+            // Ne pas faire échouer project:prepare / project:dev pour un helper IDE.
+            $process->setTimeout(300);
+            try {
+                $process->run();
+            } catch (ProcessTimedOutException $e) {
+                $command->warn("{$cmd} a dépassé le délai (helper IDE non bloquant).");
+
+                continue;
+            }
             if (! $process->isSuccessful()) {
                 $command->warn("{$cmd} a échoué (incompatibilité connue avec Socialite 5.x).");
             }
