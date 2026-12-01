@@ -116,7 +116,7 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
             ...addComputedFormulas([...CREATURE_CHARACTERISTIC_COMBAT_COMPUTED_KEYS], { forceShow: true }),
         ];
         if (combat.length > 0) {
-            groups.push({ title: "", kind: "combatSummary", characteristics: combat });
+            groups.push({ title: "", kind: "combatSummary", spread: true, characteristics: combat });
         }
         return groups;
     }

@@ -67,8 +67,12 @@ class CreatureResource extends JsonResource
                     'name' => $resource->name,
                     'description' => $resource->description,
                     'level' => $resource->level,
+                    'rarity' => $resource->rarity ?? null,
+                    'image' => $resource->image ?? null,
+                    'state' => $resource->state ?? null,
                     'pivot' => $resource->pivot ? [
                         'quantity' => $resource->pivot->quantity ?? null,
+                        'drop_rate' => $resource->pivot->drop_rate ?? null,
                     ] : null,
                 ];
             })->values()->all() : [],
@@ -88,6 +92,9 @@ class CreatureResource extends JsonResource
                     'name' => $consumable->name,
                     'description' => $consumable->description,
                     'level' => $consumable->level,
+                    'rarity' => $consumable->rarity ?? null,
+                    'image' => $consumable->image ?? null,
+                    'state' => $consumable->state ?? null,
                     'pivot' => $consumable->pivot ? [
                         'quantity' => $consumable->pivot->quantity ?? null,
                     ] : null,

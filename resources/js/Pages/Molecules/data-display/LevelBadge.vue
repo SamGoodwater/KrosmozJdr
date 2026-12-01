@@ -82,7 +82,6 @@ const effectiveTooltip = computed(() => {
     :variant="variant"
     :size="size"
     :strong="true"
-    text-color="#ffffff"
     :glassy="glassy"
     :content="label"
     :title="effectiveTooltip || undefined"

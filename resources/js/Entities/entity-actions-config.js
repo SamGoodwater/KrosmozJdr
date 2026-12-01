@@ -53,35 +53,36 @@ export const AI_CONVERTIBLE_ENTITY_TYPES = Object.freeze([
 
 /**
  * Ordre d’actions par surface (du plus pertinent au moins).
- * Minimal déployé : état → pin → modal → DofusDB → refresh → favoris → lien → édition page.
+ * Minimal déployé : état → édition → pin → modal → DofusDB → refresh → favoris → lien.
+ * Fiche (page / modal) : Éditer en tête pour rester visible hors overflow.
  */
 export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
   minimalLine: [
     "state",
+    "edit",
     "pin",
     "quick-view",
     "view-dofusdb",
     "refresh",
     "favorite",
     "copy-link",
-    "edit",
   ],
   modalDetail: [
+    "edit",
     "state",
+    "view",
     "favorite",
     "copy-link",
-    "view",
     "view-dofusdb",
-    "edit",
     "refresh",
     "delete",
   ],
   pageDetail: [
+    "edit",
     "state",
     "favorite",
     "copy-link",
     "view-dofusdb",
-    "edit",
     "refresh",
     "delete",
   ],

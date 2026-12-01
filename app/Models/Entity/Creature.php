@@ -618,11 +618,11 @@ class Creature extends Model implements HasMedia
     }
 
     /**
-     * Les ressources de la créature.
+     * Butin de la créature : `quantity` en ndX (`1`, `1d3`) et `drop_rate` (`15` = 15 %, ou dé `1d20`).
      */
     public function resources()
     {
-        return $this->belongsToMany(Resource::class, 'creature_resource')->withPivot('quantity');
+        return $this->belongsToMany(Resource::class, 'creature_resource')->withPivot(['quantity', 'drop_rate']);
     }
 
     /**

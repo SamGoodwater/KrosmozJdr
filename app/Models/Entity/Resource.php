@@ -204,7 +204,7 @@ class Resource extends Model implements HasMedia
      */
     public function creatures()
     {
-        return $this->belongsToMany(Creature::class, 'creature_resource')->withPivot('quantity');
+        return $this->belongsToMany(Creature::class, 'creature_resource')->withPivot(['quantity', 'drop_rate']);
     }
 
     /**

@@ -25,11 +25,13 @@ import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCr
 import MonsterBossMark from "@/Pages/Molecules/entity/monster/MonsterBossMark.vue";
 import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
+import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
 import { cellHasRenderableContent, resolveEntityFieldUi } from "@/Utils/Entity/entity-view-ui";
 import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
+import EntityStateBadge from "@/Pages/Atoms/data-display/EntityStateBadge.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityMinimalTitle from "@/Pages/Molecules/entity/shared/EntityMinimalTitle.vue";
 
@@ -142,6 +144,8 @@ const imageUrl = computed(() => {
 
 const creatureName = computed(() => creatureData.value?.name ?? "—");
 
+const entityState = computed(() => entity.value?.state ?? entity.value?._data?.state ?? null);
+
 const isBoss = computed(() => Boolean(entity.value?.isBoss ?? entity.value?._data?.is_boss));
 
 const bossFieldTooltip = computed(() =>
@@ -239,6 +243,13 @@ const handleAction = async (actionKey) => {
                             <div class="min-w-0 flex-1">
                                 <EntityMinimalTitle :label="creatureName" @open="openQuickView" />
                             </div>
+                            <EntityStateBadge
+                                v-if="entityState"
+                                :state="entityState"
+                                size="xs"
+                                :show-label="false"
+                                class="shrink-0"
+                            />
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
                             <CellRenderer
@@ -317,8 +328,21 @@ const handleAction = async (actionKey) => {
                             <div class="min-w-0">
                                 <EntityMinimalTitle :label="creatureName" @open="openQuickView" />
                             </div>
-                            <div v-if="showActions" data-entity-actions class="ml-auto flex min-w-8 flex-1 justify-end" @click.stop>
+                            <div
+                                v-if="showActions || entityState"
+                                data-entity-actions
+                                class="ml-auto flex min-w-8 flex-1 items-center justify-end gap-1"
+                                @click.stop
+                            >
+                                <EntityStateBadge
+                                    v-if="entityState"
+                                    :state="entityState"
+                                    size="xs"
+                                    :show-label="false"
+                                    class="shrink-0"
+                                />
                                 <EntityActions
+                                    v-if="showActions"
                                     entity-type="monsters"
                                     :entity="entity"
                                     format="dropdown"
@@ -367,7 +391,10 @@ const handleAction = async (actionKey) => {
                     role="region"
                     aria-label="Traits"
                 >
-                    <CreatureTraitBadges :traits="linkedCreatureTraits" size="xs" />
+                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                        Traits
+                    </p>
+                    <CreatureTraitBadges :traits="linkedCreatureTraits" show-level size="xs" />
                 </div>
 
                 <div
@@ -402,7 +429,23 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
 
-                <!-- Compétences : totaux + noms + (M|E), densifié pour Minimal étendu -->
+                <!-- Ordre fiche : caracs → sorts → capacités → compétences → équipements / consommables → butin -->
+                <MonsterCreatureSpellsList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                />
+                <MonsterCreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="capabilities"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                />
+
                 <div
                     v-if="creatureData && competenceGroups.length"
                     class="minimal-monster-competences mt-1 max-h-[min(85vh,42rem)] overflow-y-auto overscroll-contain border-t border-base-300/80 pt-1"
@@ -419,19 +462,26 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
 
-                <!-- Sorts liés à la créature (texte + aperçu minimal au survol de chaque sort) -->
-                <MonsterCreatureSpellsList
+                <MonsterCreatureItemsList
                     v-if="creatureData"
                     :creature="creatureData"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
-                <MonsterCreatureItemsList
+                <MonsterCreatureKitList
                     v-if="creatureData"
                     :creature="creatureData"
+                    kind="consumables"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime"
+                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                />
+                <MonsterCreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="resources"
+                    :table-meta="tableMeta"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
             </div>

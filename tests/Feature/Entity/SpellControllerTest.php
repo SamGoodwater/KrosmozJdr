@@ -695,13 +695,14 @@ class SpellControllerTest extends TestCase
         $spell = Spell::factory()->create(['created_by' => $user->id]);
 
         $monsterCreature = $this->creatureNamed('Bouftou du test');
-        $monster = Monster::factory()->create(['creature_id' => $monsterCreature->id]);
+        $visible = ['state' => 'playable', 'read_level' => User::ROLE_GUEST];
+        $monster = Monster::factory()->create(['creature_id' => $monsterCreature->id, ...$visible]);
         $npcCreature = $this->creatureNamed('Ganymède du test');
-        $npc = Npc::factory()->create(['creature_id' => $npcCreature->id]);
+        $npc = Npc::factory()->create(['creature_id' => $npcCreature->id, ...$visible]);
         $orphan = $this->creatureNamed('Créature orpheline');
         $spell->creatures()->attach([$monsterCreature->id, $npcCreature->id, $orphan->id]);
 
-        $breed = Breed::factory()->create(['name' => 'Iop du test']);
+        $breed = Breed::factory()->create(['name' => 'Iop du test', ...$visible]);
         $spell->breeds()->attach($breed->id);
 
         $response = $this->actingAs($user)

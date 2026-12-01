@@ -190,6 +190,43 @@ setPageTitle(`Modifier le monstre : ${monsterName.value}`);
                 </EntityEditContainer>
 
                 <EntityEditContainer
+                    v-if="monster.creature && monster.id"
+                    title="Butin (ressources)"
+                    icon="fa-solid fa-gem"
+                    :span="2"
+                    collapsible
+                    :default-open="false"
+                    root-class="lg:col-span-2"
+                >
+                    <p class="mb-2 text-xs text-base-content/60">
+                        Quantité en entier ou en dé (<code>1d3</code>, <code>2d4+1</code>). Chance de drop en
+                        pourcentage (<code>25</code> = 25 %) ou en dé (<code>1d20</code> = 1 chance sur 20).
+                    </p>
+                    <EntityRelationsManager
+                        :relations="monster.creature?.resources || []"
+                        :available-items="[]"
+                        :entity-id="monster.id"
+                        entity-type="monsters"
+                        relation-type="resources"
+                        relation-name="Ressources que le monstre peut laisser"
+                        :config="{
+                            displayFields: ['name', 'level'],
+                            searchFields: ['name'],
+                            routeName: 'entities.monsters.updateResources',
+                            itemLabel: 'ressource',
+                            itemLabelPlural: 'ressources',
+                            relatedEntityType: 'resources',
+                            searchApiEntityType: 'resources',
+                            pivotFields: ['quantity', 'drop_rate'],
+                            pivotFieldOverrides: {
+                                quantity: { type: 'text', label: 'Quantité (ndX)', placeholder: '1 ou 1d3', default: '1' },
+                                drop_rate: { type: 'text', label: 'Chance de drop', placeholder: '25 ou 1d4', help: 'Pourcentage (0–100) ou dé (1d20 = 5 %)' },
+                            },
+                        }"
+                    />
+                </EntityEditContainer>
+
+                <EntityEditContainer
                     title="Sorts d'invocation"
                     icon="fa-solid fa-wand-sparkles"
                     :span="2"

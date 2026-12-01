@@ -18,7 +18,7 @@ const traitLevel = (trait) => trait?.pivot?.level ?? trait?.level ?? null;
         <span
             v-for="trait in traits"
             :key="trait.id"
-            class="badge badge-outline border-secondary/50 bg-secondary/10 text-secondary-content"
+            class="badge border-secondary/60 bg-secondary/20 font-medium text-base-content"
             :class="{
                 'badge-xs': size === 'xs',
                 'badge-sm': size === 'sm',

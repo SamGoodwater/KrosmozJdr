@@ -1,5 +1,15 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Fiches monstres plus lisibles et butin
+
+Les fiches monstres (Minimal et Full) affichent la pastille d'état et le bouton Éditer pour les admins,
+comme les autres entités. Le niveau, les traits et la ligne taille / hostilité sont lisibles. Les
+caractéristiques de combat se répartissent sur toute la largeur, en cartes homogènes avec la valeur et
+l'icône centrées. L'ordre de lecture devient : caractéristiques, sorts, capacités, compétences,
+équipements / consommables, puis le butin en fin de fiche. Le butin indique la quantité en dé
+(`×1d3`) et la chance de drop en pourcentage et en dé (`25 % · 1 sur d4`) ; il se renseigne depuis
+l'édition du monstre.
+
 ## Décembre 2026 — ACL / CMS (avant monstres)
 
 Classes : même filtre de visibilité que les autres fiches, édition admin only. Menus d’actions : droits `can.*` de la fiche, plus d’heuristique « auteur ». CMS : vider classes/CSS/rangée envoie `null` (clé retirée), et seuls les admins changent `read_level` / `write_level` sur pages et sections. Paliers de capacités orphelins (capacité absente) purgés.

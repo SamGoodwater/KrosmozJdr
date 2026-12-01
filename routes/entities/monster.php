@@ -20,6 +20,7 @@ Route::prefix('entities/monsters')->name('entities.monsters.')->middleware('auth
     Route::patch('/{monster}/spell-invocations', [MonsterController::class, 'updateSpellInvocations'])->name('updateSpellInvocations');
     Route::patch('/{monster}/languages', [MonsterController::class, 'updateLanguages'])->name('updateLanguages');
     Route::patch('/{monster}/creature-traits', [MonsterController::class, 'updateCreatureTraits'])->name('updateCreatureTraits');
+    Route::patch('/{monster}/resources', [MonsterController::class, 'updateResources'])->name('updateResources');
     Route::get('/{monster}/pdf', [MonsterController::class, 'downloadPdf'])->name('pdf');
     Route::patch('/{monster}', [MonsterController::class, 'update'])->name('update');
     Route::delete('/{monster}', [MonsterController::class, 'delete'])->name('delete');

@@ -581,7 +581,8 @@ erDiagram
   CREATURE_RESOURCE {
     creature_id : bigint(20) unsigned
     resource_id : bigint(20) unsigned
-    quantity : int(10) unsigned
+    quantity : varchar(32)
+    drop_rate : varchar(32)
   }
   CREATURE_SPELL {
     creature_id : bigint(20) unsigned
