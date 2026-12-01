@@ -237,15 +237,16 @@ function onDeleted() {
                     v-if="monsterModel.creature && monsterModel.id"
                     class="space-y-3 rounded-xl border border-base-300/60 bg-glass-2xl p-4 lg:col-span-2"
                     data-cy="monster-characteristics-editor"
-                    aria-label="Niveau et caractéristiques"
+                    aria-label="Caractéristiques"
                 >
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <h2 class="text-base font-semibold text-base-content">
-                                Niveau &amp; caractéristiques
+                            <h2 class="flex items-center gap-2 text-base font-semibold text-primary">
+                                <i class="fa-solid fa-chart-simple text-sm" aria-hidden="true" />
+                                Caractéristiques
                             </h2>
                             <p class="mt-0.5 text-xs text-base-content/70">
-                                Niveau fixe, liste (<code>1,2,5</code>), plage, dé ou formule. Totaux et bonus
+                                Un champ niveau (fixe, liste, plage, dé ou formule). Totaux et bonus
                                 contextuels : nombre, formule ou table par niveau
                                 (<code>{1:3, 6:4}</code>) — arrondi inférieur.
                                 Enregistrement propre à ce panneau.

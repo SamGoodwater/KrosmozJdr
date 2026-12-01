@@ -78,6 +78,20 @@ const preview = computed(() => {
     if (isTable.value) return [describeLevelInput(raw.value)];
     return enumerateFormulaOutcomes(raw.value, props.previewVariables, 12);
 });
+
+/** Masque l’aperçu quand il ne fait que répéter la saisie (ex. niveau fixe `1`). */
+const showPreview = computed(() => {
+    if (preview.value.length === 0) return false;
+    const rawTrim = String(raw.value).trim();
+    if (preview.value.length === 1 && preview.value[0] === rawTrim) return false;
+    if (levelList.value !== null && preview.value.join(",") === levelList.value.join(",")) {
+        return false;
+    }
+    return true;
+});
+
+/** Le champ niveau n’a pas besoin du catalogue de clés de caractéristiques. */
+const browseable = computed(() => !props.allowDomains && props.suggestions.length > 0);
 </script>
 
 <template>
@@ -132,13 +146,14 @@ const preview = computed(() => {
         <p v-if="hint" class="text-xs opacity-70">{{ hint }}</p>
         <FormulaExpressionInput
             v-model="raw"
-            :suggestions="suggestions"
+            :suggestions="browseable ? suggestions : []"
+            :browseable="browseable"
             :disabled="disabled"
             :placeholder="placeholder"
             :use-brackets="true"
         />
         <p v-for="(err, i) in errors" :key="i" class="text-xs text-error">{{ err }}</p>
-        <p v-if="preview.length" class="text-xs opacity-80">
+        <p v-if="showPreview" class="text-xs opacity-80">
             Aperçu :
             <span class="font-mono">{{ preview.join(", ") }}</span>
         </p>

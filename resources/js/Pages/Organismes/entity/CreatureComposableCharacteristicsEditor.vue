@@ -1,10 +1,14 @@
 <script setup>
 /**
  * Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ).
+ *
+ * Un seul champ niveau (pas de sélecteur + aperçu redondant). Les sections et lignes
+ * portent icône / couleur issues du manifeste et des définitions.
  */
 import { computed, ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
+import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
 import CreatureComposableCharacteristicRow from "@/Pages/Molecules/entity/CreatureComposableCharacteristicRow.vue";
 import LifeDiceCalculatorModal from "@/Pages/Organismes/entity/LifeDiceCalculatorModal.vue";
@@ -14,6 +18,12 @@ import {
     contextColumnForComposable,
 } from "@/Support/Creature/creatureComposableColumns";
 import { buildCreatureComposableEditSections } from "@/Utils/Entity/buildCreatureComposableEditSections";
+import { getByDbColumn } from "@/Composables/store/useCharacteristicsStore";
+import {
+    getCharacteristicColorStyle,
+    getCharacteristicContainerStyle,
+} from "@/Composables/entity/useCharacteristicDisplay";
+import { normalizeCharacteristicIcon } from "@/Utils/Entity/characteristicTooltipLabels";
 
 const props = defineProps({
     creature: { type: Object, required: true },
@@ -32,6 +42,18 @@ const sections = computed(() => buildCreatureComposableEditSections());
 const suggestions = computed(() => buildCharacteristicKeySuggestionsFromStore());
 
 const calculatorOpen = ref(false);
+
+const levelDef = computed(() => getByDbColumn("creature", "level", "") || {});
+const levelIcon = computed(() =>
+    normalizeCharacteristicIcon(levelDef.value._resolvedIcon || levelDef.value.icon || "level.webp"),
+);
+const levelColorToken = computed(
+    () => levelDef.value._resolvedColor || levelDef.value.color || "gray",
+);
+const levelColorStyle = computed(() => getCharacteristicColorStyle(levelColorToken.value) || {});
+const levelContainerStyle = computed(
+    () => getCharacteristicContainerStyle(levelColorToken.value) || {},
+);
 
 function buildInitialData(creature) {
     /** @type {Record<string, string|number|null>} */
@@ -111,17 +133,29 @@ function onCalculatorApply(payload) {
             base système + bonus d’objets + bonus contextuel.
         </p>
 
-        <div class="flex flex-wrap items-end gap-3">
-            <CharacteristicFormulaField
-                v-model="form.level"
-                label="Niveau"
-                hint="Écritures acceptées (1–30) : fixe `6`, liste `1,2,5,12`, plage `1-4` / `{[5-8]}`, dé `1d4+5` / `{8+[1d4]}`, formule `{[invocateur]/2}`."
-                :allow-domains="true"
-                placeholder="6 ou 1,2,5 ou {[5-8]}"
-                :preview-variables="previewVariables"
-                :suggestions="suggestions"
-                class="flex-1 min-w-[12rem]"
-            />
+        <div
+            class="flex flex-wrap items-end gap-3 rounded-lg border border-base-300/70 bg-base-100/40 p-3"
+            :style="levelContainerStyle"
+        >
+            <div class="flex min-w-0 flex-1 items-start gap-2">
+                <Icon
+                    v-if="levelIcon"
+                    :source="levelIcon"
+                    alt="Niveau"
+                    size="sm"
+                    class="mt-1 shrink-0"
+                    :style="levelColorStyle"
+                />
+                <CharacteristicFormulaField
+                    v-model="form.level"
+                    label="Niveau"
+                    hint="Écritures acceptées (1–30) : fixe `6`, liste `1,2,5,12`, plage `1-4` / `{[5-8]}`, dé `1d4+5` / `{8+[1d4]}`, formule `{[invocateur]/2}`."
+                    :allow-domains="true"
+                    placeholder="6 ou 1,2,5 ou {[5-8]}"
+                    :preview-variables="previewVariables"
+                    class="min-w-0 flex-1"
+                />
+            </div>
             <div class="form-control">
                 <label class="label py-0">
                     <span class="label-text text-xs">Part des dés</span>
@@ -149,7 +183,18 @@ function onCalculatorApply(payload) {
         </p>
 
         <div v-for="section in sections" :key="section.id" class="space-y-3">
-            <h3 class="text-sm font-bold border-b border-base-300 pb-1">{{ section.title }}</h3>
+            <h3
+                class="flex items-center gap-2 border-b border-base-300 pb-1 text-sm font-bold"
+                :class="section.accentClass || 'text-primary'"
+            >
+                <i
+                    v-if="section.icon"
+                    :class="section.icon"
+                    class="text-sm"
+                    aria-hidden="true"
+                />
+                <span>{{ section.title }}</span>
+            </h3>
             <CreatureComposableCharacteristicRow
                 v-for="col in section.dbColumns"
                 :key="col"

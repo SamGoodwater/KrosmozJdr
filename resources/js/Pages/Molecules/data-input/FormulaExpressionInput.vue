@@ -22,11 +22,13 @@ const props = defineProps({
     openOnFocus: { type: Boolean, default: true },
     /** Si true : insère [clé]. Si false : insère la clé seule. */
     useBrackets: { type: Boolean, default: true },
+    /** Affiche le bouton ▾ et l’autocomplétion au focus. */
+    browseable: { type: Boolean, default: true },
     placeholder: { type: String, default: "" },
     disabled: { type: Boolean, default: false },
     inputClass: {
         type: String,
-        default: "input input-bordered input-sm w-full min-w-0 font-mono text-sm pr-9",
+        default: "input input-bordered input-sm w-full min-w-0 font-mono text-sm",
     },
 });
 
@@ -57,7 +59,13 @@ const filtered = computed(() => {
     });
 });
 
-const showList = computed(() => open.value && filtered.value.length > 0);
+const showList = computed(
+    () => props.browseable && open.value && filtered.value.length > 0,
+);
+
+const resolvedInputClass = computed(() =>
+    props.browseable ? `${props.inputClass} pr-9` : props.inputClass,
+);
 
 watch(
     () => props.modelValue,
@@ -89,14 +97,14 @@ function syncCaretFromEvent(ev) {
 
 function onFocus(ev) {
     syncCaretFromEvent(ev);
-    if (props.openOnFocus && !props.disabled) {
+    if (props.browseable && props.openOnFocus && !props.disabled) {
         browseMode.value = token.value.length < props.minQueryLength;
         open.value = true;
     }
 }
 
 function toggleBrowse() {
-    if (props.disabled) return;
+    if (!props.browseable || props.disabled) return;
     if (open.value && browseMode.value) {
         open.value = false;
         browseMode.value = false;
@@ -201,7 +209,7 @@ function onSuggestionMouseDown(ev) {
             type="text"
             :value="modelValue"
             :disabled="disabled"
-            :class="inputClass"
+            :class="resolvedInputClass"
             :placeholder="placeholder"
             autocomplete="off"
             spellcheck="false"
@@ -213,6 +221,7 @@ function onSuggestionMouseDown(ev) {
             @blur="onBlur"
         />
         <button
+            v-if="browseable"
             type="button"
             class="absolute right-1 top-1/2 -translate-y-1/2 btn btn-ghost btn-xs btn-square opacity-70 hover:opacity-100"
             :disabled="disabled"

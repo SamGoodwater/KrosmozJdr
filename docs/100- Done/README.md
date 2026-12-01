@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Caractéristiques monstre : icônes et un seul niveau
+
+Le panneau d’édition des caractéristiques porte des icônes / couleurs par bloc
+(Combat, Contrôle…) et sur chaque ligne. Le titre ne répète plus « Niveau » :
+il reste un seul champ niveau (sans aperçu redondant ni catalogue de clés).
+
 ## Décembre 2026 — Grille d’édition monstre + invocations clarifiées
 
 Sur ordinateur, l’édition monstre suit : Coquille|Race, niveau & caractéristiques,
