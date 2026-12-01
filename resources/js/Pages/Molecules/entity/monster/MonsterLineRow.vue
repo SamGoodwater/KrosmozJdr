@@ -224,7 +224,19 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                 />
                 <div class="flex min-w-0 flex-1 flex-col gap-1.5 pl-1">
                     <div class="flex min-w-0 items-center gap-2">
-                        <LevelBadge v-if="levelValue != null" :level="levelValue" size="sm" class="shrink-0" />
+                        <CreatureLevelSelect
+                            v-if="hasVariableLevel || levelSelection.showBrutOption.value"
+                            size="xs"
+                            hide-label
+                            class="shrink-0"
+                            @click.stop
+                        />
+                        <LevelBadge
+                            v-else-if="levelValue != null"
+                            :level="levelValue"
+                            size="sm"
+                            class="shrink-0"
+                        />
                         <MonsterBossMark
                             v-if="isBossMonster"
                             :tooltip="bossTooltip"
@@ -235,13 +247,6 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                         <div class="min-w-0 flex-1">
                             <span class="block truncate font-semibold">{{ nameCell?.value || "—" }}</span>
                         </div>
-                        <CreatureLevelSelect
-                            v-if="hasVariableLevel"
-                            size="xs"
-                            hide-label
-                            class="shrink-0"
-                            @click.stop
-                        />
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-sm">
                         <CellRenderer

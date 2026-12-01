@@ -331,7 +331,19 @@ const handleAction = async (actionKey) => {
                     />
                     <div class="flex-1 min-w-0 flex flex-col gap-1 pl-0.5">
                         <div class="flex w-full min-w-0 items-center gap-1.5">
-                            <LevelBadge v-if="levelValue != null" :level="levelValue" size="xs" class="shrink-0" />
+                            <CreatureLevelSelect
+                                v-if="hasVariableLevel || levelSelection.showBrutOption.value"
+                                size="xs"
+                                hide-label
+                                class="shrink-0"
+                                @click.stop
+                            />
+                            <LevelBadge
+                                v-else-if="levelValue != null"
+                                :level="levelValue"
+                                size="xs"
+                                class="shrink-0"
+                            />
                             <MonsterBossMark
                                 v-if="isBoss && canShowField('is_boss')"
                                 :tooltip="bossFieldTooltip"
@@ -342,13 +354,6 @@ const handleAction = async (actionKey) => {
                             <div class="min-w-0">
                                 <EntityMinimalTitle :label="creatureName" @open="openQuickView" />
                             </div>
-                            <CreatureLevelSelect
-                                v-if="hasVariableLevel"
-                                size="xs"
-                                hide-label
-                                class="shrink-0"
-                                @click.stop
-                            />
                             <div
                                 v-if="showActions || entityState"
                                 data-entity-actions

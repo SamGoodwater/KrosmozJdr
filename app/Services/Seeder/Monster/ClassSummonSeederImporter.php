@@ -19,11 +19,12 @@ use App\Models\User;
 use App\Support\ElementBitmask;
 
 /**
- * Importe les invocations de classe en monstres `playable` + 1 sort-créature.
+ * Importe les invocations de classe en monstres `auto` + 1 sort-créature.
  *
  * Idempotent. Upsert sur `official_id` `jdr:summon:…`. `auto_update = false`.
  * Niveau créature = `X-20` (X = apprentissage) ; PV / CA / primaire en table
- * si plusieurs paliers, sinon fixe (allié fragile 8/12/16).
+ * si plusieurs paliers, sinon fixe (allié fragile 8/12/16). État `auto` le temps
+ * de relecture manuelle vers `playable`.
  *
  * @example $result = app(ClassSummonSeederImporter::class)->import();
  */
@@ -235,7 +236,7 @@ final class ClassSummonSeederImporter
             'description' => $entry['description'],
             'other_info' => $entry['other_info'],
             'hostility' => 0,
-            'state' => Creature::STATE_PLAYABLE,
+            'state' => Creature::STATE_AUTO,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $this->createdById(),
@@ -298,7 +299,7 @@ final class ClassSummonSeederImporter
             'is_boss' => 0,
             'boss_pa' => '',
             'monster_race_id' => $raceId,
-            'state' => EntityState::Playable->value,
+            'state' => EntityState::Auto->value,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
         ];

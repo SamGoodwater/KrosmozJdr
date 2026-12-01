@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Niveau monstre en un badge + fiches en auto
+
+Le niveau n’apparaît plus qu’à un endroit (sélecteur style badge coloré par niveau).
+« … » ouvre une saisie manuelle ; « Brut » garde les formules/tables. Les monstres
+encore **jouables** (dont les 36 invocations) passent en **auto** le temps de les
+revalider une par une.
+
 ## Décembre 2026 — Invocations de classe à niveau variable
 
 Les 36 invocations de sorts de classe ont un niveau **X–20** (X = niveau d’apprentissage)

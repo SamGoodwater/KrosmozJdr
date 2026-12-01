@@ -18,7 +18,6 @@ import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
-import LevelBadge from '@/Pages/Molecules/data-display/LevelBadge.vue';
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
@@ -123,15 +122,8 @@ const canShowField = (fieldKey) => {
     return true;
 };
 
-/** Niveau uniquement sur l’image (badge auto-scheme level). */
-const showLevelBadgeOnImage = computed(
-    () => canShowField("creature_level") && creatureLevelNumber.value !== null,
-);
-
-const creatureLevelNumber = computed(() => {
-    const n = Number(levelEffective.value);
-    return Number.isFinite(n) && n > 0 ? n : null;
-});
+/** Sélecteur de niveau (badge) à côté du titre — un seul emplacement. */
+const showLevelSelect = computed(() => canShowField("creature_level"));
 
 const headlineFields = computed(() =>
     ["monster_race", "size"].filter(canShowField),
@@ -427,12 +419,6 @@ const handleAction = async (actionKey) => {
                     class="group relative size-24 shrink-0 sm:size-28 md:size-32"
                     data-cy="monster-full-media"
                 >
-                    <div
-                        v-if="showLevelBadgeOnImage"
-                        class="absolute top-1.5 left-1.5 z-20 transition-opacity duration-150 group-hover:opacity-0"
-                    >
-                        <LevelBadge :level="creatureLevelNumber" size="md" class="shadow-md" />
-                    </div>
                     <ImageViewer
                         v-if="monster.creature?.image"
                         :src="monster.creature.image"
@@ -468,8 +454,9 @@ const handleAction = async (actionKey) => {
                         <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
                     </h2>
                     <CreatureLevelSelect
-                        v-if="showLevelBadgeOnImage"
-                        size="sm"
+                        v-if="showLevelSelect"
+                        size="md"
+                        hide-label
                         class="mt-1 shrink-0"
                     />
                 </div>
