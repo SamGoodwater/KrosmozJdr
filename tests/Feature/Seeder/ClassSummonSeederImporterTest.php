@@ -40,7 +40,10 @@ final class ClassSummonSeederImporterTest extends TestCase
         $creature = $tofu->creature;
         $this->assertNotNull($creature);
         $this->assertSame('Tofu', $creature->name);
-        $this->assertSame('8', $creature->life);
+        $this->assertSame('1-20', $creature->level);
+        $this->assertSame('{1:8, 4:12, 11:16}', $creature->life);
+        $this->assertSame('{1:10, 4:11, 11:12}', $creature->ca);
+        $this->assertSame('{1:12, 4:14, 11:16}', $creature->agi);
         $this->assertSame('1', $creature->pm);
         $this->assertSame('3', $creature->pa);
         $this->assertSame(0, $creature->hostility);
@@ -49,6 +52,16 @@ final class ClassSummonSeederImporterTest extends TestCase
         $this->assertSame(1, $creature->spells()->count());
         $this->assertTrue($creature->creatureTraits()->where('name', 'Petite taille')->exists());
         $this->assertSame(0, $creature->conditions()->count());
+
+        $chaton = Monster::query()->where('official_id', 'jdr:summon:ecaflip-chaton')->with('creature')->first();
+        $this->assertSame('5-20', $chaton?->creature?->level);
+        $this->assertSame('{4:12, 11:16}', $chaton?->creature?->life);
+        $this->assertSame('{4:14, 11:16}', $chaton?->creature?->chance);
+
+        $sulfenix = Monster::query()->where('official_id', 'jdr:summon:osamodas-sulfenix')->with('creature')->first();
+        $this->assertSame('13-20', $sulfenix?->creature?->level);
+        $this->assertSame('16', $sulfenix?->creature?->life);
+        $this->assertSame('16', $sulfenix?->creature?->intel);
 
         $bec = $creature->spells()->first();
         $this->assertSame(Spell::CATEGORY_CREATURE, $bec?->category);
@@ -82,7 +95,7 @@ final class ClassSummonSeederImporterTest extends TestCase
             $expected,
             Spell::query()->where('category', Spell::CATEGORY_CREATURE)->where('state', Spell::STATE_PLAYABLE)->count()
         );
-        $this->assertSame('8', $tofu->creature?->fresh()->life);
+        $this->assertSame('{1:8, 4:12, 11:16}', $tofu->creature?->fresh()->life);
         $this->assertCount($expected, ClassSummonCatalog::load()->entries());
     }
 

@@ -22,6 +22,8 @@ use App\Support\ElementBitmask;
  * Importe les invocations de classe en monstres `playable` + 1 sort-créature.
  *
  * Idempotent. Upsert sur `official_id` `jdr:summon:…`. `auto_update = false`.
+ * Niveau créature = `X-20` (X = apprentissage) ; PV / CA / primaire en table
+ * si plusieurs paliers, sinon fixe (allié fragile 8/12/16).
  *
  * @example $result = app(ClassSummonSeederImporter::class)->import();
  */
@@ -226,14 +228,13 @@ final class ClassSummonSeederImporter
      */
     private function creatureAttributes(array $entry, Creature $creature): array
     {
-        $stats = $this->statsForTier($entry['character_level'], $entry['primary']);
+        $stats = $this->statsForSummon($entry['character_level'], $entry['primary']);
 
         return array_merge($stats, [
             'name' => $entry['name'],
             'description' => $entry['description'],
             'other_info' => $entry['other_info'],
             'hostility' => 0,
-            'level' => (string) $entry['character_level'],
             'state' => Creature::STATE_PLAYABLE,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
@@ -304,25 +305,33 @@ final class ClassSummonSeederImporter
     }
 
     /**
+     * Stats allié fragile : niveau X–20 (X = apprentissage du sort), PV/CA/primaire
+     * en table seulement si la fourchette traverse plusieurs paliers (1–3 / 4–10 / 11+).
+     * PA 3, PM 1 et scores secondaires restent fixes.
+     *
      * @return array<string, string>
      */
-    private function statsForTier(int $characterLevel, string $primaryKey): array
+    private function statsForSummon(int $characterLevel, string $primaryKey): array
     {
-        if ($characterLevel <= 3) {
-            $life = '8';
-            $ca = '10';
-            $primary = '12';
-        } elseif ($characterLevel <= 10) {
-            $life = '12';
-            $ca = '11';
-            $primary = '14';
-        } else {
+        $minLevel = max(1, min(20, $characterLevel));
+        $level = $minLevel >= 20 ? '20' : $minLevel.'-20';
+
+        if ($minLevel >= 11) {
             $life = '16';
             $ca = '12';
             $primary = '16';
+        } elseif ($minLevel >= 4) {
+            $life = '{4:12, 11:16}';
+            $ca = '{4:11, 11:12}';
+            $primary = '{4:14, 11:16}';
+        } else {
+            $life = '{1:8, 4:12, 11:16}';
+            $ca = '{1:10, 4:11, 11:12}';
+            $primary = '{1:12, 4:14, 11:16}';
         }
 
         $stats = [
+            'level' => $level,
             'life' => $life,
             'pa' => '3',
             'pm' => '1',

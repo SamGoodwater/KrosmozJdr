@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Invocations de classe à niveau variable
+
+Les 36 invocations de sorts de classe ont un niveau **X–20** (X = niveau d’apprentissage)
+et des PV / CA / caractéristique principale en table quand la fourchette traverse plusieurs
+paliers (8/12/16, etc.). Les invocations déjà haut niveau restent en valeurs fixes.
+PA, PM et scores secondaires inchangés.
+
 ## Décembre 2026 — Édition monstre alignée sur les capacités
 
 La fiche d’édition monstre suit le même rythme que les capacités et les sorts :

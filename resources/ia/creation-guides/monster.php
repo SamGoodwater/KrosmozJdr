@@ -106,7 +106,7 @@ return static function (array $k): array {
                     .'<ul>'
                     .'<li>Garde les '.$pa.' / '.$pm.' Dofus : ça donne le rythme (3 '.$pa.' = souvent une action).</li>'
                     .'<li>Ne copie pas un PJ (grosse liste de sorts, panoplie complète).</li>'
-                    .'<li>Les <strong>invocations de classe</strong> (Tofu Osa, Arbre Sadida, tourelles Steamer…) sont un autre modèle : monstre <code>jdr:summon:…</code>, allié fragile (8/12/16 '.$pv.', 1 '.$pm.', 3 '.$pa.'), <strong>1 sort-créature</strong>, <strong>1 à 3 traits</strong>, niveau calé sur le sort. Catalogue : <code>class-summons.json</code>. Voir aussi [[kref:page:creation-sorts|Sorts]].</li>'
+                    .'<li>Les <strong>invocations de classe</strong> (Tofu Osa, Arbre Sadida, tourelles Steamer…) sont un autre modèle : monstre <code>jdr:summon:…</code>, allié fragile (8/12/16 '.$pv.' selon le niveau, 1 '.$pm.', 3 '.$pa.'), <strong>1 sort-créature</strong>, <strong>1 à 3 traits</strong>. Niveau = fourchette <strong>X–20</strong> (X = apprentissage du sort) ; PV / CA / carac primaire en table si la fourchette traverse plusieurs paliers, sinon valeur fixe. Catalogue : <code>class-summons.json</code>. Voir aussi [[kref:page:creation-sorts|Sorts]].</li>'
                     .'<li>Équipement sur un monstre : exception (boss de quête), pas la norme.</li>'
                     .'</ul>'
                     .'<p><strong>À éviter :</strong> un « loup niv. 3 » avec les '.$pv.' d’un boss 10 ; tout en Neutre sans identité ; inventer des traits hors catalogue.</p>',
