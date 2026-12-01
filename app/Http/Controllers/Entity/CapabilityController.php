@@ -134,12 +134,19 @@ class CapabilityController extends Controller
      */
     protected function buildCapabilityEditPayload(Capability $capability): array
     {
-        $capability->load(['createdBy', 'specializations', 'creatures', 'conditions', 'degrees.conditions']);
+        $viewer = request()->user();
+        $capability->load([
+            'createdBy',
+            'specializations' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'conditions' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'degrees.conditions' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return [
             'capability' => $capability,
             'availableConditions' => ConditionResource::collection(
-                Condition::query()->orderBy('name')->limit(5000)->get()
+                Condition::query()->visibleToUser($viewer)->orderBy('name')->limit(5000)->get()
             )->toArray(request()),
         ];
     }
@@ -186,7 +193,13 @@ class CapabilityController extends Controller
 
         $capability->update($data);
 
-        $capability->load(['createdBy', 'specializations', 'creatures', 'conditions']);
+        $viewer = $request->user();
+        $capability->load([
+            'createdBy',
+            'specializations' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'conditions' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return EntityUpdateRedirect::respond(
             $request,

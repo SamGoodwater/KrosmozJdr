@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\EntityState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Page;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class StorePageRequest extends FormRequest
 {
+    use RestrictsAccessLevelMutation;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -55,6 +58,8 @@ class StorePageRequest extends FormRequest
 
     protected function prepareForValidation()
     {
+        $this->stripAccessLevelsUnlessAdmin();
+
         $data = $this->all();
         if (isset($data['title']) && ! isset($data['slug'])) {
             $this->merge([

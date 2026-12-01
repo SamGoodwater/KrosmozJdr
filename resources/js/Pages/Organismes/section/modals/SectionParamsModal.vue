@@ -327,14 +327,18 @@ const handleValidate = () => {
         slug = generateSlug(formData.value.title, sectionId);
     }
     
-    // Nettoyer les valeurs vides des settings
+    // Nettoyer les settings : '' sur clés vidables → null (le back retire la clé).
+    const clearableSettings = new Set(['classes', 'customCss', 'layoutRowId']);
     const cleanedSettings = {};
     Object.keys(formData.value.settings).forEach(key => {
         if (key === 'layoutWidthPercent') return;
         const value = formData.value.settings[key];
-        // Garder les valeurs non vides (null, undefined, '' sont considérés comme vides)
         if (value !== null && value !== undefined && value !== '') {
             cleanedSettings[key] = value;
+            return;
+        }
+        if (clearableSettings.has(key) && value === '') {
+            cleanedSettings[key] = null;
         }
     });
 

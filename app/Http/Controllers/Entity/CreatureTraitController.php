@@ -29,9 +29,13 @@ class CreatureTraitController extends Controller
     {
         $this->authorize('viewAny', CreatureTrait::class);
 
+        $viewer = request()->user();
         $query = CreatureTrait::query()
-            ->visibleToUser(request()->user())
-            ->with(['createdBy', 'creatures']);
+            ->visibleToUser($viewer)
+            ->with([
+                'createdBy',
+                'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            ]);
 
         // Recherche
         if (request()->has('search') && request()->search) {
@@ -102,7 +106,11 @@ class CreatureTraitController extends Controller
     {
         $this->authorize('view', $creatureTrait);
 
-        $creatureTrait->load(['createdBy', 'creatures']);
+        $viewer = request()->user();
+        $creatureTrait->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return Inertia::render('Pages/entity/creature-trait/Show', [
             'creatureTrait' => new CreatureTraitResource($creatureTrait),
@@ -116,7 +124,11 @@ class CreatureTraitController extends Controller
     {
         $this->authorize('update', $creatureTrait);
 
-        $creatureTrait->load(['createdBy', 'creatures']);
+        $viewer = request()->user();
+        $creatureTrait->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return Inertia::render('Pages/entity/creature-trait/Edit', [
             'creatureTrait' => new CreatureTraitResource($creatureTrait),

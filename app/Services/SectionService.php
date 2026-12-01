@@ -193,8 +193,15 @@ class SectionService
 
             // Fusionner les settings et data existants avec les nouveaux
             // Cela permet de mettre à jour seulement une partie des données sans perdre le reste
-            if (isset($data['settings'])) {
-                $data['settings'] = array_merge($section->settings ?? [], $data['settings']);
+            if (isset($data['settings']) && is_array($data['settings'])) {
+                $merged = array_merge($section->settings ?? [], $data['settings']);
+                // null explicite = vider la clé (layoutRowId, classes, customCss…)
+                foreach ($data['settings'] as $key => $value) {
+                    if ($value === null) {
+                        unset($merged[$key]);
+                    }
+                }
+                $data['settings'] = $merged;
             }
             if (isset($data['data'])) {
                 $data['data'] = array_merge($section->data ?? [], $data['data']);

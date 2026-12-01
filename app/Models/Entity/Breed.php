@@ -250,41 +250,6 @@ class Breed extends Model implements HasMedia
     }
 
     /**
-     * Filtre les classes visibles pour l'utilisateur (index Inertia, API tableau).
-     *
-     * Brouillon/raw : createur ou role >= MJ. Playable : role >= read_level. Pas d'archive pour non-admin.
-     *
-     * @param  Builder<static>  $query
-     */
-    public function scopeVisibleToUser(Builder $query, ?User $user): void
-    {
-        if ($user?->isAdmin()) {
-            return;
-        }
-
-        $role = $user !== null ? (int) ($user->role ?? 0) : 0;
-
-        $query->where('state', '!=', self::STATE_ARCHIVED);
-
-        $query->where(function (Builder $outer) use ($user, $role) {
-            $outer->where(function (Builder $q) use ($role) {
-                $q->where('state', self::STATE_PLAYABLE)
-                    ->whereRaw('CAST(read_level AS SIGNED) <= ?', [$role]);
-            });
-
-            if ($user !== null) {
-                $outer->orWhere(function (Builder $q) use ($user) {
-                    $q->whereIn('state', [self::STATE_RAW, self::STATE_DRAFT])
-                        ->where(function (Builder $q2) use ($user) {
-                            $q2->where('created_by', $user->id)
-                                ->orWhereRaw('? >= ?', [(int) $user->role, User::ROLE_GAME_MASTER]);
-                        });
-                });
-            }
-        });
-    }
-
-    /**
      * Get the user that created the breed.
      */
     public function createdBy(): BelongsTo

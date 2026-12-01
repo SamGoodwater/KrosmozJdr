@@ -130,11 +130,13 @@ class SpellController extends Controller
      */
     protected function buildSpellEditPayload(Spell $spell): array
     {
+        $viewer = request()->user();
         $spell->load([
             'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
             'creatures.npc',
             'creatures.monster',
-            'breeds',
+            'breeds' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
             'spellTypes',
             'effects.degrees',
             'degrees.effects.subEffect',
@@ -369,7 +371,13 @@ class SpellController extends Controller
             $spell->spellTypes()->sync($spellTypes);
         }
 
-        $spell->load(['createdBy', 'creatures', 'breeds', 'spellTypes']);
+        $viewer = $request->user();
+        $spell->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'breeds' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'spellTypes',
+        ]);
 
         return EntityUpdateRedirect::respond(
             $request,
@@ -418,7 +426,13 @@ class SpellController extends Controller
 
         $spell->breeds()->sync($syncPayload);
 
-        $spell->load(['createdBy', 'creatures', 'breeds', 'spellTypes']);
+        $viewer = $request->user();
+        $spell->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'breeds' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'spellTypes',
+        ]);
 
         return redirect()->back()
             ->with('success', 'Classes du sort mises à jour avec succès.');
@@ -438,7 +452,13 @@ class SpellController extends Controller
 
         $spell->spellTypes()->sync($request->spellTypes);
 
-        $spell->load(['createdBy', 'creatures', 'breeds', 'spellTypes']);
+        $viewer = $request->user();
+        $spell->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'breeds' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            'spellTypes',
+        ]);
 
         return redirect()->back()
             ->with('success', 'Types de sort mis à jour avec succès.');

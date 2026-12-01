@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\EntityState;
 use App\Enums\SectionType;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Section;
 use App\Support\SectionTemplatePayloadValidator;
 use App\Support\SectionTemplateValidationRules;
@@ -19,6 +20,8 @@ use Illuminate\Validation\Validator;
  */
 class UpdateSectionRequest extends FormRequest
 {
+    use RestrictsAccessLevelMutation;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -27,6 +30,11 @@ class UpdateSectionRequest extends FormRequest
         $section = $this->route('section');
 
         return $this->user()?->can('update', $section) ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->stripAccessLevelsUnlessAdmin();
     }
 
     /**

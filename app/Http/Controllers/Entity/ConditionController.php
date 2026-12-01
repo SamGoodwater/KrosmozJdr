@@ -29,9 +29,13 @@ class ConditionController extends Controller
     {
         $this->authorize('viewAny', Condition::class);
 
+        $viewer = request()->user();
         $query = Condition::query()
-            ->visibleToUser(request()->user())
-            ->with(['createdBy', 'creatures']);
+            ->visibleToUser($viewer)
+            ->with([
+                'createdBy',
+                'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+            ]);
 
         // Recherche
         if (request()->has('search') && request()->search) {
@@ -104,7 +108,11 @@ class ConditionController extends Controller
     {
         $this->authorize('view', $condition);
 
-        $condition->load(['createdBy', 'creatures']);
+        $viewer = request()->user();
+        $condition->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return Inertia::render('Pages/entity/condition/Show', [
             'condition' => new ConditionResource($condition),
@@ -118,7 +126,11 @@ class ConditionController extends Controller
     {
         $this->authorize('update', $condition);
 
-        $condition->load(['createdBy', 'creatures']);
+        $viewer = request()->user();
+        $condition->load([
+            'createdBy',
+            'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+        ]);
 
         return Inertia::render('Pages/entity/condition/Edit', [
             'condition' => new ConditionResource($condition),

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\EntityState;
 use App\Enums\SectionType;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Page;
 use App\Models\Section;
 use App\Models\User;
@@ -21,6 +22,8 @@ use Illuminate\Validation\Validator;
  */
 class StoreSectionRequest extends FormRequest
 {
+    use RestrictsAccessLevelMutation;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -180,6 +183,8 @@ class StoreSectionRequest extends FormRequest
 
     protected function prepareForValidation()
     {
+        $this->stripAccessLevelsUnlessAdmin();
+
         $data = $this->all();
 
         // Compat moderne/legacy AVANT validation:

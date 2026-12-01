@@ -71,27 +71,20 @@ export function useEntityActions(entityType, entity = null, options = {}) {
   });
 
   /**
-   * Vérifie si une permission est accordée pour une action.
+   * Droits ligne issus de la Resource (`can.update` / `can.delete` / `can.view`).
+   * Prioritaires sur l’heuristique « auteur » (souvent fausse hors sorts).
    *
-   * @param {string|null} permission - Nom de la permission (ex: 'canView', 'canUpdate')
-   * @returns {boolean}
+   * @param {"update"|"delete"|"view"|"publish"} key
+   * @returns {boolean|null} null = pas de payload `can`
    */
-  const getEntityOwnerId = (target) => {
-    if (!target) return null;
-    const raw = target?._data ?? target;
-    const fromCreatedByObj = raw?.createdBy?.id ?? raw?.created_by?.id ?? null;
-    const fromCreatedByScalar = raw?.created_by ?? null;
-    const candidate = fromCreatedByObj ?? fromCreatedByScalar;
-    const id = Number(candidate);
-    return Number.isFinite(id) ? id : null;
+  const rowCan = (key) => {
+    const raw = resolvedEntity.value?._data ?? resolvedEntity.value;
+    const bag = raw?.can;
+    if (!bag || typeof bag !== "object" || !Object.prototype.hasOwnProperty.call(bag, key)) {
+      return null;
+    }
+    return Boolean(bag[key]);
   };
-
-  const isEntityOwner = computed(() => {
-    const currentUserId = Number(authUser.value?.id ?? 0);
-    const ownerId = getEntityOwnerId(resolvedEntity.value);
-    if (!currentUserId || !ownerId) return false;
-    return currentUserId === ownerId;
-  });
 
   const checkPermission = (permission) => {
     if (!permission) return true; // Pas de permission requise
@@ -99,15 +92,20 @@ export function useEntityActions(entityType, entity = null, options = {}) {
     // Mapping des permissions vers les méthodes usePermissions
     const permissionMap = {
       canView: () => {
-        // Si on a une entité, on devrait vérifier canView(entity), mais pour l'instant on utilise canViewAny
-        // TODO: Implémenter canView(entity) si nécessaire
+        const fromRow = rowCan("view");
+        if (fromRow !== null) return fromRow;
         return canViewAny(normalizedEntityType.value);
       },
       canUpdate: () => {
-        return canUpdateAny(normalizedEntityType.value) || isEntityOwner.value;
+        const fromRow = rowCan("update");
+        if (fromRow !== null) return fromRow;
+        // Repli hors Resource : updateAny seulement (pas d’auteur générique).
+        return canUpdateAny(normalizedEntityType.value);
       },
       canDelete: () => {
-        return canDeleteAny(normalizedEntityType.value) || isEntityOwner.value;
+        const fromRow = rowCan("delete");
+        if (fromRow !== null) return fromRow;
+        return canDeleteAny(normalizedEntityType.value);
       },
       canManage: () => {
         return can(normalizedEntityType.value, "manageAny") || isAdmin.value;

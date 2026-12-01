@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — ACL / CMS (avant monstres)
+
+Classes : même filtre de visibilité que les autres fiches, édition admin only. Menus d’actions : droits `can.*` de la fiche, plus d’heuristique « auteur ». CMS : vider classes/CSS/rangée envoie `null` (clé retirée), et seuls les admins changent `read_level` / `write_level` sur pages et sections. Paliers de capacités orphelins (capacité absente) purgés.
+
 ## Décembre 2026 — Garde-fous édition de sections
 
 La modal paramètres ne renvoie plus le HTML `data` (évite d’écraser TipTap). Les autosaves fusionnent content/settings/titre et séquencent les PATCH. Déplacer une section exige le droit d’édition sur la page cible.

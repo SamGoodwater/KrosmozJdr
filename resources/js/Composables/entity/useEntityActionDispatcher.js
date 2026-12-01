@@ -208,10 +208,11 @@ export function useEntityActionDispatcher(entityType, handlers = {}) {
     }
 
     function canUpdateEntity(entity, plural) {
-        if (canUpdateAny(plural)) return true;
-        const ownerId = entityOwnerId(entity);
-        const userId = Number(authUser.value?.id ?? 0);
-        return Boolean(userId && ownerId && userId === ownerId);
+        const raw = entity?._data ?? entity;
+        if (raw?.can && typeof raw.can === "object" && Object.prototype.hasOwnProperty.call(raw.can, "update")) {
+            return Boolean(raw.can.update);
+        }
+        return canUpdateAny(plural);
     }
 
     function actionForType(plural) {
