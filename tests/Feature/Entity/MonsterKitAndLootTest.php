@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Entity;
 
 use App\Models\Entity\Capability;
+use App\Models\Entity\Consumable;
+use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Resource;
 use App\Models\Entity\Spell;
@@ -133,5 +135,34 @@ class MonsterKitAndLootTest extends TestCase
 
         $this->assertTrue($monster->creature->spells()->whereKey($spell->id)->exists());
         $this->assertTrue($monster->creature->capabilities()->whereKey($capability->id)->exists());
+    }
+
+    public function test_admin_can_sync_creature_items_and_consumables(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $item = Item::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+        $consumable = Consumable::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.updateItems', $monster), [
+                'items' => [$item->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.updateConsumables', $monster), [
+                'consumables' => [
+                    $consumable->id => ['quantity' => 3],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($monster->creature->items()->whereKey($item->id)->exists());
+        $this->assertSame(1, (int) $monster->creature->items()->whereKey($item->id)->first()->pivot->quantity);
+        $this->assertTrue($monster->creature->consumables()->whereKey($consumable->id)->exists());
+        $this->assertSame(3, (int) $monster->creature->consumables()->whereKey($consumable->id)->first()->pivot->quantity);
     }
 }

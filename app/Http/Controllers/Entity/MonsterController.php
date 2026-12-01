@@ -14,8 +14,10 @@ use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\MonsterResource;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Capability;
+use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
+use App\Models\Entity\Item;
 use App\Models\Entity\Language;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Scenario;
@@ -175,6 +177,8 @@ class MonsterController extends Controller
                 'creatureTraits',
                 'spells' => fn ($sq) => $sq->orderBy('name'),
                 'capabilities' => fn ($cq) => $cq->orderBy('level')->orderBy('name'),
+                'items' => fn ($iq) => $iq->orderBy('name')->with(['itemType:id,name']),
+                'consumables' => fn ($cq) => $cq->orderBy('name'),
                 'resources' => fn ($rq) => $rq->orderBy('name'),
             ]),
             'monsterRace', 'scenarios', 'campaigns', 'spellInvocations', 'languages',
@@ -222,12 +226,30 @@ class MonsterController extends Controller
             ->limit(200)
             ->get();
 
+        $viewer = $request->user();
+        $availableItems = Item::query()
+            ->visibleToUser($viewer)
+            ->whereHas('itemType', fn ($q) => $q->where('show_in_catalog', true))
+            ->select('id', 'name', 'description', 'level', 'item_type_id')
+            ->orderBy('name')
+            ->limit(100)
+            ->get();
+
+        $availableConsumables = Consumable::query()
+            ->visibleToUser($viewer)
+            ->select('id', 'name', 'description', 'level')
+            ->orderBy('name')
+            ->limit(100)
+            ->get();
+
         return Inertia::render('Pages/entity/monster/Edit', [
             'monster' => new MonsterResource($monster),
             'availableScenarios' => $availableScenarios,
             'availableCampaigns' => $availableCampaigns,
             'availableSpells' => $availableSpells,
             'availableCapabilities' => $availableCapabilities,
+            'availableItems' => $availableItems,
+            'availableConsumables' => $availableConsumables,
             'availableLanguages' => $availableLanguages,
             'availableCreatureTraits' => $availableCreatureTraits,
         ]);
@@ -344,6 +366,83 @@ class MonsterController extends Controller
 
         return redirect()->back()
             ->with('success', 'Capacités du monstre mises à jour.');
+    }
+
+    /**
+     * Synchronise les équipements portés par la créature du monstre.
+     *
+     * Pas de contrainte d’emplacement (contrairement aux PNJ) : un monstre peut
+     * porter un kit libre ; quantité pivot fixée à 1.
+     */
+    public function updateItems(Request $request, Monster $monster): RedirectResponse
+    {
+        $this->authorize('update', $monster);
+        $creature = $monster->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['items' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        $request->validate([
+            'items' => ['nullable', 'array', 'max:50'],
+            'items.*' => ['integer', 'exists:items,id'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $request->input('items', []))));
+        $sync = [];
+        foreach ($ids as $id) {
+            $sync[$id] = ['quantity' => 1];
+        }
+        $creature->items()->sync($sync);
+
+        return redirect()->back()
+            ->with('success', 'Équipements du monstre mis à jour.');
+    }
+
+    /**
+     * Synchronise les consommables de la créature du monstre (quantité pivot).
+     */
+    public function updateConsumables(Request $request, Monster $monster): RedirectResponse
+    {
+        $this->authorize('update', $monster);
+        $creature = $monster->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['consumables' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        $request->validate([
+            'consumables' => ['nullable', 'array', 'max:50'],
+            'consumables.*' => ['array'],
+            'consumables.*.quantity' => ['nullable', 'integer', 'min:1', 'max:9999'],
+        ]);
+
+        $sync = [];
+        foreach ($request->input('consumables', []) as $consumableId => $pivotData) {
+            $consumableId = (int) $consumableId;
+            if ($consumableId < 1 || ! is_array($pivotData)) {
+                continue;
+            }
+            $quantity = (int) ($pivotData['quantity'] ?? 1);
+            if ($quantity < 1) {
+                continue;
+            }
+            $sync[$consumableId] = ['quantity' => $quantity];
+        }
+
+        if ($sync !== []) {
+            $existing = Consumable::query()->whereIn('id', array_keys($sync))->pluck('id')->all();
+            $invalid = array_diff(array_keys($sync), $existing);
+            if ($invalid !== []) {
+                return redirect()->back()
+                    ->withErrors(['consumables' => 'Certains consommables n’existent pas.']);
+            }
+        }
+
+        $creature->consumables()->sync($sync);
+
+        return redirect()->back()
+            ->with('success', 'Consommables du monstre mis à jour.');
     }
 
     /**

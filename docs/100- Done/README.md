@@ -2,11 +2,11 @@
 
 ## Décembre 2026 — Grille d’édition monstre + invocations clarifiées
 
-Sur ordinateur, l’édition monstre suit cinq lignes : Coquille|Race, niveau &
-caractéristiques, sorts & capacités, langues/traits|butin, scénarios|métadonnées.
-Le faux bloc « sorts d’invocation » a disparu de l’édition : un sort peut avoir un
-effet d’invocation, et l’invocation est un monstre (avec ses propres sorts). La
-fiche Full montre seulement « Invoqué par » (lien inverse en lecture).
+Sur ordinateur, l’édition monstre suit : Coquille|Race, niveau & caractéristiques,
+sorts & capacités, équipements & consommables, langues/traits|butin,
+scénarios|métadonnées. La coquille signale en lecture seule « Invocation issue de
+… » quand un sort peut invoquer ce monstre (le lien s’édite côté sort). Kit stuff
+éditable aussi (réutilisable plus tard pour les PNJ).
 
 ## Décembre 2026 — Niveau monstre en un badge + fiches en auto
 

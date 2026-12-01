@@ -9,14 +9,15 @@
  * tableaux/formules jouent ce rôle.
  *
  * Grille desktop (sheet 2 cols) :
- * 1) Coquille | Race
+ * 1) Coquille | Race (note lecture seule si invocation issue d’un sort)
  * 2) Niveau & caractéristiques (pleine largeur)
  * 3) Sorts & capacités (pleine largeur)
- * 4) Langues & traits | Butin
- * 5) Scénarios & campagnes | Métadonnées & droits
+ * 4) Équipements & consommables (pleine largeur)
+ * 5) Langues & traits | Butin
+ * 6) Scénarios & campagnes | Métadonnées & droits
  *
- * Le lien « sorts qui invoquent ce monstre » (`spell_invocation`) se gère côté sort
- * (effet d’invocation), pas ici.
+ * Le lien `spell_invocation` se gère côté sort ; ici on affiche seulement
+ * « Invocation issue de … » en lecture seule dans la coquille.
  *
  * Partagé entre la page Edit et une éventuelle édition embarquée.
  */
@@ -42,6 +43,8 @@ const props = defineProps({
     availableCampaigns: { type: Array, default: () => [] },
     availableSpells: { type: Array, default: () => [] },
     availableCapabilities: { type: Array, default: () => [] },
+    availableItems: { type: Array, default: () => [] },
+    availableConsumables: { type: Array, default: () => [] },
     availableLanguages: { type: Array, default: () => [] },
     availableCreatureTraits: { type: Array, default: () => [] },
     embeddedInModal: { type: Boolean, default: false },
@@ -65,7 +68,6 @@ const { canDeleteAny, isAdmin } = usePermissions();
 const canDelete = computed(() => canDeleteAny("monsters") || isAdmin.value);
 
 const fieldsConfig = computed(() => buildMonsterFormFieldsConfig());
-const fieldSections = MONSTER_FORM_FIELD_SECTIONS_EDIT;
 
 /** Même règle que capacités / sorts : le layout décale déjà `<main>`. */
 const fixedFooterInsetClass = "left-0 right-0";
@@ -79,6 +81,42 @@ const monsterModel = computed(() =>
 const monsterName = computed(
     () => monsterModel.value.creature?.name || monsterModel.value._data?.creature?.name || "Monstre",
 );
+
+/**
+ * Sorts qui peuvent invoquer ce monstre (lien inverse, lecture seule).
+ * @returns {Array<{ id?: number, name?: string }>}
+ */
+const summoningSpells = computed(() => {
+    const raw =
+        monsterModel.value.spellInvocations
+        ?? monsterModel.value._data?.spellInvocations
+        ?? [];
+    return Array.isArray(raw) ? raw : [];
+});
+
+/** Sections coquille/race/admin ; la coquille signale les sorts invocateur en lecture seule. */
+const fieldSections = computed(() => {
+    const baseSubtitle =
+        "Taille, boss et PA légendaires. Nom / stats sur la créature liée.";
+    const spells = summoningSpells.value;
+    const invocationNote =
+        spells.length > 0
+            ? ` Invocation issue de : ${spells
+                .map((s) => s?.name || (s?.id != null ? `#${s.id}` : null))
+                .filter(Boolean)
+                .join(", ") || "sort(s) lié(s)"}.`
+            : "";
+
+    return MONSTER_FORM_FIELD_SECTIONS_EDIT.map((sec) => {
+        if (sec.id !== "general") {
+            return sec;
+        }
+        return {
+            ...sec,
+            subtitle: `${baseSubtitle}${invocationNote}`,
+        };
+    });
+});
 
 const vitalityModifier = computed(() => {
     const raw = monsterModel.value.creature?.vitality;
@@ -97,6 +135,18 @@ const creatureCapabilities = computed(
     () =>
         monsterModel.value.creature?.capabilities
         ?? monsterModel.value._data?.creature?.capabilities
+        ?? [],
+);
+const creatureItems = computed(
+    () =>
+        monsterModel.value.creature?.items
+        ?? monsterModel.value._data?.creature?.items
+        ?? [],
+);
+const creatureConsumables = computed(
+    () =>
+        monsterModel.value.creature?.consumables
+        ?? monsterModel.value._data?.creature?.consumables
         ?? [],
 );
 const creatureResources = computed(
@@ -263,7 +313,57 @@ function onDeleted() {
                         </div>
                     </EntityEditContainer>
 
-                    <!-- Ligne 4 : langues & traits | butin -->
+                    <!-- Ligne 4 : équipements & consommables -->
+                    <EntityEditContainer
+                        v-if="monsterModel.creature"
+                        title="Équipements &amp; consommables"
+                        subtitle="Kit porté rare chez les monstres ; utile aussi pour réutiliser cette interface sur les PNJ."
+                        icon="fa-solid fa-shield-halved"
+                        :span="2"
+                        collapsible
+                        :default-open="false"
+                        root-class="lg:col-span-2"
+                    >
+                        <div class="space-y-4">
+                            <EntityRelationsManager
+                                :relations="creatureItems"
+                                :available-items="availableItems"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="items"
+                                relation-name="Équipement porté"
+                                :config="{
+                                    displayFields: ['name', 'description', 'level'],
+                                    searchFields: ['name', 'description'],
+                                    routeName: 'entities.monsters.updateItems',
+                                    itemLabel: 'objet',
+                                    itemLabelPlural: 'objets',
+                                    relatedEntityType: 'items',
+                                    searchApiEntityType: 'items',
+                                }"
+                            />
+                            <EntityRelationsManager
+                                :relations="creatureConsumables"
+                                :available-items="availableConsumables"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="consumables"
+                                relation-name="Consommables"
+                                :config="{
+                                    displayFields: ['name', 'description', 'level'],
+                                    searchFields: ['name', 'description'],
+                                    routeName: 'entities.monsters.updateConsumables',
+                                    itemLabel: 'consommable',
+                                    itemLabelPlural: 'consommables',
+                                    relatedEntityType: 'consumables',
+                                    searchApiEntityType: 'consumables',
+                                    pivotFields: ['quantity'],
+                                }"
+                            />
+                        </div>
+                    </EntityEditContainer>
+
+                    <!-- Ligne 5 : langues & traits | butin -->
                     <EntityEditContainer
                         title="Langues &amp; traits"
                         icon="fa-solid fa-comments"
@@ -337,7 +437,7 @@ function onDeleted() {
                         />
                     </EntityEditContainer>
 
-                    <!-- Ligne 5 col. 1 : scénarios & campagnes (métadonnées = afterSlot du form) -->
+                    <!-- Ligne 6 col. 1 : scénarios & campagnes (métadonnées = afterSlot du form) -->
                     <EntityEditContainer
                         title="Scénarios &amp; campagnes"
                         icon="fa-solid fa-map"

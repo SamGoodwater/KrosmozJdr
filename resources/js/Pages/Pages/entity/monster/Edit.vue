@@ -40,6 +40,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    availableItems: {
+        type: Array,
+        default: () => [],
+    },
+    availableConsumables: {
+        type: Array,
+        default: () => [],
+    },
     availableLanguages: {
         type: Array,
         default: () => [],
@@ -79,6 +87,8 @@ setPageTitle(`Modifier le monstre : ${monsterName.value}`);
             :available-campaigns="availableCampaigns"
             :available-spells="availableSpells"
             :available-capabilities="availableCapabilities"
+            :available-items="availableItems"
+            :available-consumables="availableConsumables"
             :available-languages="availableLanguages"
             :available-creature-traits="availableCreatureTraits"
             :embedded-in-modal="isEmbeddedInModal"

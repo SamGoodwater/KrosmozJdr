@@ -86,8 +86,8 @@ export function buildMonsterFormFieldsConfig() {
 
 /**
  * Sections formulaire — édition (grille sheet 2 cols).
- * Ligne 1 : Coquille | Race ; kit/relations via `#after-sections` ;
- * métadonnées en `afterSlot` (dernière ligne, col. 2).
+ * Ligne 1 : Coquille | Race (sous-titre enrichi si invocation) ;
+ * kit/relations via `#after-sections` ; métadonnées en `afterSlot`.
  */
 export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
     {
