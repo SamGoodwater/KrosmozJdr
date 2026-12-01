@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Grille d’édition monstre + invocations clarifiées
+
+Sur ordinateur, l’édition monstre suit cinq lignes : Coquille|Race, niveau &
+caractéristiques, sorts & capacités, langues/traits|butin, scénarios|métadonnées.
+Le faux bloc « sorts d’invocation » a disparu de l’édition : un sort peut avoir un
+effet d’invocation, et l’invocation est un monstre (avec ses propres sorts). La
+fiche Full montre seulement « Invoqué par » (lien inverse en lecture).
+
 ## Décembre 2026 — Niveau monstre en un badge + fiches en auto
 
 Le niveau n’apparaît plus qu’à un endroit (sélecteur style badge coloré par niveau).

@@ -220,7 +220,10 @@ class Monster extends Model
     }
 
     /**
-     * Les sorts d'invocation de ce monstre.
+     * Sorts qui peuvent invoquer ce monstre (pivot `spell_invocation`, lien inverse).
+     *
+     * Un sort porte l’effet d’invocation ; ce monstre est la cible invoquée.
+     * La relation se gère côté sort, pas comme un kit de sorts du monstre.
      */
     public function spellInvocations()
     {

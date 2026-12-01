@@ -119,6 +119,7 @@ export class Monster extends BaseModel {
         return this._data.campaigns || [];
     }
 
+    /** Sorts qui peuvent invoquer ce monstre (lien inverse `spell_invocation`). */
     get spellInvocations() {
         return this._data.spellInvocations || [];
     }
@@ -471,8 +472,8 @@ export class Monster extends BaseModel {
         const items = [
             {
                 icon: 'fa-solid fa-wand-magic-sparkles',
-                value: this.spellInvocationsCount > 0 ? `${this.spellInvocationsCount} invocation${this.spellInvocationsCount > 1 ? 's' : ''}` : null,
-                tooltip: this.spellInvocationsCount > 0 ? `Sorts d'invocation: ${this.spellInvocationsCount}` : '',
+                value: this.spellInvocationsCount > 0 ? `${this.spellInvocationsCount} invocateur${this.spellInvocationsCount > 1 ? 's' : ''}` : null,
+                tooltip: this.spellInvocationsCount > 0 ? `Invoqué par ${this.spellInvocationsCount} sort${this.spellInvocationsCount > 1 ? 's' : ''}` : '',
             },
             {
                 icon: 'fa-solid fa-flask',

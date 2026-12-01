@@ -31,8 +31,10 @@
 - Grille : `layout-profile="sheet"` (2 cols sections, champs 2 cols dès `md`) ;
   `spell` / `capability` = champs 1 col (labels longs). Section `span: 2` +
   `columns: 1` = pleine largeur pour **liens d’entités** (type, race, classe…).
-  `collapsedByDefault` sur blocs avancés / métadonnées. Conteneurs relations :
-  `EntityEditContainer` `span="2"` + `collapsible` + `default-open="false"`.
+  `collapsedByDefault` sur blocs avancés / métadonnées. `afterSlot: true` place
+  une section **après** `#after-sections` dans la même grille (ex. métadonnées
+  monstre à côté des scénarios). Conteneurs relations : `EntityEditContainer`
+  `span` + `collapsible` + `default-open="false"` (enfants de la grille sheet).
 - Pages `entity/*/Edit.vue` : header + sheet + dock masqué ; managers en
   `#after-sections`. Sous-éditeurs gardent leur propre enregistrement.
 - Modal globale : `EntitySurfaceHost` + `useEntitySurfaceStore` (affichage / édition,

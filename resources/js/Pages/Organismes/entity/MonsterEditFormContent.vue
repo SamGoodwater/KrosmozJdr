@@ -8,6 +8,16 @@
  * (niveau / caracs formules-tables, kit, butin, liens). Pas de paliers : le niveau et les
  * tableaux/formules jouent ce rôle.
  *
+ * Grille desktop (sheet 2 cols) :
+ * 1) Coquille | Race
+ * 2) Niveau & caractéristiques (pleine largeur)
+ * 3) Sorts & capacités (pleine largeur)
+ * 4) Langues & traits | Butin
+ * 5) Scénarios & campagnes | Métadonnées & droits
+ *
+ * Le lien « sorts qui invoquent ce monstre » (`spell_invocation`) se gère côté sort
+ * (effet d’invocation), pas ici.
+ *
  * Partagé entre la page Edit et une éventuelle édition embarquée.
  */
 import { computed, ref } from "vue";
@@ -149,7 +159,6 @@ function onDeleted() {
             </template>
         </EntityEditHeader>
 
-        <!-- Coquille (taille, boss, race, droits) — équivalent de la grille capacité / sort -->
         <EntityEditForm
             ref="entityEditFormRef"
             :entity="monsterModel"
@@ -171,227 +180,206 @@ function onDeleted() {
             :shortcuts-active="!embeddedInModal"
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
-        />
-
-        <!-- Corps jouable : niveau + caracs (équivalent « paliers » côté capacité) -->
-        <section
-            v-if="monsterModel.creature && monsterModel.id"
-            class="space-y-3 rounded-xl border border-base-300/60 bg-glass-2xl p-4"
-            data-cy="monster-characteristics-editor"
-            aria-label="Niveau et caractéristiques"
         >
-            <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="min-w-0">
-                    <h2 class="text-base font-semibold text-base-content">
-                        Niveau &amp; caractéristiques
-                    </h2>
-                    <p class="mt-0.5 text-xs text-base-content/70">
-                        Niveau fixe, liste (<code>1,2,5</code>), plage, dé ou formule. Totaux et bonus
-                        contextuels : nombre, formule ou table par niveau
-                        (<code>{1:3, 6:4}</code>) — arrondi inférieur.
-                        Enregistrement propre à ce panneau.
-                    </p>
-                </div>
-            </div>
-            <CreatureComposableCharacteristicsEditor
-                :creature="monsterModel.creature"
-                :entity-id="monsterModel.id"
-                update-route-name="entities.monsters.update"
-                update-route-param-name="monster"
-                life-dice-source="formula"
-                :life-formula="monsterModel.lifeFormula || monsterModel._data?.life_formula || ''"
-                :vitality-modifier="vitalityModifier"
-            />
-        </section>
+            <template #after-sections>
+                <!-- Ligne 2 : niveau & caracs (pleine largeur) -->
+                <section
+                    v-if="monsterModel.creature && monsterModel.id"
+                    class="space-y-3 rounded-xl border border-base-300/60 bg-glass-2xl p-4 lg:col-span-2"
+                    data-cy="monster-characteristics-editor"
+                    aria-label="Niveau et caractéristiques"
+                >
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h2 class="text-base font-semibold text-base-content">
+                                Niveau &amp; caractéristiques
+                            </h2>
+                            <p class="mt-0.5 text-xs text-base-content/70">
+                                Niveau fixe, liste (<code>1,2,5</code>), plage, dé ou formule. Totaux et bonus
+                                contextuels : nombre, formule ou table par niveau
+                                (<code>{1:3, 6:4}</code>) — arrondi inférieur.
+                                Enregistrement propre à ce panneau.
+                            </p>
+                        </div>
+                    </div>
+                    <CreatureComposableCharacteristicsEditor
+                        :creature="monsterModel.creature"
+                        :entity-id="monsterModel.id"
+                        update-route-name="entities.monsters.update"
+                        update-route-param-name="monster"
+                        life-dice-source="formula"
+                        :life-formula="monsterModel.lifeFormula || monsterModel._data?.life_formula || ''"
+                        :vitality-modifier="vitalityModifier"
+                    />
+                </section>
 
-        <!-- Relations : même rythme que ConditionsEditor sous les paliers d’une capacité -->
-        <div v-if="monsterModel.id" class="space-y-4">
-            <EntityEditContainer
-                title="Langues &amp; traits"
-                icon="fa-solid fa-comments"
-                :span="2"
-                collapsible
-                :default-open="false"
-            >
-                <div class="space-y-4">
-                    <EntityLanguagesEditor
-                        entity-type="monster"
-                        :relations="monsterModel.languages || []"
-                        :available-items="availableLanguages"
-                        :entity-id="monsterModel.id"
-                    />
-                    <CreatureTraitsEditor
-                        :relations="
-                            monsterModel.creature?.creatureTraits
-                                || monsterModel.creatureTraits
-                                || []
-                        "
-                        :available-items="availableCreatureTraits"
-                        :entity-id="monsterModel.id"
-                        route-name="entities.monsters.updateCreatureTraits"
-                        route-param-name="monster"
-                        title="Traits du monstre"
-                        help="Traits innés du monstre. Ces traits sont attachés directement à sa créature et n'ont pas de niveau d'activation."
-                    />
-                </div>
-            </EntityEditContainer>
+                <template v-if="monsterModel.id">
+                    <!-- Ligne 3 : sorts & capacités -->
+                    <EntityEditContainer
+                        v-if="monsterModel.creature"
+                        title="Sorts &amp; capacités"
+                        subtitle="Kit de la créature. Sur la fiche, seuls ceux utilisables au niveau choisi (required_level) sont listés. Un effet d’invocation se configure sur le sort, pas ici."
+                        icon="fa-solid fa-wand-magic-sparkles"
+                        :span="2"
+                        collapsible
+                        :default-open="false"
+                        root-class="lg:col-span-2"
+                    >
+                        <div class="space-y-4">
+                            <EntityRelationsManager
+                                :relations="creatureSpells"
+                                :available-items="availableSpells"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="spells"
+                                relation-name="Sorts du monstre"
+                                :config="{
+                                    displayFields: ['name', 'description', 'level'],
+                                    searchFields: ['name', 'description'],
+                                    routeName: 'entities.monsters.updateSpells',
+                                    itemLabel: 'sort',
+                                    itemLabelPlural: 'sorts',
+                                    relatedEntityType: 'spells',
+                                    searchApiEntityType: 'spells',
+                                }"
+                            />
+                            <EntityRelationsManager
+                                :relations="creatureCapabilities"
+                                :available-items="availableCapabilities"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="capabilities"
+                                relation-name="Capacités du monstre"
+                                :config="{
+                                    displayFields: ['name', 'description', 'level'],
+                                    searchFields: ['name', 'description'],
+                                    routeName: 'entities.monsters.updateCapabilities',
+                                    itemLabel: 'capacité',
+                                    itemLabelPlural: 'capacités',
+                                    relatedEntityType: 'capabilities',
+                                    searchApiEntityType: 'capabilities',
+                                }"
+                            />
+                        </div>
+                    </EntityEditContainer>
 
-            <EntityEditContainer
-                v-if="monsterModel.creature"
-                title="Sorts &amp; capacités"
-                subtitle="Kit de la créature. Sur la fiche, seuls ceux utilisables au niveau choisi (required_level) sont listés."
-                icon="fa-solid fa-wand-magic-sparkles"
-                :span="2"
-                collapsible
-                :default-open="false"
-            >
-                <div class="space-y-4">
-                    <EntityRelationsManager
-                        :relations="creatureSpells"
-                        :available-items="availableSpells"
-                        :entity-id="monsterModel.id"
-                        entity-type="monsters"
-                        relation-type="spells"
-                        relation-name="Sorts du monstre"
-                        :config="{
-                            displayFields: ['name', 'description', 'level'],
-                            searchFields: ['name', 'description'],
-                            routeName: 'entities.monsters.updateSpells',
-                            itemLabel: 'sort',
-                            itemLabelPlural: 'sorts',
-                            relatedEntityType: 'spells',
-                            searchApiEntityType: 'spells',
-                        }"
-                    />
-                    <EntityRelationsManager
-                        :relations="creatureCapabilities"
-                        :available-items="availableCapabilities"
-                        :entity-id="monsterModel.id"
-                        entity-type="monsters"
-                        relation-type="capabilities"
-                        relation-name="Capacités du monstre"
-                        :config="{
-                            displayFields: ['name', 'description', 'level'],
-                            searchFields: ['name', 'description'],
-                            routeName: 'entities.monsters.updateCapabilities',
-                            itemLabel: 'capacité',
-                            itemLabelPlural: 'capacités',
-                            relatedEntityType: 'capabilities',
-                            searchApiEntityType: 'capabilities',
-                        }"
-                    />
-                </div>
-            </EntityEditContainer>
+                    <!-- Ligne 4 : langues & traits | butin -->
+                    <EntityEditContainer
+                        title="Langues &amp; traits"
+                        icon="fa-solid fa-comments"
+                        :span="1"
+                        collapsible
+                        :default-open="false"
+                    >
+                        <div class="space-y-4">
+                            <EntityLanguagesEditor
+                                entity-type="monster"
+                                :relations="monsterModel.languages || []"
+                                :available-items="availableLanguages"
+                                :entity-id="monsterModel.id"
+                            />
+                            <CreatureTraitsEditor
+                                :relations="
+                                    monsterModel.creature?.creatureTraits
+                                        || monsterModel.creatureTraits
+                                        || []
+                                "
+                                :available-items="availableCreatureTraits"
+                                :entity-id="monsterModel.id"
+                                route-name="entities.monsters.updateCreatureTraits"
+                                route-param-name="monster"
+                                title="Traits du monstre"
+                                help="Traits innés du monstre. Ces traits sont attachés directement à sa créature et n'ont pas de niveau d'activation."
+                            />
+                        </div>
+                    </EntityEditContainer>
 
-            <EntityEditContainer
-                v-if="monsterModel.creature"
-                title="Butin (ressources)"
-                subtitle="Quantité ndX (1d3) et chance de drop (25 ou 1d20)."
-                icon="fa-solid fa-gem"
-                :span="2"
-                collapsible
-                :default-open="false"
-            >
-                <EntityRelationsManager
-                    :relations="creatureResources"
-                    :available-items="[]"
-                    :entity-id="monsterModel.id"
-                    entity-type="monsters"
-                    relation-type="resources"
-                    relation-name="Ressources que le monstre peut laisser"
-                    :config="{
-                        displayFields: ['name', 'level'],
-                        searchFields: ['name'],
-                        routeName: 'entities.monsters.updateResources',
-                        itemLabel: 'ressource',
-                        itemLabelPlural: 'ressources',
-                        relatedEntityType: 'resources',
-                        searchApiEntityType: 'resources',
-                        pivotFields: ['quantity', 'drop_rate'],
-                        pivotFieldOverrides: {
-                            quantity: {
-                                type: 'text',
-                                label: 'Quantité (ndX)',
-                                placeholder: '1 ou 1d3',
-                                default: '1',
-                            },
-                            drop_rate: {
-                                type: 'text',
-                                label: 'Chance de drop',
-                                placeholder: '25 ou 1d4',
-                                help: 'Pourcentage (0–100) ou dé (1d20 = 5 %)',
-                            },
-                        },
-                    }"
-                />
-            </EntityEditContainer>
+                    <EntityEditContainer
+                        v-if="monsterModel.creature"
+                        title="Butin (ressources)"
+                        subtitle="Quantité ndX (1d3) et chance de drop (25 ou 1d20)."
+                        icon="fa-solid fa-gem"
+                        :span="1"
+                        collapsible
+                        :default-open="false"
+                    >
+                        <EntityRelationsManager
+                            :relations="creatureResources"
+                            :available-items="[]"
+                            :entity-id="monsterModel.id"
+                            entity-type="monsters"
+                            relation-type="resources"
+                            relation-name="Ressources que le monstre peut laisser"
+                            :config="{
+                                displayFields: ['name', 'level'],
+                                searchFields: ['name'],
+                                routeName: 'entities.monsters.updateResources',
+                                itemLabel: 'ressource',
+                                itemLabelPlural: 'ressources',
+                                relatedEntityType: 'resources',
+                                searchApiEntityType: 'resources',
+                                pivotFields: ['quantity', 'drop_rate'],
+                                pivotFieldOverrides: {
+                                    quantity: {
+                                        type: 'text',
+                                        label: 'Quantité (ndX)',
+                                        placeholder: '1 ou 1d3',
+                                        default: '1',
+                                    },
+                                    drop_rate: {
+                                        type: 'text',
+                                        label: 'Chance de drop',
+                                        placeholder: '25 ou 1d4',
+                                        help: 'Pourcentage (0–100) ou dé (1d20 = 5 %)',
+                                    },
+                                },
+                            }"
+                        />
+                    </EntityEditContainer>
 
-            <EntityEditContainer
-                title="Sorts d'invocation"
-                icon="fa-solid fa-wand-sparkles"
-                :span="2"
-                collapsible
-                :default-open="false"
-            >
-                <EntityRelationsManager
-                    :relations="monsterModel.spellInvocations || []"
-                    :available-items="availableSpells"
-                    :entity-id="monsterModel.id"
-                    entity-type="monsters"
-                    relation-type="spellInvocations"
-                    relation-name="Sorts d'invocation du monstre"
-                    :config="{
-                        displayFields: ['name', 'description', 'level'],
-                        searchFields: ['name', 'description'],
-                        routeName: 'entities.monsters.updateSpellInvocations',
-                        itemLabel: 'sort',
-                        itemLabelPlural: 'sorts',
-                        relatedEntityType: 'spells',
-                        searchApiEntityType: 'spells',
-                    }"
-                />
-            </EntityEditContainer>
-
-            <EntityEditContainer
-                title="Scénarios &amp; campagnes"
-                icon="fa-solid fa-map"
-                :span="2"
-                collapsible
-                :default-open="false"
-            >
-                <div class="space-y-4">
-                    <EntityRelationsManager
-                        :relations="monsterModel.scenarios || []"
-                        :available-items="availableScenarios"
-                        :entity-id="monsterModel.id"
-                        entity-type="monsters"
-                        relation-type="scenarios"
-                        relation-name="Scénarios du monstre"
-                        :config="{
-                            displayFields: ['name', 'description'],
-                            searchFields: ['name', 'description'],
-                            itemLabel: 'scénario',
-                            itemLabelPlural: 'scénarios',
-                            searchApiEntityType: 'scenarios',
-                        }"
-                    />
-                    <EntityRelationsManager
-                        :relations="monsterModel.campaigns || []"
-                        :available-items="availableCampaigns"
-                        :entity-id="monsterModel.id"
-                        entity-type="monsters"
-                        relation-type="campaigns"
-                        relation-name="Campagnes du monstre"
-                        :config="{
-                            displayFields: ['name', 'description'],
-                            searchFields: ['name', 'description'],
-                            itemLabel: 'campagne',
-                            itemLabelPlural: 'campagnes',
-                            searchApiEntityType: 'campaigns',
-                        }"
-                    />
-                </div>
-            </EntityEditContainer>
-        </div>
+                    <!-- Ligne 5 col. 1 : scénarios & campagnes (métadonnées = afterSlot du form) -->
+                    <EntityEditContainer
+                        title="Scénarios &amp; campagnes"
+                        icon="fa-solid fa-map"
+                        :span="1"
+                        collapsible
+                        :default-open="false"
+                    >
+                        <div class="space-y-4">
+                            <EntityRelationsManager
+                                :relations="monsterModel.scenarios || []"
+                                :available-items="availableScenarios"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="scenarios"
+                                relation-name="Scénarios du monstre"
+                                :config="{
+                                    displayFields: ['name', 'description'],
+                                    searchFields: ['name', 'description'],
+                                    itemLabel: 'scénario',
+                                    itemLabelPlural: 'scénarios',
+                                    searchApiEntityType: 'scenarios',
+                                }"
+                            />
+                            <EntityRelationsManager
+                                :relations="monsterModel.campaigns || []"
+                                :available-items="availableCampaigns"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="campaigns"
+                                relation-name="Campagnes du monstre"
+                                :config="{
+                                    displayFields: ['name', 'description'],
+                                    searchFields: ['name', 'description'],
+                                    itemLabel: 'campagne',
+                                    itemLabelPlural: 'campagnes',
+                                    searchApiEntityType: 'campaigns',
+                                }"
+                            />
+                        </div>
+                    </EntityEditContainer>
+                </template>
+            </template>
+        </EntityEditForm>
     </div>
 </template>

@@ -84,7 +84,11 @@ export function buildMonsterFormFieldsConfig() {
     };
 }
 
-/** Sections formulaire — édition (grille sheet 2 cols ; liens pleine largeur). */
+/**
+ * Sections formulaire — édition (grille sheet 2 cols).
+ * Ligne 1 : Coquille | Race ; kit/relations via `#after-sections` ;
+ * métadonnées en `afterSlot` (dernière ligne, col. 2).
+ */
 export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'general',
@@ -96,7 +100,6 @@ export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
         id: 'links',
         title: 'Race',
         subtitle: 'Lien vers la race de monstre.',
-        span: 2,
         columns: 1,
         fieldKeys: ['monster_race_id'],
     },
@@ -104,6 +107,7 @@ export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
         id: 'admin',
         title: 'Métadonnées & droits',
         subtitle: 'Synchro et niveaux d’accès.',
+        afterSlot: true,
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',

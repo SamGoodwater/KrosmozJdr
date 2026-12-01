@@ -84,6 +84,7 @@ const props = defineProps({
      * `span: 2` = pleine largeur grille ; `columns: 1|2` = colonnes de champs (défaut :
      * 1 si span 2 / spell / capability, 2 si sheet). `collapsedByDefault` pour blocs avancés.
      * Liens d’entités → `span: 2` + `columns: 1`.
+     * `afterSlot: true` = rendu après le slot `#after-sections` (ex. métadonnées en bas de grille).
      *
      * @type {Array<{
      *   id: string,
@@ -92,6 +93,7 @@ const props = defineProps({
      *   fieldKeys: string[],
      *   span?: 1|2,
      *   columns?: 1|2,
+     *   afterSlot?: boolean,
      *   collapsedByDefault?: boolean,
      *   collapsedActionLabel?: string,
      *   expandedActionLabel?: string,
@@ -879,6 +881,7 @@ const mainFieldSections = computed(() => {
             subtitle: sec.subtitle,
             span,
             columns: Number(columns) === 2 ? 2 : 1,
+            afterSlot: Boolean(sec.afterSlot),
             collapsedByDefault: Boolean(sec.collapsedByDefault),
             collapsedActionLabel: sec.collapsedActionLabel || "Afficher",
             expandedActionLabel: sec.expandedActionLabel || "Replier",
@@ -889,6 +892,16 @@ const mainFieldSections = computed(() => {
         };
     }).filter((sec) => sec.fields.length > 0);
 });
+
+/** Sections avant le slot métier (`#after-sections`). */
+const earlyFieldSections = computed(
+    () => mainFieldSections.value?.filter((sec) => !sec.afterSlot) ?? null,
+);
+
+/** Sections après le slot métier (ex. métadonnées en bas de grille). */
+const deferredFieldSections = computed(
+    () => mainFieldSections.value?.filter((sec) => sec.afterSlot) ?? [],
+);
 
 const visibleMainFields = computed(() =>
     mainFields.value.filter((f) => isFieldVisible(f.key, f.config)),
@@ -1357,7 +1370,73 @@ defineExpose({
         <form @submit.prevent="submit" :class="['space-y-5', formScrollPaddingClass]">
             <div v-if="mainFieldSections?.length" :class="sectionsContainerClass">
                 <section
-                    v-for="sec in mainFieldSections"
+                    v-for="sec in earlyFieldSections"
+                    :key="sec.id"
+                    :class="[sectionCardClass, spellSectionColClass(sec)]"
+                >
+                    <details :open="!sec.collapsedByDefault" class="group">
+                        <summary
+                            class="mb-2.5 cursor-pointer list-none border-b border-base-300/50 pb-2 md:mb-3 [&::-webkit-details-marker]:hidden"
+                        >
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h2 :class="sectionTitleClass">
+                                        {{ sec.title }}
+                                    </h2>
+                                    <p v-if="sec.subtitle" :class="sectionSubtitleClass">
+                                        {{ sec.subtitle }}
+                                    </p>
+                                </div>
+                                <span class="btn btn-ghost btn-xs h-auto min-h-0 group-open:hidden shrink-0 px-2 py-1 text-xs">
+                                    {{ sec.collapsedActionLabel }}
+                                </span>
+                                <span class="text-xs text-base-content/50 hidden group-open:inline shrink-0 pt-1">
+                                    {{ sec.expandedActionLabel }}
+                                </span>
+                            </div>
+                        </summary>
+                        <div
+                            class="form-fields"
+                            :class="
+                                sec.columns === 2
+                                    ? 'form-fields--cols-2'
+                                    : 'form-fields--cols-1'
+                            "
+                        >
+                            <template v-for="field in sec.fields" :key="field.key">
+                                <div v-if="field?.config" :class="getFieldWrapperClass(field.key)">
+                                    <EntityEditFormFieldBody
+                                        :field="field"
+                                        :form="form"
+                                        :is-multi-edit="isMultiEdit"
+                                        :different-fields="props.differentFields"
+                                        :field-dirty="fieldDirty"
+                                        :checkbox-dirty="checkboxDirty"
+                                        :get-field-label="getFieldLabel"
+                                        :get-field-helper="getFieldHelper"
+                                        :get-field-validation="getFieldValidation"
+                                        :get-field-placeholder="getFieldPlaceholder"
+                                        :get-field-render-type="getFieldRenderType"
+                                        :get-file-current-path="getFileCurrentPath"
+                                        :get-file-accept="getFileAccept"
+                                        :format-display-value="formatDisplayValue"
+                                        :mark-dirty="markDirty"
+                                        :reset-field-multi-edit="resetFieldMultiEdit"
+                                        :reset-bool-multi-edit="resetBoolMultiEdit"
+                                        :on-checkbox-update="onCheckboxUpdate"
+                                        :characteristics-group="characteristicsGroup"
+                                    />
+                                </div>
+                            </template>
+                        </div>
+                    </details>
+                </section>
+
+                <!-- Contenu métier dans la même grille (ex. kit monstre, degrés de sort). -->
+                <slot name="after-sections" />
+
+                <section
+                    v-for="sec in deferredFieldSections"
                     :key="sec.id"
                     :class="[sectionCardClass, spellSectionColClass(sec)]"
                 >
@@ -1419,36 +1498,37 @@ defineExpose({
                     </details>
                 </section>
             </div>
-            <div v-else class="form-fields">
-                <template v-for="field in visibleMainFields" :key="field.key">
-                    <div v-if="field?.config" :class="getFieldWrapperClass(field.key)">
-                        <EntityEditFormFieldBody
-                            :field="field"
-                            :form="form"
-                            :is-multi-edit="isMultiEdit"
-                            :different-fields="props.differentFields"
-                            :field-dirty="fieldDirty"
-                            :checkbox-dirty="checkboxDirty"
-                            :get-field-label="getFieldLabel"
-                            :get-field-helper="getFieldHelper"
-                            :get-field-validation="getFieldValidation"
-                            :get-field-placeholder="getFieldPlaceholder"
-                            :get-field-render-type="getFieldRenderType"
-                            :get-file-current-path="getFileCurrentPath"
-                            :get-file-accept="getFileAccept"
-                            :format-display-value="formatDisplayValue"
-                            :mark-dirty="markDirty"
-                            :reset-field-multi-edit="resetFieldMultiEdit"
-                            :reset-bool-multi-edit="resetBoolMultiEdit"
-                            :on-checkbox-update="onCheckboxUpdate"
-                            :characteristics-group="characteristicsGroup"
-                        />
-                    </div>
-                </template>
-            </div>
+            <template v-else>
+                <div class="form-fields">
+                    <template v-for="field in visibleMainFields" :key="field.key">
+                        <div v-if="field?.config" :class="getFieldWrapperClass(field.key)">
+                            <EntityEditFormFieldBody
+                                :field="field"
+                                :form="form"
+                                :is-multi-edit="isMultiEdit"
+                                :different-fields="props.differentFields"
+                                :field-dirty="fieldDirty"
+                                :checkbox-dirty="checkboxDirty"
+                                :get-field-label="getFieldLabel"
+                                :get-field-helper="getFieldHelper"
+                                :get-field-validation="getFieldValidation"
+                                :get-field-placeholder="getFieldPlaceholder"
+                                :get-field-render-type="getFieldRenderType"
+                                :get-file-current-path="getFileCurrentPath"
+                                :get-file-accept="getFileAccept"
+                                :format-display-value="formatDisplayValue"
+                                :mark-dirty="markDirty"
+                                :reset-field-multi-edit="resetFieldMultiEdit"
+                                :reset-bool-multi-edit="resetBoolMultiEdit"
+                                :on-checkbox-update="onCheckboxUpdate"
+                                :characteristics-group="characteristicsGroup"
+                            />
+                        </div>
+                    </template>
+                </div>
 
-            <!-- Contenu métier entre les sections et le pied (ex. degrés de sort). -->
-            <slot name="after-sections" />
+                <slot name="after-sections" />
+            </template>
 
             <!-- Dock flottant (pas de barre pleine largeur) vs pied classique -->
             <template v-if="useEditActionDock">

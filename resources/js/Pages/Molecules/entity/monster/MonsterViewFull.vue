@@ -641,11 +641,14 @@ const handleAction = async (actionKey) => {
             v-if="hasSpellInvocations"
             class="pt-2 space-y-2"
             role="region"
-            aria-label="Invocations"
+            aria-label="Invoqué par"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Sorts d’invocation
+                Invoqué par
             </h3>
+            <p class="text-[11px] text-base-content/60">
+                Sorts dont un effet peut faire apparaître ce monstre (lien inverse, géré côté sort).
+            </p>
             <ul class="flex list-none flex-wrap gap-2 p-0 m-0">
                 <li
                     v-for="spell in linkedSpellInvocations"
