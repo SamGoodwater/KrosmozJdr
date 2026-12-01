@@ -1,17 +1,18 @@
 <script setup>
 /**
- * CreatureLevelSelect — sélecteur de niveau style badge (couleurs par niveau).
+ * CreatureLevelSelect — sélecteur de niveau en badge + dropdown coloré.
  *
  * @description
- * Un seul contrôle : badge coloré (dégradé `getLevelColor`) qui ouvre la liste des niveaux.
- * « … » passe en saisie manuelle 1–30 (input éditable, sans libellé « Personnalisé »).
- * « Brut » affiche les formules/tables telles quelles. Lit `provideCreatureLevelSelection`.
+ * Trigger badge (couleur `getLevelColor`) ; menu Dropdown avec pastilles par niveau
+ * (le `<select>` natif ne permet pas de styler le fond). « … » = saisie 1–30 ;
+ * « Brut » = formules/tables brutes. Lit `provideCreatureLevelSelection`.
  *
  * @example
  * <CreatureLevelSelect size="sm" hide-label />
  */
 import { computed, nextTick, ref, useId, watch } from "vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
+import Dropdown from "@/Pages/Atoms/action/Dropdown.vue";
 import {
     LEVEL_MODE_CUSTOM,
     LEVEL_MODE_FORMULA,
@@ -33,7 +34,6 @@ const injected = injectCreatureLevelSelection();
 const state = computed(() => props.selection ?? injected);
 
 const selectId = useId();
-const selectRef = ref(null);
 const customInputRef = ref(null);
 
 const selected = computed({
@@ -55,6 +55,7 @@ const customLevel = computed({
 const isCustom = computed(() => selected.value === LEVEL_MODE_CUSTOM);
 const isBrut = computed(() => selected.value === LEVEL_MODE_FORMULA);
 const showBrut = computed(() => state.value?.showBrutOption?.value ?? state.value?.isFormula?.value ?? false);
+const levelOptions = computed(() => state.value?.options?.value ?? []);
 
 const displayLevel = computed(() => {
     if (isBrut.value) return null;
@@ -63,13 +64,19 @@ const displayLevel = computed(() => {
     return Number.isFinite(n) ? n : null;
 });
 
-const levelColorToken = computed(() => {
-    if (isBrut.value || displayLevel.value == null) return "slate-700";
-    return getLevelColor(displayLevel.value);
+const triggerLabel = computed(() => {
+    if (isBrut.value) return "Brut";
+    if (displayLevel.value != null) return String(displayLevel.value);
+    return "—";
 });
 
-const badgeStyle = computed(() => {
-    const raw = String(levelColorToken.value || "slate-700");
+/**
+ * @param {number|null} level
+ * @returns {Record<string, string>}
+ */
+function badgeStyleForLevel(level) {
+    const token = level == null || !Number.isFinite(level) ? "slate-700" : getLevelColor(level);
+    const raw = String(token || "slate-700");
     const [rawName, shadeStr] = raw.split("-");
     const colorName = rawName === "grey" ? "gray" : rawName;
     const cssVar = `--color-${colorName}-${shadeStr}`;
@@ -87,7 +94,11 @@ const badgeStyle = computed(() => {
         color: fg,
         borderColor: `color-mix(in srgb, var(${cssVar}) 55%, transparent)`,
     };
-});
+}
+
+const triggerBadgeStyle = computed(() =>
+    isBrut.value ? badgeStyleForLevel(null) : badgeStyleForLevel(displayLevel.value),
+);
 
 const sizeClass = computed(() => {
     if (props.size === "xs") return "creature-level-select--xs";
@@ -102,6 +113,8 @@ const tooltipContent = computed(() => {
     return displayLevel.value != null ? `Niveau ${displayLevel.value}` : "";
 });
 
+const dropdownSize = computed(() => (props.size === "md" ? "sm" : "xs"));
+
 watch(isCustom, async (custom) => {
     if (!custom) return;
     await nextTick();
@@ -109,10 +122,11 @@ watch(isCustom, async (custom) => {
     customInputRef.value?.select?.();
 });
 
-function openSelectFromCustom() {
-    const opts = state.value?.options?.value ?? [];
-    selected.value = opts[0] ?? MIN_PLAYABLE_LEVEL;
-    nextTick(() => selectRef.value?.focus?.());
+/**
+ * @param {number|string} value
+ */
+function pick(value) {
+    selected.value = value;
 }
 </script>
 
@@ -123,48 +137,157 @@ function openSelectFromCustom() {
         :class="sizeClass"
         data-cy="creature-level-select"
     >
-        <label v-if="!hideLabel" :for="selectId" class="text-xs font-medium opacity-90">Niveau</label>
+        <span v-if="!hideLabel" class="text-xs font-medium opacity-90">Niveau</span>
 
-        <Tooltip :content="tooltipContent" placement="top">
-            <div class="creature-level-select__control inline-flex items-center" :style="badgeStyle">
-                <!-- Mode personnalisé : input éditable (pas de libellé long) -->
-                <template v-if="isCustom">
-                    <input
-                        :id="selectId"
-                        ref="customInputRef"
-                        v-model.number="customLevel"
-                        type="number"
-                        :min="MIN_PLAYABLE_LEVEL"
-                        :max="MAX_PLAYABLE_LEVEL"
-                        step="1"
-                        class="creature-level-select__input"
-                        aria-label="Niveau personnalisé (1 à 30)"
-                        data-cy="creature-level-custom"
-                    />
+        <!-- Personnalisé : input + menu pour revenir à un niveau / Brut -->
+        <div
+            v-if="isCustom"
+            class="creature-level-select__control inline-flex items-center"
+            :style="triggerBadgeStyle"
+        >
+            <input
+                :id="selectId"
+                ref="customInputRef"
+                v-model.number="customLevel"
+                type="number"
+                :min="MIN_PLAYABLE_LEVEL"
+                :max="MAX_PLAYABLE_LEVEL"
+                step="1"
+                name="creature-level-custom"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                inputmode="numeric"
+                data-1p-ignore
+                data-lpignore="true"
+                data-form-type="other"
+                class="creature-level-select__input"
+                aria-label="Niveau personnalisé (1 à 30)"
+                data-cy="creature-level-custom"
+            />
+            <Dropdown
+                placement="bottom-end"
+                :size="dropdownSize"
+                variant="glass"
+                color="neutral"
+                :offset="6"
+                aria-label="Choisir un niveau"
+            >
+                <template #trigger>
                     <button
                         type="button"
                         class="creature-level-select__chevron"
-                        aria-label="Choisir un niveau de la liste"
-                        @click="openSelectFromCustom"
+                        aria-label="Ouvrir la liste des niveaux"
                     >
                         <i class="fa-solid fa-caret-down text-[0.65em]" aria-hidden="true" />
                     </button>
                 </template>
+                <template #content>
+                    <div class="creature-level-select__menu" role="listbox" aria-label="Niveaux">
+                        <button
+                            v-for="opt in levelOptions"
+                            :key="opt"
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip"
+                            :class="{ 'is-active': Number(selected) === Number(opt) }"
+                            :style="badgeStyleForLevel(opt)"
+                            :aria-selected="Number(selected) === Number(opt)"
+                            @click="pick(opt)"
+                        >
+                            {{ opt }}
+                        </button>
+                        <button
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip creature-level-select__chip--meta is-active"
+                            :style="badgeStyleForLevel(null)"
+                            aria-selected="true"
+                            @click="pick(LEVEL_MODE_CUSTOM)"
+                        >
+                            …
+                        </button>
+                        <button
+                            v-if="showBrut"
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip creature-level-select__chip--meta"
+                            :class="{ 'is-active': isBrut }"
+                            :style="badgeStyleForLevel(null)"
+                            :aria-selected="isBrut"
+                            @click="pick(LEVEL_MODE_FORMULA)"
+                        >
+                            Brut
+                        </button>
+                    </div>
+                </template>
+            </Dropdown>
+        </div>
 
-                <!-- Liste : badge coloré + options courtes (… / Brut) -->
-                <select
-                    v-else
-                    :id="selectId"
-                    ref="selectRef"
-                    v-model="selected"
-                    class="creature-level-select__select"
-                    aria-label="Niveau"
-                >
-                    <option v-for="opt in state.options.value" :key="opt" :value="opt">{{ opt }}</option>
-                    <option :value="LEVEL_MODE_CUSTOM">…</option>
-                    <option v-if="showBrut" :value="LEVEL_MODE_FORMULA">Brut</option>
-                </select>
-            </div>
+        <!-- Liste : badge trigger + pastilles colorées -->
+        <Tooltip v-else :content="tooltipContent" placement="top">
+            <Dropdown
+                placement="bottom-end"
+                :size="dropdownSize"
+                variant="glass"
+                color="neutral"
+                :offset="6"
+                aria-label="Niveau"
+            >
+                <template #trigger>
+                    <button
+                        :id="selectId"
+                        type="button"
+                        class="creature-level-select__control creature-level-select__trigger"
+                        :style="triggerBadgeStyle"
+                        data-cy="creature-level-trigger"
+                    >
+                        <span>{{ triggerLabel }}</span>
+                        <i class="fa-solid fa-caret-down text-[0.65em] opacity-90" aria-hidden="true" />
+                    </button>
+                </template>
+                <template #content>
+                    <div class="creature-level-select__menu" role="listbox" aria-label="Niveaux">
+                        <button
+                            v-for="opt in levelOptions"
+                            :key="opt"
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip"
+                            :class="{ 'is-active': Number(selected) === Number(opt) }"
+                            :style="badgeStyleForLevel(opt)"
+                            :aria-selected="Number(selected) === Number(opt)"
+                            @click="pick(opt)"
+                        >
+                            {{ opt }}
+                        </button>
+                        <button
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip creature-level-select__chip--meta"
+                            :style="badgeStyleForLevel(null)"
+                            aria-selected="false"
+                            title="Niveau personnalisé"
+                            @click="pick(LEVEL_MODE_CUSTOM)"
+                        >
+                            …
+                        </button>
+                        <button
+                            v-if="showBrut"
+                            type="button"
+                            role="option"
+                            class="creature-level-select__chip creature-level-select__chip--meta"
+                            :class="{ 'is-active': isBrut }"
+                            :style="badgeStyleForLevel(null)"
+                            :aria-selected="isBrut"
+                            @click="pick(LEVEL_MODE_FORMULA)"
+                        >
+                            Brut
+                        </button>
+                    </div>
+                </template>
+            </Dropdown>
         </Tooltip>
     </div>
 </template>
@@ -177,7 +300,6 @@ function openSelectFromCustom() {
     font-weight: 700;
     line-height: 1;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-    overflow: hidden;
 }
 
 .creature-level-select--xs .creature-level-select__control {
@@ -193,20 +315,13 @@ function openSelectFromCustom() {
     font-size: 0.875rem;
 }
 
-.creature-level-select__select {
-    appearance: none;
-    background: transparent;
-    border: 0;
+.creature-level-select__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.45rem;
     color: inherit;
-    font: inherit;
-    font-weight: 700;
     cursor: pointer;
-    padding: 0.15rem 1.15rem 0.15rem 0.45rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='white' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.35rem center;
-    background-size: 0.55rem;
-    max-width: 4.5rem;
 }
 
 .creature-level-select__input {
@@ -239,5 +354,41 @@ function openSelectFromCustom() {
 }
 .creature-level-select__chevron:hover {
     opacity: 1;
+}
+
+.creature-level-select__menu {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.5rem;
+    min-width: 11rem;
+    max-width: 14rem;
+    max-height: min(50vh, 16rem);
+    overflow-y: auto;
+}
+
+.creature-level-select__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.6rem;
+    padding: 0.2rem 0.35rem;
+    border-radius: var(--radius-selector, 0.5rem);
+    border: 1px solid transparent;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+.creature-level-select__chip:hover {
+    filter: brightness(1.08);
+}
+.creature-level-select__chip.is-active {
+    outline: 2px solid color-mix(in srgb, #fff 70%, transparent);
+    outline-offset: 1px;
+}
+.creature-level-select__chip--meta {
+    grid-column: span 1;
 }
 </style>
