@@ -127,4 +127,35 @@ final class CapabilityDegreeResolverTest extends TestCase
         $this->assertSame('3', $resolver->selectForLevel($capability, 11)['properties']['pa']);
         $this->assertSame('3', $resolver->selectForLevel($capability, 99)['properties']['pa']);
     }
+
+    public function test_null_booleans_inherit_instead_of_becoming_false(): void
+    {
+        $capability = Capability::factory()->create([
+            'level' => '1',
+            'ritual_available' => true,
+            'po_editable' => true,
+            'pa_from_wakfu_reserve' => false,
+            'effect' => 'Base',
+        ]);
+
+        CapabilityDegree::query()->create([
+            'capability_id' => $capability->id,
+            'position' => 1,
+            'required_level' => 10,
+            'effect' => 'Palier 10',
+        ]);
+
+        $capability->refresh()->load(['degrees.conditions', 'conditions']);
+        $resolved = app(CapabilityDegreeResolver::class)->resolveAll($capability);
+
+        $this->assertNull($resolved[1]['raw']['ritual_available']);
+        $this->assertNull($resolved[1]['raw']['po_editable']);
+        $this->assertNull($resolved[1]['raw']['pa_from_wakfu_reserve']);
+        $this->assertTrue($resolved[1]['properties']['ritual_available']);
+        $this->assertTrue($resolved[1]['properties']['po_editable']);
+        $this->assertFalse($resolved[1]['properties']['pa_from_wakfu_reserve']);
+        $this->assertSame('base', $resolved[1]['property_sources']['ritual_available']);
+        $this->assertSame('base', $resolved[1]['property_sources']['po_editable']);
+        $this->assertSame('base', $resolved[1]['property_sources']['pa_from_wakfu_reserve']);
+    }
 }
