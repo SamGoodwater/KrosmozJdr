@@ -44,6 +44,7 @@ import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/Creatur
 import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
 import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
 import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
+import MonsterInvokedBySpells from "@/Pages/Molecules/entity/monster/MonsterInvokedBySpells.vue";
 import { filterEntitiesUsableAtLevel } from "@/Utils/Entity/entityUsableAtLevel";
 
 const props = defineProps({
@@ -637,28 +638,13 @@ const handleAction = async (actionKey) => {
             </div>
         </section>
 
-        <section
+        <MonsterInvokedBySpells
             v-if="hasSpellInvocations"
-            class="pt-2 space-y-2"
-            role="region"
-            aria-label="Invoqué par"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Invoqué par
-            </h3>
-            <p class="text-[11px] text-base-content/60">
-                Sorts dont un effet peut faire apparaître ce monstre (lien inverse, géré côté sort).
-            </p>
-            <ul class="flex list-none flex-wrap gap-2 p-0 m-0">
-                <li
-                    v-for="spell in linkedSpellInvocations"
-                    :key="spell.id"
-                    class="rounded-badge border border-base-300 bg-base-100/50 px-2.5 py-1 text-xs text-primary-100"
-                >
-                    {{ spell.name || `Sort #${spell.id}` }}
-                </li>
-            </ul>
-        </section>
+            class="pt-2"
+            :spells="linkedSpellInvocations"
+            label="Invoqué par"
+            hint="Sorts dont un effet peut faire apparaître ce monstre (lien inverse, géré côté sort)."
+        />
 
         <section
             v-if="hasLinkedResources"

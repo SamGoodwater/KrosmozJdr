@@ -9,7 +9,7 @@
  * tableaux/formules jouent ce rôle.
  *
  * Grille desktop (sheet 2 cols) :
- * 1) Coquille | Race (note lecture seule si invocation issue d’un sort)
+ * 1) Coquille | Race (+ note « Invocation issue de » en vue texte sort)
  * 2) Caractéristiques (pleine largeur, un champ niveau)
  * 3) Sorts & capacités (pleine largeur)
  * 4) Équipements & consommables (pleine largeur)
@@ -32,6 +32,7 @@ import CreatureTraitsEditor from "@/Pages/Organismes/entity/CreatureTraitsEditor
 import CreatureComposableCharacteristicsEditor from "@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue";
 import EntityEditHeader from "@/Pages/Molecules/entity/shared/EntityEditHeader.vue";
 import EntityEditContainer from "@/Pages/Molecules/entity/shared/EntityEditContainer.vue";
+import MonsterInvokedBySpells from "@/Pages/Molecules/entity/monster/MonsterInvokedBySpells.vue";
 import {
     buildMonsterFormFieldsConfig,
     MONSTER_FORM_FIELD_SECTIONS_EDIT,
@@ -94,29 +95,8 @@ const summoningSpells = computed(() => {
     return Array.isArray(raw) ? raw : [];
 });
 
-/** Sections coquille/race/admin ; la coquille signale les sorts invocateur en lecture seule. */
-const fieldSections = computed(() => {
-    const baseSubtitle =
-        "Taille, boss et PA légendaires. Nom / stats sur la créature liée.";
-    const spells = summoningSpells.value;
-    const invocationNote =
-        spells.length > 0
-            ? ` Invocation issue de : ${spells
-                .map((s) => s?.name || (s?.id != null ? `#${s.id}` : null))
-                .filter(Boolean)
-                .join(", ") || "sort(s) lié(s)"}.`
-            : "";
-
-    return MONSTER_FORM_FIELD_SECTIONS_EDIT.map((sec) => {
-        if (sec.id !== "general") {
-            return sec;
-        }
-        return {
-            ...sec,
-            subtitle: `${baseSubtitle}${invocationNote}`,
-        };
-    });
-});
+/** Sections coquille/race/admin (note d’invocation = {@link MonsterInvokedBySpells}). */
+const fieldSections = MONSTER_FORM_FIELD_SECTIONS_EDIT;
 
 const vitalityModifier = computed(() => {
     const raw = monsterModel.value.creature?.vitality;
@@ -232,7 +212,17 @@ function onDeleted() {
             @submit="onFormSaved"
         >
             <template #after-sections>
-                <!-- Ligne 2 : niveau & caracs (pleine largeur) -->
+                <!-- Juste sous Coquille|Race : sorts invocateur en vue texte -->
+                <MonsterInvokedBySpells
+                    v-if="summoningSpells.length"
+                    class="rounded-lg border border-base-300/60 bg-base-100/40 px-3 py-2 lg:col-span-2"
+                    :spells="summoningSpells"
+                    label="Invocation issue de"
+                    hint="Lien inverse (éditable sur le sort). Lecture seule ici."
+                    heading-class="text-xs font-semibold text-base-content/80"
+                />
+
+                <!-- Ligne 2 : caracs (pleine largeur) -->
                 <section
                     v-if="monsterModel.creature && monsterModel.id"
                     class="space-y-3 rounded-xl border border-base-300/60 bg-glass-2xl p-4 lg:col-span-2"

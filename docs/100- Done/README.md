@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Sorts invocateur en vue texte
+
+Sur la fiche et l’édition monstre, les sorts qui invoquent la créature
+s’affichent en vue texte (puce cliquable avec aperçu), plus seulement le nom.
+
 ## Décembre 2026 — Caractéristiques monstre : icônes et un seul niveau
 
 Le panneau d’édition des caractéristiques porte des icônes / couleurs par bloc
