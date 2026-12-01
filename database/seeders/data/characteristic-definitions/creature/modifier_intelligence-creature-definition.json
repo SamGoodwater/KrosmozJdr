@@ -4,6 +4,7 @@
         "key": "modifier_intelligence_creature",
         "name": "Modificateur d'Intelligence",
         "short_name": "Mod. Int",
+        "medium_name": "Mod. Intel",
         "helper": "Bonus ou malus dérivé de ton Intelligence.",
         "descriptions": "S’applique aux jets basés sur l’Intelligence, dans les limites de ton niveau.",
         "icon": "modIntel.webp",

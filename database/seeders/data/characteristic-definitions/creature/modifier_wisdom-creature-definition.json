@@ -4,6 +4,7 @@
         "key": "modifier_wisdom_creature",
         "name": "Modificateur de Sagesse",
         "short_name": "Mod. Sag",
+        "medium_name": "Mod. Sage",
         "helper": "Bonus ou malus dérivé de ta Sagesse.",
         "descriptions": "S’applique aux jets basés sur la Sagesse, dans les limites de ton niveau.",
         "icon": "modWisdom.webp",

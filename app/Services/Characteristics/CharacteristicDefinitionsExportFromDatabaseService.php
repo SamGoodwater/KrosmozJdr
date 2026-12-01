@@ -73,6 +73,7 @@ final class CharacteristicDefinitionsExportFromDatabaseService
             'key' => $c->key,
             'name' => $c->name,
             'short_name' => $c->short_name,
+            'medium_name' => $c->medium_name,
             'helper' => $c->helper,
             'descriptions' => $c->descriptions,
             'icon' => $c->icon,

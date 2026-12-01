@@ -111,6 +111,9 @@ class CharacteristicSeeder extends Seeder
                 'linked_to_characteristic_id' => null,
                 'intrinsic_characteristic_id' => null,
             ];
+            if (Schema::hasColumn('characteristics', 'medium_name')) {
+                $payload['medium_name'] = $row['medium_name'] ?? null;
+            }
             if (Schema::hasColumn('characteristics', 'nature')) {
                 $payload['nature'] = $row['nature'] ?? null;
             }

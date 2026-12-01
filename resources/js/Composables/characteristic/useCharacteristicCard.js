@@ -96,6 +96,11 @@ export function mergeCardIntoViewModel(baseVm, card) {
 
     if (card.name) vm.name = card.name;
     if (card.short_name) vm.shortName = card.short_name;
+    if (card.medium_name) {
+        vm.mediumName = card.medium_name;
+    } else if (card.short_name && !vm.mediumName) {
+        vm.mediumName = card.short_name;
+    }
     if (card.icon) vm.icon = card.icon;
     if (card.color) vm.color = card.color;
     if (card.unit != null && card.unit !== "") vm.unit = card.unit;

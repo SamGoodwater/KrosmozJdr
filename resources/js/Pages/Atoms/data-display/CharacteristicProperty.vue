@@ -4,7 +4,7 @@
  *
  * @description
  * S’appuie sur le view model (`useCharacteristicViewModel` ou `viewModel` pré-calculé).
- * Variantes : densité (full / short / icon-only), habillage badge (none / solid / outline), layout (inline / card).
+ * Variantes : densité (full / medium / short / icon-only), habillage badge (none / solid / outline), layout (inline / card).
  *
  * @props {Object} [viewModel] — Si fourni, utilisé tel quel (prioritaire sur le mode entité).
  * @props {string} [fieldKey] — Mode entité : clé champ
@@ -16,7 +16,7 @@
  * @props {Array} [levelTable]
  * @props {string} [formulaResolved]
  * @props {string} [formulaRaw]
- * @props {string} density — full | short | icon-only
+ * @props {string} density — full | medium | short | icon-only
  * @props {string} badge — none | solid | outline
  * @props {string} layout — inline | card
  * @props {boolean} [showValue] — Afficher la valeur dans le déclencheur (désactiver pour l’ancien variant `icon` de PropertyDisplay)
@@ -242,8 +242,22 @@ const textSizeClass = computed(() => {
 
 const isCard = computed(() => props.layout === CHARACTERISTIC_PROPERTY_LAYOUT.card);
 const isShort = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.short);
+const isMedium = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.medium);
 const isIconOnly = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.iconOnly);
 const isFull = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.full);
+
+/** Libellé carte / inline selon densité (fallback medium → short → name). */
+const densityLabel = computed(() => {
+    const m = model.value || {};
+    if (isShort.value) {
+        return m.shortName || m.name || "";
+    }
+    if (isMedium.value) {
+        return m.mediumName || m.shortName || m.name || "";
+    }
+    return m.name || m.mediumName || m.shortName || "";
+});
+
 const useBadge = computed(
     () =>
         props.badge === CHARACTERISTIC_PROPERTY_BADGE.solid ||
@@ -336,20 +350,21 @@ const valueOverflowClass = computed(() =>
                 />
             </div>
             <p
-                v-if="showLabel && model.name"
-                class="text-xs leading-tight text-base-content/90 whitespace-normal break-words text-left"
-            >{{ model.name }}</p>
+                v-if="showLabel && densityLabel"
+                class="min-w-0 max-w-full text-xs leading-tight text-base-content/90 text-left line-clamp-2"
+            >{{ densityLabel }}</p>
         </div>
 
-        <!-- Inline : wrap / libellés longs → gauche ; densités compactes restent centrées verticalement -->
+        <!-- Inline : une ligne (icône + libellé + valeur) ; wrapValue uniquement pour textes longs explicites -->
         <span
             v-else
             class="characteristic-property text-base-content inline-flex max-w-full min-w-0 gap-1"
             :class="[
                 textSizeClass,
-                wrapValue || (!isIconOnly && showLabel && isFull)
+                wrapValue
                     ? 'w-full flex-wrap items-start justify-start text-left'
                     : 'items-center',
+                !wrapValue && !isIconOnly && showLabel && (isFull || isMedium) && 'w-full justify-start text-left',
             ]"
         >
             <Icon
@@ -370,12 +385,38 @@ const valueOverflowClass = computed(() =>
                     fit="contain"
                     class="inline-block shrink-0 opacity-95"
                 />
-                <span v-else-if="showLabel && model.shortName" class="shrink-0 text-base-content/90">
+                <span
+                    v-else-if="showLabel && model.shortName"
+                    class="min-w-0 truncate text-base-content/90"
+                >
                     {{ showValue ? `${model.shortName}:` : model.shortName }}
                 </span>
                 <span
                     v-if="showValue"
-                    class="font-medium"
+                    class="shrink-0 font-medium"
+                    :class="[valueOverflowClass, valueTextClass]"
+                    :style="valueColorStyle"
+                >{{ displayText }}</span>
+            </template>
+            <template v-else-if="isMedium">
+                <Image
+                    v-if="showLabel && labelImageSource"
+                    :source="labelImageSource"
+                    :alt="labelImageAlt || densityLabel || model.name || ''"
+                    :width="labelImagePx"
+                    :height="labelImagePx"
+                    fit="contain"
+                    class="inline-block shrink-0 opacity-95"
+                />
+                <span
+                    v-else-if="showLabel && densityLabel"
+                    class="min-w-0 truncate text-base-content/90"
+                >
+                    {{ showValue ? `${densityLabel}:` : densityLabel }}
+                </span>
+                <span
+                    v-if="showValue"
+                    class="shrink-0 font-medium"
                     :class="[valueOverflowClass, valueTextClass]"
                     :style="valueColorStyle"
                 >{{ displayText }}</span>
@@ -398,12 +439,15 @@ const valueOverflowClass = computed(() =>
                     fit="contain"
                     class="inline-block shrink-0 opacity-95"
                 />
-                <span v-else-if="showLabel && model.name" class="shrink-0 text-base-content/90">
+                <span
+                    v-else-if="showLabel && model.name"
+                    class="min-w-0 truncate text-base-content/90"
+                >
                     {{ showValue ? `${model.name}:` : model.name }}
                 </span>
                 <span
                     v-if="showValue"
-                    class="font-medium"
+                    class="shrink-0 font-medium"
                     :class="[valueOverflowClass, valueTextClass]"
                     :style="valueColorStyle"
                 >{{ displayText }}</span>

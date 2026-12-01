@@ -4,6 +4,7 @@
         "key": "modifier_chance_creature",
         "name": "Modificateur de Chance",
         "short_name": "Mod. Cha",
+        "medium_name": "Mod. Chance",
         "helper": "Bonus ou malus dérivé de ta Chance.",
         "descriptions": "S’applique aux jets basés sur la Chance, dans les limites de ton niveau.",
         "icon": "modLuck.webp",

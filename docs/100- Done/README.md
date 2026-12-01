@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Abrégé long des caractéristiques (vues Full)
+
+Les caractéristiques ont un libellé intermédiaire `medium_name` (« Abrégé long »)
+entre le nom complet et l’abrégé court. Sur les fiches Full, icône + libellé + valeur
+restent sur une seule ligne (troncature en filet). Mods, bonus et DD de sauvegarde
+créature sont renseignés en priorité ; le reste retombe sur l’abrégé court.
+
 ## Décembre 2026 — Caractéristiques alignées à gauche
 
 Sur les fiches (densités labeled / spacious), les piles Force…Sagesse et les

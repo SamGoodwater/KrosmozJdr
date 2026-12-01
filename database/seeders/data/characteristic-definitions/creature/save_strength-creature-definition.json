@@ -4,6 +4,7 @@
         "key": "save_strength_creature",
         "name": "Bonus jet de sauvegarde Force",
         "short_name": "Sauv. For",
+        "medium_name": "Bonus de sav. Force",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde de Force : résister aux assauts physiques brutaux.",
         "icon": "saveStrenght.webp",

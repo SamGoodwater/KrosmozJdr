@@ -4,6 +4,7 @@
         "key": "modifier_vitality_creature",
         "name": "Modificateur de Vitalité",
         "short_name": "Mod. Vit",
+        "medium_name": "Mod. Vital",
         "helper": "Bonus ou malus dérivé de ta Vitalité.",
         "descriptions": "S’applique aux jets basés sur la Vitalité, dans les limites de ton niveau.",
         "icon": "modVitality.webp",

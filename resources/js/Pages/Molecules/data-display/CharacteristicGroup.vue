@@ -103,7 +103,7 @@ const spreadCellClass = computed(() =>
 const propertyDensity = computed(() => {
     const d = resolvedDensity.value;
     if (d === CHARACTERISTIC_CARD_DENSITY.icon) return CHARACTERISTIC_PROPERTY_DENSITY.iconOnly;
-    if (d === CHARACTERISTIC_CARD_DENSITY.spacious) return CHARACTERISTIC_PROPERTY_DENSITY.full;
+    if (d === CHARACTERISTIC_CARD_DENSITY.spacious) return CHARACTERISTIC_PROPERTY_DENSITY.medium;
     return CHARACTERISTIC_PROPERTY_DENSITY.short;
 });
 

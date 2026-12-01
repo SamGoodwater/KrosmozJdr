@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Log;
 final class CharacteristicMetaByDbColumnService
 {
     /** Clé de cache pour le share Inertia `characteristics` (invalidée à la sauvegarde des pivots / masters). */
-    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v8';
+    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v9';
 
     /**
      * Mapping db_column → définition pour PJ / PNJ (entity `*` uniquement).
@@ -572,6 +572,7 @@ final class CharacteristicMetaByDbColumnService
             'db_column' => $key,
             'name' => $c->name,
             'short_name' => $c->short_name,
+            'medium_name' => $c->medium_name,
             'helper' => $c->helper,
             'descriptions' => null,
             'icon' => $icons['icon'],
@@ -630,6 +631,7 @@ final class CharacteristicMetaByDbColumnService
             'db_column' => $dbColumn,
             'name' => $c->name,
             'short_name' => $c->short_name,
+            'medium_name' => $c->medium_name,
             'helper' => $c->helper,
             // Descriptions lore omises du payload front (~200 Ko) — non requises pour icônes/couleurs/filtres.
             'descriptions' => null,

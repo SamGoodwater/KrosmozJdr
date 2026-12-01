@@ -4,6 +4,7 @@
         "key": "modifier_agility_creature",
         "name": "Modificateur d'Agilité",
         "short_name": "Mod. Agi",
+        "medium_name": "Mod. Agil",
         "helper": "Bonus ou malus dérivé de ton Agilité.",
         "descriptions": "S’applique aux jets basés sur l’Agilité, dans les limites de ton niveau.",
         "icon": "modAgi.webp",

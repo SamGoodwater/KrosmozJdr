@@ -26,6 +26,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string $key
  * @property string $name
  * @property string|null $short_name
+ * @property string|null $medium_name
  * @property string|null $helper
  * @property string|null $descriptions
  * @property string|null $icon
@@ -117,6 +118,7 @@ class Characteristic extends Model implements HasMedia
         'key',
         'name',
         'short_name',
+        'medium_name',
         'helper',
         'descriptions',
         'icon',

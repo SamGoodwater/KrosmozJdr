@@ -181,6 +181,8 @@ export const LABEL_MODE_TO_PROPERTY_DISPLAY = Object.freeze({
 export const CHARACTERISTIC_PROPERTY_DENSITY = Object.freeze({
     /** label complet (ou équivalent extended) */
     full: "full",
+    /** abrégé long (vues Full / spacious) */
+    medium: "medium",
     /** label abrégé */
     short: "short",
     /** pas de libellé affiché (icône + valeur selon layout) */

@@ -305,6 +305,7 @@ function buildFormData(selected, entitiesByGroup = null) {
             group: 'creature',
             name: '',
             short_name: '',
+            medium_name: '',
             description: '',
             helper: '',
             icon: '',
@@ -337,6 +338,7 @@ function buildFormData(selected, entitiesByGroup = null) {
         group: '',
         name: selected.name ?? '',
         short_name: selected.short_name ?? '',
+        medium_name: selected.medium_name ?? '',
         description: selected.description ?? '',
         helper: selected.helper ?? '',
         icon: selected.icon ?? '',
@@ -393,6 +395,7 @@ function characteristicEditSnapshot() {
     return JSON.stringify({
         name: form.name ?? '',
         short_name: form.short_name ?? '',
+        medium_name: form.medium_name ?? '',
         description: form.description ?? '',
         helper: form.helper ?? '',
         icon: form.icon ?? '',
@@ -430,6 +433,7 @@ watch(
         if (data.group !== undefined) form.group = data.group;
         form.name = data.name;
         form.short_name = data.short_name;
+        form.medium_name = data.medium_name;
         form.description = data.description;
         form.helper = data.helper;
         form.icon = data.icon;
@@ -505,6 +509,7 @@ async function removeEntityOverride(entityKey) {
     router.patch(route('admin.characteristics.update', props.selected.id), {
         name: form.name,
         short_name: form.short_name,
+        medium_name: form.medium_name,
         description: form.description,
         helper: form.helper,
         icon: form.icon,
@@ -543,6 +548,7 @@ watch(
             form.group = src.group ?? form.group;
             form.name = src.name ?? '';
             form.short_name = src.short_name ?? '';
+            form.medium_name = src.medium_name ?? '';
             form.description = src.descriptions ?? '';
             form.helper = src.helper ?? '';
             form.icon = src.icon ?? '';
@@ -772,6 +778,7 @@ const allCharacteristicKeySuggestions = computed(() => {
                 id,
                 name: c.name ?? id,
                 short_name: c.short_name ?? null,
+                medium_name: c.medium_name ?? null,
             });
         }
     }
@@ -972,6 +979,7 @@ function submit() {
     router.patch(route('admin.characteristics.update', props.selected.id), {
         name: form.name,
         short_name: form.short_name,
+        medium_name: form.medium_name,
         description: form.description,
         helper: form.helper,
         icon: form.icon,
@@ -1271,6 +1279,12 @@ function submitConvertToLinked() {
                             <div class="grid gap-4 sm:grid-cols-2">
                                 <InputField v-model="form.name" label="Nom" name="name" required />
                                 <InputField v-model="form.short_name" label="Nom abrégé" name="short_name" helper="Listes compactes." />
+                                <InputField
+                                    v-model="form.medium_name"
+                                    label="Abrégé long"
+                                    name="medium_name"
+                                    helper="Vues Full (spacious). Fallback : abrégé puis nom."
+                                />
                                 <InputField v-model="form.description" label="Description" name="description" type="textarea" class="sm:col-span-2" />
                                 <div>
                                     <label class="label"><span class="label-text">Couleur</span></label>
@@ -1580,6 +1594,12 @@ function submitConvertToLinked() {
                                     label="Nom abrégé"
                                     name="short_name"
                                     helper="Utilisé dans les listes compactes."
+                                />
+                                <InputField
+                                    v-model="form.medium_name"
+                                    label="Abrégé long"
+                                    name="medium_name"
+                                    helper="Vues Full (spacious). Fallback : abrégé puis nom."
                                 />
                                 <InputField v-model="form.description" label="Description" name="description" type="textarea" />
                                 <div class="sm:col-span-2">

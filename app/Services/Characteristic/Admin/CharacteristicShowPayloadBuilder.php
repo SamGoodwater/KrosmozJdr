@@ -74,6 +74,7 @@ final class CharacteristicShowPayloadBuilder
             'id' => $characteristic->key,
             'name' => $effective->name,
             'short_name' => $effective->short_name,
+            'medium_name' => $effective->medium_name,
             'description' => $effective->descriptions,
             'helper' => $effective->helper,
             'icon' => $effective->icon,

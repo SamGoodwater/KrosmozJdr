@@ -4,6 +4,7 @@
         "key": "save_agility_creature",
         "name": "Bonus jet de sauvegarde Agilité",
         "short_name": "Sauv. Agi",
+        "medium_name": "Bonus de sav. Agil",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde d’Agilité : plier sans rompre face aux pièges et effets vifs.",
         "icon": "saveAgi.webp",

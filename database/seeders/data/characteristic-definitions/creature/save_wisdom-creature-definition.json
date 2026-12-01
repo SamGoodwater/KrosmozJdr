@@ -4,6 +4,7 @@
         "key": "save_wisdom_creature",
         "name": "Bonus jet de sauvegarde Sagesse",
         "short_name": "Sauv. Sag",
+        "medium_name": "Bonus de sav. Sage",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde de Sagesse : ne pas te laisser envoûtrer ou effrayer.",
         "icon": "saveWisdom.webp",

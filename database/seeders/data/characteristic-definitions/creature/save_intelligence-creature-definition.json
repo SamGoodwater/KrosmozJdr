@@ -4,6 +4,7 @@
         "key": "save_intelligence_creature",
         "name": "Bonus jet de sauvegarde Intelligence",
         "short_name": "Sauv. Int",
+        "medium_name": "Bonus de sav. Intel",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde d’Intelligence : tenir tête aux illusions et aux machinations.",
         "icon": "saveIntel.webp",

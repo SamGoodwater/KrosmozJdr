@@ -4,6 +4,7 @@
         "key": "save_chance_creature",
         "name": "Bonus jet de sauvegarde Chance",
         "short_name": "Sauv. Cha",
+        "medium_name": "Bonus de sav. Chance",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde de Chance : retomber sur tes pattes quand la fortune te teste.",
         "icon": "saveLuck.webp",

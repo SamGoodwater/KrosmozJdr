@@ -4,6 +4,7 @@
         "key": "modifier_strength_creature",
         "name": "Modificateur de Force",
         "short_name": "Mod. For",
+        "medium_name": "Mod. Force",
         "helper": "Bonus ou malus dérivé de ta Force.",
         "descriptions": "S’applique aux jets basés sur la Force, dans les limites de ton niveau.",
         "icon": "modStrenght.webp",

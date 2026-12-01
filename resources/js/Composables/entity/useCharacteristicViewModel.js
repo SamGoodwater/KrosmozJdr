@@ -94,6 +94,10 @@ export function useCharacteristicViewModel(options) {
 
         const name = def.name ?? prop.label ?? key;
         const shortName = def.short_name ?? prop.shortLabel ?? name;
+        const mediumName =
+            (typeof def.medium_name === "string" && def.medium_name.trim() !== ""
+                ? def.medium_name.trim()
+                : null) ?? shortName;
 
         const levelTable =
             Array.isArray(o?.levelTable) && o.levelTable.length > 0
@@ -110,6 +114,7 @@ export function useCharacteristicViewModel(options) {
             key,
             name,
             shortName,
+            mediumName,
             icon: def._resolvedIcon ?? def.icon ?? prop.icon ?? "",
             color: def._resolvedColor ?? def.color ?? prop.color ?? "",
             helper:
@@ -304,10 +309,18 @@ export function viewModelFromFormulaGroupItem(item) {
         !rawIcon.startsWith("http")
             ? `icons/caracteristics/${rawIcon}`
             : rawIcon;
+    const name = def.name || def.key || "—";
+    const shortName = def.short_name || name;
+    const mediumName =
+        (typeof def.medium_name === "string" && def.medium_name.trim() !== ""
+            ? def.medium_name.trim()
+            : null) || shortName;
+
     return {
         key: def.key || "unknown",
-        name: def.name || def.key || "—",
-        shortName: def.short_name || def.name || def.key || "—",
+        name,
+        shortName,
+        mediumName,
         icon,
         color: def.color || "",
         helper: def.helper || "",
@@ -370,11 +383,16 @@ export function viewModelFromChipItem(item) {
     const shortName = String(
         i.shortLabel || i.short_name || def?.short_name || i.label || "",
     ).trim();
+    const mediumRaw = String(
+        i.mediumLabel || i.medium_name || def?.medium_name || "",
+    ).trim();
+    const mediumName = mediumRaw || shortName || name;
 
     return {
         key: i.key || def?.key || "chip",
         name: name || shortName,
         shortName: shortName || name,
+        mediumName,
         icon: i.icon || def?.icon || "",
         color: i.color || def?.color || "",
         helper: helperStr,
@@ -409,6 +427,7 @@ export function viewModelFromLegacyProperty(property, value) {
         key: "legacy",
         name: p.label || "",
         shortName: p.shortLabel || p.label || "",
+        mediumName: p.mediumLabel || p.shortLabel || p.label || "",
         icon: p.icon || "",
         color: p.color || "",
         helper: p.tooltip || "",

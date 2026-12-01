@@ -69,7 +69,7 @@ const columnClass = computed(() => {
 const propertyDensity = computed(() => {
     const d = props.density;
     if (d === CHARACTERISTIC_CARD_DENSITY.icon) return CHARACTERISTIC_PROPERTY_DENSITY.iconOnly;
-    if (d === CHARACTERISTIC_CARD_DENSITY.spacious) return CHARACTERISTIC_PROPERTY_DENSITY.full;
+    if (d === CHARACTERISTIC_CARD_DENSITY.spacious) return CHARACTERISTIC_PROPERTY_DENSITY.medium;
     return CHARACTERISTIC_PROPERTY_DENSITY.short;
 });
 
@@ -145,7 +145,6 @@ const STACK_PARTS = computed(() => {
                         :layout="CHARACTERISTIC_PROPERTY_LAYOUT.inline"
                         :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                         size="sm"
-                        :wrap-value="!isCompactIcon"
                         :prefer-decomposition-popover="useDecompositionPopover"
                         :class="[part.class, !isCompactIcon && 'w-full justify-start text-left']"
                     />

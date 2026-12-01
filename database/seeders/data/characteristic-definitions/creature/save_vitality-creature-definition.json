@@ -4,6 +4,7 @@
         "key": "save_vitality_creature",
         "name": "Bonus jet de sauvegarde Vitalité",
         "short_name": "Sauv. Vit",
+        "medium_name": "Bonus de sav. Vital",
         "helper": "Bonus au jet de sauvegarde associé.",
         "descriptions": "Sauvegarde de Vitalité : tenir face aux poisons, maladies et chocs.",
         "icon": "saveVitality.webp",

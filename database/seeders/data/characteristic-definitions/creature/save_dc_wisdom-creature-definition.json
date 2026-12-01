@@ -4,6 +4,7 @@
         "key": "save_dc_wisdom_creature",
         "name": "DD de sauvegarde Sagesse",
         "short_name": "DD Sag",
+        "medium_name": "DD de sav. Sage",
         "helper": "Degré de difficulté des jets de sauvegarde de Sagesse que tu imposes.",
         "descriptions": "Quand un effet demande une sauvegarde de Sagesse, on compare le jet de la cible à ton DD de sauvegarde de Sagesse (10 + modificateur + équipement, plus les bonus temporaires).",
         "icon": "DD de save Sagesse.webp",
