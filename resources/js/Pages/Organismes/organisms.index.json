@@ -733,6 +733,13 @@
     "file": "entity/ObjectEffectsManager.vue"
   },
   {
+    "name": "MonsterEditFormContent",
+    "description": "Corps de la fiche d’édition d’un monstre (header + coquille + caracs + kit).",
+    "props": [],
+    "slots": [],
+    "file": "entity/MonsterEditFormContent.vue"
+  },
+  {
     "name": "LifeDiceCalculatorModal",
     "description": "Calculateur de part des dés de vie (PNJ / monstre). Modes : total (niv. 1 → N) ou montée d’un niveau. Méthodes : aléatoire (relance des 1) ou stable.",
     "props": [],
@@ -1058,16 +1065,11 @@
       {
         "name": "entity",
         "type": "Object",
-        "desc": "- Entité avec au minimum level"
+        "desc": "- Entité avec au minimum level (et id pour le niveau personnalisé)"
       },
       {
         "name": "groups",
         "type": "Array<{title?: string, characteristics: Array}>",
-        "desc": ""
-      },
-      {
-        "name": "levelOptions",
-        "type": "Array<number>",
         "desc": ""
       },
       {

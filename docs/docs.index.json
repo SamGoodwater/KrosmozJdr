@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Les fiches monstres (Minimal et Full) affichent la pastille d'état et le bouton Éditer pour les admins,"
+    "description": "Le niveau d’un monstre peut être une liste (`1,2,5`), une plage, un dé ou une formule."
   },
   {
     "path": "backend/_ai.md",

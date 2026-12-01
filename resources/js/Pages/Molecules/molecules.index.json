@@ -1715,6 +1715,13 @@
     "file": "entity/shared/EntityDegreeTabs.vue"
   },
   {
+    "name": "CreatureLevelSelect",
+    "description": "CreatureLevelSelect — sélecteur du niveau de lecture d'une créature.",
+    "props": [],
+    "slots": [],
+    "file": "entity/shared/CreatureLevelSelect.vue"
+  },
+  {
     "name": "ActionPointCost",
     "description": "Coût en PA : « [icône PA] N PA » (+ icône réserve de Wakfu si demandé).",
     "props": [],
@@ -2120,6 +2127,11 @@
         "desc": "- Runtime tooltips (optionnel)"
       },
       {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": "- Niveau de lecture : masque les sorts hors portée"
+      },
+      {
         "name": "title",
         "type": "string",
         "desc": "- Libellé de section (défaut : « Sorts »)"
@@ -2156,6 +2168,11 @@
         "name": "characteristicRuntime",
         "type": "Object|null",
         "desc": ""
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": "- Filtre les capacités hors portée (sorts via SpellsList)"
       },
       {
         "name": "title",
@@ -3266,7 +3283,7 @@
   },
   {
     "name": "CharacteristicInfoPanel",
-    "description": "Fiche joueur d'une caractéristique (tooltip / popover). Contenu : nom, icône, description, min / défaut / max, formula_display, « Avec tes valeurs » si runtime fourni, table par niveau. Pas de décomposition des couches (réservée au panneau MJ).",
+    "description": "Fiche joueur d'une caractéristique (tooltip / popover). Contenu : nom, icône, description, min / défaut / max, saisie de la fiche (formule / table), formula_display, « Avec tes valeurs » si runtime fourni, table par niveau. Pas de décomposition des couches (réservée au panneau MJ).",
     "props": [],
     "slots": [],
     "file": "data-display/CharacteristicInfoPanel.vue"

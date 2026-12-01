@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Édition monstre alignée sur les capacités
+
+La fiche d’édition monstre suit le même rythme que les capacités et les sorts :
+page mince, contenu extrait (`MonsterEditFormContent`), aide formules dans le
+header. La coquille reste dans le formulaire ; le niveau et les caractéristiques
+(tableaux / formules) sont un panneau hors formulaire à la place des paliers ;
+kit, butin et liens viennent ensuite.
+
 ## Décembre 2026 — Niveaux variables des monstres
 
 Le niveau d’un monstre peut être une liste (`1,2,5`), une plage, un dé ou une formule.
