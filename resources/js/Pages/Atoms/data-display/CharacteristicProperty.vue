@@ -324,7 +324,7 @@ const valueOverflowClass = computed(() =>
         <!-- Carte (hors badge) : alignée à gauche dès qu’il y a du libellé / contenu dense -->
         <div
             v-else-if="isCard"
-            class="characteristic-property text-base-content flex min-w-0 flex-col gap-1 rounded-box border border-base-content/15 px-2.5 py-2 backdrop-blur-sm transition-shadow"
+            class="characteristic-property text-base-content flex min-w-0 flex-col gap-0.5 rounded-box border border-base-content/15 px-1.5 py-1.5 backdrop-blur-sm transition-shadow"
             :class="[
                 (wrapValue || fill) ? 'h-full w-full' : 'inline-flex',
                 showLabel ? 'items-start justify-start text-left' : 'items-center justify-center text-center',
