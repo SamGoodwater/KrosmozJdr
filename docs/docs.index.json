@@ -7,12 +7,12 @@
   {
     "path": "100- Done/capability-degrees-inventory.md",
     "title": "Inventaire — capacités à progression par niveau",
-    "description": "Liste lue dans les sources seed (la base locale était vide au moment du passage). Les paliers structurés ont été posés pour les cas nettoyables ci-dessous ; le reste reste en texte unique tant qu’une relecture de règle n’est pas tranchée."
+    "description": "Les paliers structurés (`capability_degrees`) reprennent le texte d’effet (et les params utiles) ; la fiche de base est le palier d’accès. Un champ vide hérite du palier précédent."
   },
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Le journal public pointe sur la **1.3.4** (alpha) : refonte des spécialisations, styles, rituel, Essentiel aligné. La **1.3.3** reste dans l’historique (classes jouables, polish site). Frise et `PUBLIC_CHANGELOG_SEMVER` suivent."
+    "description": "Classes : même filtre de visibilité que les autres fiches, édition admin only. Menus d’actions : droits `can.*` de la fiche, plus d’heuristique « auteur ». CMS : vider classes/CSS/rangée envoie `null` (clé retirée), et seuls les admins changent `read_level` / `write_level` sur pages et sections. Paliers de capacités orphelins (capacité absente) purgés."
   },
   {
     "path": "backend/_ai.md",

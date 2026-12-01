@@ -65,6 +65,8 @@ const props = defineProps({
             itemLabel: 'élément',
             itemLabelPlural: 'éléments',
             pivotFields: null, // Array de champs de pivot (ex: ['quantity'] ou ['quantity', 'price', 'comment'])
+            /** Surcharges par champ pivot : `{ quantity: { type: 'text', label, placeholder, help } }` (texte = envoyé tel quel). */
+            pivotFieldOverrides: null,
             /** Si défini (ex: `spells`), complète la recherche locale via `api.tables.{type}`. */
             searchApiEntityType: null,
         })
@@ -200,9 +202,21 @@ const PIVOT_DEFAULTS = {
     choice_order: '0',
 };
 
-const getPivotDefault = (field) => PIVOT_DEFAULTS[field] ?? '';
+const pivotOverride = (field) => props.config?.pivotFieldOverrides?.[field] ?? null;
+
+const getPivotDefault = (field) => pivotOverride(field)?.default ?? PIVOT_DEFAULTS[field] ?? '';
+
+const getPivotPlaceholder = (field) => {
+    const o = pivotOverride(field);
+    if (o?.placeholder !== undefined) return o.placeholder;
+    if (field === 'quantity' || field === 'character_level' || field === 'slot_index') return '1';
+    if (field === 'price' || field === 'choice_order') return '0';
+    return '';
+};
 
 const getPivotLabel = (field) => {
+    const custom = pivotOverride(field)?.label;
+    if (custom) return custom;
     const map = {
         quantity: 'Quantité',
         price: 'Prix',
@@ -215,6 +229,8 @@ const getPivotLabel = (field) => {
 };
 
 const pivotInputType = (field) => {
+    const customType = pivotOverride(field)?.type;
+    if (customType) return customType;
     if (field === 'comment') return 'text';
     if (
         ['quantity', 'price', 'character_level', 'slot_index', 'choice_order'].includes(field)
@@ -495,7 +511,9 @@ const saveRelations = () => {
             dataWithPivots[itemId] = {};
             props.config.pivotFields.forEach((field) => {
                 const value = pivotValues.value[itemId]?.[field] ?? '';
-                if ((field === 'quantity' || field === 'price') && value !== '') {
+                if (pivotOverride(field)?.type === 'text') {
+                    dataWithPivots[itemId][field] = String(value).trim();
+                } else if ((field === 'quantity' || field === 'price') && value !== '') {
                     dataWithPivots[itemId][field] = Number(value) || 0;
                 } else if (field === 'character_level' || field === 'slot_index') {
                     const n = Number(value);
@@ -621,17 +639,8 @@ const displayField = (item, field) => {
                                     v-if="pivotField !== 'comment'"
                                     v-model="pivotValues[entry.item.id][pivotField]"
                                     :type="pivotInputType(pivotField)"
-                                    :placeholder="
-                                        pivotField === 'quantity'
-                                            ? '1'
-                                            : pivotField === 'price'
-                                              ? '0'
-                                              : pivotField === 'character_level' || pivotField === 'slot_index'
-                                                ? '1'
-                                                : pivotField === 'choice_order'
-                                                  ? '0'
-                                                  : ''
-                                    "
+                                    :placeholder="getPivotPlaceholder(pivotField)"
+                                    :title="pivotOverride(pivotField)?.help || undefined"
                                     size="sm"
                                     class="flex-1"
                                 />

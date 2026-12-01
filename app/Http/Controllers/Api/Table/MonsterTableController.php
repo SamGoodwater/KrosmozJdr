@@ -215,6 +215,13 @@ class MonsterTableController extends Controller
                             ->visibleToUser($request->user())
                             ->orderBy('name')
                             ->with(['itemType:id,name']),
+                        'capabilities' => fn ($cq) => $cq
+                            ->visibleToUser($request->user())
+                            ->orderBy('level')
+                            ->orderBy('name')
+                            ->with(['degrees' => fn ($dq) => $dq->select(['id', 'capability_id', 'position', 'required_level'])->orderBy('position')]),
+                        'consumables' => fn ($cq) => $cq->visibleToUser($request->user())->orderBy('name'),
+                        'resources' => fn ($rq) => $rq->visibleToUser($request->user())->orderBy('name'),
                     ])
                     ->withCount(['resources', 'items', 'consumables']),
                 'monsterRace',
@@ -296,7 +303,8 @@ class MonsterTableController extends Controller
 
         // Mode "entities" : retourner les entités brutes (monstre + créature complète pour le tableau)
         if ($format === 'entities') {
-            $entities = $rows->map(function (Monster $m) use ($request) {
+            $viewer = $request->user();
+            $entities = $rows->map(function (Monster $m) use ($request, $viewer) {
                 $creature = null;
                 if ($m->creature) {
                     $c = $m->creature;
@@ -392,6 +400,46 @@ class MonsterTableController extends Controller
                                 ],
                             ])->values()->all()
                             : [],
+                        'capabilities' => $c->relationLoaded('capabilities')
+                            ? $c->capabilities->map(fn ($cap) => [
+                                'id' => $cap->id,
+                                'name' => $cap->name,
+                                'level' => $cap->level,
+                                'image' => $cap->image,
+                                'is_passive' => (bool) $cap->is_passive,
+                                'element' => $cap->element,
+                                'degrees' => $cap->relationLoaded('degrees')
+                                    ? $cap->degrees->map(fn ($d) => [
+                                        'id' => $d->id,
+                                        'position' => $d->position,
+                                        'required_level' => $d->required_level,
+                                    ])->values()->all()
+                                    : [],
+                            ])->values()->all()
+                            : [],
+                        'consumables' => $c->relationLoaded('consumables')
+                            ? $c->consumables->map(fn ($cons) => [
+                                'id' => $cons->id,
+                                'name' => $cons->name,
+                                'level' => $cons->level,
+                                'image' => $cons->image,
+                                'rarity' => $cons->rarity,
+                                'pivot' => ['quantity' => $cons->pivot->quantity ?? 1],
+                            ])->values()->all()
+                            : [],
+                        'resources' => $c->relationLoaded('resources')
+                            ? $c->resources->map(fn ($res) => [
+                                'id' => $res->id,
+                                'name' => $res->name,
+                                'level' => $res->level,
+                                'image' => $res->image,
+                                'rarity' => $res->rarity,
+                                'pivot' => [
+                                    'quantity' => $res->pivot->quantity ?? '1',
+                                    'drop_rate' => $res->pivot->drop_rate ?? null,
+                                ],
+                            ])->values()->all()
+                            : [],
                         'creatureTraits' => $c->relationLoaded('creatureTraits')
                             ? $c->creatureTraits->map(fn ($t) => [
                                 'id' => $t->id,
@@ -414,6 +462,16 @@ class MonsterTableController extends Controller
                     'is_boss' => (int) ($m->is_boss ?? 0),
                     'boss_pa' => $m->boss_pa,
                     'monster_race_id' => $m->monster_race_id,
+                    'life_formula' => $m->life_formula,
+                    'state' => $m->state,
+                    'read_level' => $m->read_level,
+                    'write_level' => $m->write_level,
+                    'can' => [
+                        'update' => $viewer ? $viewer->can('update', $m) : false,
+                        'publish' => $viewer ? $viewer->can('publish', $m) : false,
+                        'delete' => $viewer ? $viewer->can('delete', $m) : false,
+                        'view' => $viewer ? $viewer->can('view', $m) : true,
+                    ],
                     'creature' => $creature,
                     'monsterRace' => $m->monsterRace ? [
                         'id' => $m->monsterRace->id,

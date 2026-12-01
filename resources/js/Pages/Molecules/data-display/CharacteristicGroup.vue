@@ -81,13 +81,19 @@ const wrapClass = computed(() => {
     const gap = resolvedDensity.value === CHARACTERISTIC_CARD_DENSITY.spacious ? "gap-3" : "gap-2";
     if (props.spread) {
         // Rangée pleine largeur ; l’espace est pris par les cellules wrappers, pas par les tooltips.
-        return `characteristic-group__items flex w-full ${gap}`;
+        // Cartes : retour à la ligne avec une largeur de base commune (boîtes homogènes).
+        return `characteristic-group__items flex w-full flex-wrap ${gap}`;
     }
     return `characteristic-group__items flex flex-wrap ${gap}`;
 });
 
-const spreadCellClass =
-    "characteristic-group__cell flex min-w-0 flex-1 basis-0 items-center justify-center";
+const isCardLayout = computed(() => resolvedDensity.value !== CHARACTERISTIC_CARD_DENSITY.icon);
+
+const spreadCellClass = computed(() =>
+    isCardLayout.value
+        ? "characteristic-group__cell flex min-w-[6.5rem] flex-1 basis-[6.5rem] items-stretch [&>*]:w-full"
+        : "characteristic-group__cell flex min-w-fit flex-auto items-center justify-center",
+);
 
 const propertyDensity = computed(() => {
     const d = resolvedDensity.value;
@@ -174,6 +180,7 @@ function formulaViewModel(item) {
                             :layout="propertyLayout"
                             :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                             size="sm"
+                            :fill="isCardLayout"
                             :prefer-decomposition-popover="useDecompositionPopover"
                         />
                     </div>

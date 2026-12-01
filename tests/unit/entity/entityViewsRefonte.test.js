@@ -25,13 +25,13 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
     it("ordonne le minimal comme convenu", () => {
         expect(ENTITY_ACTION_CONTEXT_PRESETS.minimalLine).toEqual([
             "state",
+            "edit",
             "pin",
             "quick-view",
             "view-dofusdb",
             "refresh",
             "favorite",
             "copy-link",
-            "edit",
         ]);
         expect(MINIMAL_EXPANDED_ACTION_KEYS).toEqual(ENTITY_ACTION_CONTEXT_PRESETS.minimalLine);
     });
@@ -67,11 +67,11 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
     it("n’inclut pas view (agrandir) en page", () => {
         expect(ENTITY_ACTION_CONTEXT_PRESETS.pageDetail).not.toContain("view");
         expect(ENTITY_ACTION_CONTEXT_PRESETS.pageDetail).toEqual([
+            "edit",
             "state",
             "favorite",
             "copy-link",
             "view-dofusdb",
-            "edit",
             "refresh",
             "delete",
         ]);

@@ -2134,6 +2134,44 @@
     "file": "entity/monster/MonsterCreatureSpellsList.vue"
   },
   {
+    "name": "MonsterCreatureKitList",
+    "description": "MonsterCreatureKitList — Capacités, consommables ou butin d’une créature (vue texte + aperçu minimal).",
+    "props": [
+      {
+        "name": "creature",
+        "type": "Object|null",
+        "desc": "- Créature (souvent `monster.creature`)"
+      },
+      {
+        "name": "kind",
+        "type": "'capabilities'|'consumables'|'resources'",
+        "desc": "- Relation affichée"
+      },
+      {
+        "name": "tableMeta",
+        "type": "Object",
+        "desc": ""
+      },
+      {
+        "name": "characteristicRuntime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "- Libellé de section (défaut selon `kind`)"
+      },
+      {
+        "name": "sectionClass",
+        "type": "string",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/monster/MonsterCreatureKitList.vue"
+  },
+  {
     "name": "MonsterCreatureItemsList",
     "description": "MonsterCreatureItemsList — Équipements liés à la créature du monstre",
     "props": [],

@@ -17,6 +17,8 @@ import Badge from '@/Pages/Atoms/data-display/Badge.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
+import LevelBadge from '@/Pages/Molecules/data-display/LevelBadge.vue';
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
@@ -37,6 +39,7 @@ import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLangu
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
 import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
+import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
 
 const props = defineProps({
     monster: {
@@ -115,11 +118,21 @@ const canShowField = (fieldKey) => {
 };
 
 /** Niveau uniquement sur l’image (badge auto-scheme level). */
-const showLevelBadgeOnImage = computed(() => canShowField("creature_level"));
+const showLevelBadgeOnImage = computed(
+    () => canShowField("creature_level") && creatureLevelNumber.value !== null,
+);
+
+const creatureLevelNumber = computed(() => {
+    const raw = props.monster?.creature?.level ?? props.monster?._data?.creature?.level;
+    const n = Number.parseInt(String(raw ?? ""), 10);
+    return Number.isFinite(n) ? n : null;
+});
 
 const headlineFields = computed(() =>
-    ["monster_race", "size", "state"].filter(canShowField),
+    ["monster_race", "size"].filter(canShowField),
 );
+
+const entityState = computed(() => props.monster?.state ?? props.monster?._data?.state ?? null);
 
 const isBoss = computed(() =>
     Boolean(props.monster?.isBoss ?? props.monster?._data?.is_boss),
@@ -133,7 +146,32 @@ const metaFields = computed(() =>
     ["creature_hostility"].filter(canShowField).filter((k) => !headlineFields.value.includes(k)),
 );
 
-const displayMetaFields = computed(() => [...headlineFields.value, ...metaFields.value]);
+/**
+ * Cellule meta à plat : le libellé court est déjà affiché à gauche, on ne garde que la valeur
+ * (évite « Hostilité : Hostilité: Amical »).
+ */
+const getMetaCell = (fieldKey) => {
+    const cell = getCell(fieldKey);
+    const items = cell?.type === "chips" ? cell?.params?.items : null;
+    if (Array.isArray(items) && items.length === 1) {
+        const v = items[0]?.value ?? items[0]?.label ?? "";
+        return { type: "text", value: String(v), params: { tooltip: cell?.params?.tooltip } };
+    }
+    return cell;
+};
+
+const isEmptyMetaCell = (cell) => {
+    if (!cell) return true;
+    if (cell.type === "chips") return !(cell.params?.items?.length > 0);
+    const v = cell.value;
+    return v === null || v === undefined || ["", "-", "—"].includes(String(v).trim());
+};
+
+const displayMetaFields = computed(() =>
+    [...headlineFields.value, ...metaFields.value].filter(
+        (k) => !isEmptyMetaCell(getMetaCell(k)),
+    ),
+);
 
 const userCanEditFields = computed(() =>
     ["read_level", "write_level", "dofus_version", "auto_update"].filter(canShowField),
@@ -252,6 +290,14 @@ const linkedItems = computed(() => {
 
 const hasLinkedItems = computed(() => linkedItems.value.length > 0);
 
+const relationCount = (key) => {
+    const raw = creatureData.value?.[key];
+    return Array.isArray(raw) ? raw.length : 0;
+};
+const hasLinkedCapabilities = computed(() => relationCount("capabilities") > 0);
+const hasLinkedConsumables = computed(() => relationCount("consumables") > 0);
+const hasLinkedResources = computed(() => relationCount("resources") > 0);
+
 const linkedSpellInvocations = computed(() => {
     const raw = props.monster?._data?.spellInvocations ?? props.monster?.spellInvocations;
     return Array.isArray(raw) ? raw : [];
@@ -363,15 +409,7 @@ const handleAction = async (actionKey) => {
                         v-if="showLevelBadgeOnImage"
                         class="absolute top-1.5 left-1.5 z-20 transition-opacity duration-150 group-hover:opacity-0"
                     >
-                        <Badge
-                            :color="getBadgeColor('creature_level')"
-                            :auto-label="getBadgeAutoParams('creature_level').autoLabel"
-                            :auto-scheme="getBadgeAutoParams('creature_level').autoScheme"
-                            :auto-tone="getBadgeAutoParams('creature_level').autoTone"
-                            size="sm"
-                        >
-                            <CellRenderer :cell="asTextCell(getCell('creature_level'))" ui-color="primary" />
-                        </Badge>
+                        <LevelBadge :level="creatureLevelNumber" size="md" class="shadow-md" />
                     </div>
                     <ImageViewer
                         v-if="monster.creature?.image"
@@ -414,20 +452,18 @@ const handleAction = async (actionKey) => {
                 <div v-if="displayMetaFields.length > 0" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                     <template v-for="fieldKey in displayMetaFields" :key="fieldKey">
                         <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
-                            <div class="flex items-start justify-between gap-2 min-w-0">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <Icon :source="getFieldIcon(fieldKey)" :alt="getFieldLabel(fieldKey)" size="xs" class="text-primary-300 flex-shrink-0" :style="getFieldIconStyle(fieldKey)" />
-                                    <span
-                                        v-if="!shouldOmitLabelInMeta(fieldKey)"
-                                        class="text-xs uppercase font-semibold text-primary-300 truncate"
-                                    >
-                                        {{ getEntityFieldShortLabel(fieldKey, getFieldLabel(fieldKey)) }}
-                                    </span>
-                                </div>
+                            <div class="flex min-w-0 items-center gap-2 text-sm leading-5">
+                                <Icon :source="getFieldIcon(fieldKey)" :alt="getFieldLabel(fieldKey)" size="xs" class="text-primary-300 flex-shrink-0" :style="getFieldIconStyle(fieldKey)" />
+                                <span
+                                    v-if="!shouldOmitLabelInMeta(fieldKey)"
+                                    class="text-xs uppercase font-semibold text-primary-300 truncate"
+                                >
+                                    {{ getEntityFieldShortLabel(fieldKey, getFieldLabel(fieldKey)) }}
+                                </span>
                                 <CellRenderer
-                                    :cell="getCell(fieldKey)"
+                                    :cell="getMetaCell(fieldKey)"
                                     ui-color="primary"
-                                    class="max-w-[18rem] whitespace-normal break-words [&_.inline-flex]:min-w-0"
+                                    class="min-w-0 max-w-[18rem] whitespace-normal break-words text-sm text-primary-100 [&_.inline-flex]:min-w-0"
                                 />
                             </div>
                         </Tooltip>
@@ -455,8 +491,15 @@ const handleAction = async (actionKey) => {
             </template>
 
             <template #actions>
-                <div v-if="showActions">
+                <div v-if="showActions || entityState" class="flex items-center gap-1.5">
+                    <EntityStateBadge
+                        v-if="entityState"
+                        :state="entityState"
+                        size="sm"
+                        class="shrink-0"
+                    />
                     <EntityActions
+                        v-if="showActions"
                         entity-type="monsters"
                         :entity="monster"
                         format="buttons"
@@ -503,23 +546,6 @@ const handleAction = async (actionKey) => {
         </section>
 
         <section
-            v-if="competenceGroups.length"
-            class="pt-3 border-t border-base-300"
-            role="region"
-            aria-label="Compétences"
-        >
-            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Compétences
-            </h3>
-            <CharacteristicsCard
-                :entity="creatureData"
-                :groups="competenceGroups"
-                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
-                :runtime="creatureRuntimeStats"
-            />
-        </section>
-
-        <section
             v-if="hasLinkedSpells"
             class="pt-3 border-t border-base-300 space-y-3"
             role="region"
@@ -537,20 +563,62 @@ const handleAction = async (actionKey) => {
         </section>
 
         <section
-            v-if="hasLinkedItems"
-            class="pt-4 border-t border-base-300 space-y-3"
+            v-if="hasLinkedCapabilities"
+            class="pt-3 border-t border-base-300 space-y-3"
             role="region"
-            aria-label="Équipements de la créature"
+            aria-label="Capacités de la créature"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Équipements
+                Capacités
             </h3>
-            <MonsterCreatureItemsList
+            <MonsterCreatureKitList
                 :creature="creatureData"
+                kind="capabilities"
                 :table-meta="tableMeta"
                 :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
                 section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
+        </section>
+
+        <section
+            v-if="competenceGroups.length"
+            class="pt-3 border-t border-base-300"
+            role="region"
+            aria-label="Compétences"
+        >
+            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
+                Compétences
+            </h3>
+            <CharacteristicsCard
+                :entity="creatureData"
+                :groups="competenceGroups"
+                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
+                :runtime="creatureRuntimeStats"
+            />
+        </section>
+
+        <section
+            v-if="hasLinkedItems || hasLinkedConsumables"
+            class="pt-4 border-t border-base-300 space-y-3"
+            role="region"
+            aria-label="Équipements et consommables de la créature"
+        >
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
+                Équipements & consommables
+            </h3>
+            <div class="rounded-box border border-base-300 bg-base-100/40 p-4 space-y-3">
+                <MonsterCreatureItemsList
+                    :creature="creatureData"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
+                />
+                <MonsterCreatureKitList
+                    :creature="creatureData"
+                    kind="consumables"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
+                />
+            </div>
         </section>
 
         <section
@@ -571,6 +639,24 @@ const handleAction = async (actionKey) => {
                     {{ spell.name || `Sort #${spell.id}` }}
                 </li>
             </ul>
+        </section>
+
+        <section
+            v-if="hasLinkedResources"
+            class="pt-3 border-t border-base-300 space-y-3"
+            role="region"
+            aria-label="Butin de la créature"
+        >
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
+                Butin
+            </h3>
+            <MonsterCreatureKitList
+                :creature="creatureData"
+                kind="resources"
+                title="Ressources"
+                :table-meta="tableMeta"
+                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
+            />
         </section>
 
         <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">

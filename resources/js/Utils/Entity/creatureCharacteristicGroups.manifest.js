@@ -152,6 +152,7 @@ export const CREATURE_CHARACTERISTIC_GROUPS = Object.freeze([
         id: "combat",
         title: "Combat",
         kind: "db",
+        spread: true,
         dbColumns: Object.freeze(["pa", "pm", "po", "life", "ini", "invocation", "ca"]),
         computedKeys: CREATURE_CHARACTERISTIC_COMBAT_COMPUTED_KEYS,
     },

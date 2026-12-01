@@ -2335,6 +2335,11 @@
         "desc": "— Valeur multiligne (description, textarea) : pas de truncate"
       },
       {
+        "name": "fill",
+        "type": "boolean",
+        "desc": "— Carte pleine largeur / hauteur de la cellule (groupes `spread`)"
+      },
+      {
         "name": "size",
         "type": "string",
         "desc": "— xs | sm | md"

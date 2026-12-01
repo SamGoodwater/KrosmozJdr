@@ -23,6 +23,7 @@
  * @props {boolean} [showLabel] — Afficher le libellé court / complet (Cat., Types, etc.)
  * @props {boolean} [showIcon] — Afficher l’icône caractéristique (désactiver si une icône externe la remplace)
  * @props {boolean} [wrapValue] — Valeur multiligne (description, textarea) : pas de truncate
+ * @props {boolean} [fill] — Carte pleine largeur / hauteur de la cellule (groupes `spread`)
  * @props {string} size — xs | sm | md
  *
  * @example
@@ -85,6 +86,8 @@ const props = defineProps({
     showIcon: { type: Boolean, default: true },
     /** Si true, la valeur s’affiche en entier (retour à la ligne) au lieu d’être tronquée. */
     wrapValue: { type: Boolean, default: false },
+    /** Layout card : occupe toute la cellule parente (groupes `spread`). */
+    fill: { type: Boolean, default: false },
     size: {
         type: String,
         default: "sm",
@@ -249,6 +252,9 @@ const badgeVariant = computed(() =>
     props.badge === CHARACTERISTIC_PROPERTY_BADGE.outline ? "outline" : "soft",
 );
 
+/** Carte : valeur courte (nombre, dé) mise en avant ; texte long (compétence « Nom +N ») en taille normale. */
+const cardValueSizeClass = computed(() => (displayText.value.length <= 7 ? "text-xl" : "text-sm"));
+
 /** Popover au clic (densités labeled/spacious) ; sinon Tooltip au survol (densité icon). */
 const usePinnedPopover = computed(() => Boolean(props.preferDecompositionPopover));
 
@@ -264,7 +270,7 @@ const valueOverflowClass = computed(() =>
         :is="usePinnedPopover ? Popover : Tooltip"
         :placement="usePinnedPopover ? 'bottom-start' : 'top'"
         class="inline-flex max-w-full min-w-0"
-        :class="wrapValue && 'w-full'"
+        :class="(wrapValue || fill) && 'w-full'"
         :color="usePinnedPopover ? undefined : characteristicTooltipColor"
         :accent-class="usePinnedPopover ? undefined : characteristicTooltipAccentClass"
         :accent-style="usePinnedPopover ? undefined : characteristicTooltipAccentStyle"
@@ -303,26 +309,29 @@ const valueOverflowClass = computed(() =>
         <!-- Carte (hors badge) -->
         <div
             v-else-if="isCard"
-            class="characteristic-property text-base-content inline-block min-w-0 rounded-box border border-base-content/15 px-2.5 py-2 backdrop-blur-sm transition-shadow"
-            :class="wrapValue && 'w-full'"
+            class="characteristic-property text-base-content flex min-w-0 flex-col items-center justify-center gap-1 rounded-box border border-base-content/15 px-2.5 py-2 text-center backdrop-blur-sm transition-shadow"
+            :class="(wrapValue || fill) ? 'h-full w-full' : 'inline-flex'"
             :style="containerStyle"
         >
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex max-w-full items-center justify-center gap-1.5">
                 <span
-                    class="font-medium"
-                    :class="[valueOverflowClass, valueTextClass]"
+                    class="font-semibold leading-none"
+                    :class="[cardValueSizeClass, valueOverflowClass, valueTextClass]"
                     :style="valueColorStyle"
                 >{{ displayText }}</span>
                 <Icon
                     v-if="showIcon && model.icon"
                     :source="model.icon"
                     :alt="model.name || ''"
-                    :size="iconSize"
+                    size="md"
                     class="shrink-0 opacity-90"
                     :style="valueStyle"
                 />
             </div>
-            <p v-if="showLabel && model.name" class="mt-0.5 text-xs text-base-content/90">{{ model.name }}</p>
+            <p
+                v-if="showLabel && model.name"
+                class="text-xs leading-tight text-base-content/90 whitespace-normal break-words"
+            >{{ model.name }}</p>
         </div>
 
         <!-- Inline -->

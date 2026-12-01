@@ -8,6 +8,7 @@ use App\Http\Requests\Entity\StoreMonsterRequest;
 use App\Http\Requests\Entity\UpdateMonsterCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateMonsterLanguagesRequest;
 use App\Http\Requests\Entity\UpdateMonsterRequest;
+use App\Http\Requests\Entity\UpdateMonsterResourcesRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\MonsterResource;
@@ -126,6 +127,7 @@ class MonsterController extends Controller
                     ->visibleToUser($request->user())
                     ->orderBy('name')
                     ->with(['itemType:id,name']),
+                ...$this->creatureKitRelations($request),
             ]),
             'monsterRace',
             'scenarios',
@@ -140,13 +142,39 @@ class MonsterController extends Controller
     }
 
     /**
+     * Capacités, consommables et butin de la créature, filtrés par visibilité.
+     *
+     * @return array<string, \Closure>
+     */
+    private function creatureKitRelations(Request $request): array
+    {
+        $user = $request->user();
+
+        return [
+            'capabilities' => fn ($q) => $q
+                ->visibleToUser($user)
+                ->orderBy('level')
+                ->orderBy('name')
+                ->with(['degrees' => fn ($dq) => $dq->orderBy('position')]),
+            'consumables' => fn ($q) => $q->visibleToUser($user)->orderBy('name'),
+            'resources' => fn ($q) => $q->visibleToUser($user)->orderBy('name'),
+        ];
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Request $request, Monster $monster)
     {
         $this->authorize('update', $monster);
 
-        $monster->load(['creature.creatureTraits', 'monsterRace', 'scenarios', 'campaigns', 'spellInvocations', 'languages']);
+        $monster->load([
+            'creature' => fn ($q) => $q->with([
+                'creatureTraits',
+                'resources' => fn ($rq) => $rq->orderBy('name'),
+            ]),
+            'monsterRace', 'scenarios', 'campaigns', 'spellInvocations', 'languages',
+        ]);
 
         // Catalogues bornés (évite Spell::all / dumps 5k) ; la recherche locale reste utilisable sur ce sous-ensemble.
         $availableScenarios = Scenario::query()
@@ -257,6 +285,23 @@ class MonsterController extends Controller
 
         return redirect()->back()
             ->with('success', 'Traits du monstre mis à jour.');
+    }
+
+    /**
+     * Synchronise le butin (ressources) de la créature du monstre.
+     */
+    public function updateResources(UpdateMonsterResourcesRequest $request, Monster $monster): RedirectResponse
+    {
+        $creature = $monster->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['resources' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        $creature->resources()->sync($request->validatedSyncPayload());
+
+        return redirect()->back()
+            ->with('success', 'Butin du monstre mis à jour.');
     }
 
     /**
