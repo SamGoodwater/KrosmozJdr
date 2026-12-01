@@ -143,7 +143,7 @@ export const CREATURE_RESISTANCE_PERCENT_FULL_LABELS = Object.freeze({
  * @property {'db'|'abilityStack'|'resistances'|'damages'} kind
  * @property {string[]} [dbColumns]
  * @property {string[]} [computedKeys] - Clés métier sans colonne SQL (runtime / formules)
- * @property {boolean} [spread] - Répartir les items sur toute la largeur disponible
+ * @property {boolean} [spread] - Rangée pleine largeur ; items en flex-start (largeur contenu)
  */
 
 /** @type {ReadonlyArray<CreatureCharacteristicGroupDef>} */

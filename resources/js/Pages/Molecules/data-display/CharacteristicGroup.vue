@@ -41,7 +41,7 @@ const props = defineProps({
     title: { type: String, default: "" },
     /** Kind de groupe (`abilityStack`, `db`, …) — piloté par le manifeste. */
     kind: { type: String, default: "" },
-    /** Répartir les caractéristiques sur toute la largeur (résistances / dommages / contrôle). */
+    /** Rangée pleine largeur ; items en flex-start (même rythme que les compétences). */
     spread: { type: Boolean, default: false },
     /** @deprecated Préférer density */
     compact: { type: Boolean, default: false },
@@ -83,22 +83,21 @@ const titleClass = computed(() => {
 });
 
 const wrapClass = computed(() => {
-    // gap serré pour tenir Résistances/Dommages/Contrôle sur une ligne dès tablette (~7 cartes).
-    const gap = "gap-1";
+    // Même écart que les compétences (gap-2 en carte) ; icon reste plus dense.
+    const gap = resolvedDensity.value === CHARACTERISTIC_CARD_DENSITY.icon ? "gap-1" : "gap-2";
     if (props.spread) {
-        // Rangée pleine largeur ; l’espace est pris par les cellules wrappers, pas par les tooltips.
-        // Cartes : retour à la ligne avec une largeur de base commune (boîtes homogènes).
-        return `characteristic-group__items flex w-full flex-wrap ${gap}`;
+        return `characteristic-group__items flex w-full flex-wrap justify-start ${gap}`;
     }
-    return `characteristic-group__items flex flex-wrap ${gap}`;
+    return `characteristic-group__items flex flex-wrap justify-start ${gap}`;
 });
 
 const isCardLayout = computed(() => resolvedDensity.value !== CHARACTERISTIC_CARD_DENSITY.icon);
 
+/** Cellules à largeur contenu (pas de flex-1) — aligné compétences. */
 const spreadCellClass = computed(() =>
     isCardLayout.value
-        ? "characteristic-group__cell flex min-w-[4.5rem] max-w-[6.5rem] flex-1 basis-[4.5rem] items-stretch [&>*]:w-full"
-        : "characteristic-group__cell flex min-w-fit flex-auto items-center justify-center",
+        ? "characteristic-group__cell flex w-auto shrink-0 items-stretch"
+        : "characteristic-group__cell flex w-auto shrink-0 items-center justify-center",
 );
 
 const propertyDensity = computed(() => {
@@ -194,7 +193,6 @@ function formulaViewModel(item) {
                                 :layout="propertyLayout"
                                 :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                                 size="sm"
-                                :fill="isCardLayout"
                                 :prefer-decomposition-popover="useDecompositionPopover"
                             />
                         </DegreeValueFlash>
