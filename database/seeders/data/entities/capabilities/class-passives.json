@@ -7,7 +7,7 @@
             "engine": "zone",
             "is_magic": true,
             "description": "Tu dessines le terrain. Tes glyphes sont visibles, magiques, et tes allié·e·s n’y prennent pas les dégâts.",
-            "effect": "<p><strong>Niveau 1.</strong> Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, les dégâts de son élément que tu subis sont un cran plus bas. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p><strong>Montée.</strong> Tu peux en poser 2 aux niveaux 1 à 3, jusqu’à 7 aux niveaux 17 à 20. Au-delà, le plus ancien disparaît. À partir du niveau 10, la résistance sur glyphe devient Résistant.</p><p>Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>",
+            "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, les dégâts de son élément que tu subis sont un cran plus bas. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 2. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>",
             "capabilities": [
                 {
                     "name": "Signe partagé",
@@ -38,6 +38,38 @@
                     "time_before_use_again": "repos long",
                     "description": "Tous tes glyphes partent en même temps.",
                     "effect": "<p>Une fois par repos long : tu déclenches tous tes glyphes en même temps, sans te déplacer. Même effet que Main sur le glyphe, sur chacun.</p>"
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 4,
+                    "note": "Plafond 3",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, les dégâts de son élément que tu subis sont un cran plus bas. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 3. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
+                },
+                {
+                    "required_level": 8,
+                    "note": "Plafond 4",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, les dégâts de son élément que tu subis sont un cran plus bas. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 4. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
+                },
+                {
+                    "required_level": 10,
+                    "note": "Résistant + plafond 4",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, tu es <strong>Résistant</strong> aux dégâts de son élément. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 4. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
+                },
+                {
+                    "required_level": 11,
+                    "note": "Plafond 5",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, tu es <strong>Résistant</strong> aux dégâts de son élément. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 5. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
+                },
+                {
+                    "required_level": 14,
+                    "note": "Plafond 6",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, tu es <strong>Résistant</strong> aux dégâts de son élément. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 6. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
+                },
+                {
+                    "required_level": 17,
+                    "note": "Plafond 7",
+                    "effect": "<p>Tu poses des glyphes visibles. Tes allié·e·s ignorent les dégâts de tes glyphes. Ils prennent le reste : un malus, un bonus, une poussée. Quand tu te tiens sur un de tes glyphes, tu es <strong>Résistant</strong> aux dégâts de son élément. Si plusieurs glyphes se chevauchent, tu choisis l’élément.</p><p>Tu peux en poser jusqu’à 7. Au-delà, le plus ancien disparaît. Un glyphe part au début du tour d’un·e ennemi·e qui est dessus. Tu peux les superposer. Un seul glyphe élémentaire par tour. Durée 2 tours, sauf si le sort dit autrement.</p>"
                 }
             ]
         },
@@ -408,7 +440,7 @@
             "engine": "invocation",
             "is_magic": true,
             "description": "Ton terrain pousse autour de toi. Tu y prends racine ; les ennemi·e·s s’y prennent les pieds.",
-            "effect": "<p>Au contact d’un de tes arbres ou d’une de tes poupées, tu es enraciné·e : +1 CA, et tu ne peux pas être déplacé·e contre ton gré. Tes arbres ne bloquent pas ta ligne de vue. Les cases au contact d’une de tes poupées sont un terrain difficile pour les ennemi·e·s : y entrer coûte 1 PM de plus. À partir du niveau 10, un·e allié·e au contact d’un de tes arbres gagne aussi +1 CA.</p><p>Tes arbres et tes poupées sont des invocations : elles comptent dans ta limite d’invocations.</p>",
+            "effect": "<p>Au contact d’un de tes arbres ou d’une de tes poupées, tu es enraciné·e : +1 CA, et tu ne peux pas être déplacé·e contre ton gré. Tes arbres ne bloquent pas ta ligne de vue. Les cases au contact d’une de tes poupées sont un terrain difficile pour les ennemi·e·s : y entrer coûte 1 PM de plus.</p><p>Tes arbres et tes poupées sont des invocations : elles comptent dans ta limite d’invocations.</p>",
             "capabilities": [
                 {
                     "name": "Langage des plantes",
@@ -440,6 +472,13 @@
                     "description": "Le sol s’ouvre, et le bois monte d’un coup.",
                     "effect": "<p>Une fois par repos long, tu plantes d’un coup jusqu’à 4 arbres sur des cases de terre libres à 6 cases ou moins. Ils comptent dans ta limite d’invocations, et le plus ancien part s’il le faut. Ces arbres ont le double de PV.</p>"
                 }
+            ],
+            "degrees": [
+                {
+                    "required_level": 10,
+                    "note": "Allié·e +1 CA près d’un arbre",
+                    "effect": "<p>Au contact d’un de tes arbres ou d’une de tes poupées, tu es enraciné·e : +1 CA, et tu ne peux pas être déplacé·e contre ton gré. Tes arbres ne bloquent pas ta ligne de vue. Les cases au contact d’une de tes poupées sont un terrain difficile pour les ennemi·e·s : y entrer coûte 1 PM de plus. Un·e allié·e au contact d’un de tes arbres gagne aussi +1 CA.</p><p>Tes arbres et tes poupées sont des invocations : elles comptent dans ta limite d’invocations.</p>"
+                }
             ]
         },
         {
@@ -449,7 +488,7 @@
             "engine": "etat",
             "is_magic": false,
             "description": "Plus tu as mal, plus ta chair durcit.",
-            "effect": "<p>Tu gagnes une résistance fixe, dans tous les éléments, qui suit ton niveau de Souffrance : avant le niveau 10, la moitié de ton niveau de Souffrance arrondie au supérieur (+1 en I, jusqu’à +5 en X) ; à partir du niveau 10, ton niveau de Souffrance (+1 en I, jusqu’à +10 en X). Ce bonus ne joue pas sur les dégâts pris par un sacrifice, ni sur les PV que tu perds par tes propres sorts. Tu connais toujours ton niveau de Souffrance.</p>",
+            "effect": "<p>Tu gagnes une résistance fixe, dans tous les éléments, qui suit ton niveau de Souffrance : la moitié de ton niveau de Souffrance arrondie au supérieur (+1 en I, jusqu’à +5 en X). Ce bonus ne joue pas sur les dégâts pris par un sacrifice, ni sur les PV que tu perds par tes propres sorts. Tu connais toujours ton niveau de Souffrance.</p>",
             "capabilities": [
                 {
                     "name": "Sentir la douleur",
@@ -488,6 +527,13 @@
                             "effect": "<p>Une fois par repos long, pour 3 PA pris dans ta réserve de Wakfu. Pendant 3 tours, tu choisis ton niveau de Souffrance au début de chacun de tes tours, sans perdre de PV. Tes vrais PV continuent de compter pour tout le reste.</p>"
                         }
                     ]
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 10,
+                    "note": "Résistance = niveau de Souffrance",
+                    "effect": "<p>Tu gagnes une résistance fixe, dans tous les éléments, qui suit ton niveau de Souffrance : ton niveau de Souffrance (+1 en I, jusqu’à +10 en X). Ce bonus ne joue pas sur les dégâts pris par un sacrifice, ni sur les PV que tu perds par tes propres sorts. Tu connais toujours ton niveau de Souffrance.</p>"
                 }
             ]
         },
@@ -538,7 +584,7 @@
             "engine": "zone",
             "is_magic": false,
             "description": "Tu ne mets jamais ta peau dans le coup : ta poudre s’en charge, et elle tient mieux le choc que toi.",
-            "effect": "<p>Tes bombes sont des invocations visibles. Leurs points de vie valent deux fois ton niveau. À l’explosion, les ennemi·e·s de la zone subissent les dégâts et le malus de l’élément de la bombe ; toi et tes allié·e·s ne recevez que l’effet positif, sans jet, et tu peux choisir de repousser chaque ennemi·e touché·e d’une case. Le sort Poudre, appris au niveau 11, relie tes bombes entre elles : l’explosion de l’une déclenche celle des autres dans sa zone. Tu as aussi l’avantage aux tests pour fabriquer, poser, repérer ou désamorcer un explosif ou un mécanisme (serrure piégée, détonateur, machine).</p>",
+            "effect": "<p>Tes bombes sont des invocations visibles. Leurs points de vie valent deux fois ton niveau. À l’explosion, les ennemi·e·s de la zone subissent les dégâts et le malus de l’élément de la bombe ; toi et tes allié·e·s ne recevez que l’effet positif, sans jet, et tu peux choisir de repousser chaque ennemi·e touché·e d’une case. Tu as aussi l’avantage aux tests pour fabriquer, poser, repérer ou désamorcer un explosif ou un mécanisme (serrure piégée, détonateur, machine).</p><p>La chaîne d’explosion (Poudre) passe par un sort de classe, pas par ce passif.</p>",
             "capabilities": [
                 {
                     "name": "Pétard",
@@ -578,7 +624,7 @@
             "engine": "etat",
             "is_magic": false,
             "description": "Un visage pour la scène — ou aucun. Le rôle change, la liste de sorts non.",
-            "effect": "<p>Tu peux jouer sans masque. Le sort Masque chausse un type débloqué (Psychopathe ou Classique dès le niveau 1 ; Renégat dès le niveau 8) ou le retire. 1 masque à la fois. Le masque ajoute son rider et peut modifier quelques mécaniques ; les sorts élémentaires n’en ont pas besoin. Cavalcade reste un téléport.</p>",
+            "effect": "<p>Tu peux jouer sans masque. Le sort Masque chausse un type débloqué (Psychopathe ou Classique) ou le retire. 1 masque à la fois. Le masque ajoute son rider et peut modifier quelques mécaniques ; les sorts élémentaires n’en ont pas besoin. Cavalcade reste un téléport.</p>",
             "capabilities": [
                 {
                     "name": "Coulisse",
@@ -609,6 +655,13 @@
                     "time_before_use_again": "repos long",
                     "description": "Tous les visages en même temps. Une fois.",
                     "effect": "<p>Une fois par repos long, jusqu’à la fin de ton prochain tour, tu cumules les riders des trois masques.</p>"
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 8,
+                    "note": "Masque Renégat",
+                    "effect": "<p>Tu peux jouer sans masque. Le sort Masque chausse un type débloqué (Psychopathe, Classique ou Renégat) ou le retire. 1 masque à la fois. Le masque ajoute son rider et peut modifier quelques mécaniques ; les sorts élémentaires n’en ont pas besoin. Cavalcade reste un téléport.</p>"
                 }
             ]
         },
@@ -658,7 +711,7 @@
             "engine": "zone",
             "is_magic": true,
             "description": "Le chemin se plie un peu plus pour toi que pour les autres.",
-            "effect": "<p>Une fois par tour, quand tu te téléportes avec un sort de classe, tu peux aller 1 case plus loin que la portée indiquée. Dès le niveau 1, tu as jusqu’à 2 portails (cases visibles, plafond de zones) ; entrer dans l’un coûte 1 PM et te fait sortir par un autre, au choix. Pas de numérotation ni de symétrie : la portée d’un sort via le réseau se mesure depuis le portail de sortie. À partir du niveau 11, un·e allié·e consentant·e peut emprunter ce réseau.</p>",
+            "effect": "<p>Une fois par tour, quand tu te téléportes avec un sort de classe, tu peux aller 1 case plus loin que la portée indiquée. Tu as jusqu’à 2 portails (cases visibles, plafond de zones) ; entrer dans l’un coûte 1 PM et te fait sortir par un autre, au choix. Pas de numérotation ni de symétrie : la portée d’un sort via le réseau se mesure depuis le portail de sortie.</p>",
             "capabilities": [
                 {
                     "name": "Pas de côté",
@@ -690,6 +743,13 @@
                     "description": "Le monde se plie. Une fois.",
                     "effect": "<p>Une fois par repos long : tu poses jusqu’à 2 portails supplémentaires, au-delà de ton plafond, pour 1 minute ou jusqu’à la fin du combat. Le surplus disparaît ensuite.</p>"
                 }
+            ],
+            "degrees": [
+                {
+                    "required_level": 11,
+                    "note": "Allié·e sur le réseau",
+                    "effect": "<p>Une fois par tour, quand tu te téléportes avec un sort de classe, tu peux aller 1 case plus loin que la portée indiquée. Tu as jusqu’à 2 portails (cases visibles, plafond de zones) ; entrer dans l’un coûte 1 PM et te fait sortir par un autre, au choix. Pas de numérotation ni de symétrie : la portée d’un sort via le réseau se mesure depuis le portail de sortie. Un·e allié·e consentant·e peut emprunter ce réseau.</p>"
+                }
             ]
         },
         {
@@ -698,7 +758,7 @@
             "engine": "marque",
             "is_magic": false,
             "description": "Tu changes de couleur, et le coup suit. Les runes habitent le sol, pas seulement la cible.",
-            "effect": "<p>Contraste : +1 dégât si tu changes d’élément ce tour. Les sorts de classe qui touchent posent Multiélément. Tu transformes Multiélément en rune (élément au choix) via Runification ou Empreinte. 1 rune max (2 dès le niveau 11). Consommer une rune d’un autre élément : +1d4. Spatiaux : Feu pousse, Air téléporte dessus, Terre symétrie, Eau attire.</p>",
+            "effect": "<p>Contraste : +1 dégât si tu changes d’élément ce tour. Les sorts de classe qui touchent posent Multiélément. Tu transformes Multiélément en rune (élément au choix) via Runification ou Empreinte. 1 rune max. Consommer une rune d’un autre élément : +1d4. Spatiaux : Feu pousse, Air téléporte dessus, Terre symétrie, Eau attire.</p>",
             "capabilities": [
                 {
                     "name": "Lecture des flux",
@@ -730,6 +790,13 @@
                     "description": "Tu frappes comme si tu vidais les runes — elles restent.",
                     "effect": "<p>Une fois par repos long : jusqu’à la fin de ton prochain tour, chaque fois qu’un de tes sorts consommerait une ou plusieurs runes, tu gagnes le bonus de consommation mais les runes restent (Écho).</p>"
                 }
+            ],
+            "degrees": [
+                {
+                    "required_level": 11,
+                    "note": "2 runes max",
+                    "effect": "<p>Contraste : +1 dégât si tu changes d’élément ce tour. Les sorts de classe qui touchent posent Multiélément. Tu transformes Multiélément en rune (élément au choix) via Runification ou Empreinte. 2 runes max. Consommer une rune d’un autre élément : +1d4. Spatiaux : Feu pousse, Air téléporte dessus, Terre symétrie, Eau attire.</p>"
+                }
             ]
         },
         {
@@ -738,7 +805,7 @@
             "engine": "etat",
             "is_magic": false,
             "description": "Tu marques une cible, et la meute la tient dans le regard.",
-            "effect": "<p>La première créature que tu blesses dans le combat est ta Proie (ou Amarok). Tes attaques de classe contre elle ont +1 au jet. Tu gagnes 1 POINT DE RAGE au début de chacun de tes tours (plafond 5, 6 au niveau 11). Consommer des points : +1d4/point sur les sorts qui l’écrivent. À la fin du combat, Rage = 0. Niveau 11 : changer de Proie 1×/combat.</p>",
+            "effect": "<p>La première créature que tu blesses dans le combat est ta Proie (ou Amarok). Tes attaques de classe contre elle ont +1 au jet. Tu gagnes 1 POINT DE RAGE au début de chacun de tes tours (plafond 5). Consommer des points : +1d4/point sur les sorts qui l’écrivent. À la fin du combat, Rage = 0.</p>",
             "capabilities": [
                 {
                     "name": "Flair",
@@ -788,6 +855,13 @@
                     "description": "Tout le monde est sur la même piste. Une fois.",
                     "effect": "<p>Une fois par repos long : jusqu’à la fin du combat, chaque allié·e a +1 au jet contre ta Proie.</p>"
                 }
+            ],
+            "degrees": [
+                {
+                    "required_level": 11,
+                    "note": "Plafond Rage 6 + changer de Proie",
+                    "effect": "<p>La première créature que tu blesses dans le combat est ta Proie (ou Amarok). Tes attaques de classe contre elle ont +1 au jet. Tu gagnes 1 POINT DE RAGE au début de chacun de tes tours (plafond 6). Consommer des points : +1d4/point sur les sorts qui l’écrivent. À la fin du combat, Rage = 0. Tu peux changer de Proie 1×/combat.</p>"
+                }
             ]
         },
         {
@@ -796,7 +870,7 @@
             "engine": "etat",
             "is_magic": false,
             "description": "Tu charges, tu vises juste. La phalange protège les allié·e·s au 7.",
-            "effect": "<p>1 fois par round, après t’être téléporté·e avec un sort de classe, tu es chargé·e : ta prochaine attaque de classe ce tour a l’avantage. À partir du niveau 7, Phalange : un·e allié·e adjacent bénéficie d’un abri partiel. À partir du niveau 11, l’avantage survit si l’attaque rate, 1 fois. La lance n’est pas une invocation.</p>",
+            "effect": "<p>1 fois par round, après t’être téléporté·e avec un sort de classe, tu es chargé·e : ta prochaine attaque de classe ce tour a l’avantage. La lance n’est pas une invocation.</p>",
             "capabilities": [
                 {
                     "name": "Pointe de gloire",
@@ -827,6 +901,18 @@
                     "time_before_use_again": "repos long",
                     "description": "La lance ne tombe pas. Une fois.",
                     "effect": "<p>Une fois par repos long : quand tu tomberais à 0 PV, tu restes à 1 PV et tu te téléportes jusqu’à 4 cases. Tu es chargé·e.</p>"
+                }
+            ],
+            "degrees": [
+                {
+                    "required_level": 7,
+                    "note": "Phalange",
+                    "effect": "<p>1 fois par round, après t’être téléporté·e avec un sort de classe, tu es chargé·e : ta prochaine attaque de classe ce tour a l’avantage. Phalange : un·e allié·e adjacent bénéficie d’un abri partiel. La lance n’est pas une invocation.</p>"
+                },
+                {
+                    "required_level": 11,
+                    "note": "Avantage survit 1×",
+                    "effect": "<p>1 fois par round, après t’être téléporté·e avec un sort de classe, tu es chargé·e : ta prochaine attaque de classe ce tour a l’avantage. Phalange : un·e allié·e adjacent bénéficie d’un abri partiel. Si l’attaque rate, l’avantage survit 1 fois. La lance n’est pas une invocation.</p>"
                 }
             ]
         }

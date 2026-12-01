@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Paliers des passifs de classe restants
+
+Les passifs qui montaient encore « en texte » (Glyphes, Jardin, Sang du Sacrieur, Masque, Faille, Contraste, Proie, Estoc) ont des paliers structurés, comme Ailes ou Pièges. Les moteurs à formule (Troupeau, Tourelle, Mèche, La pelle) et les aptitudes / effets uniques restent en texte unique. Inventaire à jour : [capability-degrees-inventory.md](./capability-degrees-inventory.md).
+
 ## Novembre 2026 — Équipements, ressources et consommables jouables
 
 Pious Rose / Violet : +1 compétence au set (Médecine / Perception). Descriptions équipements brouillon niveaux 2–8 au « tu ». Ressources des recettes : prix JDR = prix Dofus × niveau / 5 (min 1). Catalogue consommables JDR (soins, respec, utilitaires) passé en **jouable**, textes au « tu ». Intrépide reste sans recette (cadeau de départ).
@@ -49,7 +53,7 @@ La base d’octobre a été réalignée sur les fichiers seed de novembre (class
 
 ## Novembre 2026 — Paliers des capacités
 
-Une capacité peut évoluer avec le niveau, comme un sort, mais en plus simple. La fiche de base est le premier palier. Les paliers suivants ne gardent que ce qui change : coût, portée, temps, texte d’effet, note courte, et éventuellement la liste d’états. Un champ vide reprend le palier d’avant. Sur la fiche, des onglets « Niv … » changent l’affichage et allument brièvement ce qui bouge. L’édition a un bloc Paliers. Quelques capacités déjà écrites (Ailes, Applaudissement, Pièges, etc.) ont été découpées ; le détail est dans [capability-degrees-inventory.md](./capability-degrees-inventory.md).
+Une capacité peut évoluer avec le niveau, comme un sort, mais en plus simple. La fiche de base est le premier palier. Les paliers suivants ne gardent que ce qui change : coût, portée, temps, texte d’effet, note courte, et éventuellement la liste d’états. Un champ vide reprend le palier d’avant. Sur la fiche, des onglets « Niv … » changent l’affichage et allument brièvement ce qui bouge. L’édition a un bloc Paliers. Inventaire : [capability-degrees-inventory.md](./capability-degrees-inventory.md) (passifs de classe et spés ; suite décembre 2026 pour les passifs restants).
 
 ## Novembre 2026 — Filtres de catalogue et dissipable
 

@@ -48,7 +48,16 @@ final class ClassPassiveSeederImporterTest extends TestCase
         $contraste = $hupper->capabilities()->where('name', 'Contraste')->first();
         $this->assertNotNull($contraste);
         $this->assertStringContainsString('+1 dégât', (string) $contraste->effect);
+        $this->assertSame(1, $contraste->degrees()->count());
+        $this->assertSame(11, (int) $contraste->degrees()->value('required_level'));
         $this->assertSame(4, $hupper->capabilities()->count());
+
+        $feca = Breed::query()->where('name', 'Féca')->first();
+        $this->assertNotNull($feca);
+        $glyphes = $feca->capabilities()->where('name', 'Glyphes')->first();
+        $this->assertNotNull($glyphes);
+        $this->assertSame(6, $glyphes->degrees()->count());
+        $this->assertStringNotContainsString('Montée', (string) $glyphes->effect);
 
         $second = $importer->import();
         $this->assertSame([], $second['created']);
