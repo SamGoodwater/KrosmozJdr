@@ -26,8 +26,12 @@
 
 ## Édition d’entité (pattern)
 
-- Header compact : `EntityEditHeader` (`Molecules/entity/shared/`) — état, options,
+- Header compact : `EntityEditHeader` (`Molecules/entity/shared/`) — sticky dans
+  `#main-content` (`overflow-y-auto` sans `overflow-x-clip` sur le scrollport),
+  barre pleine largeur (titre à gauche + actions à droite) ; état, options,
   annuler, supprimer, enregistrer ; `formRef` → `EntityEditForm` exposé.
+  Images fiche : upload immédiat `POST /api/entities/{type}/{id}/upload-image`
+  (créature pour monstres/PNJ) → URL string dans le formulaire.
 - Grille : `layout-profile="sheet"` (2 cols sections, champs 2 cols dès `md`) ;
   `spell` / `capability` = champs 1 col (labels longs). Section `span: 2` +
   `columns: 1` = pleine largeur pour **liens d’entités** (type, race, classe…).

@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CreatureBulkController;
 use App\Http\Controllers\Api\CreatureTraitBulkController;
 use App\Http\Controllers\Api\EntityDeletionController;
 use App\Http\Controllers\Api\EntityDofusdbRefreshController;
+use App\Http\Controllers\Api\EntityImageUploadController;
 use App\Http\Controllers\Api\EntityStateController;
 use App\Http\Controllers\Api\EntityUpdateDiffController;
 use App\Http\Controllers\Api\GenerativeAi\IaConvertController;
@@ -38,6 +39,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['web', 'auth'])->prefix('entities')->group(function () {
     Route::post('/resources/upload-image', [ResourceImageUploadController::class, 'upload'])
         ->name('api.entities.resources.upload-image');
+    Route::post('/{entityType}/{id}/upload-image', [EntityImageUploadController::class, 'upload'])
+        ->middleware('throttle:30,1')
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.upload-image');
     Route::patch('/{entityType}/{id}/state', [EntityStateController::class, 'update'])
         ->where('entityType', '[a-z-]+')
         ->whereNumber('id')

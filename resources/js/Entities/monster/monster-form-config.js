@@ -13,6 +13,15 @@ import { getEntityStateOptions, getUserRoleOptions } from '@/Utils/Entity/Shared
  */
 export function buildMonsterFormFieldsConfig() {
     return {
+        image: {
+            type: 'file',
+            label: 'Image',
+            required: false,
+            accept: 'image/*',
+            showInCompact: false,
+            // Valeur sur la créature liée (pas sur la coquille monsters).
+            sourceKey: 'creature.image',
+        },
         size: {
             type: 'number',
             label: 'Taille',
@@ -93,8 +102,8 @@ export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'general',
         title: 'Coquille monstre',
-        subtitle: 'Taille, boss et PA légendaires. Nom / stats sur la créature liée.',
-        fieldKeys: ['size', 'is_boss', 'boss_pa', 'life_formula'],
+        subtitle: 'Image, taille, boss et PA légendaires. Nom / stats sur la créature liée.',
+        fieldKeys: ['image', 'size', 'is_boss', 'boss_pa', 'life_formula'],
     },
     {
         id: 'links',

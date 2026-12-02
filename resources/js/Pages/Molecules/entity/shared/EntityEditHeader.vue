@@ -210,41 +210,41 @@ function onHeaderSave() {
 
 <template>
     <div
-        class="sticky top-0 z-20 px-3 py-2 bg-glass-3xl backdrop-blur-md border-glass-b-md sm:px-4"
+        class="sticky top-0 z-40 w-full px-3 py-2 bg-glass-3xl backdrop-blur-md border-glass-b-md sm:px-4"
         style="--bg-color: var(--color-base-100)"
         :data-cy="headerDataCy"
     >
         <div
-            class="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-center"
+            class="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
         >
-            <div class="flex min-w-0 flex-wrap items-center gap-2 justify-self-start">
+            <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:gap-3">
                 <EntityListBackButton
                     v-if="!embeddedInModal"
                     :route-name="listRouteName"
                 />
                 <slot name="left" />
-            </div>
 
-            <div class="min-w-0 justify-self-center text-center max-w-xl">
-                <slot name="title">
-                    <button
-                        type="button"
-                        class="block w-full truncate text-md font-bold text-base-content hover:underline sm:text-lg"
-                        @click="goToShow"
-                    >
-                        {{ displayTitle }}
-                    </button>
-                </slot>
-                <p class="text-xs text-base-content/70 mt-0.5">
-                    <slot name="subtitle">
-                        Édition · #{{ entityId }}
-                        <span v-if="subtitle"> · {{ subtitle }}</span>
+                <div class="min-w-0 flex-1">
+                    <slot name="title">
+                        <button
+                            type="button"
+                            class="block max-w-full truncate text-left text-md font-bold text-base-content hover:underline sm:text-lg"
+                            @click="goToShow"
+                        >
+                            {{ displayTitle }}
+                        </button>
                     </slot>
-                </p>
+                    <p class="mt-0.5 truncate text-xs text-base-content/70">
+                        <slot name="subtitle">
+                            Édition · #{{ entityId }}
+                            <span v-if="subtitle"> · {{ subtitle }}</span>
+                        </slot>
+                    </p>
+                </div>
             </div>
 
             <div
-                class="flex min-w-0 flex-wrap items-center gap-2 justify-self-start lg:justify-self-end"
+                class="flex min-w-0 flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end"
             >
                 <slot name="right-extra" />
 

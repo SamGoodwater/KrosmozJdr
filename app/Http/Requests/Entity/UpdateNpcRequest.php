@@ -53,6 +53,7 @@ class UpdateNpcRequest extends FormRequest
             'state' => ['nullable', 'string', EntityState::rule()],
             'read_level' => ['nullable', 'integer', 'min:0', 'max:4'],
             'write_level' => ['nullable', 'integer', 'min:0', 'max:4'],
+            'image' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ], $this->creatureComposableFieldRules());
     }
 

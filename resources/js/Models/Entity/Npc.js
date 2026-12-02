@@ -779,6 +779,7 @@ export class Npc extends BaseModel {
             npc_role: this.npcRole,
             breed_id: this.breedId,
             specialization_id: this.specializationId,
+            image: this.creature?.image ?? this._data?.creature?.image ?? '',
             state: this._data.state ?? 'draft',
             read_level: this._data.read_level ?? 0,
             write_level: this._data.write_level ?? 3,

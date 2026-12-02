@@ -43,6 +43,14 @@ export function buildNpcFormFieldsConfig(options = {}) {
     const { breeds = [], specializations = [] } = options;
 
     return {
+        image: {
+            type: 'file',
+            label: 'Image',
+            required: false,
+            accept: 'image/*',
+            showInCompact: false,
+            sourceKey: 'creature.image',
+        },
         name: { type: 'text', label: 'Nom', required: true, showInCompact: true },
         location: { type: 'text', label: 'Lieu', required: false, showInCompact: true },
         level: { type: 'text', label: 'Niveau', required: false, showInCompact: true },
@@ -134,8 +142,8 @@ export const NPC_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'general',
         title: 'Identité',
-        subtitle: 'Nom, lieu, niveau, rôle et hostilité.',
-        fieldKeys: ['name', 'location', 'level', 'hostility', 'intimidation_ability', 'npc_role'],
+        subtitle: 'Image, nom, lieu, niveau, rôle et hostilité.',
+        fieldKeys: ['image', 'name', 'location', 'level', 'hostility', 'intimidation_ability', 'npc_role'],
     },
     {
         id: 'profile',

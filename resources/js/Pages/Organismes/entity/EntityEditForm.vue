@@ -786,6 +786,27 @@ const resolveFormFieldValue = (source, key) => {
     if (!source || typeof source !== 'object') {
         return undefined;
     }
+    if (typeof key === 'string' && key.includes('.')) {
+        let cur = source;
+        for (const part of key.split('.')) {
+            if (cur == null || typeof cur !== 'object') {
+                return undefined;
+            }
+            if (cur[part] !== undefined) {
+                cur = cur[part];
+                continue;
+            }
+            const camel = part.includes('_')
+                ? part.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())
+                : part;
+            if (camel !== part && cur[camel] !== undefined) {
+                cur = cur[camel];
+                continue;
+            }
+            return undefined;
+        }
+        return cur;
+    }
     if (source[key] !== undefined) {
         return source[key];
     }
@@ -1107,6 +1128,29 @@ const getFileAccept = (fieldKey, fieldConfig) => {
     return isImageField(fieldKey, fieldConfig) ? 'image/*' : undefined;
 };
 
+/**
+ * URL d’upload immédiat pour un champ fichier image (retourne une URL string).
+ * Config explicite (`uploadUrl`) sinon endpoint générique de l’entité en édition.
+ *
+ * @param {string} fieldKey
+ * @param {object} fieldConfig
+ * @returns {string|null}
+ */
+const getFileUploadUrl = (fieldKey, fieldConfig) => {
+    const configured = fieldConfig?.uploadUrl;
+    if (typeof configured === 'string' && configured.trim() !== '') {
+        return configured.trim();
+    }
+    if (!isImageField(fieldKey, fieldConfig)) {
+        return null;
+    }
+    const entityId = props.entity?.id ?? null;
+    if (entityId == null || entityId === '') {
+        return null;
+    }
+    return `/api/entities/${entitiesPluralSegment.value}/${encodeURIComponent(String(entityId))}/upload-image`;
+};
+
 const humanizeFieldKey = (fieldKey) => {
     const raw = String(fieldKey || '')
         .replace(/[_-]+/g, ' ')
@@ -1413,6 +1457,7 @@ defineExpose({
                                         :get-field-render-type="getFieldRenderType"
                                         :get-file-current-path="getFileCurrentPath"
                                         :get-file-accept="getFileAccept"
+                                        :get-file-upload-url="getFileUploadUrl"
                                         :format-display-value="formatDisplayValue"
                                         :mark-dirty="markDirty"
                                         :reset-field-multi-edit="resetFieldMultiEdit"
@@ -1479,6 +1524,7 @@ defineExpose({
                                         :get-field-render-type="getFieldRenderType"
                                         :get-file-current-path="getFileCurrentPath"
                                         :get-file-accept="getFileAccept"
+                                        :get-file-upload-url="getFileUploadUrl"
                                         :format-display-value="formatDisplayValue"
                                         :mark-dirty="markDirty"
                                         :reset-field-multi-edit="resetFieldMultiEdit"
@@ -1510,6 +1556,7 @@ defineExpose({
                                 :get-field-render-type="getFieldRenderType"
                                 :get-file-current-path="getFileCurrentPath"
                                 :get-file-accept="getFileAccept"
+                                :get-file-upload-url="getFileUploadUrl"
                                 :format-display-value="formatDisplayValue"
                                 :mark-dirty="markDirty"
                                 :reset-field-multi-edit="resetFieldMultiEdit"

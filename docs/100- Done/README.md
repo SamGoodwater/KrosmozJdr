@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Édition monstre : entête sticky, PA boss, image
+
+L’entête des pages Modifier reste visible au scroll et étale ses actions sur
+toute la largeur. Enregistrer un monstre non-boss ne plante plus sur `boss_pa`
+null. On peut changer l’image d’un monstre (et des autres fiches à image) via
+un upload immédiat vers la créature / l’entité.
+
 ## Décembre 2026 — Ouvrir sur DofusDB aussi en vue colonnes ressources
 
 L’option « Ouvrir sur DofusDB » manquait pour les ressources en vue colonnes

@@ -823,6 +823,7 @@ export class Monster extends BaseModel {
             is_boss: this.isBoss,
             boss_pa: this.bossPa,
             life_formula: this.lifeFormula,
+            image: this.creature?.image ?? this._data?.creature?.image ?? '',
             state: this.state,
             read_level: this.readLevel,
             write_level: this.writeLevel,

@@ -296,6 +296,9 @@ class MonsterController extends Controller
             if (array_key_exists('life_dice_total', $validated)) {
                 $creaturePayload['life_dice_total'] = $validated['life_dice_total'];
             }
+            if (array_key_exists('image', $validated)) {
+                $creaturePayload['image'] = $validated['image'];
+            }
             $composablePersister->apply($creature, $composablePersister->extractPayload($validated));
             if ($creaturePayload !== []) {
                 $creature->update($creaturePayload);

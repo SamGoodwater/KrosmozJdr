@@ -3,7 +3,7 @@
 /**
  * Rendu d’un champ du formulaire d’entité (extrait pour réutilisation dans EntityEditForm).
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import InputField from '@/Pages/Molecules/data-input/InputField.vue';
 import TextareaField from '@/Pages/Molecules/data-input/TextareaField.vue';
 import SelectField from '@/Pages/Molecules/data-input/SelectField.vue';
@@ -37,6 +37,10 @@ const props = defineProps({
     getFieldRenderType: { type: Function, required: true },
     getFileCurrentPath: { type: Function, required: true },
     getFileAccept: { type: Function, required: true },
+    /**
+     * @type {(fieldKey: string, fieldConfig: object) => string|null|undefined}
+     */
+    getFileUploadUrl: { type: Function, default: null },
     formatDisplayValue: { type: Function, required: true },
     markDirty: { type: Function, required: true },
     resetFieldMultiEdit: { type: Function, required: true },
@@ -174,6 +178,111 @@ const fileFieldPresentation = computed(() => {
         key.includes('thumbnail') ||
         lbl.includes('image');
     return looksImage ? 'imageHero' : 'default';
+});
+
+const fileUploading = ref(false);
+const fileUploadError = ref(null);
+
+/**
+ * Upload immédiat vers un endpoint `{ success, url }` (évite d’envoyer un File
+ * à une validation Laravel `string`).
+ *
+ * @param {File} file
+ * @param {string} url
+ * @returns {Promise<string|null>}
+ */
+async function uploadFileToEndpoint(file, url) {
+    const endpoint = String(url || '').trim();
+    if (!endpoint || !file || typeof file !== 'object') {
+        return null;
+    }
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || null;
+    if (!csrf) {
+        fileUploadError.value = 'Token CSRF introuvable. Recharge la page.';
+        return null;
+    }
+
+    try {
+        fileUploading.value = true;
+        fileUploadError.value = null;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrf,
+                Accept: 'application/json',
+            },
+            body: formData,
+            credentials: 'same-origin',
+        });
+
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success || !data?.url) {
+            fileUploadError.value = data?.message
+                || data?.errors?.file?.[0]
+                || 'Upload : erreur.';
+            return null;
+        }
+
+        return String(data.url);
+    } catch (e) {
+        fileUploadError.value = `Upload : ${e?.message || 'unknown'}`;
+        return null;
+    } finally {
+        fileUploading.value = false;
+    }
+}
+
+/**
+ * @param {File|FileList|string|null|undefined} value
+ */
+async function onFileFieldUpdate(value) {
+    const fieldKey = props.field.key;
+    if (value === null || typeof value === 'undefined' || value === '') {
+        props.form[fieldKey] = '';
+        props.markDirty(fieldKey);
+        return;
+    }
+
+    const file = value instanceof File
+        ? value
+        : (value && typeof value === 'object' && 'length' in value
+            ? (Array.from(value)[0] || null)
+            : null);
+
+    if (!file) {
+        props.form[fieldKey] = value;
+        props.markDirty(fieldKey);
+        return;
+    }
+
+    const uploadUrl = typeof props.getFileUploadUrl === 'function'
+        ? props.getFileUploadUrl(fieldKey, props.field.config)
+        : (props.field.config?.uploadUrl || null);
+
+    if (uploadUrl) {
+        const url = await uploadFileToEndpoint(file, uploadUrl);
+        if (url) {
+            props.form[fieldKey] = url;
+            props.markDirty(fieldKey);
+        }
+        return;
+    }
+
+    // Fallback : File brut (formulaires qui forcent FormData côté contrôleur).
+    props.form[fieldKey] = file;
+    props.markDirty(fieldKey);
+}
+
+const fileFieldValidation = computed(() => {
+    const base = props.getFieldValidation(props.field.key);
+    if (fileUploadError.value) {
+        return { state: 'error', message: fileUploadError.value };
+    }
+    return base;
 });
 
 /** `is_magic` : conflit multi-édition (indéterminé tant que l’utilisateur n’a pas choisi). */
@@ -671,14 +780,16 @@ const resolvedSelectOptions = computed(() => {
 
         <FileField
             v-else-if="getFieldRenderType(field.key, field.config) === 'file'"
-            v-model="form[field.key]"
+            :model-value="form[field.key]"
             :current-path="getFileCurrentPath(field.key)"
             :accept="getFileAccept(field.key, field.config)"
             :label="getFieldLabel(field.key, field.config)"
             :required="field.config.required"
             :helper="getFieldHelper(field.key, field.config)"
-            :validation="getFieldValidation(field.key)"
+            :validation="fileFieldValidation"
             :presentation="fileFieldPresentation"
+            :disabled="fileUploading"
+            @update:model-value="onFileFieldUpdate"
         />
 
         <div

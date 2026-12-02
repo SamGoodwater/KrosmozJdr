@@ -73,7 +73,9 @@ const isMobileMode = computed(() => isMobile.value || isTablet.value);
 
 const mainClasses = computed(() => {
     const baseClasses = [
-        'right-0 bottom-0 top-0 overflow-x-clip overflow-y-auto fixed scrollbar-hide',
+        // overflow-y seul sur le scrollport : overflow-x-clip ici cassait position:sticky
+        // des enfants (entête d’édition d’entité, pieds de formulaire).
+        'right-0 bottom-0 top-0 overflow-y-auto fixed scrollbar-hide',
     ];
     
     // Ajouter le padding-top seulement si le header est ouvert ET qu'on n'est pas en mobile
@@ -225,7 +227,7 @@ onUnmounted(() => {
 
         <!-- Main content (z-index sous la sidebar pour que le drawer reste au-dessus) -->
         <main id="main-content" :class="mainClasses" class="main-animated z-20" tabindex="-1">
-            <div class="min-h-full flex min-w-0 flex-col">
+            <div class="min-h-full flex min-w-0 flex-col overflow-x-clip">
                 <!-- Contenu principal centré dans un cadre large -->
                 <div
                     class="main-content-pad flex-1 w-full min-w-0 p-4 max-md:p-2"

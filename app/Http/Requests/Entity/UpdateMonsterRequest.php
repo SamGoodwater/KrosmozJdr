@@ -39,7 +39,8 @@ class UpdateMonsterRequest extends FormRequest
         return array_merge([
             'size' => ['nullable', 'integer', 'min:0'],
             'is_boss' => ['nullable', 'boolean'],
-            'boss_pa' => ['nullable', 'integer', 'min:0'],
+            // Colonne string NOT NULL : null / vide → '' en prepareForValidation.
+            'boss_pa' => ['nullable'],
             'life_formula' => ['nullable', 'string', 'max:64'],
             'monster_race_id' => ['nullable', 'integer', 'exists:monster_races,id'],
             'dofus_version' => ['nullable', 'string', 'max:255'],
@@ -50,6 +51,7 @@ class UpdateMonsterRequest extends FormRequest
             'level' => ['sometimes', 'nullable', 'string'],
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'life' => ['sometimes', 'nullable', 'string'],
+            'image' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ], $this->creatureComposableFieldRules(), $this->profileMasteryFieldRules());
     }
 
@@ -75,5 +77,26 @@ class UpdateMonsterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+
+        // Ne toucher boss_pa que s’il est envoyé (ou is_boss décoché) — un PATCH partiel
+        // (ex. race seule) ne doit pas écraser le pool existant.
+        if ($this->exists('is_boss') && ! $this->boolean('is_boss')) {
+            $this->merge(['boss_pa' => '']);
+
+            return;
+        }
+
+        if (! $this->exists('boss_pa')) {
+            return;
+        }
+
+        $bossPa = $this->input('boss_pa');
+        if ($bossPa === null || $bossPa === '') {
+            $this->merge(['boss_pa' => '']);
+        } elseif (is_numeric($bossPa)) {
+            $this->merge(['boss_pa' => (string) (int) $bossPa]);
+        } else {
+            $this->merge(['boss_pa' => '']);
+        }
     }
 }
