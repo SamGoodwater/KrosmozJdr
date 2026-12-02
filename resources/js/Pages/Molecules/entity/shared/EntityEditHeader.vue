@@ -2,6 +2,10 @@
 /**
  * Header compact d’édition d’entité (retour, titre, état, options, annuler, supprimer, enregistrer).
  *
+ * Sur page Modifier : téléporté dans `#entity-edit-header-portal` (sticky direct sous
+ * `#main-content`) pour rester visible malgré overflow-x-clip / @container du layout.
+ * En modal : sticky local dans la zone scroll du dialogue.
+ *
  * @example
  * <EntityEditHeader
  *   entity-type="items"
@@ -13,7 +17,7 @@
  *   :can-delete="canDelete"
  * />
  */
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
@@ -24,6 +28,16 @@ import FormulaHelpHint from '@/Pages/Molecules/entity/FormulaHelpHint.vue';
 import SelectField from '@/Pages/Molecules/data-input/SelectField.vue';
 import { useEntityEditEmbed } from '@/Composables/entity/useEntityEditEmbed';
 import { useEntitySurfaceStore } from '@/Composables/store/useEntitySurfaceStore';
+
+const ENTITY_EDIT_HEADER_PORTAL_ID = 'entity-edit-header-portal';
+const portalReady = ref(
+    typeof document !== 'undefined'
+        && Boolean(document.getElementById(ENTITY_EDIT_HEADER_PORTAL_ID)),
+);
+
+onMounted(() => {
+    portalReady.value = Boolean(document.getElementById(ENTITY_EDIT_HEADER_PORTAL_ID));
+});
 
 const props = defineProps({
     /** Segment pluriel (ex. `spells`, `items`) pour EntityActions. */
@@ -56,6 +70,28 @@ const emit = defineEmits(['cancel', 'deleted']);
 
 const { isEmbeddedInModal, embed: entityEditEmbed } = useEntityEditEmbed(props);
 const embeddedInModal = isEmbeddedInModal;
+
+/** Page : Teleport vers le host sticky du layout. Modal : rester in-flow. */
+const teleportDisabled = computed(
+    () => embeddedInModal.value || !portalReady.value,
+);
+
+const headerRootClass = computed(() => {
+    const base = [
+        'w-full',
+        'px-3',
+        'py-2',
+        'bg-glass-3xl',
+        'backdrop-blur-md',
+        'border-glass-b-md',
+        'sm:px-4',
+    ];
+    // Modal : sticky dans le scroll du dialogue. Page : le host portal est déjà sticky.
+    if (embeddedInModal.value) {
+        base.unshift('sticky', 'top-0', 'z-40');
+    }
+    return base;
+});
 
 const resolvedActionsWhitelist = computed(() => {
     if (Array.isArray(props.actionsWhitelist) && props.actionsWhitelist.length) {
@@ -209,8 +245,12 @@ function onHeaderSave() {
 </script>
 
 <template>
+    <Teleport
+        :to="`#${ENTITY_EDIT_HEADER_PORTAL_ID}`"
+        :disabled="teleportDisabled"
+    >
     <div
-        class="sticky top-0 z-40 w-full px-3 py-2 bg-glass-3xl backdrop-blur-md border-glass-b-md sm:px-4"
+        :class="headerRootClass"
         style="--bg-color: var(--color-base-100)"
         :data-cy="headerDataCy"
     >
@@ -353,4 +393,5 @@ function onHeaderSave() {
             </div>
         </div>
     </div>
+    </Teleport>
 </template>

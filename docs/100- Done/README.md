@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Entête d’édition vraiment collée au scroll
+
+L’entête des pages Modifier est téléportée hors des wrappers qui cassaient le
+sticky (`overflow-x-clip`, `@container`) : elle reste visible en haut du contenu.
+
 ## Décembre 2026 — Taille monstre en libellés + niveau non null
 
 En édition, la taille monstre/PNJ est un select (Minuscule…Gigantesque).

@@ -227,6 +227,15 @@ onUnmounted(() => {
 
         <!-- Main content (z-index sous la sidebar pour que le drawer reste au-dessus) -->
         <main id="main-content" :class="mainClasses" class="main-animated z-20" tabindex="-1">
+            <!--
+              Host sticky hors du wrapper overflow-x-clip / @container :
+              sinon position:sticky des entêtes d’édition est annulé.
+              Rempli via Teleport depuis EntityEditHeader (pages Modifier).
+            -->
+            <div
+                id="entity-edit-header-portal"
+                class="sticky top-0 z-40 w-full empty:hidden"
+            />
             <div class="min-h-full flex min-w-0 flex-col overflow-x-clip">
                 <!-- Contenu principal centré dans un cadre large -->
                 <div
