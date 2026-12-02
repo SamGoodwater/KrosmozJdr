@@ -235,7 +235,9 @@ class ItemTableController extends Controller
 
         $tableRows = $rows->map(function (Item $it) use ($rarityColor, $request) {
             $showHref = route('entities.items.show', $it->id);
-            $dofusDbHref = $it->dofusdb_id ? "https://www.dofus.com/fr/mmorpg/encyclopedie/equipements/{$it->dofusdb_id}" : null;
+            $dofusDbHref = $it->dofusdb_id
+                ? 'https://dofusdb.fr/fr/database/items/'.rawurlencode((string) $it->dofusdb_id)
+                : null;
 
             $createdBy = $it->createdBy;
             $createdByLabel = $createdBy?->name ?: ($createdBy?->email ?: '-');

@@ -27,9 +27,12 @@ describe('buildDofusDbEntityUrl', () => {
         expect(buildDofusDbEntityUrl('', 1)).toBeNull();
     });
 
-    it('résout les segments panoplies / breeds', () => {
+    it('résout les segments panoplies / breeds / classes / loot', () => {
         expect(resolveDofusDbDatabaseSegment('panoplies')).toBe('item-sets');
         expect(resolveDofusDbDatabaseSegment('breeds')).toBe('breeds');
+        expect(resolveDofusDbDatabaseSegment('classes')).toBe('breeds');
+        expect(resolveDofusDbDatabaseSegment('resources')).toBe('items');
+        expect(resolveDofusDbDatabaseSegment('consumables')).toBe('items');
     });
 });
 

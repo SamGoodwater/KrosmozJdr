@@ -27,6 +27,7 @@ import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import { FORMULA_PLACEHOLDER } from '@/Utils/entity/formula-help';
 import { registerSaveShortcut } from '@/Composables/utils/saveShortcutRegistry';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
+import { normalizeEntityType } from '@/Entities/entity-registry';
 import { getRarityOptions } from '@/Utils/Entity/SharedConstants';
 import { LAYOUT_STICKY_ABOVE_MOBILE_DOCK_CLASS } from '@/Composables/layout/viewport-breakpoints';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
@@ -256,18 +257,11 @@ const isSheetLayout = computed(
 const isCapabilityLayout = computed(() => props.layoutProfile === 'capability');
 
 /**
- * Segment `entities.{segment}` (ex. capabilities, pas « capabilitys »).
+ * Segment `entities.{segment}` (pluriel normalisé, ex. capabilities / panoplies).
  *
  * @returns {string}
  */
-const entitiesPluralSegment = computed(() => {
-    const et = props.entityType;
-    if (et === 'panoply') return 'panoplies';
-    if (et === 'capability' || et === 'capabilities') return 'capabilities';
-    if (et === 'creature-trait' || et === 'creature-traits') return 'creature-traits';
-    if (et === 'language' || et === 'languages') return 'languages';
-    return `${et}s`;
-});
+const entitiesPluralSegment = computed(() => normalizeEntityType(props.entityType));
 
 const { dispatchEntityAction, deleteConfirm, confirmPendingDelete, cancelPendingDelete, refreshConfirm, confirmPendingRefresh, cancelPendingRefresh, submitAiConvert, submitAiInject, confirmUpdateDiffSave, confirmUpdateDiffRestore } =
     useEntityActionDispatcher(entitiesPluralSegment, {

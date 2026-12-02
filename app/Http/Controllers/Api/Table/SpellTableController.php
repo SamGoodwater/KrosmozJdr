@@ -514,7 +514,9 @@ class SpellTableController extends Controller
 
         $tableRows = $rows->map(function (Spell $sp) {
             $showHref = route('entities.spells.show', $sp->id);
-            $dofusDbHref = $sp->dofusdb_id ? "https://www.dofus.com/fr/mmorpg/encyclopedie/sorts/{$sp->dofusdb_id}" : null;
+            $dofusDbHref = $sp->dofusdb_id
+                ? 'https://dofusdb.fr/fr/database/spells/'.rawurlencode((string) $sp->dofusdb_id)
+                : null;
             $effective = $this->effectiveProperties($sp);
             $effectiveRange = $this->formatRange($effective['po_min'] ?? null, $effective['po_max'] ?? null);
 

@@ -345,7 +345,7 @@ const handleAction = async (actionKey) => {
                 <div class="flex items-center gap-2">
                     <EntityActions
                         v-if="showActions"
-                        entity-type="resource"
+                        entity-type="resources"
                         :entity="resource"
                         format="buttons"
                         display="icon-only"

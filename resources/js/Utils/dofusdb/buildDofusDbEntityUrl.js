@@ -25,6 +25,7 @@ export const DOFUSDB_DATABASE_SEGMENTS = Object.freeze({
     breed: 'breeds',
     breeds: 'breeds',
     classe: 'breeds',
+    classes: 'breeds',
     class: 'breeds',
     panoply: 'item-sets',
     panoplies: 'item-sets',

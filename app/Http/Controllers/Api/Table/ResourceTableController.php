@@ -262,7 +262,9 @@ class ResourceTableController extends Controller
             $resourceTypeId = $r->resource_type_id;
             $resourceTypeName = $r->resourceType?->name ?? '-';
 
-            $dofusDbHref = $r->dofusdb_id ? "https://www.dofus.com/fr/mmorpg/encyclopedie/ressources/{$r->dofusdb_id}" : null;
+            $dofusDbHref = $r->dofusdb_id
+                ? 'https://dofusdb.fr/fr/database/items/'.rawurlencode((string) $r->dofusdb_id)
+                : null;
 
             $createdBy = $r->createdBy;
             $createdByLabel = $createdBy?->name ?: ($createdBy?->email ?: '-');
@@ -413,6 +415,8 @@ class ResourceTableController extends Controller
                 'rowParams' => [
                     'entity' => [
                         'id' => $r->id,
+                        'official_id' => $r->official_id,
+                        'dofusdb_id' => $r->dofusdb_id,
                         'name' => $r->name,
                         'description' => $r->description,
                         'effect' => $r->effect,

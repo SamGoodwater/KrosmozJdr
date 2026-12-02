@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Ouvrir sur DofusDB aussi en vue colonnes ressources
+
+L’option « Ouvrir sur DofusDB » manquait pour les ressources en vue colonnes
+(l’identifiant n’était pas porté sur la ligne). Corrigé, avec les liens colonne
+alignés sur dofusdb.fr pour ressources, équipements et sorts.
+
 ## Décembre 2026 — Abrégé long des caractéristiques (vues Full)
 
 Les caractéristiques ont un libellé intermédiaire `medium_name` (« Abrégé long »)
