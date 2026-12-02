@@ -79,5 +79,14 @@ class UpdateNpcRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+
+        // `creatures.level` NOT NULL : retirer null/vide (ConvertEmptyStringsToNull).
+        if ($this->exists('level')) {
+            $level = $this->input('level');
+            if ($level === null || (is_string($level) && trim($level) === '')) {
+                $this->request->remove('level');
+                $this->query->remove('level');
+            }
+        }
     }
 }

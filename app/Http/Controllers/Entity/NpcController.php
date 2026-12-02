@@ -286,9 +286,14 @@ class NpcController extends Controller
         if ($creature) {
             $creaturePayload = [];
             foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'hostility', 'image'] as $key) {
-                if (array_key_exists($key, $data)) {
-                    $creaturePayload[$key] = $data[$key];
+                if (! array_key_exists($key, $data)) {
+                    continue;
                 }
+                // `creatures.level` NOT NULL : ignorer null/vide (ConvertEmptyStringsToNull).
+                if ($key === 'level' && ($data[$key] === null || $data[$key] === '')) {
+                    continue;
+                }
+                $creaturePayload[$key] = $data[$key];
             }
             if (array_key_exists('state', $data) && $data['state'] !== null) {
                 $creaturePayload['state'] = $data['state'];

@@ -57,8 +57,13 @@ const levelContainerStyle = computed(
 
 function buildInitialData(creature) {
     /** @type {Record<string, string|number|null>} */
+    const rawLevel = creature?.level;
+    const level =
+        rawLevel !== null && rawLevel !== undefined && String(rawLevel).trim() !== ""
+            ? rawLevel
+            : "1";
     const data = {
-        level: creature?.level ?? "",
+        level,
         life_dice_total: creature?.life_dice_total ?? "",
     };
     for (const col of CREATURE_COMPOSABLE_COLUMNS) {
@@ -94,6 +99,10 @@ const explicitLifeFilled = computed(() => {
 });
 
 function submit() {
+    // Évite d’envoyer un niveau vide (middleware → null → SQL NOT NULL).
+    if (form.level === null || form.level === undefined || String(form.level).trim() === "") {
+        form.level = props.creature?.level || "1";
+    }
     form.patch(
         route(props.updateRouteName, { [props.updateRouteParamName]: props.entityId }),
         { preserveScroll: true },

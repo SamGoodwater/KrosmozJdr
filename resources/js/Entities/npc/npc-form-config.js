@@ -4,16 +4,11 @@
  * @module Entities/npc/npc-form-config
  */
 
-import { getEntityStateOptions, getUserRoleOptions } from '@/Utils/Entity/SharedConstants';
-
-const SIZE_OPTIONS = [
-    { value: 0, label: 'Minuscule' },
-    { value: 1, label: 'Petit' },
-    { value: 2, label: 'Moyen' },
-    { value: 3, label: 'Grand' },
-    { value: 4, label: 'Colossal' },
-    { value: 5, label: 'Gigantesque' },
-];
+import {
+    getCreatureSizeOptions,
+    getEntityStateOptions,
+    getUserRoleOptions,
+} from '@/Utils/Entity/SharedConstants';
 
 const ROLE_OPTIONS = [
     { value: '', label: '—' },
@@ -83,7 +78,7 @@ export function buildNpcFormFieldsConfig(options = {}) {
             label: 'Taille',
             required: false,
             showInCompact: true,
-            options: SIZE_OPTIONS,
+            options: getCreatureSizeOptions(),
         },
         age: { type: 'text', label: 'Âge', required: false, showInCompact: true },
         breed_id: {

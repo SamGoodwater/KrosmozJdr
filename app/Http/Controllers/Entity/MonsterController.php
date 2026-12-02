@@ -290,7 +290,10 @@ class MonsterController extends Controller
         $creature = $monster->creature;
         if ($creature) {
             $creaturePayload = [];
-            if (array_key_exists('level', $validated)) {
+            if (array_key_exists('level', $validated)
+                && $validated['level'] !== null
+                && $validated['level'] !== ''
+            ) {
                 $creaturePayload['level'] = $validated['level'];
             }
             if (array_key_exists('life_dice_total', $validated)) {

@@ -4,7 +4,11 @@
  * @module Entities/monster/monster-form-config
  */
 
-import { getEntityStateOptions, getUserRoleOptions } from '@/Utils/Entity/SharedConstants';
+import {
+    getCreatureSizeOptions,
+    getEntityStateOptions,
+    getUserRoleOptions,
+} from '@/Utils/Entity/SharedConstants';
 
 /**
  * Champs alignés sur UpdateMonsterRequest.
@@ -23,10 +27,11 @@ export function buildMonsterFormFieldsConfig() {
             sourceKey: 'creature.image',
         },
         size: {
-            type: 'number',
+            type: 'select',
             label: 'Taille',
             required: false,
             showInCompact: true,
+            options: getCreatureSizeOptions(),
         },
         is_boss: {
             type: 'checkbox',

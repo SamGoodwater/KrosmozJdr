@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Taille monstre en libellés + niveau non null
+
+En édition, la taille monstre/PNJ est un select (Minuscule…Gigantesque).
+Enregistrer un monstre avec niveau vide ne plante plus (colonne `level` NOT NULL).
+
 ## Décembre 2026 — Édition monstre : entête sticky, PA boss, image
 
 L’entête des pages Modifier reste visible au scroll et étale ses actions sur

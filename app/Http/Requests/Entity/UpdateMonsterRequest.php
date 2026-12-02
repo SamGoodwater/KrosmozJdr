@@ -8,6 +8,7 @@ use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Http\Requests\Concerns\ValidatesCreatureComposableCharacteristics;
 use App\Http\Requests\Concerns\ValidatesProfileMasteryFields;
 use App\Models\Entity\Monster;
+use App\Support\Creature\CreatureSize;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -37,7 +38,7 @@ class UpdateMonsterRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
-            'size' => ['nullable', 'integer', 'min:0'],
+            'size' => ['nullable', 'integer', CreatureSize::rule()],
             'is_boss' => ['nullable', 'boolean'],
             // Colonne string NOT NULL : null / vide → '' en prepareForValidation.
             'boss_pa' => ['nullable'],
@@ -48,6 +49,7 @@ class UpdateMonsterRequest extends FormRequest
             'state' => ['nullable', 'string', EntityState::rule()],
             'read_level' => ['sometimes', 'integer', 'min:0', 'max:4'],
             'write_level' => ['sometimes', 'integer', 'min:0', 'max:4'],
+            // ConvertEmptyStringsToNull : null/vide retiré en prepareForValidation (colonne NOT NULL).
             'level' => ['sometimes', 'nullable', 'string'],
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'life' => ['sometimes', 'nullable', 'string'],
@@ -77,9 +79,16 @@ class UpdateMonsterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        $this->normalizeBossPaForUpdate();
+        $this->omitEmptyCreatureLevel();
+    }
 
-        // Ne toucher boss_pa que s’il est envoyé (ou is_boss décoché) — un PATCH partiel
-        // (ex. race seule) ne doit pas écraser le pool existant.
+    /**
+     * Ne toucher boss_pa que s’il est envoyé (ou is_boss décoché) — un PATCH partiel
+     * (ex. race seule) ne doit pas écraser le pool existant.
+     */
+    private function normalizeBossPaForUpdate(): void
+    {
         if ($this->exists('is_boss') && ! $this->boolean('is_boss')) {
             $this->merge(['boss_pa' => '']);
 
@@ -98,5 +107,24 @@ class UpdateMonsterRequest extends FormRequest
         } else {
             $this->merge(['boss_pa' => '']);
         }
+    }
+
+    /**
+     * `creatures.level` est NOT NULL : un champ vide (→ null via middleware) ne doit pas
+     * écraser la valeur en base. On retire la clé pour un PATCH partiel sûr.
+     */
+    private function omitEmptyCreatureLevel(): void
+    {
+        if (! $this->exists('level')) {
+            return;
+        }
+
+        $level = $this->input('level');
+        if ($level !== null && ! (is_string($level) && trim($level) === '')) {
+            return;
+        }
+
+        $this->request->remove('level');
+        $this->query->remove('level');
     }
 }

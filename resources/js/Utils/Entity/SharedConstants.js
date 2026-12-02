@@ -525,6 +525,25 @@ export function getUserRoleOptions() {
 }
 
 /**
+ * Tailles de créature (0 Minuscule … 5 Gigantesque) — aligné sur `CreatureSize` PHP.
+ */
+export const CREATURE_SIZE_OPTIONS = Object.freeze([
+  { value: 0, label: 'Minuscule' },
+  { value: 1, label: 'Petit' },
+  { value: 2, label: 'Moyen' },
+  { value: 3, label: 'Grand' },
+  { value: 4, label: 'Colossal' },
+  { value: 5, label: 'Gigantesque' },
+]);
+
+/**
+ * @returns {Array<{ value: number, label: string }>}
+ */
+export function getCreatureSizeOptions() {
+  return CREATURE_SIZE_OPTIONS.map(({ value, label }) => ({ value, label }));
+}
+
+/**
  * Options d'éléments pour les sorts.
  * @deprecated Utiliser getElementOptions depuis @/Utils/Entity/Elements
  */

@@ -56,6 +56,43 @@ class MonsterBossPaAndImageUpdateTest extends TestCase
         $this->assertSame('4', $fresh->boss_pa);
     }
 
+    public function test_update_with_null_level_preserves_existing_level(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $creature = $monster->creature;
+        $this->assertNotNull($creature);
+        $creature->update(['level' => '12']);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.update', $monster), [
+                'size' => 3,
+                'level' => null,
+            ])
+            ->assertRedirect();
+
+        $fresh = $monster->fresh();
+        $this->assertSame(3, (int) $fresh->size);
+        $this->assertSame('12', $fresh->creature?->fresh()->level);
+    }
+
+    public function test_update_with_empty_string_level_preserves_existing_level(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $creature = $monster->creature;
+        $this->assertNotNull($creature);
+        $creature->update(['level' => '8']);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('8', $monster->fresh()->creature?->fresh()->level);
+    }
+
     public function test_admin_can_upload_monster_creature_image(): void
     {
         Storage::fake('public');
