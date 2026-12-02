@@ -98,16 +98,51 @@ const explicitLifeFilled = computed(() => {
     return raw !== null && raw !== undefined && String(raw).trim() !== "";
 });
 
-function submit() {
-    // Évite d’envoyer un niveau vide (middleware → null → SQL NOT NULL).
+function ensureLevel() {
     if (form.level === null || form.level === undefined || String(form.level).trim() === "") {
         form.level = props.creature?.level || "1";
     }
+}
+
+/**
+ * Payload caracs (niveau, PM/PO…).
+ *
+ * @param {{ onlyChanged?: boolean }} [options]
+ * @returns {Record<string, unknown>}
+ */
+function getSubmitPayload(options = {}) {
+    ensureLevel();
+    const data = form.data();
+    if (!options.onlyChanged) {
+        return data;
+    }
+
+    // Header Enregistrer : n’envoyer que les écarts, sinon les "" vident PM/PO en base.
+    const initial = buildInitialData(props.creature);
+    /** @type {Record<string, unknown>} */
+    const payload = {};
+    Object.keys(data).forEach((key) => {
+        const next = data[key] == null ? "" : String(data[key]);
+        const prev = initial[key] == null ? "" : String(initial[key]);
+        if (next !== prev) {
+            payload[key] = data[key];
+        }
+    });
+    return payload;
+}
+
+function submit() {
+    ensureLevel();
     form.patch(
         route(props.updateRouteName, { [props.updateRouteParamName]: props.entityId }),
         { preserveScroll: true },
     );
 }
+
+defineExpose({
+    getSubmitPayload,
+    submit,
+});
 
 /**
  * @param {{ lifeDiceTotal: number, clearExplicitLife: boolean, lifeFormula: string|null }} payload
@@ -223,7 +258,7 @@ function onCalculatorApply(payload) {
                 :disabled="form.processing"
                 @click="submit"
             >
-                Enregistrer les caractéristiques
+                Enregistrer les caractéristiques seulement
             </Btn>
         </div>
 

@@ -212,6 +212,14 @@ const props = defineProps({
         default: null,
     },
     /**
+     * Données additionnelles fusionnées dans le payload Inertia (ex. PM/PO du panneau caracs).
+     * @type {(() => Record<string, unknown>|null|undefined) | null}
+     */
+    getExtraSubmitData: {
+        type: Function,
+        default: null,
+    },
+    /**
      * Masque la barre du haut (aide formules + état + actions lecture).
      * Utile quand le parent (ex. header sort) reprend ces contrôles.
      */
@@ -1284,6 +1292,13 @@ const submit = async () => {
         form.redirect_after_create = 'edit';
     }
 
+    const extraSubmitData = typeof props.getExtraSubmitData === 'function'
+        ? (props.getExtraSubmitData() || null)
+        : null;
+    if (extraSubmitData && typeof extraSubmitData === 'object') {
+        form.transform((data) => ({ ...data, ...extraSubmitData }));
+    }
+
     // URL relative : évite le cross-origin si Ziggy.url (APP_URL) ≠ host navigateur (localhost vs 127.0.0.1).
     form[method](route(routeName, routeParams, false), {
         preserveScroll: true,
@@ -1314,6 +1329,8 @@ const submit = async () => {
             console.error('Erreurs de validation:', errors);
         },
         onFinish: () => {
+            // Remet le transform d’origine (évite de réinjecter d’anciennes caracs).
+            form.transform((data) => data);
             if (resolvedRedirectAfterUpdate.value && Object.prototype.hasOwnProperty.call(form, 'redirect_after_update')) {
                 delete form.redirect_after_update;
             }

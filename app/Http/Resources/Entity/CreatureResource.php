@@ -4,6 +4,7 @@ namespace App\Http\Resources\Entity;
 
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
+use App\Support\Creature\CreatureComposableColumns;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,13 @@ class CreatureResource extends JsonResource
     {
         $user = $request->user();
 
+        $composable = [];
+        foreach (CreatureComposableColumns::all() as $column) {
+            $composable[$column] = $this->{$column};
+            $context = CreatureComposableColumns::contextColumn($column);
+            $composable[$context] = $this->{$context};
+        }
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -28,8 +36,9 @@ class CreatureResource extends JsonResource
             'hostility' => $this->hostility,
             'location' => $this->location,
             'level' => $this->level,
-            'life' => $this->life,
+            'image' => $this->image,
             'life_dice_total' => $this->life_dice_total,
+            ...$composable,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),

@@ -2,9 +2,8 @@
 /**
  * Header compact d’édition d’entité (retour, titre, état, options, annuler, supprimer, enregistrer).
  *
- * Sur page Modifier : téléporté dans `#entity-edit-header-portal` (sticky direct sous
- * `#main-content`) pour rester visible malgré overflow-x-clip / @container du layout.
- * En modal : sticky local dans la zone scroll du dialogue.
+ * Sur page Modifier : `position: fixed` calé sur `#main-content` (sticky cassé par
+ * overflow-x-clip / @container). En modal : sticky local dans le scroll du dialogue.
  *
  * @example
  * <EntityEditHeader
@@ -17,7 +16,7 @@
  *   :can-delete="canDelete"
  * />
  */
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
@@ -28,16 +27,7 @@ import FormulaHelpHint from '@/Pages/Molecules/entity/FormulaHelpHint.vue';
 import SelectField from '@/Pages/Molecules/data-input/SelectField.vue';
 import { useEntityEditEmbed } from '@/Composables/entity/useEntityEditEmbed';
 import { useEntitySurfaceStore } from '@/Composables/store/useEntitySurfaceStore';
-
-const ENTITY_EDIT_HEADER_PORTAL_ID = 'entity-edit-header-portal';
-const portalReady = ref(
-    typeof document !== 'undefined'
-        && Boolean(document.getElementById(ENTITY_EDIT_HEADER_PORTAL_ID)),
-);
-
-onMounted(() => {
-    portalReady.value = Boolean(document.getElementById(ENTITY_EDIT_HEADER_PORTAL_ID));
-});
+import { useFixedToMainContent } from '@/Composables/layout/useFixedToMainContent';
 
 const props = defineProps({
     /** Segment pluriel (ex. `spells`, `items`) pour EntityActions. */
@@ -71,10 +61,8 @@ const emit = defineEmits(['cancel', 'deleted']);
 const { isEmbeddedInModal, embed: entityEditEmbed } = useEntityEditEmbed(props);
 const embeddedInModal = isEmbeddedInModal;
 
-/** Page : Teleport vers le host sticky du layout. Modal : rester in-flow. */
-const teleportDisabled = computed(
-    () => embeddedInModal.value || !portalReady.value,
-);
+const usePageFixedHeader = computed(() => !embeddedInModal.value);
+const { headerEl, spacerHeight, fixedStyle } = useFixedToMainContent(usePageFixedHeader);
 
 const headerRootClass = computed(() => {
     const base = [
@@ -86,12 +74,23 @@ const headerRootClass = computed(() => {
         'border-glass-b-md',
         'sm:px-4',
     ];
-    // Modal : sticky dans le scroll du dialogue. Page : le host portal est déjà sticky.
     if (embeddedInModal.value) {
         base.unshift('sticky', 'top-0', 'z-40');
     }
     return base;
 });
+
+const anchorStyle = computed(() => {
+    if (!usePageFixedHeader.value || !spacerHeight.value) {
+        return undefined;
+    }
+    return { height: `${spacerHeight.value}px` };
+});
+
+const headerStyle = computed(() => ({
+    ...fixedStyle.value,
+    '--bg-color': 'var(--color-base-100)',
+}));
 
 const resolvedActionsWhitelist = computed(() => {
     if (Array.isArray(props.actionsWhitelist) && props.actionsWhitelist.length) {
@@ -245,17 +244,15 @@ function onHeaderSave() {
 </script>
 
 <template>
-    <Teleport
-        :to="`#${ENTITY_EDIT_HEADER_PORTAL_ID}`"
-        :disabled="teleportDisabled"
-    >
+    <div class="entity-edit-header-anchor w-full" :style="anchorStyle">
     <div
+        ref="headerEl"
         :class="headerRootClass"
-        style="--bg-color: var(--color-base-100)"
+        :style="headerStyle"
         :data-cy="headerDataCy"
     >
         <div
-            class="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+            class="mx-auto flex w-full min-w-0 max-w-full flex-col gap-3 px-0 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
         >
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:gap-3">
                 <EntityListBackButton
@@ -393,5 +390,5 @@ function onHeaderSave() {
             </div>
         </div>
     </div>
-    </Teleport>
+    </div>
 </template>

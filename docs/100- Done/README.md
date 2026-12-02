@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Entête fixed + PM/PO dans Enregistrer
+
+L’entête Modifier est en `position: fixed` sur la zone principale. Sur monstre/PNJ,
+Enregistrer en haut inclut aussi les caractéristiques (PM, PO, etc.).
+
 ## Décembre 2026 — Entête d’édition vraiment collée au scroll
 
 L’entête des pages Modifier est téléportée hors des wrappers qui cassaient le

@@ -40,6 +40,34 @@ final class CreatureComposableCharacteristicsUpdateTest extends TestCase
         $this->assertSame('95', $creature->life);
     }
 
+    public function test_monster_header_style_update_persists_pm_and_po(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create(['size' => 2]);
+        $creature = $monster->creature;
+        $this->assertNotNull($creature);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'size' => 3,
+                'level' => '6',
+                'pm' => '4',
+                'po' => '2',
+                'pm_context' => '1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $fresh = $monster->fresh();
+        $this->assertSame(3, (int) $fresh->size);
+        $creature->refresh();
+        $this->assertSame('6', $creature->level);
+        $this->assertSame('4', $creature->pm);
+        $this->assertSame('2', $creature->po);
+        $this->assertSame('1', $creature->pm_context);
+    }
+
     public function test_monster_update_rejects_invalid_context_formula(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

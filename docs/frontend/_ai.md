@@ -26,11 +26,10 @@
 
 ## Édition d’entité (pattern)
 
-- Header compact : `EntityEditHeader` — Teleport vers `#entity-edit-header-portal`
-  (enfant sticky direct de `#main-content`, hors overflow-x-clip / @container) ;
-  en modal, sticky local. Barre pleine largeur ; `formRef` → `EntityEditForm`.
-  Images fiche : upload immédiat `POST /api/entities/{type}/{id}/upload-image`
-  (créature pour monstres/PNJ) → URL string dans le formulaire.
+- Header compact : `EntityEditHeader` — `position:fixed` calé sur `#main-content`
+  (`useFixedToMainContent`) ; en modal, sticky local. `formRef` → `EntityEditForm`.
+  Monstre/PNJ : `getExtraSubmitData` fusionne le panneau caracs (PM/PO…) dans
+  Enregistrer. Images : `POST /api/entities/{type}/{id}/upload-image`.
 - Grille : `layout-profile="sheet"` (2 cols sections, champs 2 cols dès `md`) ;
   `spell` / `capability` = champs 1 col (labels longs). Section `span: 2` +
   `columns: 1` = pleine largeur pour **liens d’entités** (type, race, classe…).

@@ -74,6 +74,12 @@ const fieldsConfig = computed(() => buildMonsterFormFieldsConfig());
 const fixedFooterInsetClass = "left-0 right-0";
 
 const entityEditFormRef = ref(null);
+const characteristicsEditorRef = ref(null);
+
+/** Fusionne uniquement les caracs modifiées dans le PATCH du header Enregistrer. */
+function getExtraSubmitData() {
+    return characteristicsEditorRef.value?.getSubmitPayload?.({ onlyChanged: true }) ?? null;
+}
 
 const monsterModel = computed(() =>
     props.monster instanceof Monster ? props.monster : new Monster(props.monster),
@@ -208,6 +214,7 @@ function onDeleted() {
             :embedded-in-modal="embeddedInModal"
             :redirect-after-update="redirectAfterUpdate || undefined"
             :shortcuts-active="!embeddedInModal"
+            :get-extra-submit-data="getExtraSubmitData"
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
         >
@@ -239,11 +246,12 @@ function onDeleted() {
                                 Un champ niveau (fixe, liste, plage, dé ou formule). Totaux et bonus
                                 contextuels : nombre, formule ou table par niveau
                                 (<code>{1:3, 6:4}</code>) — arrondi inférieur.
-                                Enregistrement propre à ce panneau.
+                                Inclus dans le bouton Enregistrer du haut de page.
                             </p>
                         </div>
                     </div>
                     <CreatureComposableCharacteristicsEditor
+                        ref="characteristicsEditorRef"
                         :creature="monsterModel.creature"
                         :entity-id="monsterModel.id"
                         update-route-name="entities.monsters.update"

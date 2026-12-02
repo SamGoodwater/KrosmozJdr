@@ -85,7 +85,12 @@ const fieldsConfig = computed(() =>
 const fieldSections = NPC_FORM_FIELD_SECTIONS_EDIT;
 const fixedFooterInsetClass = 'left-0 right-0';
 const entityEditFormRef = ref(null);
+const characteristicsEditorRef = ref(null);
 const canDelete = computed(() => canDeleteAny('npcs') || isAdmin.value);
+
+function getExtraSubmitData() {
+    return characteristicsEditorRef.value?.getSubmitPayload?.({ onlyChanged: true }) ?? null;
+}
 
 const npc = computed(() => {
     const npcData = props.npc || page.props.npc || {};
@@ -156,6 +161,7 @@ setPageTitle(`Modifier le PNJ : ${npcName.value}`);
             :compact-access-levels="true"
             :embedded-in-modal="isEmbeddedInModal"
             :redirect-after-update="resolvedRedirectAfterUpdate"
+            :get-extra-submit-data="getExtraSubmitData"
         >
             <template #after-sections>
                 <EntityEditContainer
@@ -168,6 +174,7 @@ setPageTitle(`Modifier le PNJ : ${npcName.value}`);
                     root-class="mt-3 lg:col-span-2"
                 >
                     <CreatureComposableCharacteristicsEditor
+                        ref="characteristicsEditorRef"
                         :creature="npc.creature"
                         :entity-id="npc.id"
                         update-route-name="entities.npcs.update"
