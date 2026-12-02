@@ -1,9 +1,10 @@
 # Ce qui a été fait
 
-## Décembre 2026 — Entête fixed + PM/PO dans Enregistrer
+## Décembre 2026 — Entête d’édition visible (Teleport body)
 
-L’entête Modifier est en `position: fixed` sur la zone principale. Sur monstre/PNJ,
-Enregistrer en haut inclut aussi les caractéristiques (PM, PO, etc.).
+L’entête Modifier était masquée derrière la nav (fixed piégé dans overflow-x-clip).
+Elle est téléportée sur `body`, calée sous la barre site. Sur monstre/PNJ,
+Enregistrer inclut aussi les caractéristiques (PM, PO, etc.).
 
 ## Décembre 2026 — Entête d’édition vraiment collée au scroll
 

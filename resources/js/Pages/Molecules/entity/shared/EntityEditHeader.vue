@@ -2,8 +2,9 @@
 /**
  * Header compact d’édition d’entité (retour, titre, état, options, annuler, supprimer, enregistrer).
  *
- * Sur page Modifier : `position: fixed` calé sur `#main-content` (sticky cassé par
- * overflow-x-clip / @container). En modal : sticky local dans le scroll du dialogue.
+ * Sur page Modifier : Teleport `body` + `position:fixed` sous le padding de
+ * `#main-content` (évite overflow-x-clip qui annulait le fixed / sticky).
+ * En modal : sticky local dans le scroll du dialogue.
  *
  * @example
  * <EntityEditHeader
@@ -69,9 +70,11 @@ const headerRootClass = computed(() => {
         'w-full',
         'px-3',
         'py-2',
+        'bg-base-100/95',
         'bg-glass-3xl',
         'backdrop-blur-md',
         'border-glass-b-md',
+        'shadow-sm',
         'sm:px-4',
     ];
     if (embeddedInModal.value) {
@@ -80,11 +83,13 @@ const headerRootClass = computed(() => {
     return base;
 });
 
+/** Réserve la place dans le flux (le barre est téléportée en fixed). */
 const anchorStyle = computed(() => {
-    if (!usePageFixedHeader.value || !spacerHeight.value) {
+    if (!usePageFixedHeader.value) {
         return undefined;
     }
-    return { height: `${spacerHeight.value}px` };
+    const h = spacerHeight.value > 0 ? spacerHeight.value : 72;
+    return { height: `${h}px` };
 });
 
 const headerStyle = computed(() => ({
@@ -244,7 +249,13 @@ function onHeaderSave() {
 </script>
 
 <template>
-    <div class="entity-edit-header-anchor w-full" :style="anchorStyle">
+    <!-- Spacer in-flow : conserve la hauteur quand la barre est en Teleport/fixed. -->
+    <div
+        class="entity-edit-header-anchor w-full shrink-0"
+        :style="anchorStyle"
+        aria-hidden="true"
+    />
+    <Teleport to="body" :disabled="embeddedInModal">
     <div
         ref="headerEl"
         :class="headerRootClass"
@@ -252,7 +263,7 @@ function onHeaderSave() {
         :data-cy="headerDataCy"
     >
         <div
-            class="mx-auto flex w-full min-w-0 max-w-full flex-col gap-3 px-0 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
+            class="mx-auto flex w-full min-w-0 max-w-full flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4"
         >
             <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 lg:gap-3">
                 <EntityListBackButton
@@ -390,5 +401,5 @@ function onHeaderSave() {
             </div>
         </div>
     </div>
-    </div>
+    </Teleport>
 </template>
