@@ -2,9 +2,13 @@
 /**
  * Bouton d’aide MJ : ouvre CharacteristicGmPanel (barème, calcul, conversion, propriétés).
  * Remplace CharacteristicNormsHelpButton — sépare clairement `group` et `entity`.
+ *
+ * Utilise la molécule Modal (Teleport body + showModal) pour rester au-dessus du
+ * chrome d’édition et hors des ancêtres `overflow-x-clip`.
  */
 import { computed, ref, watch } from "vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
+import Modal from "@/Pages/Molecules/action/Modal.vue";
 import CharacteristicGmPanel from "@/Pages/Organismes/data-display/CharacteristicGmPanel.vue";
 import { normalizeCharacteristicCardGroup } from "@/Composables/characteristic/useCharacteristicCard";
 
@@ -82,31 +86,26 @@ function close() {
         <i class="fa-solid fa-circle-question" aria-hidden="true" />
     </Btn>
 
-    <dialog class="modal" :class="{ 'modal-open': open }" @close="close">
-        <div
-            class="modal-box flex max-h-[calc(100vh-2rem)] w-[min(100vw-2rem,96rem)] max-w-[96rem] flex-col overflow-hidden"
-            @click.stop
-        >
-            <div class="mb-2 flex shrink-0 justify-end">
-                <form method="dialog">
-                    <button type="submit" class="btn btn-sm btn-circle btn-ghost" aria-label="Fermer" @click="close">
-                        <i class="fa-solid fa-xmark" />
-                    </button>
-                </form>
-            </div>
-            <div class="min-h-0 flex-1 overflow-y-auto">
-                <CharacteristicGmPanel
-                    v-if="open"
-                    :characteristic-key="characteristicKey"
-                    :group="resolvedGroupForPanel"
-                    :entity="resolvedEntity"
-                    :runtime-model="runtimeModel"
-                    :highlight-value="highlightValue"
-                />
-            </div>
-        </div>
-        <form method="dialog" class="modal-backdrop">
-            <button type="submit" @click="close">Fermer</button>
-        </form>
-    </dialog>
+    <Modal
+        :open="open"
+        size="wide"
+        variant="glass"
+        placement="middle-center"
+        close-on-esc
+        close-on-outside-click
+        @close="close"
+    >
+        <template #header>
+            <h3 class="text-lg font-bold">{{ label }}</h3>
+        </template>
+
+        <CharacteristicGmPanel
+            v-if="open"
+            :characteristic-key="characteristicKey"
+            :group="resolvedGroupForPanel"
+            :entity="resolvedEntity"
+            :runtime-model="runtimeModel"
+            :highlight-value="highlightValue"
+        />
+    </Modal>
 </template>

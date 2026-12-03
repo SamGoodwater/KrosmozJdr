@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Aide MJ des caractéristiques visible
+
+Le « ? » à côté des caractéristiques ouvre à nouveau le panneau MJ (barème,
+calcul…) : la modal passe par Teleport/`showModal`, plus un dialog coincé sous
+le layout d’édition.
+
 ## Décembre 2026 — Libellés / icônes des bonus monstre
 
 En édition des caractéristiques monstre, les lignes `save_*_bonus` et
