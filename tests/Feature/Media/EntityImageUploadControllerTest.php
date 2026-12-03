@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Media;
 
 use App\Http\Middleware\CheckRole;
+use App\Models\Entity\Breed;
 use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Models\User;
@@ -66,5 +67,31 @@ class EntityImageUploadControllerTest extends TestCase
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors('file');
+    }
+
+    public function test_breed_upload_syncs_image_and_leaves_full_art_column(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $breed = Breed::factory()->create([
+            'created_by' => $admin->id,
+            'write_level' => User::ROLE_ADMIN,
+            'image' => '/storage/images/breeds/iop/portrait.png',
+            'image_full_male' => '/storage/images/breeds/iop/full_m.png',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson(route('api.entities.upload-image', [
+                'entityType' => 'breeds',
+                'id' => $breed->id,
+            ]), [
+                'file' => UploadedFile::fake()->image('full.png', 32, 32),
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $breed->refresh();
+        $this->assertNotSame('/storage/images/breeds/iop/portrait.png', $breed->image);
+        $this->assertNotEmpty($breed->image);
+        $this->assertSame('/storage/images/breeds/iop/full_m.png', $breed->image_full_male);
     }
 }

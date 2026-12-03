@@ -29,7 +29,8 @@
 - Header compact : `EntityEditHeader` — Teleport `body` + `fixed` sous le
   `padding-top` de `#main-content` (`useFixedToMainContent`, hors overflow-x-clip) ;
   modal = sticky local. Monstre/PNJ : `getExtraSubmitData` fusionne PM/PO…
-  Images : `POST /api/entities/{type}/{id}/upload-image`.
+  Images : `POST /api/entities/{type}/{id}/upload-image` uniquement
+  pour le champ formulaire `image` (pas `image_full_*` / `image_filter`).
 - Grille : `layout-profile="sheet"` (2 cols sections, champs 2 cols dès `md`) ;
   `spell` / `capability` = champs 1 col (labels longs). Section `span: 2` +
   `columns: 1` = pleine largeur pour **liens d’entités** (type, race, classe…).

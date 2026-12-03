@@ -18,6 +18,9 @@ use Spatie\MediaLibrary\HasMedia;
  * Monstres / PNJ : média attaché à la {@see Creature} liée (colonne `image`).
  * Autres entités HasMedia : collection `images`, sync colonne `image`.
  *
+ * Uniquement le champ formulaire `image` : un appel depuis `image_full_male`
+ * (classes) écraserait l’image principale.
+ *
  * Réponse attendue par le front : { success: true, url: "..." }
  */
 class EntityImageUploadController extends Controller
