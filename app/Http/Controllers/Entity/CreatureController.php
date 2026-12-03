@@ -113,6 +113,36 @@ class CreatureController extends Controller
         return response()->json($runtimeStats->resolve($creature, $entity, [], $level));
     }
 
+    /**
+     * Aperçu d’édition : mêmes totaux que resolved-stats, avec les colonnes encore non enregistrées.
+     */
+    public function previewResolvedStats(Request $request, Creature $creature, CreatureRuntimeStatsService $runtimeStats): JsonResponse
+    {
+        $this->authorize('viewResolvedStats', $creature);
+
+        $validated = $request->validate([
+            'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:30'],
+            'entity' => ['sometimes', 'string', 'in:monster,npc,class'],
+            'overrides' => ['sometimes', 'array'],
+            'overrides.*' => ['nullable', 'string', 'max:400'],
+        ]);
+
+        $entity = (string) ($validated['entity'] ?? 'monster');
+        $level = isset($validated['level']) ? (int) $validated['level'] : null;
+        $creature->load([
+            'items' => fn ($q) => $q->visibleToUser($request->user()),
+            'monster',
+            'npc',
+        ]);
+
+        return response()->json($runtimeStats->resolvePreview(
+            $creature,
+            $entity,
+            $validated['overrides'] ?? [],
+            $level,
+        ));
+    }
+
     public function edit(Creature $creature)
     {
         $this->authorize('update', $creature);

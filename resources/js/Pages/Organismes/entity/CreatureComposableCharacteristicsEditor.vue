@@ -2,28 +2,47 @@
 /**
  * Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ).
  *
- * Un seul champ niveau (pas de sélecteur + aperçu redondant). Les sections et lignes
- * portent icône / couleur issues du manifeste et des définitions.
+ * Une catégorie à la fois (onglets collés). Les aides Total / Contexte sont des
+ * infobulles. La colonne de droite reprend la vue minimale et suit la saisie.
  */
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
 import CreatureComposableCharacteristicRow from "@/Pages/Molecules/entity/CreatureComposableCharacteristicRow.vue";
 import LifeDiceCalculatorModal from "@/Pages/Organismes/entity/LifeDiceCalculatorModal.vue";
+import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
 import { buildCharacteristicKeySuggestionsFromStore } from "@/Composables/characteristic/useCharacteristicKeySuggestions";
+import { useCreatureEditPreview } from "@/Composables/entity/useCreatureEditPreview";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
 import {
     CREATURE_COMPOSABLE_COLUMNS,
     contextColumnForComposable,
 } from "@/Support/Creature/creatureComposableColumns";
 import { buildCreatureComposableEditSections } from "@/Utils/Entity/buildCreatureComposableEditSections";
+import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
+import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
+import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { getByDbColumn } from "@/Composables/store/useCharacteristicsStore";
 import {
     getCharacteristicColorStyle,
     getCharacteristicContainerStyle,
 } from "@/Composables/entity/useCharacteristicDisplay";
 import { normalizeCharacteristicIcon } from "@/Utils/Entity/characteristicTooltipLabels";
+
+/** Ordre des onglets d’édition (une catégorie à la fois). */
+const EDIT_SECTION_ORDER = [
+    "combat",
+    "control",
+    "abilities",
+    "resistances",
+    "damages",
+    "skills",
+];
 
 const props = defineProps({
     creature: { type: Object, required: true },
@@ -39,7 +58,26 @@ const props = defineProps({
     vitalityModifier: { type: [Number, String], default: 0 },
 });
 
-const sections = computed(() => buildCreatureComposableEditSections());
+const sections = computed(() => {
+    const built = buildCreatureComposableEditSections();
+    return [...built].sort((a, b) => {
+        const ia = EDIT_SECTION_ORDER.indexOf(a.id);
+        const ib = EDIT_SECTION_ORDER.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+});
+
+const activeSectionId = ref(EDIT_SECTION_ORDER[0]);
+
+const activeSection = computed(
+    () => sections.value.find((section) => section.id === activeSectionId.value) || sections.value[0] || null,
+);
+
+const statsEntity = computed(() =>
+    props.characteristicEntity === "npc" || props.characteristicEntity === "class"
+        ? props.characteristicEntity
+        : "monster",
+);
 
 const suggestions = computed(() => buildCharacteristicKeySuggestionsFromStore());
 
@@ -93,6 +131,89 @@ watch(
 const previewVariables = computed(() => {
     const lvl = parseInt(String(form.level || props.creature?.level || "1"), 10);
     return { level: Number.isFinite(lvl) ? lvl : 1, niveau: Number.isFinite(lvl) ? lvl : 1 };
+});
+
+const previewLevel = ref(previewVariables.value.level);
+
+watch(
+    () => form.level,
+    (value) => {
+        const text = String(value ?? "").trim();
+        const n = Number(text);
+        if (text !== "" && Number.isInteger(n) && n >= 1 && n <= 30) {
+            previewLevel.value = n;
+        }
+    },
+);
+
+const draftOverrides = computed(() => {
+    /** @type {Record<string, string>} */
+    const out = {
+        level: form.level == null ? "" : String(form.level),
+        life_dice_total: form.life_dice_total == null ? "" : String(form.life_dice_total),
+    };
+    for (const col of CREATURE_COMPOSABLE_COLUMNS) {
+        const ctx = contextColumnForComposable(col);
+        out[col] = form[col] == null ? "" : String(form[col]);
+        out[ctx] = form[ctx] == null ? "" : String(form[ctx]);
+    }
+    return out;
+});
+
+const safePreviewLevel = computed(() => {
+    const n = Number(previewLevel.value);
+    if (!Number.isInteger(n) || n < 1 || n > 30) return 1;
+    return n;
+});
+
+const { runtime: previewRuntime, loading: previewLoading } = useCreatureEditPreview(
+    () => props.creature?.id,
+    statsEntity,
+    draftOverrides,
+    safePreviewLevel,
+);
+
+provideCreatureLevelSelection(useCreatureLevelSelection({
+    levelRaw: () => String(safePreviewLevel.value),
+    creatureId: () => props.creature?.id ?? null,
+    baseRuntime: () => previewRuntime.value,
+    entity: statsEntity,
+}));
+
+const previewCardEntity = computed(() => ({
+    id: props.creature?.id ?? null,
+    level: String(safePreviewLevel.value),
+}));
+
+const previewGroups = computed(() =>
+    buildCreatureCharacteristicGroups(props.creature, {
+        mode: "full",
+        runtime: previewRuntime.value,
+    }),
+);
+
+const previewCompetenceGroups = computed(() =>
+    buildCreatureCompetenceGroupsByPrimary(props.creature, {
+        runtime: previewRuntime.value,
+    }),
+);
+
+const stickyTop = ref(8);
+
+function syncStickyTop() {
+    const header = document.querySelector("[data-cy='entity-edit-header']");
+    stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 8) : 8;
+}
+
+onMounted(() => {
+    syncStickyTop();
+    window.addEventListener("scroll", syncStickyTop, { passive: true, capture: true });
+    window.addEventListener("resize", syncStickyTop);
+});
+
+onUnmounted(() => {
+    window.removeEventListener("scroll", syncStickyTop, true);
+    window.removeEventListener("resize", syncStickyTop);
 });
 
 const explicitLifeFilled = computed(() => {
@@ -173,14 +294,9 @@ function onCalculatorApply(payload) {
 </script>
 
 <template>
-    <div class="creature-composable-editor space-y-4">
-        <p class="text-xs text-base-content/70">
-            Un <strong>total explicite</strong> non vide est affiché tel quel. Sinon le moteur compose
-            base système + bonus d’objets + bonus contextuel.
-        </p>
-
+    <div class="creature-composable-editor space-y-3">
         <div
-            class="flex flex-wrap items-end gap-3 rounded-lg border border-base-300/70 bg-base-100/40 p-3"
+            class="flex flex-wrap items-end gap-3 rounded-lg border border-base-300/70 bg-base-100/40 p-2"
             :style="levelContainerStyle"
         >
             <div class="flex min-w-0 flex-1 items-start gap-2">
@@ -228,41 +344,103 @@ function onCalculatorApply(payload) {
             {{ form.errors.life_dice_total }}
         </p>
 
-        <div v-for="section in sections" :key="section.id" class="space-y-3">
-            <h3
-                class="flex items-center gap-2 border-b border-base-300 pb-1 text-sm font-bold"
-                :class="section.accentClass || 'text-primary'"
-            >
-                <i
-                    v-if="section.icon"
-                    :class="section.icon"
-                    class="text-sm"
-                    aria-hidden="true"
-                />
-                <span>{{ section.title }}</span>
-            </h3>
-            <CreatureComposableCharacteristicRow
-                v-for="col in section.dbColumns"
-                :key="col"
-                :db-column="col"
-                :form="form"
-                :preview-variables="previewVariables"
-                :suggestions="suggestions"
-                :errors="form.errors"
-                :entity="characteristicEntity"
-            />
-        </div>
+        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:items-start lg:gap-4">
+            <div class="min-w-0 space-y-3">
+                <div
+                    class="sticky z-30 rounded-lg border border-base-300/80 bg-base-100/95 p-1 shadow-sm backdrop-blur"
+                    :style="{ top: `${stickyTop}px` }"
+                    data-cy="creature-edit-characteristic-tabs"
+                >
+                    <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Catégories de caractéristiques">
+                        <button
+                            v-for="section in sections"
+                            :key="section.id"
+                            type="button"
+                            role="tab"
+                            class="btn btn-xs shrink-0 gap-1.5"
+                            :class="section.id === activeSection?.id ? 'btn-primary' : 'btn-ghost'"
+                            :aria-selected="section.id === activeSection?.id"
+                            @click="activeSectionId = section.id"
+                        >
+                            <i
+                                v-if="section.icon"
+                                :class="[section.icon, section.id === activeSection?.id ? '' : section.accentClass]"
+                                aria-hidden="true"
+                            />
+                            <span>{{ section.title }}</span>
+                        </button>
+                    </div>
+                </div>
 
-        <div class="flex justify-end pt-2">
-            <Btn
-                color="primary"
-                size="sm"
-                type="button"
-                :disabled="form.processing"
-                @click="submit"
+                <CreatureComposableCharacteristicRow
+                    v-for="col in activeSection?.dbColumns || []"
+                    :key="col"
+                    :db-column="col"
+                    :form="form"
+                    :preview-variables="previewVariables"
+                    :suggestions="suggestions"
+                    :errors="form.errors"
+                    :entity="characteristicEntity"
+                />
+
+                <div class="flex justify-end pt-1">
+                    <Btn
+                        color="primary"
+                        size="sm"
+                        type="button"
+                        :disabled="form.processing"
+                        @click="submit"
+                    >
+                        Enregistrer les caractéristiques seulement
+                    </Btn>
+                </div>
+            </div>
+
+            <aside
+                class="creature-edit-runtime-preview sticky z-20 mt-3 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-primary/5 p-2 lg:mt-0"
+                :style="{ top: `${stickyTop}px` }"
+                data-cy="creature-edit-runtime-preview"
+                aria-label="Vue d'ensemble des caractéristiques"
             >
-                Enregistrer les caractéristiques seulement
-            </Btn>
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                        Vue d'ensemble
+                        <span v-if="previewLoading" class="font-normal normal-case tracking-normal text-base-content/50">
+                            · calcul…
+                        </span>
+                    </p>
+                    <label class="flex items-center gap-1 text-[10px] text-base-content/70">
+                        Niv.
+                        <input
+                            v-model.number="previewLevel"
+                            type="number"
+                            min="1"
+                            max="30"
+                            class="input input-bordered input-xs w-14 font-mono"
+                        />
+                    </label>
+                </div>
+                <CharacteristicsCard
+                    v-if="previewGroups.length"
+                    :entity="previewCardEntity"
+                    :groups="previewGroups"
+                    :runtime="previewRuntime"
+                    :density="CHARACTERISTIC_CARD_DENSITY.icon"
+                    class="border-0 bg-transparent p-0 shadow-none ring-0"
+                />
+                <div v-if="previewCompetenceGroups.length" class="mt-1.5 border-t border-base-300/80 pt-1">
+                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90 leading-none">
+                        Compétences
+                    </p>
+                    <CharacteristicsCard
+                        :entity="previewCardEntity"
+                        :groups="previewCompetenceGroups"
+                        :runtime="previewRuntime"
+                        :density="CHARACTERISTIC_CARD_DENSITY.icon"
+                        class="border-0 bg-transparent p-0 shadow-none ring-0"
+                    />
+                </div>
+            </aside>
         </div>
 
         <LifeDiceCalculatorModal
@@ -279,3 +457,24 @@ function onCalculatorApply(payload) {
         />
     </div>
 </template>
+
+<style scoped>
+.creature-edit-runtime-preview :deep(.characteristics-card) {
+    padding: 0;
+}
+.creature-edit-runtime-preview :deep(.characteristic-group) {
+    margin-bottom: 0.15rem;
+}
+.creature-edit-runtime-preview :deep(.characteristic-group:last-child) {
+    margin-bottom: 0;
+}
+.creature-edit-runtime-preview :deep(.characteristic-group h4) {
+    margin-bottom: 0.1rem;
+    font-size: 0.6rem;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+}
+.creature-edit-runtime-preview :deep(.characteristic-group__items) {
+    gap: 0.15rem 0.35rem;
+}
+</style>

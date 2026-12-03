@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Édition des caractéristiques plus courte
+
+Les aides « total explicite » et « bonus contextuel » sont des infobulles.
+Une seule catégorie s’affiche à la fois (onglets collés). À droite, la vue
+minimale (icônes, couleurs) se met à jour avec les valeurs saisies, pour le
+niveau choisi.
+
 ## Décembre 2026 — Aide MJ des caractéristiques visible
 
 Le « ? » à côté des caractéristiques ouvre à nouveau le panneau MJ (barème,

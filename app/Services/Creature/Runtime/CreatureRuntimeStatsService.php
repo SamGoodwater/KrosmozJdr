@@ -144,6 +144,77 @@ final class CreatureRuntimeStatsService
     }
 
     /**
+     * Même calcul que {@see resolve()}, avec des colonnes brouillon (non persistées).
+     *
+     * Sert l’aperçu d’édition : totaux et bonus saisis remplacent les valeurs en base
+     * le temps du calcul.
+     *
+     * @param  array<string, mixed>  $columnOverrides
+     * @return array{
+     *   entity: string,
+     *   default_level: int,
+     *   levels: list<array{level: int, characteristics: array<string, array<string, mixed>>, variables: array<string, float|int>}>,
+     *   variables: array<string, float|int>,
+     *   computed: array<string, array<string, mixed>>,
+     *   unresolved_computed_keys: list<string>,
+     *   items: array{aggregated: array<string, int>, lines: list<array{item_id: int, name: string, quantity: int, bonuses: array<string, int>}>}
+     * }
+     */
+    public function resolvePreview(
+        Creature $creature,
+        string $entity,
+        array $columnOverrides,
+        ?int $levelOverride = null,
+    ): array {
+        $preview = $creature->replicate();
+        $preview->id = $creature->getKey();
+        $preview->exists = true;
+        foreach (['items', 'monster', 'npc'] as $relation) {
+            if ($creature->relationLoaded($relation)) {
+                $preview->setRelation($relation, $creature->getRelation($relation));
+            }
+        }
+
+        foreach ($this->sanitizePreviewOverrides($columnOverrides) as $column => $value) {
+            $preview->setAttribute($column, $value);
+        }
+
+        return $this->resolve($preview, $entity, [], $levelOverride);
+    }
+
+    /**
+     * @param  array<mixed, mixed>  $overrides
+     * @return array<string, string|null>
+     */
+    private function sanitizePreviewOverrides(array $overrides): array
+    {
+        $allowed = array_fill_keys([
+            ...CreatureComposableColumns::all(),
+            ...CreatureComposableColumns::contextColumns(),
+            'level',
+            'life_dice_total',
+        ], true);
+
+        $clean = [];
+        foreach ($overrides as $column => $value) {
+            if (! is_string($column) || ! isset($allowed[$column])) {
+                continue;
+            }
+            if ($value === null || $value === '') {
+                $clean[$column] = null;
+
+                continue;
+            }
+            if (! is_scalar($value)) {
+                continue;
+            }
+            $clean[$column] = mb_substr(trim((string) $value), 0, 400);
+        }
+
+        return $clean;
+    }
+
+    /**
      * @param  array<string, int>  $objectByKey
      * @param  array<string, string>  $dbColumnByKey
      * @param  array<string, int|float>  $ephemeralValues

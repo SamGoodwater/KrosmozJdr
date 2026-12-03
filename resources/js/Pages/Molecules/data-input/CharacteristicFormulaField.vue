@@ -11,6 +11,7 @@
  */
 import { computed } from "vue";
 import Popover from "@/Pages/Atoms/feedback/Popover.vue";
+import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import FormulaExpressionInput from "@/Pages/Molecules/data-input/FormulaExpressionInput.vue";
 import {
     enumerateFormulaOutcomes,
@@ -27,6 +28,10 @@ const props = defineProps({
     modelValue: { type: [String, Number], default: "" },
     label: { type: String, default: "" },
     hint: { type: String, default: "" },
+    /** Affiche `hint` au survol du libellé au lieu d’un paragraphe sous le label. */
+    hintAsTooltip: { type: Boolean, default: false },
+    /** Champ plus bas (lignes d’édition créature). */
+    compact: { type: Boolean, default: false },
     /** Autorise fourchettes / dés (uniquement pour le niveau). */
     allowDomains: { type: Boolean, default: false },
     /** Variables pour l'aperçu (ex. { level: 5 }). */
@@ -95,9 +100,19 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
 </script>
 
 <template>
-    <div class="characteristic-formula-field space-y-1">
-        <div class="flex items-center gap-2">
-            <label v-if="label" class="text-sm font-medium">{{ label }}</label>
+    <div class="characteristic-formula-field" :class="compact ? 'space-y-0.5' : 'space-y-1'">
+        <div class="flex items-center gap-1.5">
+            <Tooltip
+                v-if="label && hintAsTooltip && hint"
+                :content="hint"
+                placement="top"
+            >
+                <label :class="compact ? 'text-xs font-medium' : 'text-sm font-medium'">{{ label }}</label>
+            </Tooltip>
+            <label
+                v-else-if="label"
+                :class="compact ? 'text-xs font-medium' : 'text-sm font-medium'"
+            >{{ label }}</label>
             <Popover placement="bottom-start" max-width="md">
                 <button
                     type="button"
@@ -143,7 +158,7 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
                 </template>
             </Popover>
         </div>
-        <p v-if="hint" class="text-xs opacity-70">{{ hint }}</p>
+        <p v-if="hint && !hintAsTooltip" class="text-xs opacity-70">{{ hint }}</p>
         <FormulaExpressionInput
             v-model="raw"
             :suggestions="browseable ? suggestions : []"
@@ -151,6 +166,9 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
             :disabled="disabled"
             :placeholder="placeholder"
             :use-brackets="true"
+            :input-class="compact
+                ? 'input input-bordered input-xs w-full min-w-0 font-mono text-xs'
+                : 'input input-bordered input-sm w-full min-w-0 font-mono text-sm'"
         />
         <p v-for="(err, i) in errors" :key="i" class="text-xs text-error">{{ err }}</p>
         <p v-if="showPreview" class="text-xs opacity-80">

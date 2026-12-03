@@ -179,6 +179,7 @@ setPageTitle(`Modifier le PNJ : ${npcName.value}`);
                         :entity-id="npc.id"
                         update-route-name="entities.npcs.update"
                         update-route-param-name="npc"
+                        characteristic-entity="npc"
                         life-dice-source="class"
                         :class-life-dice="classLifeDice"
                         :vitality-modifier="vitalityModifier"

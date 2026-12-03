@@ -61,7 +61,7 @@ const contextHint =
 
 <template>
     <div
-        class="rounded-lg border border-base-300/70 bg-base-100/40 p-3 space-y-3"
+        class="rounded-lg border border-base-300/70 bg-base-100/40 p-2 space-y-2"
         :data-composable-column="dbColumn"
         :style="containerStyle"
     >
@@ -93,11 +93,13 @@ const contextHint =
                 :highlight-value="form[dbColumn]"
             />
         </div>
-        <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid gap-2 md:grid-cols-2">
             <CharacteristicFormulaField
                 v-model="form[dbColumn]"
                 label="Total explicite"
                 :hint="totalHint"
+                hint-as-tooltip
+                compact
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
                 allow-tables
@@ -106,6 +108,8 @@ const contextHint =
                 v-model="form[contextKey]"
                 label="Bonus contextuel"
                 :hint="contextHint"
+                hint-as-tooltip
+                compact
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
                 allow-tables

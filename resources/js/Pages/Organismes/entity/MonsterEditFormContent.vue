@@ -243,10 +243,8 @@ function onDeleted() {
                                 Caractéristiques
                             </h2>
                             <p class="mt-0.5 text-xs text-base-content/70">
-                                Un champ niveau (fixe, liste, plage, dé ou formule). Totaux et bonus
-                                contextuels : nombre, formule ou table par niveau
-                                (<code>{1:3, 6:4}</code>) — arrondi inférieur.
-                                Inclus dans le bouton Enregistrer du haut de page.
+                                Une catégorie à la fois. L’aperçu à droite reprend la vue minimale
+                                et suit la saisie. Inclus dans le bouton Enregistrer du haut de page.
                             </p>
                         </div>
                     </div>
