@@ -100,22 +100,25 @@ export function buildMonsterFormFieldsConfig() {
 
 /**
  * Sections formulaire — édition (grille sheet 2 cols).
- * Ligne 1 : Coquille | Race (sous-titre enrichi si invocation) ;
+ * Ligne 1 : Descriptif général (pleine largeur, image | champs) ;
  * kit/relations via `#after-sections` ; métadonnées en `afterSlot`.
+ * Slot `#section-append-descriptif` : « Invocation issue de » si présente.
  */
 export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
     {
-        id: 'general',
-        title: 'Coquille monstre',
-        subtitle: 'Image, taille, boss et PA légendaires. Nom / stats sur la créature liée.',
-        fieldKeys: ['image', 'size', 'is_boss', 'boss_pa', 'life_formula'],
-    },
-    {
-        id: 'links',
-        title: 'Race',
-        subtitle: 'Lien vers la race de monstre.',
-        columns: 1,
-        fieldKeys: ['monster_race_id'],
+        id: 'descriptif',
+        title: 'Descriptif général',
+        subtitle: 'Image, race, taille, formule de PV et boss. Nom / stats sur la créature liée.',
+        span: 2,
+        layout: 'media-aside',
+        fieldKeys: [
+            'image',
+            'monster_race_id',
+            'size',
+            'life_formula',
+            'is_boss',
+            'boss_pa',
+        ],
     },
     {
         id: 'admin',

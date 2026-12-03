@@ -601,7 +601,7 @@ function onCalculatorApply(payload) {
                     <aside
                         v-if="previewOpen && !previewFits"
                         id="creature-edit-runtime-preview"
-                        class="creature-edit-runtime-preview absolute inset-x-0 top-0 z-40 max-h-[min(70vh,calc(100vh-8rem))] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-base-100 p-2 shadow-xl"
+                        class="creature-edit-runtime-preview absolute inset-x-0 top-0 z-40 max-h-[min(70vh,calc(100vh-8rem))] overflow-y-auto overscroll-contain scrollbar-hide rounded-lg border border-primary/20 bg-base-100 p-2 shadow-xl"
                         data-cy="creature-edit-runtime-preview"
                         aria-label="Vue d'ensemble des caractéristiques"
                     >
@@ -631,7 +631,7 @@ function onCalculatorApply(payload) {
                 v-if="previewOpen && previewFits"
                 ref="previewPanelRef"
                 id="creature-edit-runtime-preview"
-                class="creature-edit-runtime-preview overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-base-100 p-2 shadow-lg"
+                class="creature-edit-runtime-preview overflow-y-auto overscroll-contain scrollbar-hide rounded-lg border border-primary/20 bg-base-100 p-2 shadow-lg"
                 :style="previewFixedStyle"
                 data-cy="creature-edit-runtime-preview"
                 aria-label="Vue d'ensemble des caractéristiques"

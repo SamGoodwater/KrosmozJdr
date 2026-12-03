@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Descriptif général monstre
+
+Édition monstre : Coquille, Race et « Invocation issue de » fusionnés en un
+bloc **Descriptif général** (image à gauche, champs empilés à droite, pleine
+largeur). L’aperçu caracs masque sa scrollbar (scroll conservé).
+
 ## Décembre 2026 — Aperçu caracs sticky dans le bloc
 
 L’aperçu d’édition est enfermé dans le bloc caractéristiques : il démarre avec
@@ -88,7 +94,7 @@ il reste un seul champ niveau (sans aperçu redondant ni catalogue de clés).
 
 ## Décembre 2026 — Grille d’édition monstre + invocations clarifiées
 
-Sur ordinateur, l’édition monstre suit : Coquille|Race, niveau & caractéristiques,
+Sur ordinateur, l’édition monstre suit : Descriptif général, niveau & caractéristiques,
 sorts & capacités, équipements & consommables, langues/traits|butin,
 scénarios|métadonnées. La coquille signale en lecture seule « Invocation issue de
 … » quand un sort peut invoquer ce monstre (le lien s’édite côté sort). Kit stuff

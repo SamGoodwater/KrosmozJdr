@@ -86,6 +86,8 @@ const props = defineProps({
      * 1 si span 2 / spell / capability, 2 si sheet). `collapsedByDefault` pour blocs avancés.
      * Liens d’entités → `span: 2` + `columns: 1`.
      * `afterSlot: true` = rendu après le slot `#after-sections` (ex. métadonnées en bas de grille).
+     * `layout: 'media-aside'` = image à gauche, autres champs empilés à droite (pleine largeur).
+     * Slot `#section-append-{id}` = contenu sous les champs de la section (ex. invocation).
      *
      * @type {Array<{
      *   id: string,
@@ -94,6 +96,7 @@ const props = defineProps({
      *   fieldKeys: string[],
      *   span?: 1|2,
      *   columns?: 1|2,
+     *   layout?: 'default'|'media-aside',
      *   afterSlot?: boolean,
      *   collapsedByDefault?: boolean,
      *   collapsedActionLabel?: string,
@@ -904,6 +907,7 @@ const mainFieldSections = computed(() => {
             subtitle: sec.subtitle,
             span,
             columns: Number(columns) === 2 ? 2 : 1,
+            layout: sec.layout === "media-aside" ? "media-aside" : "default",
             afterSlot: Boolean(sec.afterSlot),
             collapsedByDefault: Boolean(sec.collapsedByDefault),
             collapsedActionLabel: sec.collapsedActionLabel || "Afficher",
@@ -1453,13 +1457,23 @@ defineExpose({
                         <div
                             class="form-fields"
                             :class="
-                                sec.columns === 2
-                                    ? 'form-fields--cols-2'
-                                    : 'form-fields--cols-1'
+                                sec.layout === 'media-aside'
+                                    ? 'form-fields--media-aside'
+                                    : sec.columns === 2
+                                      ? 'form-fields--cols-2'
+                                      : 'form-fields--cols-1'
                             "
                         >
                             <template v-for="field in sec.fields" :key="field.key">
-                                <div v-if="field?.config" :class="getFieldWrapperClass(field.key)">
+                                <div
+                                    v-if="field?.config"
+                                    :class="[
+                                        getFieldWrapperClass(field.key),
+                                        sec.layout === 'media-aside' && field.key === 'image'
+                                            ? 'form-field--media'
+                                            : '',
+                                    ]"
+                                >
                                     <EntityEditFormFieldBody
                                         :field="field"
                                         :form="form"
@@ -1484,6 +1498,13 @@ defineExpose({
                                     />
                                 </div>
                             </template>
+                            <div
+                                v-if="$slots[`section-append-${sec.id}`]"
+                                class="form-field form-field--section-append"
+                                :class="sec.layout === 'media-aside' ? 'form-field--aside' : ''"
+                            >
+                                <slot :name="`section-append-${sec.id}`" />
+                            </div>
                         </div>
                     </details>
                 </section>
@@ -1520,13 +1541,23 @@ defineExpose({
                         <div
                             class="form-fields"
                             :class="
-                                sec.columns === 2
-                                    ? 'form-fields--cols-2'
-                                    : 'form-fields--cols-1'
+                                sec.layout === 'media-aside'
+                                    ? 'form-fields--media-aside'
+                                    : sec.columns === 2
+                                      ? 'form-fields--cols-2'
+                                      : 'form-fields--cols-1'
                             "
                         >
                             <template v-for="field in sec.fields" :key="field.key">
-                                <div v-if="field?.config" :class="getFieldWrapperClass(field.key)">
+                                <div
+                                    v-if="field?.config"
+                                    :class="[
+                                        getFieldWrapperClass(field.key),
+                                        sec.layout === 'media-aside' && field.key === 'image'
+                                            ? 'form-field--media'
+                                            : '',
+                                    ]"
+                                >
                                     <EntityEditFormFieldBody
                                         :field="field"
                                         :form="form"
@@ -1551,6 +1582,13 @@ defineExpose({
                                     />
                                 </div>
                             </template>
+                            <div
+                                v-if="$slots[`section-append-${sec.id}`]"
+                                class="form-field form-field--section-append"
+                                :class="sec.layout === 'media-aside' ? 'form-field--aside' : ''"
+                            >
+                                <slot :name="`section-append-${sec.id}`" />
+                            </div>
                         </div>
                     </details>
                 </section>
@@ -1983,6 +2021,35 @@ defineExpose({
                 > .form-field--wide {
                     flex-basis: 100%;
                     max-width: 100%;
+                }
+            }
+        }
+
+        /* Image à gauche, champs empilés à droite (Descriptif général monstre). */
+        .form-fields--media-aside {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.875rem;
+
+            > .form-field,
+            > .form-field--media,
+            > .form-field--aside,
+            > .form-field--section-append {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            @media (min-width: 768px) {
+                grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+                align-items: start;
+
+                > .form-field--media {
+                    grid-column: 1;
+                    grid-row: 1 / -1;
+                }
+
+                > .form-field:not(.form-field--media) {
+                    grid-column: 2;
                 }
             }
         }

@@ -1,23 +1,23 @@
 <script setup>
 /**
- * Corps de la fiche d’édition d’un monstre (header + coquille + caracs + kit).
+ * Corps de la fiche d’édition d’un monstre (header + descriptif + caracs + kit).
  *
  * @description
  * Aligné sur {@link CapabilityEditFormContent} / {@link SpellEditFormContent} :
- * header compact, formulaire de coquille, puis panneaux hors formulaire pour le corps
+ * header compact, descriptif général, puis panneaux hors formulaire pour le corps
  * (niveau / caracs formules-tables, kit, butin, liens). Pas de paliers : le niveau et les
  * tableaux/formules jouent ce rôle.
  *
  * Grille desktop (sheet 2 cols) :
- * 1) Coquille | Race (+ note « Invocation issue de » en vue texte sort)
- * 2) Caractéristiques (pleine largeur, un champ niveau)
+ * 1) Descriptif général (pleine largeur : image | race, taille, formule PV, boss, invocation)
+ * 2) Caractéristiques (pleine largeur)
  * 3) Sorts & capacités (pleine largeur)
  * 4) Équipements & consommables (pleine largeur)
  * 5) Langues & traits | Butin
  * 6) Scénarios & campagnes | Métadonnées & droits
  *
  * Le lien `spell_invocation` se gère côté sort ; ici on affiche seulement
- * « Invocation issue de … » en lecture seule dans la coquille.
+ * « Invocation issue de … » en lecture seule dans le descriptif (si invocation).
  *
  * Partagé entre la page Edit et une éventuelle édition embarquée.
  */
@@ -101,7 +101,7 @@ const summoningSpells = computed(() => {
     return Array.isArray(raw) ? raw : [];
 });
 
-/** Sections coquille/race/admin (note d’invocation = {@link MonsterInvokedBySpells}). */
+/** Sections descriptif/admin (note d’invocation = slot `#section-append-descriptif`). */
 const fieldSections = MONSTER_FORM_FIELD_SECTIONS_EDIT;
 
 const vitalityModifier = computed(() => {
@@ -218,18 +218,18 @@ function onDeleted() {
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
         >
-            <template #after-sections>
-                <!-- Juste sous Coquille|Race : sorts invocateur en vue texte -->
+            <template #section-append-descriptif>
                 <MonsterInvokedBySpells
                     v-if="summoningSpells.length"
-                    class="rounded-lg border border-base-300/60 bg-base-100/40 px-3 py-2 lg:col-span-2"
                     :spells="summoningSpells"
                     label="Invocation issue de"
                     hint="Lien inverse (éditable sur le sort). Lecture seule ici."
                     heading-class="text-xs font-semibold text-base-content/80"
                 />
+            </template>
 
-                <!-- Ligne 2 : caracs (pleine largeur) -->
+            <template #after-sections>
+                <!-- Caracs (pleine largeur) -->
                 <section
                     v-if="monsterModel.creature && monsterModel.id"
                     class="space-y-3 rounded-xl border border-base-300/60 bg-glass-2xl p-4 lg:col-span-2"
