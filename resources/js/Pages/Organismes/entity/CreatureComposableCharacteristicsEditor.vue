@@ -205,16 +205,26 @@ const PREVIEW_COLUMN_MIN_WIDTH = 720;
 const stickyTop = ref(8);
 const layoutRootRef = ref(null);
 const previewAnchorRef = ref(null);
-const previewBox = ref({ left: 0, width: 0 });
+const previewPanelRef = ref(null);
+/** Position simulée « sticky » enfermée dans le bloc caractéristiques. */
+const previewBox = ref({
+    left: 0,
+    width: 0,
+    top: 0,
+    maxHeight: 0,
+    visible: false,
+});
 const previewFits = ref(true);
 const previewOpen = ref(true);
 let headerResizeObserver = null;
 let layoutResizeObserver = null;
+let panelResizeObserver = null;
 let mainScrollEl = null;
 
 /**
- * Sticky est cassé par overflow-x-clip dans #main-content : l’aperçu
- * colonne utilise donc position:fixed sous l’entête (comme EntityEditHeader).
+ * Sticky CSS est cassé par overflow-x-clip dans le layout.
+ * On simule un sticky de colonne : démarre avec le bloc caracs, colle sous
+ * l’entête d’édition au scroll, s’arrête en bas du bloc.
  */
 function syncStickyTop() {
     const header = document.querySelector("[data-cy='entity-edit-header']");
@@ -223,22 +233,56 @@ function syncStickyTop() {
 
 function syncPreviewBox() {
     syncStickyTop();
-    const el = previewAnchorRef.value;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const blockEl = layoutRootRef.value;
+    const anchorEl = previewAnchorRef.value;
+    if (!blockEl || !anchorEl || !previewOpen.value || !previewFits.value) {
+        previewBox.value = { left: 0, width: 0, top: 0, maxHeight: 0, visible: false };
+        return;
+    }
+
+    const block = blockEl.getBoundingClientRect();
+    const anchor = anchorEl.getBoundingClientRect();
+    const stickTop = stickyTop.value;
+    const panelHeight = previewPanelRef.value?.offsetHeight || 0;
+    const gap = 8;
+
+    // Colle sous l’entête, mais ne monte pas au-dessus du bloc, ni au-delà de sa fin.
+    const stopTop = block.bottom - Math.max(panelHeight, 1);
+    let top = Math.min(Math.max(stickTop, block.top), stopTop);
+    // Si le bloc est plus court que le panneau, rester calé en haut du bloc.
+    if (stopTop < block.top) {
+        top = block.top;
+    }
+
+    const maxHeight = Math.max(
+        0,
+        Math.min(window.innerHeight - top - gap, block.bottom - top),
+    );
+    const visible =
+        previewFits.value
+        && block.bottom > stickTop
+        && block.top < window.innerHeight
+        && maxHeight > 32;
+
     previewBox.value = {
-        left: Math.round(rect.left),
-        width: Math.round(rect.width),
+        left: Math.round(anchor.left),
+        width: Math.round(anchor.width),
+        top: Math.round(top),
+        maxHeight: Math.round(maxHeight),
+        visible,
     };
 }
 
 const previewFixedStyle = computed(() => ({
     position: "fixed",
-    top: `${stickyTop.value}px`,
+    top: `${previewBox.value.top}px`,
     left: `${previewBox.value.left}px`,
     width: `${Math.max(previewBox.value.width, 1)}px`,
-    maxHeight: `calc(100vh - ${stickyTop.value}px - 0.5rem)`,
-    zIndex: "30",
+    maxHeight: `${Math.max(previewBox.value.maxHeight, 1)}px`,
+    zIndex: "35",
+    // Garder le nœud mesurable (pas display:none) pour calculer l’arrêt en bas du bloc.
+    visibility: previewBox.value.visible ? "visible" : "hidden",
+    pointerEvents: previewBox.value.visible ? "auto" : "none",
 }));
 
 /**
@@ -288,13 +332,22 @@ onUnmounted(() => {
     mainScrollEl = null;
     headerResizeObserver?.disconnect();
     layoutResizeObserver?.disconnect();
+    panelResizeObserver?.disconnect();
     headerResizeObserver = null;
     layoutResizeObserver = null;
+    panelResizeObserver = null;
 });
 
 watch([previewOpen, previewFits], async () => {
     await nextTick();
-    requestAnimationFrame(() => syncPreviewBox());
+    requestAnimationFrame(() => {
+        if (previewPanelRef.value && typeof ResizeObserver !== "undefined") {
+            panelResizeObserver?.disconnect();
+            panelResizeObserver = new ResizeObserver(() => syncPreviewBox());
+            panelResizeObserver.observe(previewPanelRef.value);
+        }
+        syncPreviewBox();
+    });
 });
 
 const explicitLifeFilled = computed(() => {
@@ -527,18 +580,19 @@ function onCalculatorApply(payload) {
                 </div>
             </div>
 
-            <!-- Ancre de largeur : l’aperçu est en fixed (Teleport) pour passer sous l’entête. -->
+            <!-- Ancre de colonne : largeur + borne du sticky simulé (Teleport/fixed). -->
             <div
                 v-if="previewOpen && previewFits"
                 ref="previewAnchorRef"
-                class="pointer-events-none min-h-[1px] w-full"
+                class="pointer-events-none min-h-full w-full"
                 aria-hidden="true"
             />
         </div>
 
         <Teleport to="body">
             <aside
-                v-if="previewOpen && previewFits && previewBox.width > 0"
+                v-if="previewOpen && previewFits"
+                ref="previewPanelRef"
                 id="creature-edit-runtime-preview"
                 class="creature-edit-runtime-preview overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-base-100 p-2 shadow-lg"
                 :style="previewFixedStyle"

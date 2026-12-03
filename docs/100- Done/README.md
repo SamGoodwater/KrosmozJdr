@@ -1,10 +1,10 @@
 # Ce qui a été fait
 
-## Décembre 2026 — Aperçu caracs fixed + compétences abrégées
+## Décembre 2026 — Aperçu caracs sticky dans le bloc
 
-L’aperçu d’édition (colonne) est en `position: fixed` sous l’entête (le sticky
-cassait à cause de `overflow-x-clip` dans le layout). Les compétences restent
-en rangées sous Force / Agi / Intel… (`flex-wrap`, noms abrégés + valeur).
+L’aperçu d’édition est enfermé dans le bloc caractéristiques : il démarre avec
+lui, colle sous l’entête au scroll, s’arrête en bas du bloc (sticky simulé,
+`overflow-x-clip` cassant le sticky CSS). Compétences en rangées abrégées.
 
 ## Décembre 2026 — Catégories caracs + aperçu repliable
 
