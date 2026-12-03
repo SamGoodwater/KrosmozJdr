@@ -222,19 +222,60 @@ let panelResizeObserver = null;
 let mainScrollEl = null;
 
 /**
- * Sticky CSS est cassé par overflow-x-clip dans le layout.
- * Sticky simulé : suit le bloc caracs, colle sous l’entête, s’arrête en bas.
+ * Sticky CSS cassé par overflow-x-clip : sticky simulé dans le bloc caracs.
  *
- * Le `top` est toujours ≥ bas du header (+ marge). En fin de bloc on réduit
- * `maxHeight` au lieu de remonter le panneau (l’ancien stopTop basé sur
- * offsetHeight le faisait passer sous l’entête).
+ * Plancher = hauteur nav site + hauteur entête d’édition (+ marge).
+ * Jamais de getBoundingClientRect().bottom seul : trop fragile au montage.
  */
+function measurePreviewFloorPx() {
+    const gap = 12;
+    const main = document.getElementById("main-content");
+    // Nav site ouverte → #main-content a pt-18 (h-18) ; fermée → 0.
+    const siteHeaderH = main
+        ? Number.parseFloat(window.getComputedStyle(main).paddingTop) || 0
+        : 0;
+
+    // Spacer in-flow de EntityEditHeader = hauteur réelle de la barre d’édition.
+    const editSpacer = document.querySelector(".entity-edit-header-anchor");
+    const editFixed = document.querySelector("[data-cy='entity-edit-header']");
+    const spacerStyleH = editSpacer
+        ? Number.parseFloat(editSpacer.style.height) || 0
+        : 0;
+    const editHeaderH = Math.max(
+        editSpacer?.offsetHeight || 0,
+        spacerStyleH,
+        editFixed?.offsetHeight || 0,
+        editFixed ? editFixed.getBoundingClientRect().height : 0,
+        72, // repli EntityEditHeader (anchorStyle)
+    );
+
+    // Ceinture : bas réel de la barre fixed si elle est déjà posée.
+    const editBottom = editFixed ? editFixed.getBoundingClientRect().bottom : 0;
+    const bySum = siteHeaderH + editHeaderH + gap;
+    const byBottom = editBottom > 0 ? editBottom + gap : 0;
+
+    return Math.round(Math.max(bySum, byBottom, siteHeaderH + gap));
+}
+
 function syncStickyTop() {
-    const header = document.querySelector("[data-cy='entity-edit-header']");
-    stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 12) : 12;
+    stickyTop.value = measurePreviewFloorPx();
+}
+
+function ensureHeaderObservers() {
+    if (typeof ResizeObserver === "undefined") return;
+    const editSpacer = document.querySelector(".entity-edit-header-anchor");
+    const editFixed = document.querySelector("[data-cy='entity-edit-header']");
+    if (!editSpacer && !editFixed) return;
+    if (headerResizeObserver) return;
+    headerResizeObserver = new ResizeObserver(() => syncPreviewBox());
+    if (editSpacer) headerResizeObserver.observe(editSpacer);
+    if (editFixed) headerResizeObserver.observe(editFixed);
+    const main = document.getElementById("main-content");
+    if (main) headerResizeObserver.observe(main);
 }
 
 function syncPreviewBox() {
+    ensureHeaderObservers();
     syncStickyTop();
     const blockEl = layoutRootRef.value;
     const anchorEl = previewAnchorRef.value;
@@ -245,12 +286,11 @@ function syncPreviewBox() {
 
     const block = blockEl.getBoundingClientRect();
     const anchor = anchorEl.getBoundingClientRect();
-    const stickTop = stickyTop.value;
+    const floor = stickyTop.value;
     const gap = 8;
 
-    // Jamais sous l’entête ; suit le haut du bloc tant qu’il est plus bas.
-    const top = Math.max(stickTop, block.top);
-    // Hauteur = ce qui reste sous le panneau jusqu’au bas du bloc / du viewport.
+    // Jamais au-dessus du plancher (nav + entête édition) ; suit le bloc sinon.
+    const top = Math.max(floor, block.top);
     const maxHeight = Math.max(
         0,
         Math.min(window.innerHeight - top - gap, block.bottom - top),
@@ -258,7 +298,7 @@ function syncPreviewBox() {
 
     const visible =
         previewFits.value
-        && block.bottom > stickTop
+        && block.bottom > floor
         && block.top < window.innerHeight
         && maxHeight > 32;
 
@@ -304,12 +344,6 @@ onMounted(() => {
     mainScrollEl = document.getElementById("main-content");
     mainScrollEl?.addEventListener("scroll", syncPreviewBox, { passive: true });
 
-    const header = document.querySelector("[data-cy='entity-edit-header']");
-    if (header && typeof ResizeObserver !== "undefined") {
-        headerResizeObserver = new ResizeObserver(() => syncPreviewBox());
-        headerResizeObserver.observe(header);
-    }
-
     if (layoutRootRef.value && typeof ResizeObserver !== "undefined") {
         layoutResizeObserver = new ResizeObserver((entries) => {
             const entry = entries[0];
@@ -321,7 +355,12 @@ onMounted(() => {
         syncPreviewFits(layoutRootRef.value.getBoundingClientRect().width);
     }
 
-    requestAnimationFrame(() => syncPreviewBox());
+    // Entête édition téléportée : souvent absente au 1er tick.
+    requestAnimationFrame(() => {
+        ensureHeaderObservers();
+        syncPreviewBox();
+        requestAnimationFrame(() => syncPreviewBox());
+    });
 });
 
 onUnmounted(() => {
