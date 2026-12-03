@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Casts\NullableBoolean;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Condition;
 use Illuminate\Database\Eloquent\Collection;
@@ -88,9 +89,9 @@ class CapabilityDegree extends Model
         'capability_id' => 'integer',
         'position' => 'integer',
         'required_level' => 'integer',
-        'pa_from_wakfu_reserve' => 'boolean',
-        'po_editable' => 'boolean',
-        'ritual_available' => 'boolean',
+        'pa_from_wakfu_reserve' => NullableBoolean::class,
+        'po_editable' => NullableBoolean::class,
+        'ritual_available' => NullableBoolean::class,
         'inherits_conditions' => 'boolean',
     ];
 
