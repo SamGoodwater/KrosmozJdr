@@ -1236,13 +1236,28 @@ const getAccessLevelHelper = (fieldKey, fieldConfig) => {
 const getFieldWrapperClass = (fieldKey) => ([
     'form-field',
     props.differentFields.includes(fieldKey) ? 'opacity-60' : '',
+    // En media-aside, le nom reste une demi-colonne (à côté de la race).
     fieldKey === 'name' ? 'form-field--wide' : '',
     fieldKey === 'description' ? 'form-field--full' : '',
     fieldKey === 'effect' ? 'form-field--full' : '',
     fieldKey === 'area' ? 'form-field--full' : '',
     ['category', 'state'].includes(fieldKey) ? 'form-field--meta-pair' : '',
     fieldKey === 'element' ? 'form-field--full' : '',
+    fieldKey === 'boss_pa' ? 'form-field--span-aside' : '',
 ].filter(Boolean));
+
+/**
+ * Champ pleine largeur (sous image + grille) en layout media-aside.
+ * @param {{ key: string, config?: { fullWidth?: boolean } }} field
+ */
+function isMediaAsideFullField(field) {
+    return Boolean(
+        field?.config?.fullWidth
+        || field?.key === 'description'
+        || field?.key === 'effect'
+        || field?.key === 'area',
+    );
+}
 
 // Soumission du formulaire
 const submit = async () => {
@@ -1464,13 +1479,21 @@ defineExpose({
                                       : 'form-fields--cols-1'
                             "
                         >
-                            <template v-for="field in sec.fields" :key="field.key">
+                            <template
+                                v-for="field in (sec.layout === 'media-aside'
+                                    ? sec.fields.filter((f) => !isMediaAsideFullField(f))
+                                    : sec.fields)"
+                                :key="field.key"
+                            >
                                 <div
                                     v-if="field?.config"
                                     :class="[
                                         getFieldWrapperClass(field.key),
                                         sec.layout === 'media-aside' && field.key === 'image'
                                             ? 'form-field--media'
+                                            : '',
+                                        sec.layout === 'media-aside' && field.key === 'name'
+                                            ? 'form-field--pair'
                                             : '',
                                     ]"
                                 >
@@ -1505,6 +1528,39 @@ defineExpose({
                             >
                                 <slot :name="`section-append-${sec.id}`" />
                             </div>
+                            <template
+                                v-if="sec.layout === 'media-aside'"
+                                v-for="field in sec.fields.filter((f) => isMediaAsideFullField(f))"
+                                :key="`full-${field.key}`"
+                            >
+                                <div
+                                    v-if="field?.config"
+                                    :class="getFieldWrapperClass(field.key)"
+                                >
+                                    <EntityEditFormFieldBody
+                                        :field="field"
+                                        :form="form"
+                                        :is-multi-edit="isMultiEdit"
+                                        :different-fields="props.differentFields"
+                                        :field-dirty="fieldDirty"
+                                        :checkbox-dirty="checkboxDirty"
+                                        :get-field-label="getFieldLabel"
+                                        :get-field-helper="getFieldHelper"
+                                        :get-field-validation="getFieldValidation"
+                                        :get-field-placeholder="getFieldPlaceholder"
+                                        :get-field-render-type="getFieldRenderType"
+                                        :get-file-current-path="getFileCurrentPath"
+                                        :get-file-accept="getFileAccept"
+                                        :get-file-upload-url="getFileUploadUrl"
+                                        :format-display-value="formatDisplayValue"
+                                        :mark-dirty="markDirty"
+                                        :reset-field-multi-edit="resetFieldMultiEdit"
+                                        :reset-bool-multi-edit="resetBoolMultiEdit"
+                                        :on-checkbox-update="onCheckboxUpdate"
+                                        :characteristics-group="characteristicsGroup"
+                                    />
+                                </div>
+                            </template>
                         </div>
                     </details>
                 </section>
@@ -2025,7 +2081,11 @@ defineExpose({
             }
         }
 
-        /* Image à gauche, champs empilés à droite (Descriptif général monstre). */
+        /*
+         * Descriptif général monstre :
+         * image | Nom+Race / Taille+Boss / Formule+Invocation
+         * description pleine largeur en bas.
+         */
         .form-fields--media-aside {
             display: grid;
             grid-template-columns: 1fr;
@@ -2034,22 +2094,38 @@ defineExpose({
             > .form-field,
             > .form-field--media,
             > .form-field--aside,
-            > .form-field--section-append {
+            > .form-field--section-append,
+            > .form-field--full,
+            > .form-field--wide {
                 width: 100%;
+                max-width: 100%;
+                flex: none;
+            }
+
+            /* En media-aside, ne pas élargir le nom (sinon casse la paire Nom|Race). */
+            > .form-field--wide {
                 max-width: 100%;
             }
 
             @media (min-width: 768px) {
-                grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+                grid-template-columns: minmax(12rem, 16rem) repeat(2, minmax(0, 1fr));
                 align-items: start;
 
                 > .form-field--media {
                     grid-column: 1;
-                    grid-row: 1 / -1;
+                    grid-row: 1 / span 4;
                 }
 
-                > .form-field:not(.form-field--media) {
-                    grid-column: 2;
+                > .form-field:not(.form-field--media):not(.form-field--full) {
+                    grid-column: auto;
+                }
+
+                > .form-field--span-aside {
+                    grid-column: 2 / -1;
+                }
+
+                > .form-field--full {
+                    grid-column: 1 / -1;
                 }
             }
         }

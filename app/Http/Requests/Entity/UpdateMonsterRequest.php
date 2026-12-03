@@ -38,6 +38,8 @@ class UpdateMonsterRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
+            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'description' => ['sometimes', 'nullable', 'string'],
             'size' => ['nullable', 'integer', CreatureSize::rule()],
             'is_boss' => ['nullable', 'boolean'],
             // Colonne string NOT NULL : null / vide → '' en prepareForValidation.

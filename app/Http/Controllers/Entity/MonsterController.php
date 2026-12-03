@@ -22,6 +22,7 @@ use App\Models\Entity\Language;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Scenario;
 use App\Models\Entity\Spell;
+use App\Models\Type\MonsterRace;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Entity\EntityDeletionService;
@@ -242,6 +243,17 @@ class MonsterController extends Controller
             ->limit(100)
             ->get();
 
+        $availableMonsterRaces = MonsterRace::query()
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (MonsterRace $race) => [
+                'value' => $race->id,
+                'label' => $race->name,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('Pages/entity/monster/Edit', [
             'monster' => new MonsterResource($monster),
             'availableScenarios' => $availableScenarios,
@@ -252,6 +264,7 @@ class MonsterController extends Controller
             'availableConsumables' => $availableConsumables,
             'availableLanguages' => $availableLanguages,
             'availableCreatureTraits' => $availableCreatureTraits,
+            'availableMonsterRaces' => $availableMonsterRaces,
         ]);
     }
 
@@ -290,6 +303,12 @@ class MonsterController extends Controller
         $creature = $monster->creature;
         if ($creature) {
             $creaturePayload = [];
+            if (array_key_exists('name', $validated) && is_string($validated['name']) && trim($validated['name']) !== '') {
+                $creaturePayload['name'] = trim($validated['name']);
+            }
+            if (array_key_exists('description', $validated)) {
+                $creaturePayload['description'] = $validated['description'] ?? '';
+            }
             if (array_key_exists('level', $validated)
                 && $validated['level'] !== null
                 && $validated['level'] !== ''

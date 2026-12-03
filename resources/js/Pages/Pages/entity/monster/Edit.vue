@@ -56,6 +56,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    availableMonsterRaces: {
+        type: Array,
+        default: () => [],
+    },
     /** True quand la page est chargée dans EntitySurfaceHost (modal). */
     embeddedInModal: {
         type: Boolean,
@@ -91,6 +95,7 @@ setPageTitle(`Modifier le monstre : ${monsterName.value}`);
             :available-consumables="availableConsumables"
             :available-languages="availableLanguages"
             :available-creature-traits="availableCreatureTraits"
+            :available-monster-races="availableMonsterRaces"
             :embedded-in-modal="isEmbeddedInModal"
             :redirect-after-update="resolvedRedirectAfterUpdate"
         />

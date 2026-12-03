@@ -2,9 +2,9 @@
 
 ## Décembre 2026 — Descriptif général monstre
 
-Édition monstre : Coquille, Race et « Invocation issue de » fusionnés en un
-bloc **Descriptif général** (image à gauche, champs empilés à droite, pleine
-largeur). L’aperçu caracs masque sa scrollbar (scroll conservé).
+Édition monstre : bloc **Descriptif général** — image à gauche ; à droite
+Nom|Race (select), Taille|Boss, Formule PV|Invocation ; description pleine
+largeur en bas. Nom / description persistés sur la créature.
 
 ## Décembre 2026 — Aperçu caracs sticky dans le bloc
 

@@ -13,9 +13,14 @@ import {
 /**
  * Champs alignés sur UpdateMonsterRequest.
  *
+ * @param {{ monsterRaceOptions?: Array<{ value: number|string, label: string }> }} [options]
  * @returns {Record<string, object>}
  */
-export function buildMonsterFormFieldsConfig() {
+export function buildMonsterFormFieldsConfig(options = {}) {
+    const monsterRaceOptions = Array.isArray(options.monsterRaceOptions)
+        ? options.monsterRaceOptions
+        : [];
+
     return {
         image: {
             type: 'file',
@@ -25,6 +30,21 @@ export function buildMonsterFormFieldsConfig() {
             showInCompact: false,
             // Valeur sur la créature liée (pas sur la coquille monsters).
             sourceKey: 'creature.image',
+        },
+        name: {
+            type: 'text',
+            label: 'Nom',
+            required: true,
+            showInCompact: true,
+            sourceKey: 'creature.name',
+        },
+        description: {
+            type: 'textarea',
+            label: 'Description',
+            required: false,
+            showInCompact: false,
+            sourceKey: 'creature.description',
+            fullWidth: true,
         },
         size: {
             type: 'select',
@@ -56,10 +76,14 @@ export function buildMonsterFormFieldsConfig() {
             help: 'Gain d’un niveau, ex. 5 + 2d6 / 2. Le niveau 1 prend le maximum. Pas de parenthèses.',
         },
         monster_race_id: {
-            type: 'number',
-            label: 'Race (ID)',
+            type: 'select',
+            label: 'Race',
             required: false,
-            help: 'Identifiant de la race de monstre.',
+            showInCompact: true,
+            options: [
+                { value: '', label: '— Aucune —' },
+                ...monsterRaceOptions,
+            ],
         },
         state: {
             type: 'select',
@@ -100,24 +124,25 @@ export function buildMonsterFormFieldsConfig() {
 
 /**
  * Sections formulaire — édition (grille sheet 2 cols).
- * Ligne 1 : Descriptif général (pleine largeur, image | champs) ;
- * kit/relations via `#after-sections` ; métadonnées en `afterSlot`.
- * Slot `#section-append-descriptif` : « Invocation issue de » si présente.
+ * Descriptif général : image | Nom+Race / Taille+Boss / Formule+Invocation ;
+ * description pleine largeur ; métadonnées en `afterSlot`.
  */
 export const MONSTER_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'descriptif',
         title: 'Descriptif général',
-        subtitle: 'Image, race, taille, formule de PV et boss. Nom / stats sur la créature liée.',
+        subtitle: 'Image, nom, race, taille, formule de PV et boss.',
         span: 2,
         layout: 'media-aside',
         fieldKeys: [
             'image',
+            'name',
             'monster_race_id',
             'size',
-            'life_formula',
             'is_boss',
             'boss_pa',
+            'life_formula',
+            'description',
         ],
     },
     {

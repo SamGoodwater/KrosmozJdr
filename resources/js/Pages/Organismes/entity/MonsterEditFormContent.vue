@@ -48,6 +48,8 @@ const props = defineProps({
     availableConsumables: { type: Array, default: () => [] },
     availableLanguages: { type: Array, default: () => [] },
     availableCreatureTraits: { type: Array, default: () => [] },
+    /** Options `{ value, label }` pour le select de race. */
+    availableMonsterRaces: { type: Array, default: () => [] },
     embeddedInModal: { type: Boolean, default: false },
     /**
      * @type {"stay"|"index"|"show"|"edit"|null}
@@ -68,7 +70,11 @@ const redirectAfterUpdate = resolvedRedirectAfterUpdate;
 const { canDeleteAny, isAdmin } = usePermissions();
 const canDelete = computed(() => canDeleteAny("monsters") || isAdmin.value);
 
-const fieldsConfig = computed(() => buildMonsterFormFieldsConfig());
+const fieldsConfig = computed(() =>
+    buildMonsterFormFieldsConfig({
+        monsterRaceOptions: props.availableMonsterRaces,
+    }),
+);
 
 /** Même règle que capacités / sorts : le layout décale déjà `<main>`. */
 const fixedFooterInsetClass = "left-0 right-0";
