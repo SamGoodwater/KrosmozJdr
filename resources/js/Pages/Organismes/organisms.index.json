@@ -929,7 +929,7 @@
   },
   {
     "name": "CreatureComposableCharacteristicsEditor",
-    "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ).",
+    "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ). Un seul champ niveau (pas de sélecteur + aperçu redondant). Les sections et lignes portent icône / couleur issues du manifeste et des définitions.",
     "props": [],
     "slots": [],
     "file": "entity/CreatureComposableCharacteristicsEditor.vue"

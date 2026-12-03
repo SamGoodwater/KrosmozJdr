@@ -1688,7 +1688,7 @@
   },
   {
     "name": "EntityEditHeader",
-    "description": "Header compact d’édition d’entité (retour, titre, état, options, annuler, supprimer, enregistrer).",
+    "description": "Header compact d’édition d’entité (retour, titre, état, options, annuler, supprimer, enregistrer). Sur page Modifier : Teleport `body` + `position:fixed` sous le padding de `#main-content` (évite overflow-x-clip qui annulait le fixed / sticky). En modal : sticky local dans le scroll du dialogue.",
     "props": [],
     "slots": [],
     "file": "entity/shared/EntityEditHeader.vue"
@@ -1716,7 +1716,7 @@
   },
   {
     "name": "CreatureLevelSelect",
-    "description": "CreatureLevelSelect — sélecteur du niveau de lecture d'une créature.",
+    "description": "CreatureLevelSelect — sélecteur de niveau en badge + dropdown coloré.",
     "props": [],
     "slots": [],
     "file": "entity/shared/CreatureLevelSelect.vue"
@@ -2106,6 +2106,13 @@
     ],
     "slots": [],
     "file": "entity/monster/MonsterLegendaryPaMark.vue"
+  },
+  {
+    "name": "MonsterInvokedBySpells",
+    "description": "Liste lecture seule des sorts qui invoquent un monstre (vue texte).",
+    "props": [],
+    "slots": [],
+    "file": "entity/monster/MonsterInvokedBySpells.vue"
   },
   {
     "name": "MonsterCreatureSpellsList",

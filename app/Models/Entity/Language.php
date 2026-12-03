@@ -39,6 +39,13 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Language whereName($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Language whereUpdatedAt($value)
  *
+ * @property Carbon|null $deleted_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Language onlyTrashed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Language whereDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Language withTrashed(bool $withTrashed = true)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Language withoutTrashed()
+ *
  * @mixin \Eloquent
  */
 class Language extends Model

@@ -61,6 +61,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $profile_rows_count
  * @property-read Collection<int, CharacteristicSpell> $spellRows
  * @property-read int|null $spell_rows_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic query()
@@ -86,6 +87,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic whereHideWhenFalse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic whereIntrinsicCharacteristicId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic whereNature($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Characteristic whereMediumName($value)
+ *
  * @mixin \Eloquent
  */
 class Characteristic extends Model implements HasMedia

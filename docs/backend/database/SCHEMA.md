@@ -418,6 +418,7 @@ erDiagram
     key : varchar(64)
     name : varchar(255)
     short_name : varchar(64)
+    medium_name : varchar(128)
     helper : text
     descriptions : text
     icon : varchar(255)

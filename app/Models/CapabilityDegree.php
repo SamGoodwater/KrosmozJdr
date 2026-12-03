@@ -35,6 +35,31 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Capability $capability
  * @property-read Collection<int, Condition> $conditions
+ * @property-read int|null $conditions_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereCapabilityId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereCastingTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereDuration($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereEffect($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereInheritsConditions($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereNote($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePa($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePaFromWakfuReserve($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePoEditable($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePosition($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree wherePowerful($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereRequiredLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereRitualAvailable($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereTimeBeforeUseAgain($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class CapabilityDegree extends Model
 {

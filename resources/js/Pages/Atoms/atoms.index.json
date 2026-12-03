@@ -2302,7 +2302,7 @@
       {
         "name": "density",
         "type": "string",
-        "desc": "— full | short | icon-only"
+        "desc": "— full | medium | short | icon-only"
       },
       {
         "name": "badge",
