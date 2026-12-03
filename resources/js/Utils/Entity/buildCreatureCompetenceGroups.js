@@ -98,6 +98,15 @@ const PRIMARY_STAT_TITLE = {
     chance: "Chance",
 };
 
+/** Titres courts (aperçu dense / vue minimale). */
+const PRIMARY_STAT_SHORT_TITLE = {
+    strong: "Force",
+    agi: "Agi",
+    intel: "Intel",
+    sagesse: "Sagesse",
+    chance: "Chance",
+};
+
 /** Noms FR de secours si la définition store est absente. */
 const MASTERY_DB_COLUMN_FALLBACK_NAME = Object.freeze({
     acrobatie_mastery: "Acrobaties",
@@ -316,8 +325,6 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
                 type: "formula",
                 /** Empêche le runtime d’écraser le libellé « Nom +N (M|E) ». */
                 lockSkillDisplay: true,
-                /** En densité labeled, la valeur reste le total signé (le nom est le libellé). */
-                skillValueOnly: preferShortName,
                 skillName,
                 skillTag: tag,
                 def: {
@@ -329,13 +336,15 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
                     color: skillDef.color || masteryDef.color,
                     hide_when_empty: false,
                 },
-                value: preferShortName ? signed : `${skillName} ${signed}`,
+                value: `${skillName} ${signed}`,
                 formulaResolved: "",
                 formulaRaw: "",
             });
         }
         groups.push({
-            title: PRIMARY_STAT_TITLE[stat] ?? stat,
+            title: preferShortName
+                ? (PRIMARY_STAT_SHORT_TITLE[stat] ?? PRIMARY_STAT_TITLE[stat] ?? stat)
+                : (PRIMARY_STAT_TITLE[stat] ?? stat),
             characteristics,
         });
     }

@@ -3,8 +3,8 @@
 ## Décembre 2026 — Aperçu caracs fixed + compétences abrégées
 
 L’aperçu d’édition (colonne) est en `position: fixed` sous l’entête (le sticky
-cassait à cause de `overflow-x-clip` dans le layout). Les compétences y
-affichent les noms abrégés (densité labeled).
+cassait à cause de `overflow-x-clip` dans le layout). Les compétences restent
+en rangées sous Force / Agi / Intel… (`flex-wrap`, noms abrégés + valeur).
 
 ## Décembre 2026 — Catégories caracs + aperçu repliable
 

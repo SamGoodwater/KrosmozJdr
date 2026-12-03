@@ -3,8 +3,9 @@
  * Contenu de l’aperçu runtime (édition créature) : caracs + compétences.
  *
  * @description
- * Affiche la vue d’ensemble au niveau choisi. Les compétences utilisent
- * la densité `labeled` (noms abrégés) ; le reste reste en `icon`.
+ * Affiche la vue d’ensemble au niveau choisi. Les compétences restent en
+ * densité `icon` : sous Force / Agi / Intel…, noms abrégés + valeur en
+ * rangée `flex-wrap`.
  */
 import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
@@ -63,7 +64,7 @@ defineEmits(["update:previewLevel"]);
             :entity="previewCardEntity"
             :groups="previewCompetenceGroups"
             :runtime="previewRuntime"
-            :density="CHARACTERISTIC_CARD_DENSITY.labeled"
+            :density="CHARACTERISTIC_CARD_DENSITY.icon"
             class="creature-edit-runtime-preview__skills-card border-0 bg-transparent p-0 shadow-none ring-0"
         />
     </div>
@@ -71,18 +72,24 @@ defineEmits(["update:previewLevel"]);
 
 <style scoped>
 .creature-edit-runtime-preview__skills-card :deep(.characteristic-group) {
-    margin-bottom: 0.25rem;
-}
-.creature-edit-runtime-preview__skills-card :deep(.characteristic-group h4) {
     margin-bottom: 0.15rem;
 }
+.creature-edit-runtime-preview__skills-card :deep(.characteristic-group:last-child) {
+    margin-bottom: 0;
+}
+.creature-edit-runtime-preview__skills-card :deep(.characteristic-group h4) {
+    margin-bottom: 0.1rem;
+    font-size: 0.6rem;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+}
 .creature-edit-runtime-preview__skills-card :deep(.characteristic-group__items) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.15rem;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.45rem;
 }
 .creature-edit-runtime-preview__skills-card :deep(.characteristic-property) {
     font-size: 0.7rem;
-    line-height: 1.2;
+    line-height: 1.15;
+    gap: 0.2rem;
 }
 </style>

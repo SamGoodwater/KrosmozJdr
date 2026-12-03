@@ -149,12 +149,10 @@ function formulaViewModel(item) {
         const signed = Number.isFinite(n)
             ? formatCreatureSkillDisplay(n, item.skillTag || "")
             : String(item.value || vm.displayValue || "");
-        // Densité labeled : libellé = nom, valeur = total. Icon : tout dans la valeur.
-        vm.displayValue = item.skillValueOnly
-            ? signed
-            : Number.isFinite(n)
-              ? `${item.skillName} ${signed}`
-              : String(item.value || "");
+        // Icon / inline : tout dans la valeur (« Athl. -1 »), sans écrasement runtime.
+        vm.displayValue = Number.isFinite(n)
+            ? `${item.skillName} ${signed}`
+            : String(item.value || "");
         vm.shortName = item.skillName;
         vm.name = item.skillName;
     } else if (props.showFormulas && vm.totalRaw) {
