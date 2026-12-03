@@ -14,7 +14,6 @@ export const CREATURE_CHARACTERISTIC_SUMMARY_COMBAT_KEYS = Object.freeze([
     "pa",
     "pm",
     "life",
-    "ca",
     "po",
     "ini",
     "invocation",
@@ -153,7 +152,7 @@ export const CREATURE_CHARACTERISTIC_GROUPS = Object.freeze([
         title: "Combat",
         kind: "db",
         spread: true,
-        dbColumns: Object.freeze(["pa", "pm", "po", "life", "ini", "invocation", "ca"]),
+        dbColumns: Object.freeze(["pa", "pm", "po", "life", "ini", "invocation"]),
         computedKeys: CREATURE_CHARACTERISTIC_COMBAT_COMPUTED_KEYS,
     },
     {
@@ -179,12 +178,12 @@ export const CREATURE_CHARACTERISTIC_GROUPS = Object.freeze([
         kind: "db",
         spread: true,
         dbColumns: Object.freeze([
+            "ca",
             "dodge_pa",
             "dodge_pm",
             "fuite",
             "tacle",
             "critical_hit",
-            "heal_bonus",
         ]),
     },
 ]);

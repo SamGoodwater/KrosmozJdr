@@ -32,7 +32,7 @@ const props = defineProps({
 const def = computed(
     () => getByDbColumn("creature", props.dbColumn, props.entity === "*" ? "" : props.entity) || {},
 );
-const label = computed(() => def.value.short_name || def.value.name || props.dbColumn);
+const label = computed(() => def.value.name || def.value.short_name || props.dbColumn);
 const characteristicKey = computed(() => def.value.key || "");
 const contextKey = computed(() => contextColumnForComposable(props.dbColumn));
 
@@ -66,23 +66,22 @@ const contextHint =
         :style="containerStyle"
     >
         <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0 flex items-start gap-2">
+            <div class="min-w-0 flex items-center gap-2">
                 <Icon
                     v-if="iconSource"
                     :source="iconSource"
                     :alt="label"
                     size="sm"
-                    class="mt-0.5 shrink-0"
+                    class="shrink-0"
                     :style="colorStyle"
                 />
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold text-base-content" :style="colorStyle">
-                        {{ label }}
-                    </p>
-                    <p v-if="limitsLine" class="text-xs text-base-content/70" data-cy="composable-limits">
-                        {{ limitsLine }}
-                    </p>
-                </div>
+                <p class="min-w-0 truncate text-sm font-semibold text-base-content" :style="colorStyle">
+                    {{ label }}<span
+                        v-if="limitsLine"
+                        class="font-normal text-base-content/70"
+                        data-cy="composable-limits"
+                    > — {{ limitsLine }}</span>
+                </p>
             </div>
             <CharacteristicGmButton
                 v-if="characteristicKey"

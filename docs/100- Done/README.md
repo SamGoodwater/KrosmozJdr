@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Catégories caracs + aperçu repliable
+
+La CA est dans Contrôle (plus dans le bandeau Combat compact). Le bonus de
+soin est dans Dommages, plus dans Contrôle ni Compétences. L’aperçu d’édition
+montre les compétences (y compris à 0), se cale sous l’entête, et se replie
+via un bouton : colonne à droite si la place suffit, sinon surimpression
+au-dessus des blocs.
+
 ## Décembre 2026 — Édition des caractéristiques plus courte
 
 Les aides « total explicite » et « bonus contextuel » sont des infobulles.

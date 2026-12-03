@@ -151,6 +151,7 @@ describe("buildCreatureCharacteristicGroups", () => {
             "chance",
             "vitality",
             "sagesse",
+            "ca",
             "dodge_pa",
             "dodge_pm",
             "fuite",
@@ -208,7 +209,7 @@ describe("buildCreatureCharacteristicGroups", () => {
         ],
     };
 
-    it("mode summary = mods + combat (dont CA calculée)", () => {
+    it("mode summary = mods + combat (sans CA, déplacée vers Contrôle)", () => {
         const groups = buildCreatureCharacteristicGroups(creature, {
             mode: "summary",
             byDbColumn,
@@ -230,11 +231,32 @@ describe("buildCreatureCharacteristicGroups", () => {
         const keys = combat.characteristics.map(
             (c) => c.def.db_column || c.def.key.replace(/_creature$/, ""),
         );
-        expect(keys).toEqual(expect.arrayContaining(["pa", "pm", "life", "ca"]));
-        const ca = combat.characteristics.find(
-            (c) => (c.def.db_column || c.def.key.replace(/_creature$/, "")) === "ca",
+        expect(keys).toEqual(expect.arrayContaining(["pa", "pm", "life"]));
+        expect(keys).not.toContain("ca");
+    });
+
+    it("mode full place CA dans Contrôle et heal_bonus dans Dommages", () => {
+        const groups = buildCreatureCharacteristicGroups(creature, {
+            mode: "full",
+            byDbColumn,
+            byComputedKey: {
+                wakfu_reserve_creature: { key: "wakfu_reserve_creature", short_name: "Wakfu" },
+            },
+            runtime,
+        });
+        const control = groups.find((g) => g.title === "Contrôle");
+        expect(control).toBeTruthy();
+        const controlKeys = control.characteristics.map(
+            (c) => c.def.db_column || c.def.key.replace(/_creature$/, ""),
         );
-        expect(ca?.value).toBeTruthy();
+        expect(controlKeys).toContain("ca");
+        expect(controlKeys).not.toContain("heal_bonus");
+        const damages = groups.find((g) => g.title === "Dommages");
+        expect(damages).toBeTruthy();
+        const damageKeys = damages.characteristics.map(
+            (c) => c.def.db_column || c.def.key.replace(/_creature$/, ""),
+        );
+        expect(damageKeys).toContain("heal_bonus");
     });
 
     it("mode full expose Combat avec réserve de Wakfu calculée", () => {
@@ -400,10 +422,17 @@ describe("buildCreatureCompetenceGroupsByPrimary", () => {
 });
 
 describe("buildCreatureComposableEditSections", () => {
-    it("inclut les colonnes combat éditables (ex. ca, life)", () => {
+    it("place CA dans Contrôle, heal_bonus dans Dommages, life dans Combat", () => {
         const sections = buildCreatureComposableEditSections();
         const combat = sections.find((s) => s.id === "combat");
-        expect(combat?.dbColumns).toContain("ca");
         expect(combat?.dbColumns).toContain("life");
+        expect(combat?.dbColumns).not.toContain("ca");
+        const control = sections.find((s) => s.id === "control");
+        expect(control?.dbColumns).toContain("ca");
+        expect(control?.dbColumns).not.toContain("heal_bonus");
+        const damages = sections.find((s) => s.id === "damages");
+        expect(damages?.dbColumns).toContain("heal_bonus");
+        const skills = sections.find((s) => s.id === "skills");
+        expect(skills?.dbColumns ?? []).not.toContain("heal_bonus");
     });
 });

@@ -14,7 +14,7 @@ const RESISTANCE_ELEMENTS = ["neutre", "terre", "feu", "air", "eau"];
 
 /** Bonus de compétence (hors sauvegardes déjà dans abilityStack). */
 const CREATURE_SKILL_BONUS_COLUMNS = CREATURE_COMPOSABLE_COLUMNS.filter(
-    (col) => col.endsWith("_bonus") && !col.startsWith("save_"),
+    (col) => col.endsWith("_bonus") && !col.startsWith("save_") && col !== "heal_bonus",
 );
 
 /**
@@ -102,6 +102,7 @@ export function buildCreatureComposableEditSections(byDbColumn = {}) {
             title: "Dommages",
             dbColumns: [
                 "touch",
+                "heal_bonus",
                 ...RESISTANCE_ELEMENTS.map((el) => `do_fixe_${el}`),
                 "do_fixe_multiple",
             ],

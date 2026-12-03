@@ -52,8 +52,14 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
     const makeFormula = (dbColumn, { forceShow = false } = {}) => {
         const def = getDef(dbColumn);
         const value = resolveDbValue(dbColumn, def);
-        if (value === null || value === undefined || value === "") return null;
-        const displayValue = getDisplayValue(dbColumn, value, def);
+        if (value === null || value === undefined || value === "") {
+            if (!forceShow) return null;
+        }
+        const displayValue = getDisplayValue(
+            dbColumn,
+            value === null || value === undefined || value === "" ? 0 : value,
+            def,
+        );
         const poCac = dbColumn === "po" && isPoCac(value);
         const resolvedDef = poCac
             ? {
@@ -71,7 +77,7 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
         return {
             type: "formula",
             def: resolvedDef,
-            value: poCac ? "" : displayValue,
+            value: poCac ? "" : String(displayValue),
             formulaResolved: "",
             formulaRaw: "",
         };
@@ -415,6 +421,9 @@ function buildDamageItems(creature, makeFormula, getCompDef, runtime) {
         makeFormula("do_fixe_multiple", { forceShow: true }) ||
         buildFixedDamageMultipleFallback(creature, getCompDef, runtime);
     if (multiItem) dmgItems.push(multiItem);
+
+    const healItem = makeFormula("heal_bonus", { forceShow: true });
+    if (healItem) dmgItems.push(healItem);
 
     return dmgItems;
 }

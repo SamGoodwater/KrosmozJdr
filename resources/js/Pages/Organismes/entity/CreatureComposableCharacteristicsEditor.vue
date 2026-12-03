@@ -195,25 +195,69 @@ const previewGroups = computed(() =>
 const previewCompetenceGroups = computed(() =>
     buildCreatureCompetenceGroupsByPrimary(props.creature, {
         runtime: previewRuntime.value,
+        includeZero: true,
     }),
 );
 
+/** Seuil : colonne minmax(16rem,22rem) à côté des champs. */
+const PREVIEW_COLUMN_MIN_WIDTH = 720;
+
 const stickyTop = ref(8);
+const layoutRootRef = ref(null);
+const previewFits = ref(true);
+const previewOpen = ref(true);
+let headerResizeObserver = null;
+let layoutResizeObserver = null;
 
 function syncStickyTop() {
     const header = document.querySelector("[data-cy='entity-edit-header']");
     stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 8) : 8;
 }
 
+/**
+ * @param {number} width
+ */
+function syncPreviewFits(width) {
+    const fits = width >= PREVIEW_COLUMN_MIN_WIDTH;
+    if (fits !== previewFits.value) {
+        previewFits.value = fits;
+        previewOpen.value = fits;
+    }
+}
+
+function togglePreview() {
+    previewOpen.value = !previewOpen.value;
+}
+
 onMounted(() => {
     syncStickyTop();
     window.addEventListener("scroll", syncStickyTop, { passive: true, capture: true });
     window.addEventListener("resize", syncStickyTop);
+
+    const header = document.querySelector("[data-cy='entity-edit-header']");
+    if (header && typeof ResizeObserver !== "undefined") {
+        headerResizeObserver = new ResizeObserver(() => syncStickyTop());
+        headerResizeObserver.observe(header);
+    }
+
+    if (layoutRootRef.value && typeof ResizeObserver !== "undefined") {
+        layoutResizeObserver = new ResizeObserver((entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            syncPreviewFits(entry.contentRect.width);
+        });
+        layoutResizeObserver.observe(layoutRootRef.value);
+        syncPreviewFits(layoutRootRef.value.getBoundingClientRect().width);
+    }
 });
 
 onUnmounted(() => {
     window.removeEventListener("scroll", syncStickyTop, true);
     window.removeEventListener("resize", syncStickyTop);
+    headerResizeObserver?.disconnect();
+    layoutResizeObserver?.disconnect();
+    headerResizeObserver = null;
+    layoutResizeObserver = null;
 });
 
 const explicitLifeFilled = computed(() => {
@@ -344,60 +388,149 @@ function onCalculatorApply(payload) {
             {{ form.errors.life_dice_total }}
         </p>
 
-        <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] lg:items-start lg:gap-4">
+        <div
+            ref="layoutRootRef"
+            class="creature-edit-layout"
+            :class="previewFits && previewOpen
+                ? 'grid grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)] items-start gap-4'
+                : ''"
+        >
             <div class="min-w-0 space-y-3">
                 <div
                     class="sticky z-30 rounded-lg border border-base-300/80 bg-base-100/95 p-1 shadow-sm backdrop-blur"
                     :style="{ top: `${stickyTop}px` }"
                     data-cy="creature-edit-characteristic-tabs"
                 >
-                    <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Catégories de caractéristiques">
+                    <div class="flex items-center gap-1">
+                        <div
+                            class="flex min-w-0 flex-1 gap-1 overflow-x-auto"
+                            role="tablist"
+                            aria-label="Catégories de caractéristiques"
+                        >
+                            <button
+                                v-for="section in sections"
+                                :key="section.id"
+                                type="button"
+                                role="tab"
+                                class="btn btn-xs shrink-0 gap-1.5"
+                                :class="section.id === activeSection?.id ? 'btn-primary' : 'btn-ghost'"
+                                :aria-selected="section.id === activeSection?.id"
+                                @click="activeSectionId = section.id"
+                            >
+                                <i
+                                    v-if="section.icon"
+                                    :class="[section.icon, section.id === activeSection?.id ? '' : section.accentClass]"
+                                    aria-hidden="true"
+                                />
+                                <span>{{ section.title }}</span>
+                            </button>
+                        </div>
                         <button
-                            v-for="section in sections"
-                            :key="section.id"
                             type="button"
-                            role="tab"
-                            class="btn btn-xs shrink-0 gap-1.5"
-                            :class="section.id === activeSection?.id ? 'btn-primary' : 'btn-ghost'"
-                            :aria-selected="section.id === activeSection?.id"
-                            @click="activeSectionId = section.id"
+                            class="btn btn-xs btn-ghost shrink-0 gap-1"
+                            :aria-expanded="previewOpen"
+                            aria-controls="creature-edit-runtime-preview"
+                            data-cy="creature-edit-preview-toggle"
+                            :title="previewOpen ? 'Réduire la vue minimale' : 'Développer la vue minimale'"
+                            @click="togglePreview"
                         >
                             <i
-                                v-if="section.icon"
-                                :class="[section.icon, section.id === activeSection?.id ? '' : section.accentClass]"
+                                class="fa-solid"
+                                :class="previewOpen ? 'fa-eye-slash' : 'fa-eye'"
                                 aria-hidden="true"
                             />
-                            <span>{{ section.title }}</span>
+                            <span class="sr-only">
+                                {{ previewOpen ? 'Réduire la vue minimale' : 'Développer la vue minimale' }}
+                            </span>
                         </button>
                     </div>
                 </div>
 
-                <CreatureComposableCharacteristicRow
-                    v-for="col in activeSection?.dbColumns || []"
-                    :key="col"
-                    :db-column="col"
-                    :form="form"
-                    :preview-variables="previewVariables"
-                    :suggestions="suggestions"
-                    :errors="form.errors"
-                    :entity="characteristicEntity"
-                />
+                <div class="relative space-y-3">
+                    <CreatureComposableCharacteristicRow
+                        v-for="col in activeSection?.dbColumns || []"
+                        :key="col"
+                        :db-column="col"
+                        :form="form"
+                        :preview-variables="previewVariables"
+                        :suggestions="suggestions"
+                        :errors="form.errors"
+                        :entity="characteristicEntity"
+                    />
 
-                <div class="flex justify-end pt-1">
-                    <Btn
-                        color="primary"
-                        size="sm"
-                        type="button"
-                        :disabled="form.processing"
-                        @click="submit"
+                    <div class="flex justify-end pt-1">
+                        <Btn
+                            color="primary"
+                            size="sm"
+                            type="button"
+                            :disabled="form.processing"
+                            @click="submit"
+                        >
+                            Enregistrer les caractéristiques seulement
+                        </Btn>
+                    </div>
+
+                    <!-- Surimpression : seulement si la colonne ne tient pas à côté. -->
+                    <aside
+                        v-if="previewOpen && !previewFits"
+                        id="creature-edit-runtime-preview"
+                        class="creature-edit-runtime-preview absolute inset-x-0 top-0 z-40 max-h-[min(70vh,calc(100vh-8rem))] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-base-100 p-2 shadow-xl"
+                        data-cy="creature-edit-runtime-preview"
+                        aria-label="Vue d'ensemble des caractéristiques"
                     >
-                        Enregistrer les caractéristiques seulement
-                    </Btn>
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                            <p class="text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                                Vue d'ensemble
+                                <span
+                                    v-if="previewLoading"
+                                    class="font-normal normal-case tracking-normal text-base-content/50"
+                                >
+                                    · calcul…
+                                </span>
+                            </p>
+                            <label class="flex items-center gap-1 text-[10px] text-base-content/70">
+                                Niv.
+                                <input
+                                    v-model.number="previewLevel"
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    class="input input-bordered input-xs w-14 font-mono"
+                                />
+                            </label>
+                        </div>
+                        <CharacteristicsCard
+                            v-if="previewGroups.length"
+                            :entity="previewCardEntity"
+                            :groups="previewGroups"
+                            :runtime="previewRuntime"
+                            :density="CHARACTERISTIC_CARD_DENSITY.icon"
+                            class="border-0 bg-transparent p-0 shadow-none ring-0"
+                        />
+                        <div
+                            v-if="previewCompetenceGroups.length"
+                            class="mt-1.5 border-t border-base-300/80 pt-1"
+                        >
+                            <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90 leading-none">
+                                Compétences
+                            </p>
+                            <CharacteristicsCard
+                                :entity="previewCardEntity"
+                                :groups="previewCompetenceGroups"
+                                :runtime="previewRuntime"
+                                :density="CHARACTERISTIC_CARD_DENSITY.icon"
+                                class="border-0 bg-transparent p-0 shadow-none ring-0"
+                            />
+                        </div>
+                    </aside>
                 </div>
             </div>
 
+            <!-- Colonne collante : assez de place pour l’afficher à côté. -->
             <aside
-                class="creature-edit-runtime-preview sticky z-20 mt-3 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-primary/5 p-2 lg:mt-0"
+                v-if="previewOpen && previewFits"
+                id="creature-edit-runtime-preview"
+                class="creature-edit-runtime-preview sticky z-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-primary/5 p-2"
                 :style="{ top: `${stickyTop}px` }"
                 data-cy="creature-edit-runtime-preview"
                 aria-label="Vue d'ensemble des caractéristiques"

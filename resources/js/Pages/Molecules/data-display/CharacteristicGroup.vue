@@ -86,7 +86,11 @@ const wrapClass = computed(() => {
     // Même écart que les compétences (gap-2 en carte) ; icon reste plus dense.
     const gap = resolvedDensity.value === CHARACTERISTIC_CARD_DENSITY.icon ? "gap-1" : "gap-2";
     if (props.spread) {
-        return `characteristic-group__items flex w-full flex-wrap justify-start ${gap}`;
+        const justify =
+            resolvedDensity.value === CHARACTERISTIC_CARD_DENSITY.icon
+                ? "justify-between"
+                : "justify-start";
+        return `characteristic-group__items flex w-full flex-wrap ${justify} ${gap}`;
     }
     return `characteristic-group__items flex flex-wrap justify-start ${gap}`;
 });
