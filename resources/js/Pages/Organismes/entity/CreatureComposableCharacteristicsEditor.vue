@@ -5,14 +5,14 @@
  * Une catégorie à la fois (onglets collés). Les aides Total / Contexte sont des
  * infobulles. La colonne de droite reprend la vue minimale et suit la saisie.
  */
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
 import CreatureComposableCharacteristicRow from "@/Pages/Molecules/entity/CreatureComposableCharacteristicRow.vue";
 import LifeDiceCalculatorModal from "@/Pages/Organismes/entity/LifeDiceCalculatorModal.vue";
-import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
+import CreatureEditRuntimePreviewPanel from "@/Pages/Molecules/entity/CreatureEditRuntimePreviewPanel.vue";
 import { buildCharacteristicKeySuggestionsFromStore } from "@/Composables/characteristic/useCharacteristicKeySuggestions";
 import { useCreatureEditPreview } from "@/Composables/entity/useCreatureEditPreview";
 import {
@@ -26,7 +26,6 @@ import {
 import { buildCreatureComposableEditSections } from "@/Utils/Entity/buildCreatureComposableEditSections";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
-import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { getByDbColumn } from "@/Composables/store/useCharacteristicsStore";
 import {
     getCharacteristicColorStyle,
@@ -196,6 +195,7 @@ const previewCompetenceGroups = computed(() =>
     buildCreatureCompetenceGroupsByPrimary(props.creature, {
         runtime: previewRuntime.value,
         includeZero: true,
+        preferShortName: true,
     }),
 );
 
@@ -204,15 +204,42 @@ const PREVIEW_COLUMN_MIN_WIDTH = 720;
 
 const stickyTop = ref(8);
 const layoutRootRef = ref(null);
+const previewAnchorRef = ref(null);
+const previewBox = ref({ left: 0, width: 0 });
 const previewFits = ref(true);
 const previewOpen = ref(true);
 let headerResizeObserver = null;
 let layoutResizeObserver = null;
+let mainScrollEl = null;
 
+/**
+ * Sticky est cassé par overflow-x-clip dans #main-content : l’aperçu
+ * colonne utilise donc position:fixed sous l’entête (comme EntityEditHeader).
+ */
 function syncStickyTop() {
     const header = document.querySelector("[data-cy='entity-edit-header']");
     stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 8) : 8;
 }
+
+function syncPreviewBox() {
+    syncStickyTop();
+    const el = previewAnchorRef.value;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    previewBox.value = {
+        left: Math.round(rect.left),
+        width: Math.round(rect.width),
+    };
+}
+
+const previewFixedStyle = computed(() => ({
+    position: "fixed",
+    top: `${stickyTop.value}px`,
+    left: `${previewBox.value.left}px`,
+    width: `${Math.max(previewBox.value.width, 1)}px`,
+    maxHeight: `calc(100vh - ${stickyTop.value}px - 0.5rem)`,
+    zIndex: "30",
+}));
 
 /**
  * @param {number} width
@@ -230,13 +257,14 @@ function togglePreview() {
 }
 
 onMounted(() => {
-    syncStickyTop();
-    window.addEventListener("scroll", syncStickyTop, { passive: true, capture: true });
-    window.addEventListener("resize", syncStickyTop);
+    syncPreviewBox();
+    window.addEventListener("resize", syncPreviewBox);
+    mainScrollEl = document.getElementById("main-content");
+    mainScrollEl?.addEventListener("scroll", syncPreviewBox, { passive: true });
 
     const header = document.querySelector("[data-cy='entity-edit-header']");
     if (header && typeof ResizeObserver !== "undefined") {
-        headerResizeObserver = new ResizeObserver(() => syncStickyTop());
+        headerResizeObserver = new ResizeObserver(() => syncPreviewBox());
         headerResizeObserver.observe(header);
     }
 
@@ -245,19 +273,28 @@ onMounted(() => {
             const entry = entries[0];
             if (!entry) return;
             syncPreviewFits(entry.contentRect.width);
+            syncPreviewBox();
         });
         layoutResizeObserver.observe(layoutRootRef.value);
         syncPreviewFits(layoutRootRef.value.getBoundingClientRect().width);
     }
+
+    requestAnimationFrame(() => syncPreviewBox());
 });
 
 onUnmounted(() => {
-    window.removeEventListener("scroll", syncStickyTop, true);
-    window.removeEventListener("resize", syncStickyTop);
+    window.removeEventListener("resize", syncPreviewBox);
+    mainScrollEl?.removeEventListener("scroll", syncPreviewBox);
+    mainScrollEl = null;
     headerResizeObserver?.disconnect();
     layoutResizeObserver?.disconnect();
     headerResizeObserver = null;
     layoutResizeObserver = null;
+});
+
+watch([previewOpen, previewFits], async () => {
+    await nextTick();
+    requestAnimationFrame(() => syncPreviewBox());
 });
 
 const explicitLifeFilled = computed(() => {
@@ -478,103 +515,46 @@ function onCalculatorApply(payload) {
                         data-cy="creature-edit-runtime-preview"
                         aria-label="Vue d'ensemble des caractéristiques"
                     >
-                        <div class="mb-1.5 flex items-center justify-between gap-2">
-                            <p class="text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
-                                Vue d'ensemble
-                                <span
-                                    v-if="previewLoading"
-                                    class="font-normal normal-case tracking-normal text-base-content/50"
-                                >
-                                    · calcul…
-                                </span>
-                            </p>
-                            <label class="flex items-center gap-1 text-[10px] text-base-content/70">
-                                Niv.
-                                <input
-                                    v-model.number="previewLevel"
-                                    type="number"
-                                    min="1"
-                                    max="30"
-                                    class="input input-bordered input-xs w-14 font-mono"
-                                />
-                            </label>
-                        </div>
-                        <CharacteristicsCard
-                            v-if="previewGroups.length"
-                            :entity="previewCardEntity"
-                            :groups="previewGroups"
-                            :runtime="previewRuntime"
-                            :density="CHARACTERISTIC_CARD_DENSITY.icon"
-                            class="border-0 bg-transparent p-0 shadow-none ring-0"
+                        <CreatureEditRuntimePreviewPanel
+                            v-model:preview-level="previewLevel"
+                            :preview-loading="previewLoading"
+                            :preview-card-entity="previewCardEntity"
+                            :preview-groups="previewGroups"
+                            :preview-competence-groups="previewCompetenceGroups"
+                            :preview-runtime="previewRuntime"
                         />
-                        <div
-                            v-if="previewCompetenceGroups.length"
-                            class="mt-1.5 border-t border-base-300/80 pt-1"
-                        >
-                            <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90 leading-none">
-                                Compétences
-                            </p>
-                            <CharacteristicsCard
-                                :entity="previewCardEntity"
-                                :groups="previewCompetenceGroups"
-                                :runtime="previewRuntime"
-                                :density="CHARACTERISTIC_CARD_DENSITY.icon"
-                                class="border-0 bg-transparent p-0 shadow-none ring-0"
-                            />
-                        </div>
                     </aside>
                 </div>
             </div>
 
-            <!-- Colonne collante : assez de place pour l’afficher à côté. -->
-            <aside
+            <!-- Ancre de largeur : l’aperçu est en fixed (Teleport) pour passer sous l’entête. -->
+            <div
                 v-if="previewOpen && previewFits"
+                ref="previewAnchorRef"
+                class="pointer-events-none min-h-[1px] w-full"
+                aria-hidden="true"
+            />
+        </div>
+
+        <Teleport to="body">
+            <aside
+                v-if="previewOpen && previewFits && previewBox.width > 0"
                 id="creature-edit-runtime-preview"
-                class="creature-edit-runtime-preview sticky z-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-primary/5 p-2"
-                :style="{ top: `${stickyTop}px` }"
+                class="creature-edit-runtime-preview overflow-y-auto overscroll-contain rounded-lg border border-primary/20 bg-base-100 p-2 shadow-lg"
+                :style="previewFixedStyle"
                 data-cy="creature-edit-runtime-preview"
                 aria-label="Vue d'ensemble des caractéristiques"
             >
-                <div class="mb-1.5 flex items-center justify-between gap-2">
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
-                        Vue d'ensemble
-                        <span v-if="previewLoading" class="font-normal normal-case tracking-normal text-base-content/50">
-                            · calcul…
-                        </span>
-                    </p>
-                    <label class="flex items-center gap-1 text-[10px] text-base-content/70">
-                        Niv.
-                        <input
-                            v-model.number="previewLevel"
-                            type="number"
-                            min="1"
-                            max="30"
-                            class="input input-bordered input-xs w-14 font-mono"
-                        />
-                    </label>
-                </div>
-                <CharacteristicsCard
-                    v-if="previewGroups.length"
-                    :entity="previewCardEntity"
-                    :groups="previewGroups"
-                    :runtime="previewRuntime"
-                    :density="CHARACTERISTIC_CARD_DENSITY.icon"
-                    class="border-0 bg-transparent p-0 shadow-none ring-0"
+                <CreatureEditRuntimePreviewPanel
+                    v-model:preview-level="previewLevel"
+                    :preview-loading="previewLoading"
+                    :preview-card-entity="previewCardEntity"
+                    :preview-groups="previewGroups"
+                    :preview-competence-groups="previewCompetenceGroups"
+                    :preview-runtime="previewRuntime"
                 />
-                <div v-if="previewCompetenceGroups.length" class="mt-1.5 border-t border-base-300/80 pt-1">
-                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90 leading-none">
-                        Compétences
-                    </p>
-                    <CharacteristicsCard
-                        :entity="previewCardEntity"
-                        :groups="previewCompetenceGroups"
-                        :runtime="previewRuntime"
-                        :density="CHARACTERISTIC_CARD_DENSITY.icon"
-                        class="border-0 bg-transparent p-0 shadow-none ring-0"
-                    />
-                </div>
             </aside>
-        </div>
+        </Teleport>
 
         <LifeDiceCalculatorModal
             :open="calculatorOpen"

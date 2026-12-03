@@ -149,19 +149,23 @@ function formulaViewModel(item) {
         const signed = Number.isFinite(n)
             ? formatCreatureSkillDisplay(n, item.skillTag || "")
             : String(item.value || vm.displayValue || "");
-        vm.displayValue = Number.isFinite(n) ? `${item.skillName} ${signed}` : String(item.value || "");
+        // Densité labeled : libellé = nom, valeur = total. Icon : tout dans la valeur.
+        vm.displayValue = item.skillValueOnly
+            ? signed
+            : Number.isFinite(n)
+              ? `${item.skillName} ${signed}`
+              : String(item.value || "");
         vm.shortName = item.skillName;
         vm.name = item.skillName;
-    }
-    const table = levelTableFromRuntime(props.runtime, key);
-    if (table.length > 0) {
-        vm.levelTable = table;
-    }
-    if (props.showFormulas && vm.totalRaw) {
+    } else if (props.showFormulas && vm.totalRaw) {
         vm.displayValue = truncateFormula(vm.totalRaw);
     } else if (vm.total != null && vm.total !== "" && isLevelAwareStatInput(vm.displayValue)) {
         // Niveau choisi : ne jamais laisser une table/formule masquer le total évalué.
         vm.displayValue = String(vm.total);
+    }
+    const table = levelTableFromRuntime(props.runtime, key);
+    if (table.length > 0) {
+        vm.levelTable = table;
     }
     vm.itemContributions = itemContributionsForKey(key);
     return vm;

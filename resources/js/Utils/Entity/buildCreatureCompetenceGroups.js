@@ -139,11 +139,17 @@ export function resolvePrimaryStatForMastery(creature, masteryColumn) {
 /**
  * @param {string} dbColumn
  * @param {Object} def
+ * @param {{ preferShort?: boolean }} [options]
  * @returns {string}
  */
-function skillDisplayName(dbColumn, def) {
+function skillDisplayName(dbColumn, def, options = {}) {
     const fallback = MASTERY_DB_COLUMN_FALLBACK_NAME[dbColumn] || dbColumn;
-    const candidate = String(def?.name || def?.short_name || "").trim();
+    const preferShort = options.preferShort === true;
+    const candidate = String(
+        preferShort
+            ? def?.short_name || def?.name || ""
+            : def?.name || def?.short_name || "",
+    ).trim();
     const raw =
         !candidate ||
         candidate === dbColumn ||
@@ -239,6 +245,7 @@ export function formatCreatureSkillDisplay(total, tag) {
  * @param {Record<string, Object>} [options.byComputedKey]
  * @param {Object|null} [options.runtime]
  * @param {boolean} [options.includeZero=false] - Inclure les compétences non maîtrisées
+ * @param {boolean} [options.preferShortName=false] - Libellés `short_name` (aperçu dense)
  * @returns {Array<{ title: string, characteristics: Array }>}
  *
  * @example
@@ -259,6 +266,7 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
             : getByComputedKeyMap("creature");
     const runtime = options.runtime && typeof options.runtime === "object" ? options.runtime : null;
     const includeZero = options.includeZero === true;
+    const preferShortName = options.preferShortName === true;
 
     const getMasteryDef = (dbColumn) =>
         byDb[dbColumn] || { key: dbColumn, name: dbColumn, short_name: dbColumn };
@@ -293,10 +301,14 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
             const skillKey = MASTERY_DB_COLUMN_TO_SKILL_KEY[dbColumn];
             const skillDef = getSkillDef(skillKey, dbColumn);
             const masteryDef = getMasteryDef(dbColumn);
-            const skillName = skillDisplayName(dbColumn, {
-                name: skillDef.name || masteryDef.name,
-                short_name: skillDef.short_name || masteryDef.short_name,
-            });
+            const skillName = skillDisplayName(
+                dbColumn,
+                {
+                    name: skillDef.name || masteryDef.name,
+                    short_name: skillDef.short_name || masteryDef.short_name,
+                },
+                { preferShort: preferShortName },
+            );
             const { total, tag } = resolveCreatureSkillTotal(creature, dbColumn, runtime);
             const signed = formatCreatureSkillDisplay(total, tag);
 
@@ -304,6 +316,8 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
                 type: "formula",
                 /** Empêche le runtime d’écraser le libellé « Nom +N (M|E) ». */
                 lockSkillDisplay: true,
+                /** En densité labeled, la valeur reste le total signé (le nom est le libellé). */
+                skillValueOnly: preferShortName,
                 skillName,
                 skillTag: tag,
                 def: {
@@ -315,7 +329,7 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
                     color: skillDef.color || masteryDef.color,
                     hide_when_empty: false,
                 },
-                value: `${skillName} ${signed}`,
+                value: preferShortName ? signed : `${skillName} ${signed}`,
                 formulaResolved: "",
                 formulaRaw: "",
             });

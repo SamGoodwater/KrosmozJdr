@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Aperçu caracs fixed + compétences abrégées
+
+L’aperçu d’édition (colonne) est en `position: fixed` sous l’entête (le sticky
+cassait à cause de `overflow-x-clip` dans le layout). Les compétences y
+affichent les noms abrégés (densité labeled).
+
 ## Décembre 2026 — Catégories caracs + aperçu repliable
 
 La CA est dans Contrôle (plus dans le bandeau Combat compact). Le bonus de
