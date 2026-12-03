@@ -223,12 +223,15 @@ let mainScrollEl = null;
 
 /**
  * Sticky CSS est cassé par overflow-x-clip dans le layout.
- * On simule un sticky de colonne : démarre avec le bloc caracs, colle sous
- * l’entête d’édition au scroll, s’arrête en bas du bloc.
+ * Sticky simulé : suit le bloc caracs, colle sous l’entête, s’arrête en bas.
+ *
+ * Le `top` est toujours ≥ bas du header (+ marge). En fin de bloc on réduit
+ * `maxHeight` au lieu de remonter le panneau (l’ancien stopTop basé sur
+ * offsetHeight le faisait passer sous l’entête).
  */
 function syncStickyTop() {
     const header = document.querySelector("[data-cy='entity-edit-header']");
-    stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 8) : 8;
+    stickyTop.value = header ? Math.round(header.getBoundingClientRect().bottom + 12) : 12;
 }
 
 function syncPreviewBox() {
@@ -243,21 +246,16 @@ function syncPreviewBox() {
     const block = blockEl.getBoundingClientRect();
     const anchor = anchorEl.getBoundingClientRect();
     const stickTop = stickyTop.value;
-    const panelHeight = previewPanelRef.value?.offsetHeight || 0;
     const gap = 8;
 
-    // Colle sous l’entête, mais ne monte pas au-dessus du bloc, ni au-delà de sa fin.
-    const stopTop = block.bottom - Math.max(panelHeight, 1);
-    let top = Math.min(Math.max(stickTop, block.top), stopTop);
-    // Si le bloc est plus court que le panneau, rester calé en haut du bloc.
-    if (stopTop < block.top) {
-        top = block.top;
-    }
-
+    // Jamais sous l’entête ; suit le haut du bloc tant qu’il est plus bas.
+    const top = Math.max(stickTop, block.top);
+    // Hauteur = ce qui reste sous le panneau jusqu’au bas du bloc / du viewport.
     const maxHeight = Math.max(
         0,
         Math.min(window.innerHeight - top - gap, block.bottom - top),
     );
+
     const visible =
         previewFits.value
         && block.bottom > stickTop
