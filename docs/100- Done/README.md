@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Libellés / icônes des bonus monstre
+
+En édition des caractéristiques monstre, les lignes `save_*_bonus` et
+compétences `*_bonus` affichent enfin le nom traduit, l’icône et la couleur
+(alias vers les caractéristiques calculées `*_creature`).
+
 ## Décembre 2026 — Entête d’édition visible (Teleport body)
 
 L’entête Modifier était masquée derrière la nav (fixed piégé dans overflow-x-clip).

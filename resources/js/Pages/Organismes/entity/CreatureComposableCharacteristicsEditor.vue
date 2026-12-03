@@ -30,6 +30,8 @@ const props = defineProps({
     entityId: { type: [Number, String], required: true },
     updateRouteName: { type: String, required: true },
     updateRouteParamName: { type: String, required: true },
+    /** Pivot meta / panneau MJ : `*` (défaut) ou `monster`. */
+    characteristicEntity: { type: String, default: "*" },
     /** 'class' (PNJ) ou 'formula' (monstre) */
     lifeDiceSource: { type: String, default: "class" },
     classLifeDice: { type: String, default: "1d8" },
@@ -247,6 +249,7 @@ function onCalculatorApply(payload) {
                 :preview-variables="previewVariables"
                 :suggestions="suggestions"
                 :errors="form.errors"
+                :entity="characteristicEntity"
             />
         </div>
 

@@ -256,6 +256,7 @@ function onDeleted() {
                         :entity-id="monsterModel.id"
                         update-route-name="entities.monsters.update"
                         update-route-param-name="monster"
+                        characteristic-entity="monster"
                         life-dice-source="formula"
                         :life-formula="monsterModel.lifeFormula || monsterModel._data?.life_formula || ''"
                         :vitality-modifier="vitalityModifier"

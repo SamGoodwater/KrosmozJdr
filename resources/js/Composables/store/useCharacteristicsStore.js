@@ -9,6 +9,7 @@
 
 import { usePage } from "@inertiajs/vue3";
 import { useCharacteristicsPiniaStore } from "@/Composables/store/useCharacteristicsPiniaStore";
+import { characteristicKeyForComposableBonus } from "@/Support/Creature/creatureComposableBonusMetaAliases";
 
 /**
  * @returns {Record<string, { byDbColumn?: Record<string, object>, byComputedKey?: Record<string, object>, byCharacteristicKey?: Record<string, object>, byDofusdbId?: Record<string, object> }>}
@@ -48,7 +49,20 @@ export function getByDbColumn(group, key, entityType) {
         }
     }
     const byDb = data?.[group]?.byDbColumn;
-    return byDb && typeof byDb === "object" && key ? byDb[key] ?? null : null;
+    const direct = byDb && typeof byDb === "object" && key ? byDb[key] ?? null : null;
+    if (direct) {
+        return direct;
+    }
+
+    // Colonnes de stockage save_*/compétences *_bonus → meta de la caractéristique calculée.
+    if (group === "creature" && key) {
+        const computedKey = characteristicKeyForComposableBonus(key);
+        if (computedKey) {
+            return getByComputedKey(group, computedKey);
+        }
+    }
+
+    return null;
 }
 
 /**

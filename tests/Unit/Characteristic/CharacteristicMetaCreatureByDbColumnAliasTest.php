@@ -140,4 +140,61 @@ class CharacteristicMetaCreatureByDbColumnAliasTest extends TestCase
         $this->assertArrayHasKey('future_computed_creature', $computed);
         $this->assertSame('Calcul futur', $computed['future_computed_creature']['name']);
     }
+
+    public function test_frontend_meta_aliases_save_and_skill_bonus_storage_columns(): void
+    {
+        $save = Characteristic::create([
+            'key' => 'save_strength_creature',
+            'name' => 'Bonus jet de sauvegarde Force',
+            'short_name' => 'Sauv. For',
+            'type' => 'int',
+            'status' => Characteristic::STATUS_VALIDEE,
+            'sort_order' => 8,
+            'group' => 'creature',
+            'icon' => 'saveStrenght.webp',
+            'color' => 'brown',
+        ]);
+        CharacteristicCreature::create([
+            'characteristic_id' => $save->id,
+            'entity' => CharacteristicCreature::ENTITY_ALL,
+            'db_column' => null,
+            'formula' => '[modifier_strength_creature]',
+            'formula_display' => 'mod. For',
+            'min' => '-15',
+            'max' => '15',
+        ]);
+
+        $skill = Characteristic::create([
+            'key' => 'acrobatics_creature',
+            'name' => 'Acrobaties',
+            'short_name' => 'Acrobaties',
+            'type' => 'int',
+            'status' => Characteristic::STATUS_VALIDEE,
+            'sort_order' => 40,
+            'group' => 'creature',
+            'icon' => 'acrobatics.webp',
+            'color' => 'green',
+        ]);
+        CharacteristicCreature::create([
+            'characteristic_id' => $skill->id,
+            'entity' => CharacteristicCreature::ENTITY_ALL,
+            'db_column' => null,
+            'formula' => '[modifier_agility_creature]',
+            'formula_display' => 'mod. Agi',
+        ]);
+
+        $payload = (new CharacteristicMetaByDbColumnService)->buildAllForFrontend();
+        $byDb = $payload['creature']['byDbColumn'];
+        $monsterByDb = $payload['creature']['monsterByDbColumn'];
+
+        $this->assertArrayHasKey('save_strength_bonus', $byDb);
+        $this->assertSame('Sauv. For', $byDb['save_strength_bonus']['short_name']);
+        $this->assertSame('brown', $byDb['save_strength_bonus']['color']);
+        $this->assertSame('icons/caracteristics/saveStrenght.webp', $byDb['save_strength_bonus']['icon']);
+        $this->assertSame($byDb['save_strength_bonus'], $monsterByDb['save_strength_bonus']);
+
+        $this->assertArrayHasKey('acrobatie_bonus', $byDb);
+        $this->assertSame('Acrobaties', $byDb['acrobatie_bonus']['short_name']);
+        $this->assertSame('green', $byDb['acrobatie_bonus']['color']);
+    }
 }

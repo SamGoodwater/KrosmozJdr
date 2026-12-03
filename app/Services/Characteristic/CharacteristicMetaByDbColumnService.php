@@ -10,6 +10,7 @@ use App\Models\CharacteristicCreature;
 use App\Models\CharacteristicObject;
 use App\Models\CharacteristicSpell;
 use App\Services\Characteristic\Formula\FormulaResolutionService;
+use App\Support\Creature\CreatureComposableBonusMetaAliases;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Log;
 final class CharacteristicMetaByDbColumnService
 {
     /** Clé de cache pour le share Inertia `characteristics` (invalidée à la sauvegarde des pivots / masters). */
-    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v9';
+    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v10';
 
     /**
      * Mapping db_column → définition pour PJ / PNJ (entity `*` uniquement).
@@ -419,12 +420,19 @@ final class CharacteristicMetaByDbColumnService
         return Cache::remember(self::FRONTEND_CACHE_KEY, 3600, function () {
             $spellByDbColumn = $this->buildSpellByDbColumn();
             $spellByCharacteristicKey = $this->buildSpellByCharacteristicKey();
+            $creatureComputedByKey = $this->buildCreatureComputedByKey();
 
             return [
                 'creature' => [
-                    'byDbColumn' => $this->buildCreatureByDbColumn(),
-                    'monsterByDbColumn' => $this->buildMonsterCreatureByDbColumn(),
-                    'byComputedKey' => $this->buildCreatureComputedByKey(),
+                    'byDbColumn' => $this->applyComposableBonusAliases(
+                        $this->buildCreatureByDbColumn(),
+                        $creatureComputedByKey,
+                    ),
+                    'monsterByDbColumn' => $this->applyComposableBonusAliases(
+                        $this->buildMonsterCreatureByDbColumn(),
+                        $creatureComputedByKey,
+                    ),
+                    'byComputedKey' => $creatureComputedByKey,
                     'byMonsterField' => $this->buildMonsterFieldMeta(),
                 ],
                 'spell' => [
@@ -490,6 +498,29 @@ final class CharacteristicMetaByDbColumnService
         }
 
         return $out;
+    }
+
+    /**
+     * Indexe les colonnes de stockage `*_bonus` (sauvegardes / compétences) sur la meta de la caractéristique calculée.
+     *
+     * @param  array<string, array<string, mixed>>  $byDbColumn
+     * @param  array<string, array<string, mixed>>  $byComputedKey
+     * @return array<string, array<string, mixed>>
+     */
+    private function applyComposableBonusAliases(array $byDbColumn, array $byComputedKey): array
+    {
+        foreach (CreatureComposableBonusMetaAliases::all() as $bonusColumn => $characteristicKey) {
+            if (isset($byDbColumn[$bonusColumn])) {
+                continue;
+            }
+            $computed = $byComputedKey[$characteristicKey] ?? null;
+            if (! is_array($computed)) {
+                continue;
+            }
+            $byDbColumn[$bonusColumn] = $computed;
+        }
+
+        return $byDbColumn;
     }
 
     /**
