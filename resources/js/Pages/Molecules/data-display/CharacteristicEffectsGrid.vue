@@ -110,13 +110,16 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
             <template v-if="showLabel">
                 <span
                     v-if="displayLabel(item)"
-                    class="text-xs truncate shrink min-w-0"
+                    class="min-w-0 shrink wrap-break-word text-xs whitespace-normal"
                     :style="getColorStyle(item)"
                 >
                     {{ displayLabel(item) }}:
                 </span>
             </template>
-            <span class="text-xs font-medium truncate min-w-0" :style="getColorStyle(item)">
+            <span
+                class="min-w-0 wrap-break-word text-xs font-medium whitespace-normal"
+                :style="getColorStyle(item)"
+            >
                 {{ displayValueWithUnit(item) }}
             </span>
         </Tooltip>

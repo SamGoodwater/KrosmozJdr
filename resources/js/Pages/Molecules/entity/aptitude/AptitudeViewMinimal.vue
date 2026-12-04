@@ -159,13 +159,13 @@ const usageBits = computed(() => {
                     <!-- eslint-disable vue/no-v-html -- HTML sanitizé -->
                     <article
                         v-if="effectHtmlSafe"
-                        class="prose prose-sm prose-invert max-w-none text-[11px] leading-snug text-base-content line-clamp-3 group-hover/effect:line-clamp-none"
+                        class="prose prose-sm prose-invert max-w-none wrap-break-word text-[11px] leading-snug text-base-content"
                         v-html="effectHtmlSafe"
                     />
                     <!-- eslint-enable vue/no-v-html -->
                     <p
                         v-else
-                        class="wrap-break-word text-[11px] leading-snug text-base-content line-clamp-3 group-hover/effect:line-clamp-none"
+                        class="wrap-break-word whitespace-normal text-[11px] leading-snug text-base-content"
                     >
                         {{ effectPlainText }}
                     </p>

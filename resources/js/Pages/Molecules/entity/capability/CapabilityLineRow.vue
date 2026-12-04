@@ -3,7 +3,7 @@
  * CapabilityLineRow — Ligne vue Line pour les capacités
  *
  * @description
- * Aligné sur SpellLineRow : méta {@link CapabilityMinimalUsageMetaRow}, description discrète au survol de ligne, effets mis en avant (3 lignes / complet au survol du bloc).
+ * Aligné sur SpellLineRow : méta {@link CapabilityMinimalUsageMetaRow}, description discrète au survol de ligne, effets mis en avant (texte entier avec retour à la ligne).
  */
 import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
@@ -217,13 +217,13 @@ const evolvesHint = computed(() => {
                     <!-- eslint-disable vue/no-v-html -- éditeur riche, HTML sanitizé (sanitizeHtml) -->
                     <article
                         v-if="effectHtmlSafe"
-                        class="prose prose-sm prose-invert max-w-none text-sm leading-snug text-base-content capability-line-effect-prose line-clamp-3 group-hover/effect:line-clamp-none"
+                        class="prose prose-sm prose-invert max-w-none wrap-break-word text-sm leading-snug text-base-content capability-line-effect-prose"
                         v-html="effectHtmlSafe"
                     />
                     <!-- eslint-enable vue/no-v-html -->
                     <p
                         v-else
-                        class="text-sm leading-snug text-base-content line-clamp-3 group-hover/effect:line-clamp-none wrap-break-word"
+                        class="wrap-break-word whitespace-normal text-sm leading-snug text-base-content"
                     >
                         {{ effectPlainText }}
                     </p>

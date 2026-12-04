@@ -5,7 +5,7 @@
  * @description
  * Méta alignée sur les sorts : {@link CapabilityMinimalUsageMetaRow} (PA, PO, portée modulable, incantation/rituel, durée/relance, élément & Wakfu/Physique au survol).
  * Description générale : italique, discrète, visible surtout au survol (compact + ligne d’overlay hover/extended).
- * Effets : bloc mis en avant ; 3 lignes puis troncature, détail complet au survol du bloc.
+ * Effets : bloc mis en avant ; texte entier avec retour à la ligne.
  *
  * @props {Capability} capability - Instance du modèle Capability
  */
@@ -321,13 +321,13 @@ const cardRootClass = computed(() =>
                     <!-- eslint-disable vue/no-v-html -- éditeur riche, HTML sanitizé (sanitizeHtml) -->
                     <article
                         v-if="effectHtmlSafe"
-                        class="prose prose-sm prose-invert max-w-none text-[11px] leading-snug text-base-content capability-minimal-effect-prose line-clamp-3 group-hover/effect:line-clamp-none"
+                        class="prose prose-sm prose-invert max-w-none wrap-break-word text-[11px] leading-snug text-base-content capability-minimal-effect-prose"
                         v-html="effectHtmlSafe"
                     />
                     <!-- eslint-enable vue/no-v-html -->
                     <p
                         v-else
-                        class="text-[11px] leading-snug text-base-content line-clamp-3 group-hover/effect:line-clamp-none wrap-break-word"
+                        class="wrap-break-word whitespace-normal text-[11px] leading-snug text-base-content"
                     >
                         {{ effectPlainText }}
                     </p>
@@ -428,13 +428,13 @@ const cardRootClass = computed(() =>
                     <!-- eslint-disable vue/no-v-html -- éditeur riche, HTML sanitizé (sanitizeHtml) -->
                     <article
                         v-if="effectHtmlSafe"
-                        class="prose prose-sm prose-invert max-w-none text-[11px] leading-snug text-base-content/95 capability-minimal-effect-prose line-clamp-3 group-hover/effect:line-clamp-none"
+                        class="prose prose-sm prose-invert max-w-none wrap-break-word text-[11px] leading-snug text-base-content/95 capability-minimal-effect-prose"
                         v-html="effectHtmlSafe"
                     />
                     <!-- eslint-enable vue/no-v-html -->
                     <p
                         v-else
-                        class="text-[11px] leading-snug text-base-content line-clamp-3 group-hover/effect:line-clamp-none wrap-break-word"
+                        class="wrap-break-word whitespace-normal text-[11px] leading-snug text-base-content"
                     >
                         {{ effectPlainText }}
                     </p>

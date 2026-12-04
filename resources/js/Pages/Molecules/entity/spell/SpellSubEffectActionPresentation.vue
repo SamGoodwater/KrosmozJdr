@@ -3,6 +3,7 @@
  * Rendu structuré d’un sous-effet.
  *
  * Ligne 1 : badge d’action (gris), badge d’élément coloré s’il y en a un, flèche, formule.
+ * Conditions / règles de valeur : retour à la ligne (pas de truncate) en layout minimal.
  * Le critique reste tel quel et passe à la ligne suivante quand la largeur manque.
  * Ligne 2 : durée et portée.
  *
@@ -404,8 +405,7 @@ const valueRulesTitle = computed(() => valueRulesTexts.value.join(" · "));
             <div class="mr-auto inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span
                     v-if="gateConditionsText"
-                    class="text-base-content/70 italic"
-                    :class="isMinimalLayout ? 'max-w-[10rem] truncate' : ''"
+                    class="min-w-0 wrap-break-word whitespace-normal text-base-content/70 italic"
                     :title="gateConditionsText"
                     data-cy="spell-sub-effect-gate"
                 >
@@ -611,21 +611,15 @@ const valueRulesTitle = computed(() => valueRulesTexts.value.join(" · "));
 
                 <span
                     v-if="valueRulesTexts.length"
-                    class="text-base-content/65"
-                    :class="isMinimalLayout ? 'max-w-[12rem] truncate' : ''"
+                    class="min-w-0 wrap-break-word whitespace-normal text-base-content/65"
                     :title="valueRulesTitle"
                     data-cy="spell-sub-effect-value-rules"
                 >
-                    <template v-if="isMinimalLayout">
-                        ({{ valueRulesTexts[0] }}<template v-if="valueRulesTexts.length > 1">…</template>)
-                    </template>
-                    <template v-else>
-                        <span
-                            v-for="(t, i) in valueRulesTexts"
-                            :key="i"
-                            class="ml-1"
-                        >({{ t }})</span>
-                    </template>
+                    <span
+                        v-for="(t, i) in valueRulesTexts"
+                        :key="i"
+                        class="ml-1 inline"
+                    >({{ t }})</span>
                 </span>
             </div>
 

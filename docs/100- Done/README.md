@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Effets lisibles en vue minimale
+
+Les textes d’effets (sorts, capacités, aptitudes, grille d’effets) passent à la
+ligne au lieu d’être tronqués quand la carte est étroite.
+
 ## Décembre 2026 — Résistances % visibles en vue minimale
 
 Les paliers de résistance relative (R / F / V / I) réapparaissent à côté
