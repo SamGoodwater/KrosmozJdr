@@ -112,6 +112,7 @@ const summaryCharacteristicGroups = computed(() =>
     buildCreatureCharacteristicGroups(creature.value, {
         mode: "summary",
         runtime: characteristicRuntime.value,
+        levelEffective: levelEffective.value,
     }),
 );
 

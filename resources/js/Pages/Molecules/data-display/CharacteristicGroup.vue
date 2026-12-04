@@ -27,7 +27,10 @@ import {
 } from "@/Composables/entity/useCharacteristicViewModel";
 import { shouldHideCharacteristicLine } from "@/Composables/entity/useCharacteristicDisplay";
 import { formatCreatureSkillDisplay } from "@/Utils/Entity/buildCreatureCompetenceGroups";
-import { isLevelAwareStatInput } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
+import {
+    formatResistanceDisplay,
+    isLevelAwareStatInput,
+} from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import {
     CHARACTERISTIC_PROPERTY_BADGE,
     CHARACTERISTIC_PROPERTY_DENSITY,
@@ -155,6 +158,34 @@ function formulaViewModel(item) {
             : String(item.value || "");
         vm.shortName = item.skillName;
         vm.name = item.skillName;
+    } else if (item?.lockResistanceDisplay) {
+        // Résistances : reconstruire fixe + palier % (sinon le merge ne garde que le fixe).
+        const fixedRc = item.resistanceFixedKey
+            ? characteristicAtLevel(
+                props.runtime,
+                props.levelEffective,
+                item.resistanceFixedKey,
+            )
+            : null;
+        const percentRc = item.resistancePercentKey
+            ? characteristicAtLevel(
+                props.runtime,
+                props.levelEffective,
+                item.resistancePercentKey,
+            )
+            : null;
+        const fixed =
+            fixedRc?.total ?? fixedRc?.value ?? item.resistanceFixedValue ?? null;
+        const percent =
+            percentRc?.total ?? percentRc?.value ?? item.resistancePercentValue ?? null;
+        const display = formatResistanceDisplay(fixed, percent);
+        if (display != null) {
+            vm.displayValue = display;
+            vm.rawValue = display;
+        } else if (item.value) {
+            vm.displayValue = String(item.value);
+            vm.rawValue = item.value;
+        }
     } else if (props.showFormulas && vm.totalRaw) {
         vm.displayValue = truncateFormula(vm.totalRaw);
     } else if (vm.total != null && vm.total !== "" && isLevelAwareStatInput(vm.displayValue)) {

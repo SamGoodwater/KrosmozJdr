@@ -254,6 +254,7 @@ const levelEffective = levelSelection.levelEffective;
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         runtime: creatureRuntimeStats.value,
+        levelEffective: levelEffective.value,
     }),
 );
 const competenceGroups = computed(() =>

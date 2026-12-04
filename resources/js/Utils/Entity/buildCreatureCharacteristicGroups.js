@@ -22,10 +22,11 @@ import {
  * @param {Object} [options.byDbColumn]
  * @param {Object} [options.byComputedKey]
  * @param {Object|null} [options.runtime] - resolved-stats : privilégie les totaux runtime
+ * @param {number|string|null} [options.levelEffective] - niveau pour formules/tables runtime
  * @returns {Array<{ title: string, kind?: string, characteristics: Array }>}
  *
  * @example
- * buildCreatureCharacteristicGroups(creature, { mode: 'summary', runtime })
+ * buildCreatureCharacteristicGroups(creature, { mode: 'summary', runtime, levelEffective: 12 })
  */
 export function buildCreatureCharacteristicGroups(creature, options = {}) {
     if (!creature || typeof creature !== "object") {
@@ -42,12 +43,16 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
             ? options.byComputedKey
             : getByComputedKeyMap("creature");
     const runtime = options.runtime && typeof options.runtime === "object" ? options.runtime : null;
+    const levelEffective =
+        options.levelEffective != null && options.levelEffective !== ""
+            ? options.levelEffective
+            : null;
 
     const getDef = (dbColumn) => byDb[dbColumn] || { key: dbColumn, name: dbColumn, short_name: dbColumn };
     const getCompDef = (key) => byComp[key] || { key, name: key, short_name: key };
 
     const resolveDbValue = (dbColumn, def) =>
-        resolveCreatureDbValue(creature, dbColumn, def || getDef(dbColumn), runtime);
+        resolveCreatureDbValue(creature, dbColumn, def || getDef(dbColumn), runtime, levelEffective);
 
     const makeFormula = (dbColumn, { forceShow = false } = {}) => {
         const def = getDef(dbColumn);
@@ -87,7 +92,12 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
 
     const makeComputedFormula = (computedKey, { forceShow = false } = {}) => {
         const def = getCompDef(computedKey);
-        const value = resolveComputedCharacteristicValue(creature, computedKey, runtime);
+        const value = resolveComputedCharacteristicValue(
+            creature,
+            computedKey,
+            runtime,
+            levelEffective,
+        );
         if (value === null || value === undefined || value === "") {
             if (!forceShow) return null;
         }
@@ -113,7 +123,7 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
 
     if (mode === "summary") {
         const groups = [];
-        const mods = buildModifierItems(creature, getCompDef, runtime);
+        const mods = buildModifierItems(creature, getCompDef, runtime, levelEffective);
         if (mods.length > 0) {
             groups.push({ title: "", kind: "modifiers", characteristics: mods });
         }
@@ -139,7 +149,14 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
                 }),
             ];
         } else if (groupDef.kind === "abilityStack") {
-            items = buildAbilityStackItems(creature, getDef, getCompDef, byDb, runtime);
+            items = buildAbilityStackItems(
+                creature,
+                getDef,
+                getCompDef,
+                byDb,
+                runtime,
+                levelEffective,
+            );
             if (items.length > 0) {
                 groups.push({
                     title: groupDef.title,
@@ -150,9 +167,9 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
             }
             continue;
         } else if (groupDef.kind === "resistances") {
-            items = buildResistanceItems(creature, getDef, runtime);
+            items = buildResistanceItems(creature, getDef, runtime, levelEffective);
         } else if (groupDef.kind === "damages") {
-            items = buildDamageItems(creature, makeFormula, getCompDef, runtime);
+            items = buildDamageItems(creature, makeFormula, getCompDef, runtime, levelEffective);
         }
         if (items.length > 0) {
             groups.push({
@@ -244,10 +261,16 @@ function runtimeDisplayValue(runtime, key, levelEffective = null) {
  * @param {Object} creature
  * @param {string} computedKey
  * @param {Object|null} runtime
+ * @param {number|string|null} [levelEffective]
  * @returns {string|number|null}
  */
-export function resolveComputedCharacteristicValue(_creature, computedKey, runtime) {
-    const fromRuntime = runtimeDisplayValue(runtime, computedKey);
+export function resolveComputedCharacteristicValue(
+    _creature,
+    computedKey,
+    runtime,
+    levelEffective = null,
+) {
+    const fromRuntime = runtimeDisplayValue(runtime, computedKey, levelEffective);
     if (fromRuntime != null && fromRuntime !== "") {
         return fromRuntime;
     }
@@ -265,11 +288,11 @@ function formatSignedModifier(mod) {
     return n >= 0 ? `+${n}` : String(n);
 }
 
-function buildModifierItems(_creature, getCompDef, runtime) {
+function buildModifierItems(_creature, getCompDef, runtime, levelEffective = null) {
     const modifierItems = [];
     for (const { modKey } of CREATURE_ABILITY_STAT_DEFS) {
         const def = getCompDef(modKey);
-        const mod = runtimeDisplayValue(runtime, modKey);
+        const mod = runtimeDisplayValue(runtime, modKey, levelEffective);
         modifierItems.push({
             type: "formula",
             def: { ...def, key: def.key || modKey, hide_when_empty: false },
@@ -286,29 +309,42 @@ function buildModifierItems(_creature, getCompDef, runtime) {
  *
  * @returns {Array<{ type: 'abilityColumn', stat: string, score: Object, modifier: Object, save: Object, saveDc: Object }>}
  */
-function buildAbilityStackItems(creature, getDef, getCompDef, byDb, runtime) {
+function buildAbilityStackItems(
+    creature,
+    getDef,
+    getCompDef,
+    byDb,
+    runtime,
+    levelEffective = null,
+) {
     const items = [];
 
     for (const defRow of CREATURE_ABILITY_STAT_DEFS) {
         const { stat, modKey, saveKey, saveDcKey, saveBonusColumn, saveLabel } = defRow;
         const scoreDef = getDef(stat);
-        const scoreRaw = resolveCreatureDbValue(creature, stat, scoreDef, runtime);
+        const scoreRaw = resolveCreatureDbValue(
+            creature,
+            stat,
+            scoreDef,
+            runtime,
+            levelEffective,
+        );
         const scoreVal = scoreRaw !== null && scoreRaw !== undefined && scoreRaw !== "" ? scoreRaw : "—";
 
         const modDef = getCompDef(modKey);
-        const mod = runtimeDisplayValue(runtime, modKey);
+        const mod = runtimeDisplayValue(runtime, modKey, levelEffective);
 
         const saveDef =
             byDb[saveBonusColumn] ||
             getCompDef(saveKey) ||
             { key: saveKey, name: `Sauv. ${saveLabel}`, short_name: saveLabel };
-        const fromRuntimeSave = runtimeDisplayValue(runtime, saveKey);
+        const fromRuntimeSave = runtimeDisplayValue(runtime, saveKey, levelEffective);
         const saveDisplay = fromRuntimeSave != null ? String(fromRuntimeSave) : "—";
 
         const saveDcDef =
             getCompDef(saveDcKey) ||
             { key: saveDcKey, name: `DD ${saveLabel}`, short_name: `DD ${saveLabel}` };
-        const fromRuntimeSaveDc = runtimeDisplayValue(runtime, saveDcKey);
+        const fromRuntimeSaveDc = runtimeDisplayValue(runtime, saveDcKey, levelEffective);
         const saveDcDisplay = fromRuntimeSaveDc != null ? String(fromRuntimeSaveDc) : "—";
 
         items.push({
@@ -365,7 +401,23 @@ export function resistancePercentLabel(percent) {
     return CREATURE_RESISTANCE_PERCENT_LABELS[n] ?? `${n}%`;
 }
 
-function buildResistanceItems(creature, getDef, runtime) {
+/**
+ * Affichage dense fixe + palier % (ex. `2 (R)`, `(R)`, `2`).
+ *
+ * @param {unknown} fixed
+ * @param {unknown} percent
+ * @returns {string|null}
+ */
+export function formatResistanceDisplay(fixed, percent) {
+    const hasFixed = fixed !== null && fixed !== undefined && String(fixed) !== "";
+    const label = resistancePercentLabel(percent);
+    if (!hasFixed && !label) return null;
+    if (hasFixed && label) return `${fixed} (${label})`;
+    if (hasFixed) return String(fixed);
+    return `(${label})`;
+}
+
+function buildResistanceItems(creature, getDef, runtime, levelEffective = null) {
     const els = ["neutre", "terre", "feu", "air", "eau"];
     const resItems = [];
     for (const el of els) {
@@ -373,28 +425,42 @@ function buildResistanceItems(creature, getDef, runtime) {
         const percentDb = `res_${el}`;
         const fixedDef = getDef(fixedDb);
         const percentDef = getDef(percentDb);
-        const fixed = resolveCreatureDbValue(creature, fixedDb, fixedDef, runtime);
-        const percent = resolveCreatureDbValue(creature, percentDb, percentDef, runtime);
-        const hasFixed = fixed !== null && fixed !== undefined && String(fixed) !== "";
+        const fixed = resolveCreatureDbValue(
+            creature,
+            fixedDb,
+            fixedDef,
+            runtime,
+            levelEffective,
+        );
+        const percent = resolveCreatureDbValue(
+            creature,
+            percentDb,
+            percentDef,
+            runtime,
+            levelEffective,
+        );
+        const display = formatResistanceDisplay(fixed, percent);
+        if (!display) continue;
+
         const label = resistancePercentLabel(percent);
-        if (!hasFixed && !label) continue;
-
-        const display = hasFixed && label
-            ? `${fixed} (${label})`
-            : hasFixed
-                ? String(fixed)
-                : `(${label})`;
-
         const def = fixedDef || percentDef;
+        const fixedKey = fixedDef?.key || `${fixedDb}_creature`;
+        const percentKey = percentDef?.key || `${percentDb}_creature`;
         const full =
             CREATURE_RESISTANCE_PERCENT_FULL_LABELS[
                 Number(percent)
             ] ?? label;
         resItems.push({
             type: "formula",
+            // Empêche CharacteristicGroup d’écraser `2 (R)` avec le seul total fixe runtime.
+            lockResistanceDisplay: true,
+            resistanceFixedKey: fixedKey,
+            resistancePercentKey: percentKey,
+            resistanceFixedValue: fixed,
+            resistancePercentValue: percent,
             def: {
                 ...def,
-                key: def.key || percentDb,
+                key: fixedKey,
                 hide_when_empty: false,
                 helper: label ? `${def.helper || def.name || ""} · ${full}`.trim() : def.helper,
             },
@@ -406,7 +472,7 @@ function buildResistanceItems(creature, getDef, runtime) {
     return resItems;
 }
 
-function buildDamageItems(creature, makeFormula, getCompDef, runtime) {
+function buildDamageItems(creature, makeFormula, getCompDef, runtime, _levelEffective = null) {
     const els = ["neutre", "terre", "feu", "air", "eau"];
     const dmgItems = [];
     const touchItem = makeFormula("touch");

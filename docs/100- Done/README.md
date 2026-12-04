@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Résistances % visibles en vue minimale
+
+Les paliers de résistance relative (R / F / V / I) réapparaissent à côté
+des résistances fixes dans l’aperçu et la vue minimale : le total fixe
+runtime n’écrase plus le libellé composite.
+
 ## Décembre 2026 — Descriptif général monstre
 
 Édition monstre : bloc **Descriptif général** — image à gauche ; à droite

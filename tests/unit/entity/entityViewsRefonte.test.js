@@ -310,6 +310,59 @@ describe("buildCreatureCharacteristicGroups", () => {
         expect(values.some((v) => String(v).includes("(R)"))).toBe(true);
         expect(values.some((v) => String(v).includes("(0%") || String(v) === "0%")).toBe(false);
         expect(values).toContain("1");
+        const resistant = res.characteristics.find((c) => String(c.value).includes("(R)"));
+        expect(resistant?.lockResistanceDisplay).toBe(true);
+        expect(resistant?.resistancePercentKey).toBeTruthy();
+    });
+
+    it("résistances : évalue le palier % au niveau choisi via runtime.levels", () => {
+        const levelRuntime = {
+            levels: [
+                {
+                    level: 1,
+                    characteristics: {
+                        res_fixe_terre_creature: { total: 0 },
+                        res_terre_creature: { total: 0 },
+                    },
+                },
+                {
+                    level: 12,
+                    characteristics: {
+                        res_fixe_terre_creature: { total: 2 },
+                        res_terre_creature: { total: 50 },
+                    },
+                },
+            ],
+        };
+        const creatureTables = {
+            ...creature,
+            res_fixe_terre: "{[level_creature]/5}",
+            res_terre: "{1:0,12:50}",
+            res_fixe_feu: null,
+            res_feu: null,
+        };
+        const at1 = buildCreatureCharacteristicGroups(creatureTables, {
+            mode: "full",
+            byDbColumn,
+            runtime: levelRuntime,
+            levelEffective: 1,
+        });
+        const at12 = buildCreatureCharacteristicGroups(creatureTables, {
+            mode: "full",
+            byDbColumn,
+            runtime: levelRuntime,
+            levelEffective: 12,
+        });
+        const res1 = at1.find((g) => g.title === "Résistances");
+        const res12 = at12.find((g) => g.title === "Résistances");
+        const terre1 = res1?.characteristics.find((c) =>
+            String(c.def?.db_column || c.resistanceFixedKey || "").includes("terre"),
+        );
+        const terre12 = res12?.characteristics.find((c) =>
+            String(c.def?.db_column || c.resistanceFixedKey || "").includes("terre"),
+        );
+        expect(terre1?.value).toBe("0");
+        expect(terre12?.value).toBe("2 (R)");
     });
 
     it("Dommages : expose DO mult. même à 0", () => {

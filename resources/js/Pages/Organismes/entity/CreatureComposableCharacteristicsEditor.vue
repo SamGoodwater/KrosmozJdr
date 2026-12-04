@@ -188,6 +188,7 @@ const previewGroups = computed(() =>
     buildCreatureCharacteristicGroups(props.creature, {
         mode: "full",
         runtime: previewRuntime.value,
+        levelEffective: safePreviewLevel.value,
     }),
 );
 
