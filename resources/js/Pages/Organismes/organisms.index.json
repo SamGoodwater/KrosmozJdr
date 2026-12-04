@@ -734,7 +734,7 @@
   },
   {
     "name": "MonsterEditFormContent",
-    "description": "Corps de la fiche d’édition d’un monstre (header + coquille + caracs + kit).",
+    "description": "Corps de la fiche d’édition d’un monstre (header + descriptif + caracs + kit).",
     "props": [],
     "slots": [],
     "file": "entity/MonsterEditFormContent.vue"
@@ -929,7 +929,7 @@
   },
   {
     "name": "CreatureComposableCharacteristicsEditor",
-    "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ). Un seul champ niveau (pas de sélecteur + aperçu redondant). Les sections et lignes portent icône / couleur issues du manifeste et des définitions.",
+    "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ). Une catégorie à la fois (onglets collés). Les aides Total / Contexte sont des infobulles. La colonne de droite reprend la vue minimale et suit la saisie.",
     "props": [],
     "slots": [],
     "file": "entity/CreatureComposableCharacteristicsEditor.vue"

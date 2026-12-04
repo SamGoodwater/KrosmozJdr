@@ -59,7 +59,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $spells_count
  * @property-read Collection<int, User> $users
  * @property-read int|null $users_count
- *
  * @method static \Database\Factories\Entity\ScenarioFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario newQuery()
@@ -83,7 +82,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario withoutTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Scenario visibleToUser(?\App\Models\User $user)
- *
  * @mixin \Eloquent
  */
 class Scenario extends Model implements HasMedia

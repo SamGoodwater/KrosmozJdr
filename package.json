@@ -39,7 +39,7 @@
         "secrets:scan:pre-push": "node scripts/scan-secrets.mjs --mode=pre-push"
     },
     "devDependencies": {
-        "@cursor/sdk": "^1.5.3",
+        "@cursor/sdk": "^1.5.4",
         "@eslint/js": "^10.0.1",
         "@inertiajs/vue3": "^3.11.0",
         "@tailwindcss/forms": "^0.5.11",

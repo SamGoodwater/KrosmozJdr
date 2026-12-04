@@ -879,6 +879,13 @@
     "file": "entity/DofusDbReferencePanel.vue"
   },
   {
+    "name": "CreatureEditRuntimePreviewPanel",
+    "description": "Contenu de l’aperçu runtime (édition créature) : caracs + compétences.",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreatureEditRuntimePreviewPanel.vue"
+  },
+  {
     "name": "CreatureComposableCharacteristicRow",
     "description": "Ligne d’édition : total explicite + bonus contextuel pour une colonne composable.",
     "props": [],
@@ -3325,7 +3332,7 @@
   },
   {
     "name": "CharacteristicGmButton",
-    "description": "Bouton d’aide MJ : ouvre CharacteristicGmPanel (barème, calcul, conversion, propriétés). Remplace CharacteristicNormsHelpButton — sépare clairement `group` et `entity`.",
+    "description": "Bouton d’aide MJ : ouvre CharacteristicGmPanel (barème, calcul, conversion, propriétés). Remplace CharacteristicNormsHelpButton — sépare clairement `group` et `entity`. Utilise la molécule Modal (Teleport body + showModal) pour rester au-dessus du chrome d’édition et hors des ancêtres `overflow-x-clip`.",
     "props": [],
     "slots": [],
     "file": "data-display/CharacteristicGmButton.vue"
