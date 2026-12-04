@@ -3,7 +3,10 @@
 ## Décembre 2026 — Effets lisibles en vue minimale
 
 Les textes d’effets (sorts, capacités, aptitudes, grille d’effets) passent à la
-ligne au lieu d’être tronqués quand la carte est étroite.
+ligne au lieu d’être tronqués quand la carte est étroite. Sur les sorts, le
+texte libre des sous-effets (`SpellFormulaPartsInline`) utilisait
+`whitespace-pre` et se coupait sur le bord de la carte : corrigé en
+`pre-wrap` + `min-w-0`.
 
 ## Décembre 2026 — Résistances % visibles en vue minimale
 

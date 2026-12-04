@@ -257,8 +257,14 @@ export function buildUnifiedSubEffectModel(input) {
             conditions: Array.isArray(params.conditions) ? params.conditions : [],
             valueRules: Array.isArray(params.value_rules) ? params.value_rules : [],
             valueUpTo: Boolean(params.value_up_to),
-            textFallback: null,
-            rawTextValue: null,
+            textFallback:
+                typeof params.value === "string" && params.value.trim() !== ""
+                    ? toDisplayLabel(params.value.trim())
+                    : null,
+            rawTextValue:
+                typeof params.value === "string" && params.value.trim() !== ""
+                    ? toDisplayLabel(params.value.trim())
+                    : null,
         };
     }
 

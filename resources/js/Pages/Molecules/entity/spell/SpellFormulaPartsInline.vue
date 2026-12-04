@@ -51,9 +51,15 @@ const chips = computed(() => {
 </script>
 
 <template>
-    <span class="spell-formula-parts inline-flex max-w-full flex-wrap items-center gap-x-0.5 gap-y-0.5">
+    <span
+        class="spell-formula-parts inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-0.5 gap-y-0.5"
+    >
         <template v-for="(part, index) in parts" :key="`p-${index}`">
-            <span v-if="part.type === 'text'" class="whitespace-pre">{{ part.text }}</span>
+            <!-- pre-wrap : conserve espaces / retours, mais autorise le retour à la ligne (minimal). -->
+            <span
+                v-if="part.type === 'text'"
+                class="min-w-0 max-w-full wrap-break-word whitespace-pre-wrap"
+            >{{ part.text }}</span>
             <Tooltip v-else-if="part.type === 'chip'" placement="top">
                 <template #content>
                     <CharacteristicInfoPanel :model="chips[part.key]" tone="dark" />
@@ -79,7 +85,10 @@ const chips = computed(() => {
                         data-cy="spell-formula-bonus-tooltip"
                     >
                         <template v-for="(fp, fi) in fullParts" :key="`fp-${fi}`">
-                            <span v-if="fp.type === 'text'" class="whitespace-pre">{{ fp.text }}</span>
+                            <span
+                                v-if="fp.type === 'text'"
+                                class="wrap-break-word whitespace-pre-wrap"
+                            >{{ fp.text }}</span>
                             <span
                                 v-else-if="fp.type === 'chip'"
                                 class="inline-flex items-center gap-0.5 font-semibold"

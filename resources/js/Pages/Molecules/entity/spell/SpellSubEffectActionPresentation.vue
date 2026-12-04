@@ -473,9 +473,13 @@ const valueRulesTitle = computed(() => valueRulesTexts.value.join(" · "));
                 <template v-else-if="action === 'autre'">
                     <SpellFormulaPartsInline
                         v-if="plainFormulaParts?.length"
+                        class="min-w-0"
                         :parts="plainFormulaParts"
                     />
-                    <span v-else class="tabular-nums font-medium">{{ m.textFallback || "—" }}</span>
+                    <span
+                        v-else
+                        class="min-w-0 max-w-full wrap-break-word whitespace-normal font-medium"
+                    >{{ m.textFallback || "—" }}</span>
                 </template>
 
                 <!-- booster / retirer / voler -->
@@ -596,9 +600,13 @@ const valueRulesTitle = computed(() => valueRulesTexts.value.join(" · "));
                 <template v-else-if="!isKnownAction">
                     <SpellFormulaPartsInline
                         v-if="plainFormulaParts?.length"
+                        class="min-w-0"
                         :parts="plainFormulaParts"
                     />
-                    <span v-else class="font-medium">{{ m.textFallback || "—" }}</span>
+                    <span
+                        v-else
+                        class="min-w-0 max-w-full wrap-break-word whitespace-normal font-medium"
+                    >{{ m.textFallback || "—" }}</span>
                 </template>
 
                 <span
