@@ -59,13 +59,23 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
             if (!entityType || entityId == null || entityId === "") {
                 return;
             }
+            const sameEntity = (entry) =>
+                entry
+                && entry.entityType === entityType
+                && String(entry.entityId) === String(entityId);
+
+            // Ne pas recouvrir un éditeur déjà ouvert pour la même fiche
+            // (sinon le dialog d’affichage passe au-dessus via la top layer).
+            const existingEdit = this.stack.find((s) => s.mode === "edit" && sameEntity(s));
+            if (existingEdit) {
+                if (payload.entity && !existingEdit.entity) {
+                    existingEdit.entity = payload.entity;
+                }
+                return;
+            }
+
             const top = this.top;
-            if (
-                top
-                && top.mode === "view"
-                && top.entityType === entityType
-                && String(top.entityId) === String(entityId)
-            ) {
+            if (top && top.mode === "view" && sameEntity(top)) {
                 if (payload.entity && !top.entity) {
                     top.entity = payload.entity;
                 }
@@ -96,15 +106,35 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
             if (!entityType || entityId == null || entityId === "") {
                 return;
             }
+            const sameEntity = (entry) =>
+                entry
+                && entry.entityType === entityType
+                && String(entry.entityId) === String(entityId);
+
             const top = this.top;
-            if (
-                top
-                && top.mode === "edit"
-                && top.entityType === entityType
-                && String(top.entityId) === String(entityId)
-            ) {
+            if (top && top.mode === "edit" && sameEntity(top)) {
                 return;
             }
+
+            // Affichage de la même fiche au sommet → remplacer (pas empiler sous/dessus).
+            if (top && top.mode === "view" && sameEntity(top)) {
+                if (payload.entity) {
+                    top.entity = payload.entity;
+                }
+                if (payload.tableMeta) {
+                    top.tableMeta = payload.tableMeta;
+                }
+                this.replaceTopWithEdit();
+                return;
+            }
+
+            // Retirer tout affichage de cette fiche encore dans la pile.
+            this.stack = this.stack.filter((s) => !(s.mode === "view" && sameEntity(s)));
+
+            if (this.top && this.top.mode === "edit" && sameEntity(this.top)) {
+                return;
+            }
+
             /** @type {EntitySurfaceEntry} */
             const entry = {
                 id: nextSurfaceId(),
@@ -125,6 +155,9 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
         replaceTopWithEdit() {
             const top = this.top;
             if (!top) {
+                return;
+            }
+            if (top.mode === "edit" && top.editLoading) {
                 return;
             }
             top.mode = "edit";

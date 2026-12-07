@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Modal d’édition plus sous l’affichage
+
+Ouvrir Modifier depuis une fiche en modal n’empile plus l’éditeur sous
+l’affichage (top layer `<dialog>`). Même fiche : remplacement ; fermeture
+silencieuse du dialog au démontage.
+
 ## Décembre 2026 — Effets lisibles en vue minimale
 
 Les textes d’effets (sorts, capacités, aptitudes, grille d’effets) passent à la

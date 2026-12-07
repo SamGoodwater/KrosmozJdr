@@ -441,9 +441,16 @@ onBeforeUnmount(() => {
     destroyInteract();
     
     if (dialogRef.value) {
+        // Retirer les listeners AVANT close() pour ne pas emit @close au parent
+        // (ex. switch affichage→édition : le dialog vue se démonte encore ouvert).
         dialogRef.value.removeEventListener('close', closeModal);
         if (props.closeOnEsc) {
             dialogRef.value.removeEventListener('cancel', closeModal);
+        }
+        // Fermeture silencieuse : évite une top layer native orpheline qui
+        // laisserait le prochain dialog (édition) invisible / dessous.
+        if (dialogRef.value.open) {
+            dialogRef.value.close();
         }
     }
     

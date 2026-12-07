@@ -619,16 +619,18 @@ export function useEntityActionDispatcher(entityType, handlers = {}) {
                     return true;
                 }
 
-                // Modal d’affichage : remplacer par l’éditeur.
+                // Modal d’affichage : remplacer par l’éditeur (un seul chemin, pas double emit).
                 if (ctx.inModal && ctx.modalMode === "view") {
                     if (typeof handlers.openEditModal === "function") {
                         handlers.openEditModal(entity, meta);
-                    } else if (surface.top?.entityId === entityId && surface.top?.entityType === plural) {
+                    } else if (
+                        String(surface.top?.entityId) === String(entityId)
+                        && surface.top?.entityType === plural
+                    ) {
                         surface.replaceTopWithEdit();
                     } else {
                         surface.openEdit({ entityType: plural, entityId, entity });
                     }
-                    handlers.onEditPage?.(entity, meta);
                     return true;
                 }
 

@@ -134,12 +134,18 @@ watch(
 );
 
 function onViewClose(surfaceId) {
+    const entry = store.stack.find((s) => s.id === surfaceId);
+    // Ignorer un @close fantôme du dialog d’affichage pendant le switch view→edit
+    // (démontage du <dialog> encore ouvert).
+    if (!entry || entry.mode !== "view") {
+        return;
+    }
     store.closeById(surfaceId);
 }
 
 function onViewEdit(surfaceId) {
     const entry = store.stack.find((s) => s.id === surfaceId);
-    if (!entry) {
+    if (!entry || entry.mode === "edit") {
         return;
     }
     while (store.top && store.top.id !== surfaceId) {
