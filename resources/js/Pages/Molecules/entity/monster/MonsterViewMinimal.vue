@@ -4,9 +4,9 @@
  *
  * @description
  * Identité et méta toujours visibles ; description discrète au survol (modes compact / hover) ;
- * résumés combat / stats en blocs compacts ; en état étendu : caractéristiques complètes,
- * compétences (maîtrises, y compris à 0) groupées par stat, sorts et équipements de la créature.
- * Pas de bloc « contenus liés » / ressources en Minimal.
+ * traits et langues en tête ; caractéristiques ; sorts et capacités en vue texte
+ * (minimal au survol) ; puis compétences. En étendu : le détail des caractéristiques
+ * et les équipements. Pas de bloc « contenus liés » en Minimal.
  *
  * @props {Monster} monster - Instance du modèle Monster
  */
@@ -28,7 +28,7 @@ import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSe
 import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
 import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
 import MonsterBossMark from "@/Pages/Molecules/entity/monster/MonsterBossMark.vue";
-import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
+import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
 import { cellHasRenderableContent, resolveEntityFieldUi } from "@/Utils/Entity/entity-view-ui";
@@ -292,6 +292,26 @@ const handleAction = async (actionKey) => {
                     </div>
                 </div>
 
+                <div
+                    v-if="hasLinkedCreatureTraits || hasLinkedLanguages"
+                    class="flex w-full flex-col gap-1 border-t border-base-300/80 pt-1.5"
+                    role="region"
+                    aria-label="Traits et langues"
+                >
+                    <CreatureTraitBadges
+                        v-if="hasLinkedCreatureTraits"
+                        :traits="linkedCreatureTraits"
+                        show-level
+                        size="xs"
+                    />
+                    <EntityLanguagesInline
+                        v-if="hasLinkedLanguages"
+                        :languages="linkedLanguages"
+                        variant="minimal"
+                        :show-label="false"
+                    />
+                </div>
+
                 <!-- Sous l’en-tête : blocs pleine largeur -->
                 <div
                     v-if="summaryCharacteristicGroups.length"
@@ -305,19 +325,23 @@ const handleAction = async (actionKey) => {
                         class="border-0 bg-transparent p-0 shadow-none ring-0"
                     />
                 </div>
-                <div
-                    v-if="hasLinkedLanguages"
-                    class="flex w-full flex-wrap gap-1"
-                    role="region"
-                    aria-label="Langues"
-                >
-                    <LanguageViewMinimal
-                        v-for="lang in linkedLanguages"
-                        :key="lang.id"
-                        :language="lang"
-                        class="min-w-0 max-w-[11rem]"
-                    />
-                </div>
+                <MonsterCreatureSpellsList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
+                    section-class="border-t border-base-300/80 pt-1.5"
+                />
+                <MonsterCreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="capabilities"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
+                    section-class="border-t border-base-300/80 pt-1.5"
+                />
             </div>
         </template>
         <template #expanded>
@@ -414,32 +438,25 @@ const handleAction = async (actionKey) => {
                 </div>
 
                 <div
-                    v-if="hasLinkedCreatureTraits"
-                    class="w-full border-t border-base-300/80 pt-1.5"
+                    v-if="hasLinkedCreatureTraits || hasLinkedLanguages"
+                    class="flex w-full flex-col gap-1.5 border-t border-base-300/80 pt-1.5"
                     role="region"
-                    aria-label="Traits"
+                    aria-label="Traits et langues"
                 >
-                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
-                        Traits
-                    </p>
-                    <CreatureTraitBadges :traits="linkedCreatureTraits" show-level size="xs" />
-                </div>
-
-                <div
-                    v-if="hasLinkedLanguages"
-                    class="w-full border-t border-base-300/80 pt-1.5"
-                    role="region"
-                    aria-label="Langues"
-                >
-                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
-                        Langues
-                    </p>
-                    <div class="flex flex-wrap gap-1">
-                        <LanguageViewMinimal
-                            v-for="lang in linkedLanguages"
-                            :key="lang.id"
-                            :language="lang"
-                            class="min-w-0 max-w-[11rem]"
+                    <div v-if="hasLinkedCreatureTraits">
+                        <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                            Traits
+                        </p>
+                        <CreatureTraitBadges :traits="linkedCreatureTraits" show-level size="xs" />
+                    </div>
+                    <div v-if="hasLinkedLanguages">
+                        <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                            Langues
+                        </p>
+                        <EntityLanguagesInline
+                            :languages="linkedLanguages"
+                            variant="minimal"
+                            :show-label="false"
                         />
                     </div>
                 </div>

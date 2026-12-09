@@ -5,25 +5,31 @@
             "key": "piou-vert",
             "name": "Piou Vert",
             "image": "https://api.dofusdb.fr/img/monsters/274.png",
-            "level": 2,
+            "level": "1-3",
+            "state": "playable",
+            "life_formula": "d6",
+            "derive": ["ca"],
             "size": 1,
             "monster_race": "Piou",
             "hostility": 3,
             "location": "Incarnam",
             "description": "Un oiseau de basse-cour, plus bruyant que dangereux. Il picore et s’enfuit.",
-            "other_info": "Faune des champs (famille Piou). 3 PA Dofus : une action par tour. Mort à 0 PV.",
+            "other_info": "Sbire, dé d6, niveaux 1-3. 3 PA : Picore (2) puis il s’éloigne. Dégâts faibles (1d4). CA = 10 + modificateur de Vitalité. Mort à 0 PV.",
             "traits": [
                 "Petite taille",
                 "Vif / Vive"
             ],
             "stats": {
-                "life": "20",
+                "life": "{6*[level_creature]}",
                 "pa": "3",
-                "pm": "3",
-                "ca": "12",
+                "pm": "4",
+                "invocation": "0",
                 "vitality": "10",
-                "strong": "12",
-                "agi": "12"
+                "strong": "10",
+                "intel": "6",
+                "agi": "12",
+                "chance": "8",
+                "sagesse": "8"
             },
             "spells": [
                 {
@@ -31,7 +37,7 @@
                     "name": "Picore",
                     "kind": "frapper",
                     "element": "earth",
-                    "value": "1d6",
+                    "value": "1d4",
                     "pa": "2",
                     "po_min": "1",
                     "po_max": "1",
@@ -43,24 +49,31 @@
             "key": "tofu-chimerique",
             "name": "Tofu Chimérique",
             "image": "https://api.dofusdb.fr/img/monsters/540.png",
-            "level": 2,
+            "level": "1-4",
+            "state": "playable",
+            "life_formula": "d8",
+            "derive": ["ca"],
             "size": 1,
             "monster_race": "Tofu",
             "hostility": 3,
             "location": "Incarnam",
             "description": "Le tofu des champs d’Incarnam. Jaune, nerveux, il fonce le bec en avant.",
-            "other_info": "Faune d’Incarnam (famille Tofu). 4 PA Dofus, Béco à 3 PA : une action par tour. Mort à 0 PV. Distinct du Tofu invoqué par un Osamodas.",
+            "other_info": "Dé d8, niveaux 1-4. 4 PA et 6 PM : Béco (3 PA) une fois, puis il se replace. Agilité au-dessus de la norme. CA = 10 + modificateur de Vitalité. Mort à 0 PV. Distinct du Tofu invoqué par un Osamodas.",
             "traits": [
                 "Petite taille",
                 "Vif / Vive"
             ],
             "stats": {
-                "life": "22",
+                "life": "{8+5*([level_creature]-1)}",
                 "pa": "4",
                 "pm": "6",
-                "ca": "12",
+                "invocation": "0",
                 "vitality": "10",
-                "agi": "12"
+                "strong": "8",
+                "intel": "6",
+                "agi": "{12+[level_creature]/2}-",
+                "chance": "8",
+                "sagesse": "8"
             },
             "spells": [
                 {
@@ -80,23 +93,30 @@
             "key": "boufton-palichon",
             "name": "Boufton Pâlichon",
             "image": "https://api.dofusdb.fr/img/monsters/542.png",
-            "level": 3,
+            "level": "1-4",
+            "state": "playable",
+            "life_formula": "d8",
+            "derive": ["ca"],
             "size": 1,
             "monster_race": "Bouftou",
             "hostility": 3,
             "location": "Incarnam",
             "description": "Un veau de Bouftou. Il mordille ou crache, rarement les deux dans le même souffle.",
-            "other_info": "Faune d’Incarnam (famille Bouftou). 4 PA Dofus, sorts à 3 PA : une attaque par tour, deux options. Mort à 0 PV.",
+            "other_info": "Jeune, dé d8, niveaux 1-4. 4 PA : Mordillement ou Bavouille (3 PA), pas les deux. Force et Vitalité un cran au-dessus de la norme. CA = 10 + modificateur de Vitalité. Mort à 0 PV.",
             "traits": [
                 "Petite taille"
             ],
             "stats": {
-                "life": "30",
+                "life": "{8+5*([level_creature]-1)}",
                 "pa": "4",
                 "pm": "2",
-                "ca": "11",
-                "vitality": "10",
-                "strong": "12"
+                "invocation": "0",
+                "vitality": "{10+[level_creature]/4}-",
+                "strong": "{10+[level_creature]/2}-",
+                "intel": "6",
+                "agi": "8",
+                "chance": "10",
+                "sagesse": "8"
             },
             "spells": [
                 {
@@ -293,24 +313,30 @@
             "key": "arakne",
             "name": "Arakne",
             "image": "https://api.dofusdb.fr/img/monsters/15.png",
-            "level": 2,
+            "level": "1-5",
+            "state": "playable",
+            "life_formula": "d8",
+            "derive": ["ca"],
             "size": 1,
             "monster_race": "Arakne",
             "hostility": 4,
             "location": "Incarnam",
             "description": "Une araignée des sous-bois. Une seule frappe, mais le venin reste.",
-            "other_info": "Famille Arakne. 5 PA Dofus, Frapperie à 5 PA : une action par tour. Mort à 0 PV.",
+            "other_info": "Hostile, dé d8, niveaux 1-5. 5 PA : Frapperie coûte le tour entier, puis Empoisonné. CA = 10 + modificateur de Vitalité. Mort à 0 PV.",
             "traits": [
                 "Petite taille"
             ],
             "stats": {
-                "life": "24",
+                "life": "{8+6*([level_creature]-1)}",
                 "pa": "5",
                 "pm": "2",
-                "ca": "11",
+                "invocation": "0",
                 "vitality": "10",
-                "strong": "12",
-                "agi": "12"
+                "strong": "{10+[level_creature]/3}-",
+                "intel": "6",
+                "agi": "{10+[level_creature]/3}-",
+                "chance": "8",
+                "sagesse": "8"
             },
             "spells": [
                 {

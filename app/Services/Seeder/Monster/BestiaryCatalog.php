@@ -37,7 +37,7 @@ final class BestiaryCatalog
     /** @var list<string> */
     private const STAT_KEYS = [
         'life', 'pa', 'pm', 'po', 'ini', 'invocation', 'touch', 'ca',
-        'dodge_pa', 'dodge_pm', 'fuite', 'tacle',
+        'dodge_pa', 'dodge_pm', 'fuite', 'tacle', 'tacle_context',
         'vitality', 'sagesse', 'strong', 'intel', 'agi', 'chance',
     ];
 
@@ -136,7 +136,10 @@ final class BestiaryCatalog
                 'key' => $key,
                 'official_id' => self::OFFICIAL_ID_PREFIX.$key,
                 'name' => $name,
-                'level' => max(1, (int) ($row['level'] ?? 1)),
+                'level' => $this->levelLabel($row['level'] ?? 1),
+                'state' => $this->stateLabel($row['state'] ?? null),
+                'life_formula' => $this->nullableString($row['life_formula'] ?? null),
+                'derive' => $this->stringList($row['derive'] ?? null),
                 'size' => max(0, min(5, (int) ($row['size'] ?? 1))),
                 'monster_race' => $this->nullableString($row['monster_race'] ?? null),
                 'hostility' => $hostility,
@@ -235,6 +238,29 @@ final class BestiaryCatalog
         }
 
         return $out;
+    }
+
+    /**
+     * Niveau entier (`2`) ou fourchette (`1-5`).
+     */
+    private function levelLabel(mixed $value): string
+    {
+        $raw = trim((string) $value);
+        if (preg_match('/^(\d+)\s*[-–]\s*(\d+)$/u', $raw, $match) === 1) {
+            $from = max(1, (int) $match[1]);
+            $to = max($from, (int) $match[2]);
+
+            return $from.'-'.$to;
+        }
+
+        return (string) max(1, (int) $raw);
+    }
+
+    private function stateLabel(mixed $value): string
+    {
+        $raw = is_string($value) ? trim($value) : '';
+
+        return in_array($raw, ['draft', 'auto', 'playable'], true) ? $raw : 'draft';
     }
 
     private function nullableString(mixed $value): ?string

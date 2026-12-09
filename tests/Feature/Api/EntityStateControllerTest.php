@@ -3,7 +3,9 @@
 namespace Tests\Feature\Api;
 
 use App\Http\Middleware\CheckRole;
+use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
+use App\Models\Entity\Monster;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -196,5 +198,31 @@ class EntityStateControllerTest extends TestCase
             ->assertSessionHasErrors('state');
 
         $this->assertSame(Item::STATE_DRAFT, $item->fresh()->state);
+    }
+
+    public function test_monster_state_change_also_updates_linked_creature(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $creature = Creature::factory()->create(['state' => Creature::STATE_DRAFT]);
+        $monster = Monster::factory()->create([
+            'creature_id' => $creature->id,
+            'state' => Creature::STATE_DRAFT,
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson("/api/entities/monsters/{$monster->id}/state", [
+                'state' => Creature::STATE_AUTO,
+            ])
+            ->assertOk()
+            ->assertJsonPath('entity.state', Creature::STATE_AUTO);
+
+        $this->assertDatabaseHas('monsters', [
+            'id' => $monster->id,
+            'state' => Creature::STATE_AUTO,
+        ]);
+        $this->assertDatabaseHas('creatures', [
+            'id' => $creature->id,
+            'state' => Creature::STATE_AUTO,
+        ]);
     }
 }

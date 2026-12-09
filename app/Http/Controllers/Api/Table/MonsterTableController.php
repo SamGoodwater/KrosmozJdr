@@ -618,11 +618,36 @@ class MonsterTableController extends Controller
                         'creature' => $m->creature ? [
                             'id' => $m->creature->id,
                             'name' => $m->creature->name,
+                            'level' => $m->creature->level,
                             'image' => $m->creature->image,
                             'creatureTraits' => $m->creature->relationLoaded('creatureTraits')
                                 ? $m->creature->creatureTraits->map(fn ($t) => [
                                     'id' => $t->id,
                                     'name' => $t->name,
+                                    'description' => $t->description,
+                                ])->values()->all()
+                                : [],
+                            'spells' => $m->creature->relationLoaded('spells')
+                                ? $m->creature->spells
+                                    ->map(fn (Spell $s) => $this->spellNestedPreviewSerializer->serialize($s))
+                                    ->values()
+                                    ->all()
+                                : [],
+                            'capabilities' => $m->creature->relationLoaded('capabilities')
+                                ? $m->creature->capabilities->map(fn ($cap) => [
+                                    'id' => $cap->id,
+                                    'name' => $cap->name,
+                                    'level' => $cap->level,
+                                    'image' => $cap->image,
+                                    'is_passive' => (bool) $cap->is_passive,
+                                    'element' => $cap->element,
+                                    'degrees' => $cap->relationLoaded('degrees')
+                                        ? $cap->degrees->map(fn ($d) => [
+                                            'id' => $d->id,
+                                            'position' => $d->position,
+                                            'required_level' => $d->required_level,
+                                        ])->values()->all()
+                                        : [],
                                 ])->values()->all()
                                 : [],
                         ] : null,

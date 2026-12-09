@@ -226,6 +226,29 @@
     "file": "section/PageRenderer.vue"
   },
   {
+    "name": "CmsPageModal",
+    "description": "Affiche une page CMS (sections, plan, fil d’Ariane) dans un modal.",
+    "props": [
+      {
+        "name": "open",
+        "type": "Boolean",
+        "desc": "- Affiche le modal"
+      },
+      {
+        "name": "pageSlug",
+        "type": "String",
+        "desc": "- Slug initial (ex. `creation-monstres`)"
+      },
+      {
+        "name": "heading",
+        "type": "String",
+        "desc": "- Titre du chrome"
+      }
+    ],
+    "slots": [],
+    "file": "section/CmsPageModal.vue"
+  },
+  {
     "name": "PageMenuChildrenIndex",
     "description": "PageMenuChildrenIndex — Index automatique des sous-pages d'une page parente.",
     "props": [

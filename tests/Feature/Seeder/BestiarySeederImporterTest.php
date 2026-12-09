@@ -35,7 +35,8 @@ final class BestiarySeederImporterTest extends TestCase
 
         $tofu = Monster::query()->where('official_id', 'jdr:bestiary:tofu-chimerique')->first();
         $this->assertNotNull($tofu);
-        $this->assertSame('draft', $tofu->state);
+        $this->assertSame('playable', $tofu->state);
+        $this->assertSame('d8', $tofu->life_formula);
         $this->assertFalse($tofu->auto_update);
         $this->assertNull($tofu->dofusdb_id);
         $this->assertFalse((bool) $tofu->is_boss);
@@ -44,13 +45,15 @@ final class BestiarySeederImporterTest extends TestCase
         $creature = $tofu->creature;
         $this->assertNotNull($creature);
         $this->assertSame('Tofu Chimérique', $creature->name);
-        $this->assertSame('22', $creature->life);
+        $this->assertSame('{8+5*([level_creature]-1)}', $creature->life);
         $this->assertSame('4', $creature->pa);
         $this->assertSame('6', $creature->pm);
+        $this->assertSame('', $creature->ca);
+        $this->assertFalse($creature->hasExplicitTotal('ca'));
         $this->assertSame(3, $creature->hostility);
         $this->assertSame('Incarnam', $creature->location);
         $this->assertSame('https://api.dofusdb.fr/img/monsters/540.png', $creature->image);
-        $this->assertSame(Creature::STATE_DRAFT, $creature->state);
+        $this->assertSame(Creature::STATE_PLAYABLE, $creature->state);
         $this->assertSame(1, $creature->spells()->count());
         $this->assertTrue($creature->creatureTraits()->where('name', 'Petite taille')->exists());
         $this->assertTrue($creature->creatureTraits()->where('name', 'Vif / Vive')->exists());
@@ -59,7 +62,7 @@ final class BestiarySeederImporterTest extends TestCase
         $this->assertSame(Spell::CATEGORY_CREATURE, $beco?->category);
         $this->assertSame('jdr:bestiary:tofu-chimerique:beco', $beco?->official_id);
         $this->assertSame('3', $beco?->pa);
-        $this->assertSame(Spell::STATE_DRAFT, $beco?->state);
+        $this->assertSame(Spell::STATE_PLAYABLE, $beco?->state);
 
         $arakne = Monster::query()->where('official_id', 'jdr:bestiary:arakne')->with([
             'creature.spells.effects.degrees.effectSubEffects.subEffect',
@@ -94,7 +97,8 @@ final class BestiarySeederImporterTest extends TestCase
             14,
             Monster::query()->where('official_id', 'like', 'jdr:bestiary:%')->count()
         );
-        $this->assertSame('22', $tofu->creature?->fresh()->life);
+        $this->assertSame('{8+5*([level_creature]-1)}', $tofu->creature?->fresh()->life);
+        $this->assertSame('1-4', $tofu->creature?->fresh()->level);
         $this->assertCount(14, IncarnamBestiaryCatalog::load()->entries());
     }
 
@@ -125,6 +129,9 @@ final class BestiarySeederImporterTest extends TestCase
 
         $bouftou = Monster::query()->where('official_id', 'jdr:bestiary:bouftou')->first();
         $this->assertSame(2, $bouftou?->creature?->spells()->count());
+        $this->assertSame('playable', $bouftou?->state);
+        $this->assertSame('1', $bouftou?->creature?->tacle_context);
+        $this->assertSame('', $bouftou?->creature?->tacle);
 
         $gelee = Monster::query()->where('official_id', 'jdr:bestiary:gelee-bleuet')->first();
         $this->assertSame('9', $gelee?->creature?->pa);

@@ -31,6 +31,7 @@ import EntityLanguagesEditor from "@/Pages/Organismes/entity/EntityLanguagesEdit
 import CreatureTraitsEditor from "@/Pages/Organismes/entity/CreatureTraitsEditor.vue";
 import CreatureComposableCharacteristicsEditor from "@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue";
 import EntityEditHeader from "@/Pages/Molecules/entity/shared/EntityEditHeader.vue";
+import CmsPageModal from "@/Pages/Organismes/section/CmsPageModal.vue";
 import EntityEditContainer from "@/Pages/Molecules/entity/shared/EntityEditContainer.vue";
 import MonsterInvokedBySpells from "@/Pages/Molecules/entity/monster/MonsterInvokedBySpells.vue";
 import {
@@ -81,6 +82,7 @@ const fixedFooterInsetClass = "left-0 right-0";
 
 const entityEditFormRef = ref(null);
 const characteristicsEditorRef = ref(null);
+const creationGuideOpen = ref(false);
 
 /** Fusionne uniquement les caracs modifiées dans le PATCH du header Enregistrer. */
 function getExtraSubmitData() {
@@ -190,16 +192,22 @@ function onDeleted() {
                 <span v-if="monsterModel.creature">
                     · Créature : {{ monsterModel.creature.name }}
                 </span>
-                <a
-                    href="/pages/creation-monstres"
+                <button
+                    type="button"
                     class="link link-primary ml-2 text-xs font-normal"
-                    target="_blank"
-                    rel="noopener"
+                    data-cy="monster-creation-guide"
+                    @click="creationGuideOpen = true"
                 >
                     Aide à la création
-                </a>
+                </button>
             </template>
         </EntityEditHeader>
+
+        <CmsPageModal
+            :open="creationGuideOpen"
+            page-slug="creation-monstres"
+            @close="creationGuideOpen = false"
+        />
 
         <EntityEditForm
             ref="entityEditFormRef"

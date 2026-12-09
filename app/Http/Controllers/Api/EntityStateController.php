@@ -28,7 +28,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Met à jour l'état d'une seule entité via la barre d'actions.
+ * Met à jour l'état d'une seule entité (barre d'actions ou formulaire).
  *
  * @description
  * Utilise les policies `update` par entité, contrairement aux endpoints bulk qui
@@ -90,6 +90,7 @@ class EntityStateController extends Controller
 
         $model->setAttribute('state', $validated['state']);
         $model->save();
+        $this->syncLinkedCreatureState($model, $validated['state']);
 
         return response()->json([
             'success' => true,
@@ -99,5 +100,30 @@ class EntityStateController extends Controller
                 'state' => $model->getAttribute('state'),
             ],
         ]);
+    }
+
+    /**
+     * Aligne la créature liée (monstre, PNJ) sur l'état de la coquille.
+     *
+     * @param  Model  $model  Coquille déjà enregistrée.
+     * @param  string  $state  Nouvel état.
+     */
+    private function syncLinkedCreatureState(Model $model, string $state): void
+    {
+        if (! method_exists($model, 'creature')) {
+            return;
+        }
+
+        $creature = $model->creature()->first();
+        if (! $creature instanceof Model) {
+            return;
+        }
+
+        if ((string) $creature->getAttribute('state') === $state) {
+            return;
+        }
+
+        $creature->setAttribute('state', $state);
+        $creature->save();
     }
 }

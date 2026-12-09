@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api\Table;
 
 use App\Http\Middleware\CheckRole;
+use App\Models\Entity\Capability;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
@@ -481,6 +482,35 @@ class MonsterTableControllerTest extends TestCase
         $this->assertSame('Boss +3', $row['cells']['is_boss']['value']);
         $this->assertSame(4, $row['cells']['is_boss']['params']['sortValue']);
         $this->assertStringContainsString('PA légendaires', $row['cells']['is_boss']['params']['tooltip']);
+    }
+
+    public function test_cells_row_embeds_spells_and_capabilities_for_minimal_view(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $creature = Creature::factory()->create(['created_by' => $user->id]);
+        $spell = Spell::factory()->create([
+            'name' => 'Picore',
+            'state' => Spell::STATE_PLAYABLE,
+            'read_level' => User::ROLE_GUEST,
+            'created_by' => $user->id,
+        ]);
+        $capability = Capability::factory()->create([
+            'name' => 'Troupeau',
+            'state' => Capability::STATE_PLAYABLE,
+            'read_level' => User::ROLE_GUEST,
+            'created_by' => $user->id,
+        ]);
+        $creature->spells()->attach($spell->id);
+        $creature->capabilities()->attach($capability->id);
+        $monster = Monster::factory()->create(['creature_id' => $creature->id]);
+
+        $response = $this->actingAs($user)->getJson('/api/tables/monsters?limit=50');
+
+        $response->assertOk();
+        $row = collect($response->json('rows'))->firstWhere('id', $monster->id);
+        $this->assertNotNull($row);
+        $this->assertSame('Picore', $row['rowParams']['entity']['creature']['spells'][0]['name']);
+        $this->assertSame('Troupeau', $row['rowParams']['entity']['creature']['capabilities'][0]['name']);
     }
 
     public function test_cells_include_creature_image(): void

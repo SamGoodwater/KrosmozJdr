@@ -1036,7 +1036,7 @@
   },
   {
     "name": "SpellSubEffectActionPresentation",
-    "description": "Rendu structuré d’un sous-effet. Ligne 1 : badge d’action (gris), badge d’élément coloré s’il y en a un, flèche, formule. Le critique reste tel quel et passe à la ligne suivante quand la largeur manque. Ligne 2 : durée et portée.",
+    "description": "Rendu structuré d’un sous-effet. Ligne 1 : badge d’action (gris), badge d’élément coloré s’il y en a un, flèche, formule. Conditions / règles de valeur : retour à la ligne (pas de truncate) en layout minimal. Le critique reste tel quel et passe à la ligne suivante quand la largeur manque. Ligne 2 : durée et portée.",
     "props": [
       {
         "name": "model",

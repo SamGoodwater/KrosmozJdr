@@ -373,11 +373,13 @@ function destroyInteract() {
     }
 }
 
-// Gestion de la touche Échap
+// Gestion de la touche Échap (seulement le dialog au-dessus : plusieurs modals ouverts)
 function handleKeyDown(e) {
-    if (e.key === 'Escape' && props.closeOnEsc && props.open) {
-        closeModal();
-    }
+    if (e.key !== 'Escape' || !props.closeOnEsc || !props.open) return;
+    const openDialogs = document.querySelectorAll('dialog[open]');
+    const topDialog = openDialogs.length ? openDialogs[openDialogs.length - 1] : null;
+    if (topDialog && dialogRef.value && topDialog !== dialogRef.value) return;
+    closeModal();
 }
 
 // Gestion du clic sur l'overlay (dialog reçoit le clic quand on clique le backdrop)

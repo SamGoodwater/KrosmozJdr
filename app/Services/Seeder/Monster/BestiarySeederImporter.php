@@ -23,7 +23,7 @@ use App\Support\ElementBitmask;
  * Importe le bestiaire JDR (JSON `entities/monsters/*.json`, hors invocations).
  *
  * Idempotent. Upsert sur `official_id` `jdr:bestiary:…`. `auto_update = false`.
- * État `draft` (bestiaire à valider ; pas encore jouable en sortie).
+ * État `draft` par défaut. Une fiche peut demander `playable` (étalons relus).
  * Ne pose pas `dofusdb_id` (les fiches scrap Dofus restent distinctes).
  *
  * @example $result = app(BestiarySeederImporter::class)->import();
@@ -38,15 +38,18 @@ final class BestiarySeederImporter
      *     skipped: list<string>
      * }
      */
-    public function import(?BestiaryCatalog $catalog = null, bool $overwrite = true): array
+    /**
+     * @param  list<string>|null  $onlyKeys  Clés de fiche (`piou-vert`), pas les official_id
+     */
+    public function import(?BestiaryCatalog $catalog = null, bool $overwrite = true, ?array $onlyKeys = null): array
     {
         if ($catalog !== null) {
-            return $this->importCatalog($catalog, $overwrite);
+            return $this->importCatalog($catalog, $overwrite, $onlyKeys);
         }
 
         $parts = [];
         foreach (BestiaryCatalog::loadAll() as $one) {
-            $parts[] = $this->importCatalog($one, $overwrite);
+            $parts[] = $this->importCatalog($one, $overwrite, $onlyKeys);
         }
 
         return $this->mergeResults($parts);
@@ -59,13 +62,21 @@ final class BestiarySeederImporter
      *     skipped: list<string>
      * }
      */
-    private function importCatalog(BestiaryCatalog $catalog, bool $overwrite = true): array
+    /**
+     * @param  list<string>|null  $onlyKeys
+     */
+    private function importCatalog(BestiaryCatalog $catalog, bool $overwrite = true, ?array $onlyKeys = null): array
     {
         $created = [];
         $updated = [];
         $skipped = [];
 
+        $only = $onlyKeys === null ? null : array_fill_keys($onlyKeys, true);
+
         foreach ($catalog->entries() as $entry) {
+            if ($only !== null && ! isset($only[$entry['key']])) {
+                continue;
+            }
             $monster = $this->findMonster($entry['official_id']);
             $wasNew = $monster === null;
             if (! $wasNew && ! $overwrite) {
@@ -147,6 +158,8 @@ final class BestiarySeederImporter
         $effectText = $this->effectText($spellRow);
         $isHeal = $spellRow['kind'] === 'soigner';
 
+        $state = $entry['state'] ?? EntityState::Draft->value;
+
         $spell->fill([
             'name' => $spellRow['name'],
             'description' => 'Sort de créature « '.$entry['name'].' ».',
@@ -178,12 +191,13 @@ final class BestiarySeederImporter
             'allows_reaction' => false,
             'duration' => null,
             'official_id' => $spellRow['official_id'],
-            'state' => Spell::STATE_DRAFT,
+            'state' => $state,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
             'auto_update' => false,
         ]);
         $spell->save();
+        $this->alignSpellDegreeWithRange($spell, $entry);
 
         $type = SpellType::findByLabel($spellRow['type'] ?? null);
         if ($type === null) {
@@ -235,13 +249,13 @@ final class BestiarySeederImporter
                 'degree' => 1,
             ],
             [
-                'required_creature_level' => $entry['level'],
+                'required_creature_level' => $this->minLevel($entry['level']),
                 'area' => 'point',
                 'slug' => $slug.'-d1',
             ]
         );
         $degree->update([
-            'required_creature_level' => $entry['level'],
+            'required_creature_level' => $this->minLevel($entry['level']),
             'area' => 'point',
         ]);
         $degree->effectSubEffects()->delete();
@@ -367,6 +381,30 @@ final class BestiarySeederImporter
         return implode(' ', $bits);
     }
 
+    /**
+     * Un sort de bestiaire est le kit de toute la fourchette : un degré unique
+     * hérité de l’ancien niveau fixe ne doit pas le masquer aux niveaux plus bas.
+     */
+    private function alignSpellDegreeWithRange(Spell $spell, array $entry): void
+    {
+        $degrees = $spell->degrees()->orderBy('position')->get();
+        if ($degrees->count() !== 1) {
+            return;
+        }
+        $degrees->first()->update([
+            'required_level' => $this->minLevel($entry['level']),
+        ]);
+    }
+
+    private function minLevel(mixed $level): int
+    {
+        if (preg_match('/^(\d+)/', (string) $level, $match) === 1) {
+            return max(1, (int) $match[1]);
+        }
+
+        return 1;
+    }
+
     private function findMonster(string $officialId): ?Monster
     {
         return Monster::query()->where('official_id', $officialId)->with('creature')->first();
@@ -403,11 +441,18 @@ final class BestiarySeederImporter
         foreach ($entry['stats'] as $key => $value) {
             $stats[$key] = $value;
         }
+        $derive = array_fill_keys($entry['derive'] ?? [], true);
+        if (isset($derive['ca'])) {
+            $stats['ca'] = '';
+        }
         if (! isset($entry['stats']['ini'])) {
-            $stats['ini'] = $stats['ca'];
+            $stats['ini'] = isset($derive['ca']) ? '' : $stats['ca'];
         }
         if (! isset($entry['stats']['touch'])) {
-            $stats['touch'] = $stats['ca'];
+            $stats['touch'] = isset($derive['ca']) ? '' : $stats['ca'];
+        }
+        if (isset($entry['stats']['tacle_context']) && ! isset($entry['stats']['tacle'])) {
+            $stats['tacle'] = '';
         }
 
         return array_merge($stats, [
@@ -417,7 +462,7 @@ final class BestiarySeederImporter
             'location' => $entry['location'],
             'hostility' => $entry['hostility'],
             'level' => (string) $entry['level'],
-            'state' => Creature::STATE_DRAFT,
+            'state' => $entry['state'] ?? Creature::STATE_DRAFT,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $this->createdById(),
@@ -482,7 +527,8 @@ final class BestiarySeederImporter
             'is_boss' => $entry['is_boss'] ? 1 : 0,
             'boss_pa' => $bossPa,
             'monster_race_id' => $raceId,
-            'state' => EntityState::Draft->value,
+            'life_formula' => $entry['life_formula'] ?? null,
+            'state' => $entry['state'] ?? EntityState::Draft->value,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
         ];

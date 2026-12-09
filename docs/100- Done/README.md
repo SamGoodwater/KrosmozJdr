@@ -1,5 +1,32 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Sorts et langues sur la carte monstre
+
+La vue minimale d’un monstre affiche les traits et les langues en pastilles
+tout en haut. Les sorts et les capacités sont des liens texte (fiche minimale
+au survol), entre les caractéristiques et les compétences. Le catalogue
+embarque ce kit, sinon la carte restait vide.
+
+## Décembre 2026 — État enregistré tout de suite
+
+Changer l’état d’une fiche (page de modification, fenêtre d’édition ou carte
+minimale) l’enregistre immédiatement. Il n’y a plus besoin de cliquer sur
+Enregistrer. Pour un monstre ou un PNJ, la créature liée suit le même état.
+
+## Décembre 2026 — Aide à la création en fenêtre
+
+Sur la modification d’un monstre, « Aide à la création » ouvre le guide
+(ses sections) dans une fenêtre. On peut le lire sans quitter la fiche.
+Un lien reste disponible pour ouvrir la page entière dans un onglet.
+
+## Décembre 2026 — Cinq étalons de bestiaire jouables
+
+Piou Vert, Tofu Chimérique, Boufton Pâlichon, Arakne et Bouftou sont passés
+en formules de niveau (fourchette, dé de vie, scores) et en état jouable,
+créature et sorts compris. La CA n’est plus saisie : elle suit 10 + modificateur
+de Vitalité. Le Bouftou reprend l’exemple des règles (Chance, Force, Vitalité,
+tacle +1). Les autres fiches du bestiaire restent en brouillon.
+
 ## Décembre 2026 — Modal d’édition plus sous l’affichage
 
 Ouvrir Modifier depuis une fiche en modal n’empile plus l’éditeur sous

@@ -43,6 +43,14 @@
   pile, remplacement affichage→édition). Embed : `EntityEditEmbedBridge` (provide
   dans le Teleport) + `useEntityEditEmbed` → `redirect_after_update=stay` ; PATCH
   via `EntityUpdateRedirect` (`stay` → `back()`, sans navigation vers show/edit).
+- État : le select (header page/modal, barre du formulaire) enregistre tout de suite
+  (`PATCH /api/entities/{type}/{id}/state` via `persistState`). La fiche ne passe
+  pas en « modifié » pour ce seul changement ; Annuler ne le revient pas.
+  Création (pas d’id) : l’état reste dans le formulaire. Vues minimal / line /
+  full : déjà immédiat via `EntityStateAction`.
+- Aide à la création (édition monstre) : le lien du sous-titre ouvre
+  `creation-monstres` dans `CmsPageModal` (sections + plan). Les liens CMS
+  restent dans le modal ; la fiche d’édition ne change pas de page.
 
 ## Descendre
 

@@ -306,6 +306,7 @@ function onHeaderSave() {
                 <div
                     v-if="headerStateField?.config && headerForm"
                     class="state-field w-[9.5rem] shrink-0"
+                    :class="{ 'pointer-events-none opacity-60': formApi?.statePending }"
                 >
                     <SelectField
                         v-model="headerForm[headerStateField.key]"
@@ -323,7 +324,7 @@ function onHeaderSave() {
                         "
                         :searchable="false"
                         @update:model-value="
-                            () => formApi?.markDirty?.(headerStateField.key)
+                            (value) => formApi?.markDirty?.(headerStateField.key, value)
                         "
                     />
                 </div>

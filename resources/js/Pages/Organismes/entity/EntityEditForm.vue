@@ -10,7 +10,7 @@
  * @props {Object} fieldsConfig - Configuration des champs à afficher
  * @props {Boolean} isUpdating - Mode édition (true) ou création (false)
  */
-import { ref, computed, watch, onUnmounted } from 'vue';
+import { ref, computed, watch, nextTick, onUnmounted } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import { useNotificationStore } from '@/Composables/store/useNotificationStore';
 import { useEntityEditEmbed } from '@/Composables/entity/useEntityEditEmbed';
@@ -27,6 +27,7 @@ import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import { FORMULA_PLACEHOLDER } from '@/Utils/entity/formula-help';
 import { registerSaveShortcut } from '@/Composables/utils/saveShortcutRegistry';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
+import { useEntityStateAction } from '@/Composables/entity/useEntityStateAction';
 import { normalizeEntityType } from '@/Entities/entity-registry';
 import { getRarityOptions } from '@/Utils/Entity/SharedConstants';
 import { LAYOUT_STICKY_ABOVE_MOBILE_DOCK_CLASS } from '@/Composables/layout/viewport-breakpoints';
@@ -855,6 +856,19 @@ const form = useForm(initializeForm());
 const initialSnapshot = ref(initializeForm());
 
 /**
+ * Cible détachée pour le PATCH d'état (ne pas muter `props.entity` avant le flag).
+ * @type {import('vue').Ref<{ id: number|string|null, state: string|null }>}
+ */
+const statePersistTarget = ref({ id: null, state: null });
+const { updateState, pending: statePending } = useEntityStateAction(
+    computed(() => props.entityType),
+    statePersistTarget,
+    computed(() => ({ canUpdateState: Boolean(props.isUpdating && props.entity?.id) })),
+);
+/** Évite que le watch profond de `entity` réinitialise le formulaire pendant la synchro d'état. */
+let ignoreEntityWatch = false;
+
+/**
  * Visibilité conditionnelle (ex. résolution : champs selon `resolution_mode`).
  *
  * @param {string} fieldKey
@@ -952,13 +966,83 @@ const onCheckboxUpdate = (key, v) => {
 const fieldDirty = ref({});
 
 /**
- * Marque un champ comme modifié (multi-edit).
+ * Marque un champ multi-edit comme modifié, sans effet de bord.
  * @param {string} key
  */
-const markDirty = (key) => {
+const markFieldDirty = (key) => {
     if (!isMultiEdit.value) return;
     if (!props.differentFields.includes(key)) return;
     fieldDirty.value = { ...(fieldDirty.value || {}), [key]: true };
+};
+
+/**
+ * Écrit l'état sur l'entité affichée sans relancer la synchro formulaire.
+ * @param {string} state
+ */
+function applyEntityState(state) {
+    const entity = props.entity;
+    if (!entity || typeof entity !== 'object') return;
+    ignoreEntityWatch = true;
+    if (entity._data && typeof entity._data === 'object') {
+        entity._data.state = state;
+    } else {
+        entity.state = state;
+    }
+    if (entity.creature && typeof entity.creature === 'object') {
+        if (entity.creature._data && typeof entity.creature._data === 'object') {
+            entity.creature._data.state = state;
+        } else {
+            entity.creature.state = state;
+        }
+    }
+    nextTick(() => {
+        ignoreEntityWatch = false;
+    });
+}
+
+/**
+ * Enregistre l'état tout de suite (page, modal, barre du formulaire).
+ * La création (pas encore d'id) garde la valeur dans le payload du formulaire.
+ *
+ * @param {string|null|undefined} nextState
+ * @returns {Promise<boolean>}
+ */
+async function persistState(nextState) {
+    const raw = nextState && typeof nextState === 'object' ? nextState.value : nextState;
+    const next = raw == null ? '' : String(raw);
+    const entityId = props.entity?.id ?? null;
+    if (!props.isUpdating || entityId == null || entityId === '') {
+        markFieldDirty('state');
+        return false;
+    }
+    const previous = initialSnapshot.value?.state ?? null;
+    if (!next || String(previous ?? '') === next) return false;
+    if (statePending.value) return false;
+
+    form.state = next;
+    statePersistTarget.value = { id: entityId, state: previous };
+    const ok = await updateState(next);
+    if (!ok) {
+        form.state = previous == null ? '' : previous;
+        return false;
+    }
+
+    const saved = statePersistTarget.value?.state ?? next;
+    initialSnapshot.value = { ...(initialSnapshot.value || {}), state: saved };
+    applyEntityState(saved);
+    form.state = saved;
+    form.defaults?.('state', saved);
+    // Relance le watch Inertia : isDirty est recalculé sans compter cet état.
+    form.isDirty = false;
+    return true;
+}
+
+const markDirty = (key, value) => {
+    if (key === 'state') {
+        void persistState(value !== undefined ? value : form.state);
+        return;
+    }
+    markFieldDirty(key);
 };
 
 /**
@@ -1010,6 +1094,7 @@ const resetForm = () => {
 
 // Mise à jour du formulaire quand l'entité change
 watch(() => props.entity, () => {
+    if (ignoreEntityWatch) return;
     const formData = initializeForm();
     initialSnapshot.value = formData;
     Object.keys(formData).forEach(key => {
@@ -1388,7 +1473,9 @@ defineExpose({
     cancel,
     form,
     stateField,
+    statePending,
     markDirty,
+    persistState,
     getFieldLabel,
     getFieldValidation,
     isDirty: exposedIsDirty,
@@ -1411,10 +1498,11 @@ defineExpose({
                 <div
                     v-if="stateField?.config"
                     class="state-field w-full md:w-[180px] md:min-w-[180px]"
+                    :class="{ 'pointer-events-none opacity-60': statePending }"
                 >
                     <SelectField
                         v-model="form[stateField.key]"
-                        @update:model-value="() => markDirty(stateField.key)"
+                        @update:model-value="(value) => markDirty(stateField.key, value)"
                         :label="getFieldLabel(stateField.key, stateField.config)"
                         :options="stateField.config.options || []"
                         :option-badge="stateField.config.optionBadge || null"

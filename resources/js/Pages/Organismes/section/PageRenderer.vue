@@ -17,7 +17,7 @@
  * @example
  * <PageRenderer :page="page" :user="user" :pages="pages" />
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import SectionLazyGate from './SectionLazyGate.vue';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
 import EditPageModal from './modals/EditPageModal.vue';
@@ -74,7 +74,19 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    /**
+     * `visit` : le fil d’Ariane quitte la page (Inertia).
+     * `stay` : le parent reste sur place (modal) — émet `navigate-page`,
+     * et le plan défile sans changer l’URL.
+     */
+    pageLinkMode: {
+        type: String,
+        default: 'visit',
+        validator: (value) => ['visit', 'stay'].includes(value),
+    },
 });
+
+const emit = defineEmits(['navigate-page']);
 
 // Modals
 const editModalOpen = ref(false);
@@ -356,6 +368,40 @@ watch(sectionToEdit, (id) => {
         requestSectionMount(id);
     }
 });
+
+/**
+ * Fil d’Ariane : navigation Inertia, ou délégation au parent (modal).
+ *
+ * @param {{ url?: string }} item
+ */
+function onNavigatePage(item) {
+    if (props.pageLinkMode === 'stay') {
+        emit('navigate-page', item);
+        return;
+    }
+    navigateToPage(item);
+}
+
+/**
+ * Plan / fil : en modal, défile dans la page sans modifier l’URL de la fiche.
+ *
+ * @param {{ hash?: string, id?: number|string }} section
+ */
+function onNavigateSection(section) {
+    if (props.pageLinkMode !== 'stay') {
+        navigateToSection(section);
+        return;
+    }
+    const hash = String(section?.hash || '').replace(/^#/, '').trim();
+    if (!hash) return;
+    const id = resolveSectionIdFromAnchor(hash, sortedSections.value);
+    if (id) requestSectionMount(id);
+    nextTick(() => {
+        requestAnimationFrame(() => {
+            document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+}
 </script>
 
 <template>
@@ -377,8 +423,8 @@ watch(sectionToEdit, (id) => {
                 :active-section-title="activeSectionTitle"
                 :pages="flattenedMenuPages"
                 :sections="planSections"
-                @navigate:page="navigateToPage"
-                @navigate:section="navigateToSection"
+                @navigate:page="onNavigatePage"
+                @navigate:section="onNavigateSection"
             />
 
             <PageMenuChildrenIndex
