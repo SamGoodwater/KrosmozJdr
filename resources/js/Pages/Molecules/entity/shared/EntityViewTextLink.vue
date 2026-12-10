@@ -43,6 +43,11 @@ const props = defineProps({
   tableMeta: { type: Object, default: () => ({}) },
   characteristicRuntime: { type: Object, default: null },
   /**
+   * Niveau de la créature porteuse. Transmis à la fiche minimale
+   * (palier de dégâts du sort).
+   */
+  creatureLevel: { type: [Number, String], default: null },
+  /**
    * Type d’entité API (`spells`, `items`…) : hydrate la fiche complète au clic
    * (payload tableau allégé → vue minimale avec effets).
    */
@@ -155,6 +160,9 @@ function buildMinimalProps(entity) {
     displayMode: "extended",
     ...(Object.keys(props.tableMeta || {}).length > 0 ? { tableMeta: props.tableMeta } : {}),
     ...(props.characteristicRuntime != null ? { characteristicRuntime: props.characteristicRuntime } : {}),
+    ...(props.creatureLevel != null && props.creatureLevel !== ""
+      ? { creatureLevel: props.creatureLevel }
+      : {}),
     class: props.hoverCardClass,
   };
 }

@@ -74,6 +74,11 @@ const props = defineProps({
     freeEffectComment: { type: String, default: "" },
     /** Zone du degré actif (affichée en colonne à droite de la méta). */
     area: { type: String, default: "" },
+    /**
+     * Niveau de la créature porteuse. Transmis aux chips pour ouvrir
+     * le palier de dégâts correspondant.
+     */
+    creatureLevel: { type: [Number, String], default: null },
     /** true = schéma de zone visible (page / modal). */
     showAreaSchema: { type: Boolean, default: false },
 });
@@ -83,14 +88,21 @@ const showEffectsPart = computed(() => props.parts === "all" || props.parts === 
 const areaValue = computed(() => (props.area != null ? String(props.area).trim() : ""));
 const showAreaColumn = computed(() => showMeta.value && areaValue.value !== "");
 
-const effectDisplayCell = computed(() =>
-    resolveSpellEffectsDisplayCell(props.entity, {
+const effectDisplayCell = computed(() => {
+    const cell = resolveSpellEffectsDisplayCell(props.entity, {
         size: "xs",
         context: "minimal",
         ctx: props.tableMeta,
         maxEffectRows: props.maxEffectRows,
-    }),
-);
+    });
+    if (!cell || cell.type !== "spell_effects" || props.creatureLevel == null || props.creatureLevel === "") {
+        return cell;
+    }
+    return {
+        ...cell,
+        params: { ...(cell.params || {}), creatureLevel: props.creatureLevel },
+    };
+});
 
 const hasEffects = computed(() => spellEffectsCellHasContent(effectDisplayCell.value));
 const resolutionUsage = computed(() => buildSpellResolutionFormula(props.entity));

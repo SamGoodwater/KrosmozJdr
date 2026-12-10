@@ -370,6 +370,7 @@ const chipsUseColumnFlow = computed(() => Boolean(chipsMaxRows.value));
         :items="params.items || []"
         :label-mode="params.chipsLayout?.labelMode || 'full'"
         :layout="params.chipsLayout?.layout === 'minimal' ? 'minimal' : 'default'"
+        :creature-level="params.creatureLevel ?? null"
     />
 
     <!-- chips : colonnes résumées (icône + valeur avec tooltip par item) -->

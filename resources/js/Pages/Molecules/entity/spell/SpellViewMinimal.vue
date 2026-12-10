@@ -51,6 +51,7 @@ import { spellTypeRuleNotes } from "@/Utils/Entity/spellTypeRuleNotes";
 import { PROPERTY_DISPLAY_MODES } from "@/Utils/Entity/Constants";
 import { readSpellField } from "@/Utils/Entity/spellMinimalUsageDisplay";
 import { buildSpellActiveDegreeEntity } from "@/Utils/Entity/spellActiveDegreeEntity";
+import { tierIndexForCreatureLevel } from "@/Utils/Entity/effectTierAtLevel";
 import { spellImageFilterCss } from "@/Utils/Entity/spellImageFilter";
 import {
     resolveSpellUsageCharacteristicVisual,
@@ -77,6 +78,11 @@ const props = defineProps({
         default: () => ({}),
     },
     characteristicRuntime: { type: Object, default: null },
+    /**
+     * Niveau de la créature qui porte ce sort (carte monstre).
+     * Ouvre le palier de dégâts correspondant.
+     */
+    creatureLevel: { type: [Number, String], default: null },
 });
 
 provideCharacteristicRuntime(computed(() => props.characteristicRuntime));
@@ -148,10 +154,19 @@ const { degrees: displayDegrees, hasDegrees } = useSpellDisplayDegrees(entity);
 const activeDegreeIndex = ref(0);
 
 watch(
-    displayDegrees,
-    (list) => {
+    [displayDegrees, () => props.creatureLevel],
+    () => {
+        const list = displayDegrees.value || [];
         if (!list.length) {
             activeDegreeIndex.value = 0;
+            return;
+        }
+        const index = tierIndexForCreatureLevel(
+            list.map((degree) => ({ creatureLevel: degree?.required_level ?? null })),
+            props.creatureLevel,
+        );
+        if (index != null) {
+            activeDegreeIndex.value = index;
             return;
         }
         if (activeDegreeIndex.value >= list.length) {
@@ -420,6 +435,7 @@ const USAGE_IMG_PX = "14";
                         :show-empty-effects="true"
                         :show-rule-notes="false"
                         flush-effects
+                        :creature-level="creatureLevel"
                     />
                 </div>
             </div>
@@ -645,6 +661,7 @@ const USAGE_IMG_PX = "14";
                         :show-empty-effects="true"
                         :show-rule-notes="false"
                         flush-effects
+                        :creature-level="creatureLevel"
                     />
                 </div>
             </div>

@@ -10,6 +10,7 @@
  * <SpellEffectChips :items="items" />
  */
 import { ref, computed, watch } from "vue";
+import { tierIndexForCreatureLevel } from "@/Utils/Entity/effectTierAtLevel";
 import CharacteristicInlineGroup from "@/Pages/Molecules/data-display/CharacteristicInlineGroup.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
@@ -34,6 +35,11 @@ const props = defineProps({
         default: "default",
         validator: (v) => ["default", "minimal"].includes(v),
     },
+    /**
+     * Niveau de la créature qui porte le sort. Sélectionne le palier
+     * le plus haut encore utilisable, et le suit quand le niveau change.
+     */
+    creatureLevel: { type: [Number, String], default: null },
 });
 
 /**
@@ -103,13 +109,19 @@ const tierTabs = computed(() => {
 });
 
 watch(
-    tierTabs,
-    (tabs) => {
+    [tierTabs, () => props.creatureLevel],
+    () => {
+        const tabs = tierTabs.value;
+        const index = tierIndexForCreatureLevel(tabs, props.creatureLevel);
+        if (index != null) {
+            activeTierIndex.value = index;
+            return;
+        }
         if (activeTierIndex.value >= tabs.length) {
             activeTierIndex.value = 0;
         }
     },
-    { deep: true },
+    { immediate: true },
 );
 
 const visibleItems = computed(() => {

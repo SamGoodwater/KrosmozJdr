@@ -20,6 +20,7 @@ import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLi
 import SpellViewMinimal from "@/Pages/Molecules/entity/spell/SpellViewMinimal.vue";
 import { Spell } from "@/Models/Entity/Spell";
 import { filterEntitiesUsableAtLevel } from "@/Utils/Entity/entityUsableAtLevel";
+import { damageFormulaAtLevel } from "@/Utils/Entity/effectTierAtLevel";
 
 const props = defineProps({
     creature: { type: Object, default: null },
@@ -48,18 +49,27 @@ const spellModels = computed(() => {
         </p>
         <ul class="flex list-none flex-wrap gap-x-3 gap-y-1.5 p-0 m-0">
             <li v-for="spell in spellModels" :key="spell.id" class="min-w-0 max-w-full">
-                <EntityViewTextLink
-                    :entity="spell"
-                    entity-prop="spell"
-                    :minimal-component="SpellViewMinimal"
-                    fallback-icon="fa-solid fa-wand-magic-sparkles"
-                    ui-color="primary"
-                    :show-actions-on-hover="true"
-                    hydrate-type="spells"
-                    hover-width-class="w-[min(92vw,36rem)] max-w-[36rem]"
-                    :table-meta="tableMeta"
-                    :characteristic-runtime="characteristicRuntime"
-                />
+                <span class="inline-flex min-w-0 max-w-full items-baseline gap-1">
+                    <EntityViewTextLink
+                        :entity="spell"
+                        entity-prop="spell"
+                        :minimal-component="SpellViewMinimal"
+                        fallback-icon="fa-solid fa-wand-magic-sparkles"
+                        ui-color="primary"
+                        :show-actions-on-hover="true"
+                        hydrate-type="spells"
+                        hover-width-class="w-[min(92vw,36rem)] max-w-[36rem]"
+                        :table-meta="tableMeta"
+                        :characteristic-runtime="characteristicRuntime"
+                        :creature-level="levelEffective"
+                    />
+                    <span
+                        v-if="damageFormulaAtLevel(spell.effectUsagesChips, levelEffective)"
+                        class="shrink-0 text-[0.65rem] tabular-nums text-base-content/70"
+                    >
+                        {{ damageFormulaAtLevel(spell.effectUsagesChips, levelEffective) }}
+                    </span>
+                </span>
             </li>
         </ul>
     </div>

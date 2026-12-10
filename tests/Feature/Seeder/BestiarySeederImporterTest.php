@@ -77,6 +77,19 @@ final class BestiarySeederImporterTest extends TestCase
             ['frapper', 'appliquer-etat'],
             $subs->pluck('subEffect.slug')->all()
         );
+        $ladder = $frapperie->effects->first()->degrees
+            ->sortBy('degree')
+            ->map(fn ($degree) => [
+                $degree->required_creature_level,
+                $degree->effectSubEffects->sortBy('order')->first()?->params['dice_formula'] ?? null,
+            ])
+            ->values()
+            ->all();
+        $this->assertSame([
+            [1, '1d8'],
+            [3, '2d6'],
+            [5, '3d6'],
+        ], $ladder);
 
         $moskito = Monster::query()->where('official_id', 'jdr:bestiary:moskito')->with([
             'creature.spells.effects.degrees.effectSubEffects',

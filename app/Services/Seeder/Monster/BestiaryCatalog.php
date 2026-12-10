@@ -179,8 +179,13 @@ final class BestiaryCatalog
             if ($key === '' || $name === '' || ! in_array($kind, self::SPELL_KINDS, true)) {
                 continue;
             }
+            $tiers = $this->parseDamageTiers($row['tiers'] ?? null);
+            $value = $this->nullableString($row['value'] ?? null);
+            if ($value === null && $tiers !== []) {
+                $value = $tiers[0]['value'];
+            }
             if (in_array($kind, ['frapper', 'soigner', 'protéger', 'donner-pv-temporaires', 'booster', 'retirer', 'autre'], true)
-                && trim((string) ($row['value'] ?? '')) === '') {
+                && $value === null) {
                 continue;
             }
             if ($kind === 'appliquer-etat' && trim((string) ($row['condition'] ?? '')) === '') {
@@ -193,7 +198,8 @@ final class BestiaryCatalog
                 'name' => $name,
                 'kind' => $kind,
                 'element' => $this->nullableString($row['element'] ?? null),
-                'value' => $this->nullableString($row['value'] ?? null),
+                'value' => $value,
+                'tiers' => $tiers,
                 'pa' => trim((string) ($row['pa'] ?? '3')),
                 'po_min' => trim((string) ($row['po_min'] ?? '1')),
                 'po_max' => trim((string) ($row['po_max'] ?? '1')),
@@ -208,6 +214,34 @@ final class BestiaryCatalog
         }
 
         return $spells;
+    }
+
+    /**
+     * Paliers de dégâts (niveau de créature → formule de dés).
+     *
+     * @return list<array{level: int, value: string}>
+     */
+    private function parseDamageTiers(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $tiers = [];
+        foreach ($raw as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $level = (int) ($row['level'] ?? 0);
+            $value = trim((string) ($row['value'] ?? ''));
+            if ($level < 1 || $value === '') {
+                continue;
+            }
+            $tiers[] = ['level' => $level, 'value' => $value];
+        }
+        usort($tiers, static fn (array $a, array $b): int => $a['level'] <=> $b['level']);
+
+        return $tiers;
     }
 
     private function defaultSpellType(string $kind): string

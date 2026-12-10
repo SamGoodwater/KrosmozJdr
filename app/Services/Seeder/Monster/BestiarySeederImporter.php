@@ -17,6 +17,7 @@ use App\Models\SubEffect;
 use App\Models\Type\MonsterRace;
 use App\Models\Type\SpellType;
 use App\Models\User;
+use App\Services\Spell\SpellDegreeLegacyMigrator;
 use App\Support\ElementBitmask;
 
 /**
@@ -207,6 +208,7 @@ final class BestiarySeederImporter
         }
 
         $this->syncSpellEffect($spell, $entry, $spellRow, $effectText, $skipped);
+        app(SpellDegreeLegacyMigrator::class)->rebuildFromLegacy($spell->fresh() ?? $spell);
 
         return $spell;
     }
@@ -243,35 +245,109 @@ final class BestiarySeederImporter
         ]);
         $effect->save();
 
-        $degree = EffectDegree::query()->firstOrCreate(
-            [
-                'effect_id' => $effect->id,
-                'degree' => 1,
-            ],
-            [
-                'required_creature_level' => $this->minLevel($entry['level']),
+        $kept = [];
+        foreach ($this->damageTiers($spellRow, $entry) as $index => $tier) {
+            $degreeNum = $index + 1;
+            $degree = EffectDegree::query()->firstOrCreate(
+                [
+                    'effect_id' => $effect->id,
+                    'degree' => $degreeNum,
+                ],
+                [
+                    'required_creature_level' => $tier['level'],
+                    'area' => 'point',
+                    'slug' => $this->degreeSlug($slug, $degreeNum),
+                ]
+            );
+            $degree->update([
+                'required_creature_level' => $tier['level'],
                 'area' => 'point',
-                'slug' => $slug.'-d1',
-            ]
-        );
-        $degree->update([
-            'required_creature_level' => $this->minLevel($entry['level']),
-            'area' => 'point',
-        ]);
-        $degree->effectSubEffects()->delete();
+            ]);
+            $degree->effectSubEffects()->delete();
+            $this->fillDegreeSubEffects($degree, $entry, $spellRow, $tier['value'], $skipped);
+            $kept[] = $degree->id;
+        }
 
+        EffectDegree::query()
+            ->where('effect_id', $effect->id)
+            ->whereNotIn('id', $kept)
+            ->delete();
+
+        $spell->effects()->sync([$effect->id]);
+    }
+
+    /**
+     * Un palier par formule. Sans `tiers`, un seul palier au début de la fourchette.
+     *
+     * @param  array<string, mixed>  $spellRow
+     * @param  array<string, mixed>  $entry
+     * @return list<array{level: int, value: ?string}>
+     */
+    private function damageTiers(array $spellRow, array $entry): array
+    {
+        $tiers = $spellRow['tiers'] ?? [];
+        if (is_array($tiers) && $tiers !== []) {
+            $out = [];
+            foreach ($tiers as $tier) {
+                if (! is_array($tier)) {
+                    continue;
+                }
+                $level = (int) ($tier['level'] ?? 0);
+                $value = trim((string) ($tier['value'] ?? ''));
+                if ($level < 1 || $value === '') {
+                    continue;
+                }
+                $out[] = ['level' => $level, 'value' => $value];
+            }
+            if ($out !== []) {
+                return $out;
+            }
+        }
+
+        $value = $spellRow['value'] ?? null;
+
+        return [[
+            'level' => $this->minLevel($entry['level']),
+            'value' => is_string($value) && trim($value) !== '' ? trim($value) : null,
+        ]];
+    }
+
+    private function degreeSlug(string $slug, int $degree): string
+    {
+        $suffix = '-d'.$degree;
+        $base = $slug;
+        if (strlen($base.$suffix) > 64) {
+            $base = substr($base, 0, 64 - strlen($suffix));
+        }
+
+        return $base.$suffix;
+    }
+
+    /**
+     * @param  array<string, mixed>  $entry
+     * @param  array<string, mixed>  $spellRow
+     * @param  list<string>  $skipped
+     */
+    private function fillDegreeSubEffects(
+        EffectDegree $degree,
+        array $entry,
+        array $spellRow,
+        ?string $value,
+        array &$skipped
+    ): void {
+        $row = $spellRow;
+        $row['value'] = $value;
         $order = 0;
-        if ($spellRow['kind'] !== 'appliquer-etat') {
-            $subId = SubEffect::query()->where('slug', $spellRow['kind'])->value('id');
+        if ($row['kind'] !== 'appliquer-etat') {
+            $subId = SubEffect::query()->where('slug', $row['kind'])->value('id');
             if ($subId === null) {
-                $skipped[] = $entry['name'].' / '.$spellRow['name'].' : sous-effet « '.$spellRow['kind'].' » introuvable';
+                $skipped[] = $entry['name'].' / '.$row['name'].' : sous-effet « '.$row['kind'].' » introuvable';
             } else {
-                $params = $this->primaryParams($spellRow);
                 $degree->effectSubEffects()->create([
                     'sub_effect_id' => (int) $subId,
                     'order' => $order,
                     'scope' => Effect::SCOPE_GENERAL,
-                    'params' => $params,
+                    'params' => $this->primaryParams($row),
                     'crit_only' => false,
                     'duration_formula' => null,
                 ]);
@@ -279,11 +355,9 @@ final class BestiarySeederImporter
             }
         }
 
-        if ($spellRow['condition'] !== null) {
-            $this->attachConditionSubEffect($degree, $spellRow['condition'], $order, $entry['name'], $spellRow['name'], $skipped);
+        if ($row['condition'] !== null) {
+            $this->attachConditionSubEffect($degree, $row['condition'], $order, $entry['name'], $row['name'], $skipped);
         }
-
-        $spell->effects()->sync([$effect->id]);
     }
 
     /**
@@ -356,7 +430,14 @@ final class BestiarySeederImporter
     private function effectText(array $spellRow): string
     {
         $bits = [];
-        if ($spellRow['kind'] === 'frapper' && $spellRow['value'] !== null) {
+        $tiers = is_array($spellRow['tiers'] ?? null) ? $spellRow['tiers'] : [];
+        if ($spellRow['kind'] === 'frapper' && count($tiers) > 1) {
+            $scale = array_map(
+                static fn (array $tier): string => 'niv. '.$tier['level'].' '.$tier['value'],
+                $tiers
+            );
+            $bits[] = 'Dégâts '.implode(', ', $scale).'.';
+        } elseif ($spellRow['kind'] === 'frapper' && $spellRow['value'] !== null) {
             $label = 'Dégâts '.$spellRow['value'];
             if ($spellRow['life_steal'] !== null) {
                 $label .= ', vol de vie '.$spellRow['life_steal'];

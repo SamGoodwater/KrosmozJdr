@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Dégâts des étalons selon le niveau
+
+Les sorts des cinq monstres jouables (Piou, Tofu, Boufton, Arakne, Bouftou)
+ont des paliers de dés. Un Bouftou de niveau 1 et un Bouftou de niveau 5
+ne frappent plus avec la même formule. Sur la carte, le palier affiché suit
+le niveau choisi.
+
 ## Décembre 2026 — Sorts et langues sur la carte monstre
 
 La vue minimale d’un monstre affiche les traits et les langues en pastilles
