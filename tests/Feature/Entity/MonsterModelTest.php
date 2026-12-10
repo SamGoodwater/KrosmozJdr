@@ -82,4 +82,33 @@ class MonsterModelTest extends TestCase
         $this->assertTrue($monster->spellInvocations->contains($spell1));
         $this->assertTrue($monster->spellInvocations->contains($spell2));
     }
+
+    /**
+     * Une fiche JDR sans id DofusDB ouvre la fiche du jeu qui porte le même nom.
+     */
+    public function test_a_sheet_without_dofusdb_id_links_the_same_name_that_has_one(): void
+    {
+        $user = User::factory()->create();
+        $sourceCreature = Creature::factory()->create([
+            'created_by' => $user->id,
+            'name' => 'Bouftou lien',
+        ]);
+        $sheetCreature = Creature::factory()->create([
+            'created_by' => $user->id,
+            'name' => 'Bouftou lien',
+        ]);
+        Monster::factory()->create([
+            'creature_id' => $sourceCreature->id,
+            'dofusdb_id' => '101',
+        ]);
+        $sheet = Monster::factory()->create([
+            'creature_id' => $sheetCreature->id,
+            'dofusdb_id' => null,
+        ]);
+
+        $sheet->load('creature');
+
+        $this->assertNull($sheet->dofusdb_id);
+        $this->assertSame('101', $sheet->dofusdbLinkId());
+    }
 }

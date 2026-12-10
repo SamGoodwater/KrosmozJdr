@@ -36,6 +36,7 @@ import {
     invalidateKrefEntityPreviewCache,
     toKrefPreviewApiEntityType,
 } from '@/Composables/richText/krefEntityPreviewCache';
+import { inertiaErrorsFromAxios, patchEntityStay } from '@/Utils/entity/patchEntityStay';
 
 const props = defineProps({
     entity: {
@@ -1329,6 +1330,7 @@ const getFieldWrapperClass = (fieldKey) => ([
     ['category', 'state'].includes(fieldKey) ? 'form-field--meta-pair' : '',
     fieldKey === 'element' ? 'form-field--full' : '',
     fieldKey === 'boss_pa' ? 'form-field--span-aside' : '',
+    fieldKey === 'life_formula' ? 'form-field--span-aside' : '',
 ].filter(Boolean));
 
 /**
@@ -1388,6 +1390,19 @@ const submit = async () => {
 
     const method = props.isUpdating ? 'patch' : 'post';
 
+    const extraSubmitData = typeof props.getExtraSubmitData === 'function'
+        ? (props.getExtraSubmitData() || null)
+        : null;
+
+    if (isEmbeddedInModal.value && method === 'patch') {
+        const payload = {
+            ...form.data(),
+            ...(extraSubmitData && typeof extraSubmitData === 'object' ? extraSubmitData : {}),
+        };
+        await submitEmbeddedStay(route(routeName, routeParams, false), payload, entityId);
+        return;
+    }
+
     if (resolvedRedirectAfterUpdate.value && method === 'patch') {
         form.redirect_after_update = resolvedRedirectAfterUpdate.value;
     }
@@ -1396,9 +1411,6 @@ const submit = async () => {
         form.redirect_after_create = 'edit';
     }
 
-    const extraSubmitData = typeof props.getExtraSubmitData === 'function'
-        ? (props.getExtraSubmitData() || null)
-        : null;
     if (extraSubmitData && typeof extraSubmitData === 'object') {
         form.transform((data) => ({ ...data, ...extraSubmitData }));
     }
@@ -1441,6 +1453,47 @@ const submit = async () => {
         },
     });
 };
+
+/**
+ * Enregistrement du modal : pas de visite Inertia, la fenêtre reste ouverte.
+ *
+ * @param {string} url
+ * @param {Record<string, unknown>} payload
+ * @param {number|string|null} entityId
+ */
+async function submitEmbeddedStay(url, payload, entityId) {
+    form.processing = true;
+    form.clearErrors();
+    try {
+        await patchEntityStay(url, payload);
+        form.defaults();
+        notificationStore.success('Modifications enregistrées avec succès', {
+            duration: 3000,
+            placement: 'top-right',
+        });
+        if (entityId != null) {
+            invalidateKrefEntityPreviewCache(
+                toKrefPreviewApiEntityType(props.entityType),
+                entityId,
+            );
+        }
+        emit('submit', form.data());
+    } catch (error) {
+        const errors = inertiaErrorsFromAxios(error);
+        if (errors) {
+            form.setError(errors);
+        }
+        const first = errors
+            ? Object.values(errors).find((msg) => msg.trim() !== '')
+            : error?.response?.data?.message;
+        notificationStore.error(
+            first || 'Erreur lors de la sauvegarde (réseau, session ou validation).',
+            { duration: 8000, placement: 'top-right' },
+        );
+    } finally {
+        form.processing = false;
+    }
+}
 
 // Annulation
 const cancel = () => {
@@ -1585,28 +1638,35 @@ defineExpose({
                                             : '',
                                     ]"
                                 >
-                                    <EntityEditFormFieldBody
-                                        :field="field"
-                                        :form="form"
-                                        :is-multi-edit="isMultiEdit"
-                                        :different-fields="props.differentFields"
-                                        :field-dirty="fieldDirty"
-                                        :checkbox-dirty="checkboxDirty"
-                                        :get-field-label="getFieldLabel"
-                                        :get-field-helper="getFieldHelper"
-                                        :get-field-validation="getFieldValidation"
-                                        :get-field-placeholder="getFieldPlaceholder"
-                                        :get-field-render-type="getFieldRenderType"
-                                        :get-file-current-path="getFileCurrentPath"
-                                        :get-file-accept="getFileAccept"
-                                        :get-file-upload-url="getFileUploadUrl"
-                                        :format-display-value="formatDisplayValue"
-                                        :mark-dirty="markDirty"
-                                        :reset-field-multi-edit="resetFieldMultiEdit"
-                                        :reset-bool-multi-edit="resetBoolMultiEdit"
-                                        :on-checkbox-update="onCheckboxUpdate"
-                                        :characteristics-group="characteristicsGroup"
-                                    />
+                                    <div
+                                        :class="$slots[`field-aside-${field.key}`] ? 'flex items-end gap-2' : ''"
+                                    >
+                                        <div :class="$slots[`field-aside-${field.key}`] ? 'min-w-0 flex-1' : ''">
+                                            <EntityEditFormFieldBody
+                                                :field="field"
+                                                :form="form"
+                                                :is-multi-edit="isMultiEdit"
+                                                :different-fields="props.differentFields"
+                                                :field-dirty="fieldDirty"
+                                                :checkbox-dirty="checkboxDirty"
+                                                :get-field-label="getFieldLabel"
+                                                :get-field-helper="getFieldHelper"
+                                                :get-field-validation="getFieldValidation"
+                                                :get-field-placeholder="getFieldPlaceholder"
+                                                :get-field-render-type="getFieldRenderType"
+                                                :get-file-current-path="getFileCurrentPath"
+                                                :get-file-accept="getFileAccept"
+                                                :get-file-upload-url="getFileUploadUrl"
+                                                :format-display-value="formatDisplayValue"
+                                                :mark-dirty="markDirty"
+                                                :reset-field-multi-edit="resetFieldMultiEdit"
+                                                :reset-bool-multi-edit="resetBoolMultiEdit"
+                                                :on-checkbox-update="onCheckboxUpdate"
+                                                :characteristics-group="characteristicsGroup"
+                                            />
+                                        </div>
+                                        <slot :name="`field-aside-${field.key}`" />
+                                    </div>
                                 </div>
                             </template>
                             <div
@@ -2208,7 +2268,7 @@ defineExpose({
                     grid-column: auto;
                 }
 
-                > .form-field--span-aside {
+                > .form-field.form-field--span-aside {
                     grid-column: 2 / -1;
                 }
 

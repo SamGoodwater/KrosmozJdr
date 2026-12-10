@@ -26,6 +26,7 @@ class MonsterResource extends JsonResource
             'creature_id' => $this->creature_id,
             'official_id' => $this->official_id,
             'dofusdb_id' => $this->dofusdb_id,
+            'dofusdb_link_id' => $this->dofusdbLinkId(),
             'dofus_version' => $this->dofus_version,
             'auto_update' => $this->auto_update,
             'size' => $this->size,

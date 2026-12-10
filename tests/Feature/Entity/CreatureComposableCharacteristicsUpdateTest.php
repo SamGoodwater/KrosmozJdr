@@ -131,4 +131,88 @@ final class CreatureComposableCharacteristicsUpdateTest extends TestCase
 
         $this->assertTrue($creature->fresh()->hasExplicitTotal('ca'));
     }
+
+    public function test_a_zero_total_is_stored_as_empty_so_the_formula_applies(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'ca' => '0',
+                'ca_context' => '2',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $creature = $monster->creature->fresh();
+        $this->assertFalse($creature->hasExplicitTotal('ca'));
+        $this->assertNull($creature->ca);
+        $this->assertSame('2', $creature->ca_context);
+    }
+
+    public function test_level_accepts_a_die_or_a_range_and_rejects_a_mix_or_a_reversed_range(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '{[niveau]/3}d10',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertSame('{[niveau]/3}d10', $monster->creature->fresh()->level);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '1-5',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '1d6-3',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['level']);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '5|1',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['level']);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '1|7',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertSame('1|7', $monster->creature->fresh()->level);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '2;4;5;7',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.update', $monster), [
+                'level' => '{[niveau]}-{[level]}',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasErrors(['level']);
+    }
 }

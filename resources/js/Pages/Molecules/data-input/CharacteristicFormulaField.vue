@@ -17,6 +17,7 @@ import {
     enumerateFormulaOutcomes,
     validateFormulaValue,
 } from "@/Utils/characteristic/formulaGrammar";
+import { expandLevelDomain, validateLevelSyntax } from "@/Utils/characteristic/levelSyntax";
 import { decodeFormulaConfig, describeLevelInput } from "@/Utils/characteristic/formulaConfig";
 import {
     MAX_PLAYABLE_LEVEL,
@@ -34,6 +35,8 @@ const props = defineProps({
     compact: { type: Boolean, default: false },
     /** Autorise fourchettes / dés (uniquement pour le niveau). */
     allowDomains: { type: Boolean, default: false },
+    /** Masque le bouton « ? » quand l’aide de syntaxe est déjà affichée à côté. */
+    hideSyntaxHelp: { type: Boolean, default: false },
     /** Variables pour l'aperçu (ex. { level: 5 }). */
     previewVariables: { type: Object, default: () => ({}) },
     /** Suggestions d'autocomplétion [{ id, name?, short_name? }]. */
@@ -67,7 +70,8 @@ const errors = computed(() => {
             ? [`Niveaux hors limites (${MIN_PLAYABLE_LEVEL} à ${MAX_PLAYABLE_LEVEL}) : ${outOfRange.join(", ")}.`]
             : [];
     }
-    if (!isTable.value) return validateFormulaValue(raw.value, { allowDomains: props.allowDomains });
+    if (props.allowDomains) return validateLevelSyntax(raw.value);
+    if (!isTable.value) return validateFormulaValue(raw.value, { allowDomains: false });
     const out = [];
     if (!["level", "level_creature"].includes(table.value.characteristic)) {
         out.push("Une table doit dépendre du niveau (ex. {1:3, 6:4}).");
@@ -78,9 +82,27 @@ const errors = computed(() => {
     return out;
 });
 
+/**
+ * Une fourchette consécutive se lit « 1 à 7 », pas comme une soustraction.
+ *
+ * @param {number[]} values
+ * @returns {string[]}
+ */
+function formatLevelPreview(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const consecutive = sorted.every((level, index) => index === 0 || level === sorted[index - 1] + 1);
+    if (consecutive && sorted.length > 1) return [`${sorted[0]} à ${sorted[sorted.length - 1]}`];
+    return sorted.map(String);
+}
+
 const preview = computed(() => {
     if (errors.value.length > 0 || String(raw.value).trim() === "") return [];
     if (isTable.value) return [describeLevelInput(raw.value)];
+    if (props.allowDomains) {
+        if (levelList.value !== null) return formatLevelPreview(levelList.value);
+        const expanded = expandLevelDomain(raw.value);
+        if (expanded?.length) return formatLevelPreview(expanded);
+    }
     return enumerateFormulaOutcomes(raw.value, props.previewVariables, 12);
 });
 
@@ -113,7 +135,7 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
                 v-else-if="label"
                 :class="compact ? 'text-xs font-medium' : 'text-sm font-medium'"
             >{{ label }}</label>
-            <Popover placement="bottom-start" max-width="md">
+            <Popover v-if="!hideSyntaxHelp" placement="bottom-start" max-width="md">
                 <button
                     type="button"
                     class="btn btn-ghost btn-xs btn-circle"
@@ -141,15 +163,18 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
                                 niveau 6. Résultat arrondi à l’inférieur.
                             </li>
                             <li v-if="allowDomains">
-                                Domaines (niveau seulement) : liste
-                                <code>1,2,5,12</code>, plage <code>{[5-8]}</code> / <code>1-4</code>, dé
-                                <code>{8 + [1d4]}</code>, formule <code>{[invocateur]/2}</code>
+                                Niveau : liste <code>2;4;5;7</code>, fourchette
+                                <code>1|7</code> ou <code>{[agilite]}|{[force]}</code> (la première borne
+                                est la plus petite ; le tiret reste une soustraction), dé
+                                <code>2d6</code> ou <code>{[niveau] - 1}d{[force] + 2}</code>.
+                                Pas un dé et une fourchette en même temps. Formule simple
+                                <code>{[invocateur]/2}</code>.
                             </li>
                             <li v-else>Fourchettes et dés réservés au champ niveau.</li>
                         </ul>
                         <p class="text-xs text-warning">
-                            Les bonus d’équipement ne s’écrivent pas ici : ils s’ajoutent au runtime
-                            (total = base + objets + contexte).
+                            L’équipement est déjà dans la formule affichée. « Ajout d’un bonus »
+                            s’y additionne ; « Forcer le total » remplace le tout (vide ou 0 : on garde la formule).
                         </p>
                         <p class="text-xs opacity-70">
                             Doc : features/characteristics/COMPUTED_VALUES.md

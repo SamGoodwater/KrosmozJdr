@@ -60,4 +60,32 @@ class CreatureResolvedStatsPreviewTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['level']);
     }
+
+    public function test_an_empty_level_override_returns_every_level_of_the_domain(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $monster = Monster::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+        $creature = $monster->creature;
+        $this->assertNotNull($creature);
+        $creature->update(['level' => '1-5', 'pa' => null]);
+
+        $levels = $this->actingAs($gm)
+            ->postJson(route('entities.creatures.resolvedStatsPreview', $creature), [
+                'entity' => 'monster',
+                'overrides' => [
+                    'level' => '1-5',
+                    'pa' => '',
+                    'pa_context' => '2',
+                ],
+            ])
+            ->assertOk()
+            ->json('levels');
+
+        $this->assertCount(5, $levels);
+        $this->assertSame([1, 2, 3, 4, 5], array_column($levels, 'level'));
+    }
 }

@@ -82,6 +82,9 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
         expect(ENTITY_ACTIONS_COMMON.view.visibleIf({ viewMode: "minimal" })).toBe(false);
         expect(ENTITY_ACTIONS_COMMON.view.visibleIf({ inLine: true })).toBe(false);
         expect(ENTITY_ACTIONS_COMMON.view.visibleIf({ inModal: true })).toBe(true);
+        expect(ENTITY_ACTIONS_COMMON.view.getLabel({ inModal: true, modalMode: "view" })).toBe("Agrandir");
+        expect(ENTITY_ACTIONS_COMMON.view.getLabel({ inModal: true, modalMode: "edit" })).toBe("Afficher");
+        expect(ENTITY_ACTIONS_COMMON.edit.getLabel({ inModal: true, modalMode: "edit" })).toBe("Agrandir");
         expect(ENTITY_ACTIONS_COMMON["quick-view"].visibleIf({ inMinimal: true })).toBe(true);
         expect(ENTITY_ACTIONS_COMMON["quick-view"].visibleIf({ inModal: true })).toBe(false);
         expect(ENTITY_ACTIONS_COMMON.edit.visibleIf({ inLine: true })).toBe(true);

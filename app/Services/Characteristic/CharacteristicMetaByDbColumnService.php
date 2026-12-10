@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Log;
 final class CharacteristicMetaByDbColumnService
 {
     /** Clé de cache pour le share Inertia `characteristics` (invalidée à la sauvegarde des pivots / masters). */
-    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v10';
+    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v12';
 
     /**
      * Mapping db_column → définition pour PJ / PNJ (entity `*` uniquement).
@@ -547,8 +547,45 @@ final class CharacteristicMetaByDbColumnService
         if ($default !== null && trim((string) $default) !== '') {
             $extra['default_value'] = trim((string) $default);
         }
+        $advisedStrong = $this->advisedBandByLevel($row, 'very_strong');
+        $advisedWeak = $this->advisedBandByLevel($row, 'very_weak');
+        if ($advisedStrong !== null) {
+            $extra['advised_max_by_level'] = $advisedStrong;
+        }
+        if ($advisedWeak !== null) {
+            $extra['advised_weak_by_level'] = $advisedWeak;
+        }
 
         return $extra;
+    }
+
+    /**
+     * Un palier du barème, une valeur par niveau à partir de 1.
+     *
+     * @return list<int|null>|null
+     */
+    private function advisedBandByLevel(object $row, string $bandKey): ?array
+    {
+        $grid = $row->norms_grid ?? null;
+        if (! is_array($grid)) {
+            return null;
+        }
+        $band = $grid[$bandKey] ?? null;
+        if (! is_array($band) || $band === []) {
+            return null;
+        }
+
+        $out = [];
+        foreach ($band as $value) {
+            if ($value === null || $value === '' || ! is_numeric($value)) {
+                $out[] = null;
+
+                continue;
+            }
+            $out[] = (int) round((float) $value);
+        }
+
+        return $out;
     }
 
     private function limitLabel(mixed $raw, bool $isMax): ?string

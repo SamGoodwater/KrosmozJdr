@@ -112,6 +112,14 @@ const summoningSpells = computed(() => {
 /** Sections descriptif/admin (note d’invocation = slot `#section-append-descriptif`). */
 const fieldSections = MONSTER_FORM_FIELD_SECTIONS_EDIT;
 
+const liveLifeFormula = computed(() => {
+    const fromForm = entityEditFormRef.value?.form?.life_formula;
+    if (fromForm != null && String(fromForm).trim() !== "") {
+        return String(fromForm);
+    }
+    return monsterModel.value.lifeFormula || monsterModel.value._data?.life_formula || "";
+});
+
 const vitalityModifier = computed(() => {
     const raw = monsterModel.value.creature?.vitality;
     const score = parseInt(String(raw ?? ""), 10);
@@ -232,6 +240,10 @@ function onDeleted() {
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
         >
+            <template #field-aside-life_formula>
+                <div id="monster-life-dice-tools" class="shrink-0 pb-5" />
+            </template>
+
             <template #section-append-descriptif>
                 <MonsterInvokedBySpells
                     v-if="summoningSpells.length"
@@ -257,8 +269,9 @@ function onDeleted() {
                                 Caractéristiques
                             </h2>
                             <p class="mt-0.5 text-xs text-base-content/70">
-                                Une catégorie à la fois. L’aperçu à droite reprend la vue minimale
-                                et suit la saisie. Inclus dans le bouton Enregistrer du haut de page.
+                                Une catégorie à la fois, sur toute la largeur du bloc. L’œil ouvre
+                                la vue minimale par-dessus, elle suit la saisie.
+                                Inclus dans le bouton Enregistrer du haut de page.
                             </p>
                         </div>
                     </div>
@@ -270,7 +283,8 @@ function onDeleted() {
                         update-route-param-name="monster"
                         characteristic-entity="monster"
                         life-dice-source="formula"
-                        :life-formula="monsterModel.lifeFormula || monsterModel._data?.life_formula || ''"
+                        relocate-life-dice-tools
+                        :life-formula="liveLifeFormula"
                         :vitality-modifier="vitalityModifier"
                     />
                 </section>

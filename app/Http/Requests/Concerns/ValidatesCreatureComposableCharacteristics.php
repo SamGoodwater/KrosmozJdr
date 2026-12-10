@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Concerns;
 
 use App\Services\Characteristic\Domain\LevelDomainResolver;
+use App\Services\Characteristic\Domain\LevelSyntax;
 use App\Services\Characteristic\Formula\ContextFormulaValidator;
 use App\Services\Characteristic\Formula\CreatureFormulaPlaceholderValidator;
 use App\Services\Characteristic\Formula\FormulaExpressionParser;
@@ -164,6 +165,21 @@ trait ValidatesCreatureComposableCharacteristics
 
         $parser = app(FormulaExpressionParser::class);
         $allowed = array_keys(app(CreatureFormulaPlaceholderValidator::class)->buildAllowedPlaceholderSet());
+        $syntax = new LevelSyntax;
+        $kind = $syntax->kind($stringValue);
+        if (in_array($kind, ['dice', 'range', 'mixed', 'formula', 'unknown'], true)) {
+            foreach ($syntax->validate($stringValue, $parser, $allowed) as $message) {
+                $validator->errors()->add($field, $message);
+            }
+            foreach ($syntax->numericBounds($stringValue) as $bound) {
+                foreach ($limits->validateSingle('level_creature', $bound, $entity)->getErrors() as $err) {
+                    $validator->errors()->add($field, $err['message'] ?? 'Niveau hors limites.');
+                }
+            }
+
+            return;
+        }
+
         foreach ($parser->validate($stringValue, true, $allowed) as $message) {
             $validator->errors()->add($field, $message);
         }

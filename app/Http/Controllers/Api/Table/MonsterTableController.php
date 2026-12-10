@@ -302,10 +302,12 @@ class MonsterTableController extends Controller
             'state' => $creatureStateOptions,
         ];
 
+        $dofusdbLinksByName = $this->dofusdbLinksByCreatureName($rows);
+
         // Mode "entities" : retourner les entités brutes (monstre + créature complète pour le tableau)
         if ($format === 'entities') {
             $viewer = $request->user();
-            $entities = $rows->map(function (Monster $m) use ($request, $viewer) {
+            $entities = $rows->map(function (Monster $m) use ($request, $viewer, $dofusdbLinksByName) {
                 $creature = null;
                 if ($m->creature) {
                     $c = $m->creature;
@@ -457,6 +459,7 @@ class MonsterTableController extends Controller
                     'creature_id' => $m->creature_id,
                     'official_id' => $m->official_id,
                     'dofusdb_id' => $m->dofusdb_id,
+                    'dofusdb_link_id' => $this->dofusdbLinkIdFor($m, $dofusdbLinksByName),
                     'dofus_version' => $m->dofus_version,
                     'auto_update' => (bool) $m->auto_update,
                     'size' => $m->size,
@@ -510,7 +513,7 @@ class MonsterTableController extends Controller
             ]);
         }
 
-        $tableRows = $rows->map(function (Monster $m) use ($request) {
+        $tableRows = $rows->map(function (Monster $m) use ($request, $dofusdbLinksByName) {
             $showHref = route('entities.monsters.show', $m->id);
             $creatureName = $m->creature?->name ?? '-';
             $raceName = $m->monsterRace?->name ?? '-';
@@ -609,6 +612,7 @@ class MonsterTableController extends Controller
                         'creature_id' => $m->creature_id,
                         'official_id' => $m->official_id,
                         'dofusdb_id' => $m->dofusdb_id,
+                        'dofusdb_link_id' => $this->dofusdbLinkIdFor($m, $dofusdbLinksByName),
                         'dofus_version' => $m->dofus_version,
                         'auto_update' => (bool) $m->auto_update,
                         'size' => $m->size,
@@ -684,5 +688,64 @@ class MonsterTableController extends Controller
             ],
             'rows' => $tableRows,
         ]);
+    }
+
+    /**
+     * Id DofusDB d’une fiche du même nom, pour les fiches JDR qui n’en ont pas.
+     *
+     * Le plus petit id gagne s’il y a plusieurs homonymes scrapés.
+     * La colonne `dofusdb_id` de la fiche JDR n’est pas modifiée.
+     *
+     * @param  iterable<Monster>  $monsters
+     * @return array<string, string>
+     */
+    private function dofusdbLinksByCreatureName(iterable $monsters): array
+    {
+        $names = [];
+        foreach ($monsters as $monster) {
+            if (trim((string) ($monster->dofusdb_id ?? '')) !== '') {
+                continue;
+            }
+            $name = trim((string) ($monster->creature?->name ?? ''));
+            if ($name !== '') {
+                $names[$name] = true;
+            }
+        }
+        if ($names === []) {
+            return [];
+        }
+
+        $map = [];
+        $matches = Monster::query()
+            ->whereNotNull('dofusdb_id')
+            ->where('dofusdb_id', '!=', '')
+            ->whereHas('creature', fn (Builder $query) => $query->whereIn('name', array_keys($names)))
+            ->with('creature:id,name')
+            ->orderBy('id')
+            ->get(['id', 'dofusdb_id', 'creature_id']);
+
+        foreach ($matches as $match) {
+            $name = trim((string) ($match->creature?->name ?? ''));
+            if ($name === '' || isset($map[$name])) {
+                continue;
+            }
+            $map[$name] = (string) $match->dofusdb_id;
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param  array<string, string>  $byName
+     */
+    private function dofusdbLinkIdFor(Monster $monster, array $byName): ?string
+    {
+        $own = trim((string) ($monster->dofusdb_id ?? ''));
+        if ($own !== '') {
+            return $own;
+        }
+        $name = trim((string) ($monster->creature?->name ?? ''));
+
+        return $name !== '' ? ($byName[$name] ?? null) : null;
     }
 }

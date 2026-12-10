@@ -24,6 +24,7 @@ const store = useDofusDbReferenceStore();
 const { isOpen, entityLabel, dofusdbId, dofusDbUrl, popupBlocked } = storeToRefs(store);
 
 const panelRef = ref(null);
+const dialogRef = ref(null);
 const headerRef = ref(null);
 const isDragging = ref(false);
 const isResizing = ref(false);
@@ -64,6 +65,18 @@ function resetIframeState() {
 
 function onIframeLoad() {
     iframeLoaded.value = true;
+}
+
+/**
+ * Clic sur le voile du dialog : ferme seulement DofusDB.
+ * Le modal d’entité ouvert avant reste derrière.
+ *
+ * @param {MouseEvent} event
+ */
+function onDialogBackdropClick(event) {
+    if (event.target === dialogRef.value) {
+        store.closePanel();
+    }
 }
 
 function placePanelDefault() {
@@ -161,11 +174,16 @@ watch(
         resetIframeState();
         if (!open) {
             destroyInteract();
+            dialogRef.value?.close();
             return;
         }
 
         placePanelDefault();
         await nextTick();
+        const dialog = dialogRef.value;
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
         initInteract();
 
         if (!url) return;
@@ -183,18 +201,24 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <aside
+        <dialog
             v-if="isOpen"
+            ref="dialogRef"
+            class="dofusdb-ref-dialog"
+            aria-label="Référence DofusDB"
+            @cancel.prevent="store.closePanel()"
+            @click="onDialogBackdropClick"
+        >
+        <aside
             ref="panelRef"
             data-testid="dofusdb-reference-panel"
             class="dofusdb-ref-panel"
+            aria-label="Référence DofusDB"
+            :style="panelStyle"
             :class="{
                 'dofusdb-ref-panel--dragging': isDragging,
                 'dofusdb-ref-panel--resizing': isResizing,
             }"
-            role="complementary"
-            aria-label="Référence DofusDB"
-            :style="panelStyle"
         >
             <header
                 ref="headerRef"
@@ -292,20 +316,35 @@ onBeforeUnmount(() => {
 
             <div class="dofusdb-ref-panel__resize-grip" aria-hidden="true" />
         </aside>
+        </dialog>
     </Teleport>
 </template>
 
 <style scoped>
+.dofusdb-ref-dialog {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.dofusdb-ref-dialog::backdrop {
+    background: transparent;
+}
+
 .dofusdb-ref-panel {
     position: fixed;
-    z-index: 10050;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     padding: 0;
     border-radius: var(--radius-box, 0.75rem);
     border: 1px solid color-mix(in srgb, var(--color-base-content) 25%, transparent);
-    background: var(--color-base-100, #1d232a);
-    color: var(--color-base-content, #fff);
     box-shadow:
         0 20px 40px rgba(0, 0, 0, 0.45),
         0 0 0 1px rgba(255, 255, 255, 0.06);

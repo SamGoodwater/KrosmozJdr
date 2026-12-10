@@ -197,4 +197,34 @@ class CharacteristicMetaCreatureByDbColumnAliasTest extends TestCase
         $this->assertSame('Acrobaties', $byDb['acrobatie_bonus']['short_name']);
         $this->assertSame('green', $byDb['acrobatie_bonus']['color']);
     }
+
+    public function test_creature_meta_exposes_the_very_strong_norm_as_advised_max_by_level(): void
+    {
+        $characteristic = Characteristic::create([
+            'key' => 'strength_creature',
+            'name' => 'Force',
+            'short_name' => 'For',
+            'type' => 'int',
+            'status' => Characteristic::STATUS_A_VALIDER,
+            'sort_order' => 1,
+            'group' => 'creature',
+        ]);
+
+        CharacteristicCreature::create([
+            'characteristic_id' => $characteristic->id,
+            'entity' => CharacteristicCreature::ENTITY_ALL,
+            'db_column' => 'strong',
+            'min' => '1',
+            'max' => '24',
+            'norms_grid' => [
+                'very_weak' => [4, 5],
+                'very_strong' => [10, 12],
+            ],
+        ]);
+
+        $byDb = (new CharacteristicMetaByDbColumnService)->buildCreatureByDbColumn();
+
+        $this->assertSame([10, 12], $byDb['strong']['advised_max_by_level']);
+        $this->assertSame([4, 5], $byDb['strong']['advised_weak_by_level']);
+    }
 }

@@ -6,12 +6,13 @@
  * Composant atomique pour afficher une image avec gestion de la taille, du ratio, des filtres, du fit, de la position, du mask DaisyUI.
  * - Indicateur DaisyUI loading-ring pendant le chargement réseau (img en opacity 0 jusqu’au load).
  * - Utilise ImageService pour les chemins relatifs sous storage public.
+ * - Les attributs non déclarés (`data-testid`, `data-cy`, `@click`…) sont repris sur le `<img>` via `v-bind`.
  *
  * @slot loader - Loader personnalisé (overlay) pendant le chargement réseau
  * @slot fallback - Contenu alternatif en cas d’erreur définitive
  */
 
-import { computed, ref, watch, onMounted, useSlots } from "vue";
+import { computed, ref, watch, onMounted, useAttrs, useSlots } from "vue";
 import { ImageService, FALLBACK_IMAGE_URL } from "@/Utils/file/ImageService";
 import {
     getCommonProps,
@@ -238,6 +239,19 @@ const imgAttrs = computed(() => {
     return attrsObj;
 });
 
+const fallthroughAttrs = useAttrs();
+
+/**
+ * Attributs HTML et écouteurs non déclarés, sur le `<img>`.
+ * `v-on="$attrs"` enregistrait `data-testid` / `data-cy` comme événements (`onData-testid`).
+ *
+ * @returns {Record<string, unknown>}
+ */
+const imgBound = computed(() => ({
+    ...imgAttrs.value,
+    ...fallthroughAttrs,
+}));
+
 watch(
     [() => props.src, () => props.source, () => props.transform],
     () => {
@@ -288,8 +302,7 @@ onMounted(() => {
                     :alt="alt"
                     :class="imageClasses"
                     :style="imageStyle"
-                    v-bind="imgAttrs"
-                    v-on="$attrs"
+                    v-bind="imgBound"
                     loading="lazy"
                     decoding="async"
                     @load="onImgLoad"
@@ -308,8 +321,7 @@ onMounted(() => {
             alt="Image non disponible"
             :class="mergeClasses([imageClasses, '!opacity-100'])"
             :style="imageStyle"
-            v-bind="imgAttrs"
-            v-on="$attrs"
+            v-bind="imgBound"
             loading="lazy"
             decoding="async"
         />

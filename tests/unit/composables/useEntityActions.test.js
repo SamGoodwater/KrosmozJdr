@@ -51,9 +51,9 @@ const mockActionsConfig = {
     permission: 'canView',
     requiresEntity: true,
     group: 'navigation',
-    getLabel: (ctx) => (ctx?.inModal ? 'Agrandir' : 'Afficher'),
-    getTooltip: (ctx) => (ctx?.inModal ? 'Agrandir' : 'Afficher'),
-    getIcon: (ctx) => (ctx?.inModal ? 'fa-solid fa-expand' : 'fa-solid fa-eye'),
+    getLabel: (ctx) => (ctx?.inModal && ctx?.modalMode !== 'edit' ? 'Agrandir' : 'Afficher'),
+    getTooltip: (ctx) => (ctx?.inModal && ctx?.modalMode !== 'edit' ? 'Ouvrir la fiche dans une page' : 'Afficher'),
+    getIcon: (ctx) => (ctx?.inModal && ctx?.modalMode !== 'edit' ? 'fa-solid fa-expand' : 'fa-solid fa-eye'),
     visibleIf: (ctx) => {
       if (ctx?.inMinimal || ctx?.inLine || ctx?.viewMode === 'line' || ctx?.viewMode === 'minimal') return false;
       if (ctx?.inPage) return ctx?.pageMode === 'edit';
@@ -453,7 +453,7 @@ describe('useEntityActions', () => {
       });
       expect(getAction('modalView', 'view')).toMatchObject({
         label: 'Agrandir',
-        tooltip: 'Agrandir',
+        tooltip: 'Ouvrir la fiche dans une page',
         icon: 'fa-solid fa-expand',
         intent: 'open-page',
       });
@@ -468,6 +468,12 @@ describe('useEntityActions', () => {
         tooltip: 'Agrandir',
         icon: 'fa-solid fa-expand',
         intent: 'edit-page',
+      });
+      expect(getAction('modalEdit', 'view')).toMatchObject({
+        label: 'Afficher',
+        tooltip: 'Afficher',
+        icon: 'fa-solid fa-eye',
+        intent: 'open-page',
       });
       expect(getAction('modalEdit', 'quick-edit')).toBeUndefined();
       expect(getAction('pageView', 'edit')).toMatchObject({

@@ -257,13 +257,31 @@ const handleAction = async (actionKey) => {
                             <div class="min-w-0 flex-1">
                                 <EntityMinimalTitle :label="creatureName" @open="openQuickView" />
                             </div>
-                            <EntityStateBadge
-                                v-if="entityState"
-                                :state="entityState"
-                                size="xs"
-                                :show-label="false"
-                                class="shrink-0"
-                            />
+                            <div
+                                v-if="showActions || entityState"
+                                data-entity-actions
+                                class="ml-auto flex shrink-0 items-center gap-1"
+                                @click.stop
+                            >
+                                <EntityStateBadge
+                                    v-if="entityState"
+                                    :state="entityState"
+                                    size="xs"
+                                    :show-label="false"
+                                    class="shrink-0"
+                                />
+                                <EntityActions
+                                    v-if="showActions"
+                                    entity-type="monsters"
+                                    :entity="entity"
+                                    format="dropdown"
+                                    display="icon-only"
+                                    size="xs"
+                                    :whitelist="minimalActionWhitelist"
+                                    :context="minimalActionsContext"
+                                    @action="(k) => handleAction(k)"
+                                />
+                            </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
                             <CellRenderer

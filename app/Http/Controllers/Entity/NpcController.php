@@ -28,6 +28,7 @@ use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcEquipmentSlotValidator;
 use App\Services\PdfService;
 use App\Support\Creature\CreatureSize;
+use App\Support\Entity\EntityUpdateRedirect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -265,7 +266,7 @@ class NpcController extends Controller
         UpdateNpcRequest $request,
         Npc $npc,
         CreatureComposableCharacteristicsPersister $composablePersister,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $this->authorize('update', $npc);
 
         $data = $request->validated();
@@ -304,7 +305,14 @@ class NpcController extends Controller
             }
         }
 
-        return back()->with('success', 'PNJ mis à jour avec succès.');
+        return EntityUpdateRedirect::respond(
+            $request,
+            'PNJ mis à jour avec succès.',
+            fn () => redirect()->route('entities.npcs.edit', $npc),
+            editRedirect: fn () => redirect()->route('entities.npcs.edit', $npc),
+            indexRedirect: fn () => redirect()->route('entities.npcs.index'),
+            showRedirect: fn () => redirect()->route('entities.npcs.show', $npc),
+        );
     }
 
     public function updateLanguages(UpdateNpcLanguagesRequest $request, Npc $npc): RedirectResponse

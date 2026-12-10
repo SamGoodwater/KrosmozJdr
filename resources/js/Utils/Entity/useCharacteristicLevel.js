@@ -12,7 +12,8 @@
  *
  * @example
  * useCharacteristicLevel('5')            → { options: [5], defaultLevel: 5 }
- * useCharacteristicLevel('1,2,5,12')     → { options: [1,2,5,12], defaultLevel: 1 }
+ * useCharacteristicLevel('2;4;5;7')      → { options: [2,4,5,7], defaultLevel: 2 }
+ * useCharacteristicLevel('1|5')          → { options: [1,2,3,4,5], defaultLevel: 1 }
  * useCharacteristicLevel('1d4')          → { options: [1,2,3,4], defaultLevel: 1 }
  * useCharacteristicLevel('[5-8]')        → { options: [5,6,7,8], defaultLevel: 5 }
  * useCharacteristicLevel('{8 + [1d4]}')  → { options: [9,10,11,12], defaultLevel: 9 }
@@ -20,6 +21,7 @@
  */
 
 import { enumerateFormulaOutcomes } from '@/Utils/characteristic/formulaGrammar';
+import { expandLevelDomain } from '@/Utils/characteristic/levelSyntax';
 
 /** Nombre maximal de niveaux proposés (aligné sur LevelDomainResolver::MAX_LEVELS). */
 export const MAX_LEVEL_OPTIONS = 20;
@@ -51,18 +53,18 @@ function isPlayable(value) {
 }
 
 /**
- * Liste explicite de niveaux (`1,2,5,12`) : entiers jouables, dédoublonnés et triés.
- * Retourne null si la saisie n'est pas une liste (au moins une virgule).
+ * Liste explicite de niveaux (`2;4;5;7`, ou l'ancienne `1,2,5`) : entiers jouables, dédoublonnés et triés.
+ * Retourne null si la saisie n'est pas une liste (au moins un séparateur).
  *
  * @param {string|number|null|undefined} raw
  * @returns {number[]|null}
  */
 export function parseLevelList(raw) {
     const value = String(raw ?? '');
-    if (!/^\s*\d+\s*(?:,\s*\d+\s*)+,?\s*$/.test(value)) return null;
+    if (!/^\s*\d+\s*(?:[,;]\s*\d+\s*)+[,;]?\s*$/.test(value)) return null;
 
     const levels = value
-        .split(',')
+        .split(/[,;]/)
         .map((part) => part.trim())
         .filter((part) => part !== '')
         .map((part) => parseInt(part, 10))
@@ -82,7 +84,7 @@ function isEnumerableLevelDomain(raw) {
     if (/^\[?\s*\d+\s*(?:-|–|\.\.)\s*\d+\s*\]?$/.test(raw)) return true;
     if (/^\{\[\s*\d+\s*(?:-|–|\.\.)\s*\d+\s*\]\}$/.test(raw)) return true;
     if (/^\d*[dD]\d+$/.test(raw) || /^\{\d*[dD]\d+\}$/.test(raw)) return true;
-    return false;
+    return expandLevelDomain(raw) !== null;
 }
 
 /**
@@ -113,7 +115,8 @@ export function useCharacteristicLevel(levelStr, maxOptions = MAX_LEVEL_OPTIONS)
     if (list !== null) {
         options = list.slice(0, maxOptions);
     } else {
-        const outcomes = enumerateFormulaOutcomes(normalizeLegacySyntax(raw), {}, maxOptions);
+        const expanded = expandLevelDomain(raw, maxOptions);
+        const outcomes = expanded ?? enumerateFormulaOutcomes(normalizeLegacySyntax(raw), {}, maxOptions);
         options = [...new Set(outcomes.map((value) => Math.round(value)).filter(isPlayable))].sort(
             (a, b) => a - b,
         );

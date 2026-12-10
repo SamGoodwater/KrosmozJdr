@@ -1,5 +1,54 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Calculateur de PV et max conseillé
+
+Sur la fiche monstre, la part des dés et le calculateur de PV sont à côté de la
+formule de PV. Le niveau et les caractéristiques prennent toute la largeur de
+leur bloc, comme le niveau : l’aperçu ne garde plus de colonne à droite
+(l’œil l’ouvre par-dessus). Le conseil au niveau regardé va de la valeur
+très faible à la valeur très fort. Les courbes restent dans le bouton à côté.
+
+## Décembre 2026 — Enregistrer sans quitter l’édition
+
+Une icône Enregistrer est dans le bandeau, avec les autres options, dans la
+fenêtre et sur la page. Le bouton Enregistrer du formulaire reste. Enregistrer
+laisse la fenêtre d’édition ouverte, pour pouvoir sauver souvent.
+
+## Décembre 2026 — DofusDB en minimal, options d’édition, pile de modals
+
+« Ouvrir sur DofusDB » est dans le menu de la carte minimale, pour tout le monde.
+Une fiche sans identifiant ouvre celle du même nom qui en a un. Dans la fenêtre
+d’édition, ces options sont en haut, à gauche de la croix : icônes si la place
+suffit, menu pour le reste. Le panneau DofusDB s’ouvre devant la fiche déjà ouverte.
+
+## Décembre 2026 — DofusDB sans recopier l’identifiant
+
+« Ouvrir sur DofusDB » s’affiche aussi quand la fiche JDR n’a pas d’identifiant,
+s’il existe une fiche du même nom qui en a un. L’identifiant de la fiche JDR
+n’est pas recopié. Les caractéristiques d’édition restent une catégorie à la fois.
+
+## Décembre 2026 — Afficher et Agrandir dans la fenêtre d’édition
+
+Dans le menu de la fenêtre d’édition, une seule action s’appelle Agrandir :
+elle ouvre la page Modifier. L’autre s’appelle Afficher et ouvre la fiche.
+
+## Décembre 2026 — Niveau : liste, fourchette, dé
+
+Le niveau ne se lit plus comme une soustraction. Une liste s’écrit `2;4;5;7`,
+une fourchette `1|7` ou `{formule}|{formule}` (la première borne est la plus
+petite), un dé `2d6` ou `{formule}d{formule}`. L’aperçu affiche les niveaux
+(1 à 7), pas le résultat d’un moins. Le guide de création des monstres suit
+cette écriture.
+
+## Décembre 2026 — Bonus et total forcé, niveau en dé ou en fourchette
+
+Sur la fiche, chaque caractéristique affiche sa formule, puis « Ajout d’un bonus »
+(la valeur s’ajoute, une valeur négative se soustrait) et « Forcer le total ».
+Le total forcé remplace la formule, sauf s’il est vide ou égal à 0. Le tableau
+des valeurs par niveau se met à jour tout seul. Le niveau accepte `2d6`,
+`{[niveau]/3}d10`, `1-5` et `{[force]}-{[ini]}`, du plus petit au plus grand,
+sans mélanger un dé et une fourchette.
+
 ## Décembre 2026 — Dégâts des étalons selon le niveau
 
 Les sorts des cinq monstres jouables (Piou, Tofu, Boufton, Arakne, Bouftou)

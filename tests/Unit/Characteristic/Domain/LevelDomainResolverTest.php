@@ -50,6 +50,7 @@ class LevelDomainResolverTest extends TestCase
 
     public function test_it_resolves_explicit_level_lists(): void
     {
+        $this->assertSame([2, 4, 5, 7], $this->resolver->resolve('2;4;5;7'));
         $this->assertSame([1, 2, 5, 12], $this->resolver->resolve('12,1,2,5'));
         $this->assertSame([1, 5], $this->resolver->resolve(' 5, 1 ,5, 40'));
         $this->assertSame([1], $this->resolver->resolve('0,99'));

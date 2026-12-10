@@ -155,6 +155,17 @@ export function isAiConvertibleEntityType(entityType) {
 }
 
 /**
+ * Fenêtre de lecture : « Afficher » devient « Agrandir ».
+ * En fenêtre d’édition, Afficher garde son nom (Agrandir est réservé à Éditer).
+ *
+ * @param {{ inModal?: boolean, modalMode?: string }|null|undefined} context
+ * @returns {boolean}
+ */
+function isViewModal(context) {
+  return Boolean(context?.inModal) && context?.modalMode !== "edit";
+}
+
+/**
  * Actions communes à toutes les entités.
  */
 export const ENTITY_ACTIONS_COMMON = Object.freeze({
@@ -166,9 +177,9 @@ export const ENTITY_ACTIONS_COMMON = Object.freeze({
     permission: "canView",
     requiresEntity: true,
     group: "navigation",
-    getLabel: (context) => (context?.inModal ? "Agrandir" : "Afficher"),
-    getTooltip: (context) => (context?.inModal ? "Agrandir" : "Afficher"),
-    getIcon: (context) => (context?.inModal ? "fa-solid fa-expand" : "fa-solid fa-eye"),
+    getLabel: (context) => (isViewModal(context) ? "Agrandir" : "Afficher"),
+    getTooltip: (context) => (isViewModal(context) ? "Ouvrir la fiche dans une page" : "Afficher"),
+    getIcon: (context) => (isViewModal(context) ? "fa-solid fa-expand" : "fa-solid fa-eye"),
     visibleIf: (context) => {
       // Line / Minimal : Afficher = modal (`quick-view`). La page s’ouvre depuis la modal (Agrandir).
       if (context?.inLine || context?.viewMode === "line") return false;

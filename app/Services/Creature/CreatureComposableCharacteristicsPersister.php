@@ -39,7 +39,16 @@ final class CreatureComposableCharacteristicsPersister
             if (! array_key_exists($key, $validated)) {
                 continue;
             }
-            $payload[$key] = $this->normalizeValue($validated[$key]);
+            $value = $this->normalizeValue($validated[$key]);
+            if (
+                $value !== null
+                && CreatureComposableColumns::isComposable($key)
+                && is_numeric($value)
+                && (float) $value == 0.0
+            ) {
+                $value = null;
+            }
+            $payload[$key] = $value;
         }
 
         return $payload;

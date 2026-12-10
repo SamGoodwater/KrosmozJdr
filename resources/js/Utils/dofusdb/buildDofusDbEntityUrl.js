@@ -56,12 +56,19 @@ export function normalizeDofusDbId(dofusdbId) {
 export function getEntityDofusDbId(entity) {
     if (!entity) return null;
     const raw = entity._data ?? entity;
-    return normalizeDofusDbId(
-        raw?.dofusdb_id
-        ?? entity?.dofusdbId
-        ?? entity?.dofusdb_id
-        ?? null,
-    );
+    const candidates = [
+        raw?.dofusdb_id,
+        raw?.dofusdb_link_id,
+        entity?.dofusdbId,
+        entity?.dofusdbLinkId,
+        entity?.dofusdb_id,
+        entity?.dofusdb_link_id,
+    ];
+    for (const candidate of candidates) {
+        const id = normalizeDofusDbId(candidate);
+        if (id) return id;
+    }
+    return null;
 }
 
 /**

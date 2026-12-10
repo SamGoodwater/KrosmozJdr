@@ -138,6 +138,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $resources_count
  * @property-read Collection<int, Spell> $spells
  * @property-read int|null $spells_count
+ *
  * @method static \Database\Factories\Entity\CreatureFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature newQuery()
@@ -235,10 +236,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereVitality($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature withoutTrashed()
+ *
  * @property string $critical_hit
  * @property string $heal_bonus
  * @property-read MediaCollection<int, Media> $media
  * @property-read int|null $media_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereCriticalHit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoSagesse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoVitalite($value)
@@ -257,6 +260,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveVitalityMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveWisdomBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveWisdomMastery($value)
+ *
  * @property-read Collection<int, CreatureTrait> $creatureTraits
  * @property-read int|null $creature_traits_count
  * @property string|null $life_context
@@ -319,6 +323,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $save_intelligence_bonus_context
  * @property string|null $save_chance_bonus_context
  * @property string|null $save_agility_bonus_context
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereAcrobatieBonusContext($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereAgiContext($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArcaneBonusContext($value)
@@ -385,7 +390,9 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoFixeMultiple($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoFixeMultipleContext($value)
+ *
  * @property string $intimidation_ability
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArtisanatBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArtisanatMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereConnaissanceCreaturesBonus($value)
@@ -394,6 +401,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereHerbalisteMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereIntimidationAbility($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereLifeDiceTotal($value)
+ *
  * @mixin \Eloquent
  */
 class Creature extends Model implements HasMedia
@@ -456,7 +464,7 @@ class Creature extends Model implements HasMedia
         'do_fixe_air',
         'do_fixe_eau',
         'do_fixe_multiple',
-                        'res_fixe_neutre',
+        'res_fixe_neutre',
         'res_fixe_terre',
         'res_fixe_feu',
         'res_fixe_air',
@@ -466,7 +474,7 @@ class Creature extends Model implements HasMedia
         'res_feu',
         'res_air',
         'res_eau',
-                        'acrobatie_bonus',
+        'acrobatie_bonus',
         'discretion_bonus',
         'escamotage_bonus',
         'athletisme_bonus',
@@ -547,8 +555,12 @@ class Creature extends Model implements HasMedia
             return false;
         }
         $value = $this->getAttribute($column);
+        if ($value === null || $value === '') {
+            return false;
+        }
 
-        return $value !== null && $value !== '';
+        // 0 n’est pas un total forcé : la formule générale s’applique.
+        return ! (is_numeric($value) && (float) $value == 0.0);
     }
 
     /**

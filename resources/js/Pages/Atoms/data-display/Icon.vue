@@ -11,6 +11,8 @@
  * - Si disabled=true, l'icône est affichée en noir et blanc (grayscale)
  *
  * @note Cet atom n'utilise PAS DaisyUI (aucune classe DaisyUI), il est purement utilitaire.
+ * Les attributs non déclarés (`data-cy`, `@click`…) sont repris avec `v-bind` :
+ * `v-on="$attrs"` les traitait comme des événements (`onData-cy`).
  *
  * @example
  * <Icon source="icons/modules/pa" alt="PA" size="md" />
@@ -24,12 +26,14 @@
  * @props {String} pack - Pack FontAwesome (solid, regular, brands, duotone)
  * @props {String|Object} id, ariaLabel, role, tabindex - hérités de commonProps
  */
-import { computed, ref, watch, onMounted } from "vue";
+import { computed, ref, watch, onMounted, useAttrs } from "vue";
 import Image from "@/Pages/Atoms/data-display/Image.vue";
 import { getCommonProps, getCommonAttrs, mergeClasses } from "@/Utils/atomic-design/uiHelper";
 import { size6XlList } from "@/Pages/Atoms/atomMap";
 import { sizeHeightMap, faSizeMap } from "./data-displayMap";
 import { ImageService } from "@/Utils/file/ImageService";
+
+defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
     ...getCommonProps(),
@@ -183,6 +187,14 @@ const attrs = computed(() => {
 
     return next;
 });
+
+const fallthroughAttrs = useAttrs();
+
+/** Attributs communs + non déclarés. Un seul `v-bind` (deux `v-bind` sans argument sont refusés). */
+const boundAttrs = computed(() => ({
+    ...attrs.value,
+    ...fallthroughAttrs,
+}));
 </script>
 
 <template>
@@ -191,8 +203,7 @@ const attrs = computed(() => {
         v-if="isFontAwesome"
         :class="faClasses"
         :style="grayscale"
-        v-bind="attrs"
-        v-on="$attrs"
+        v-bind="boundAttrs"
     />
 
     <!-- Image : passer l'URL résolue en src pour éviter un second appel à ImageService (double HEAD). -->
@@ -203,8 +214,7 @@ const attrs = computed(() => {
         :alt="props.alt"
         :height="height"
         :size="''"
-        v-bind="attrs"
-        v-on="$attrs"
+        v-bind="boundAttrs"
         :style="grayscale"
         :class="atomClasses"
         :disabled="props.disabled"

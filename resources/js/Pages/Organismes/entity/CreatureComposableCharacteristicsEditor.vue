@@ -32,6 +32,10 @@ import {
     getCharacteristicContainerStyle,
 } from "@/Composables/entity/useCharacteristicDisplay";
 import { normalizeCharacteristicIcon } from "@/Utils/Entity/characteristicTooltipLabels";
+import { useCharacteristicLevel } from "@/Utils/Entity/useCharacteristicLevel";
+import { useEntityEditEmbed } from "@/Composables/entity/useEntityEditEmbed";
+import { inertiaErrorsFromAxios, patchEntityStay } from "@/Utils/entity/patchEntityStay";
+import { useNotificationStore } from "@/Composables/store/useNotificationStore";
 
 /** Ordre des onglets d’édition (une catégorie à la fois). */
 const EDIT_SECTION_ORDER = [
@@ -42,6 +46,9 @@ const EDIT_SECTION_ORDER = [
     "damages",
     "skills",
 ];
+
+const { isEmbeddedInModal } = useEntityEditEmbed();
+const notificationStore = useNotificationStore();
 
 const props = defineProps({
     creature: { type: Object, required: true },
@@ -55,6 +62,8 @@ const props = defineProps({
     classLifeDice: { type: String, default: "1d8" },
     lifeFormula: { type: String, default: "" },
     vitalityModifier: { type: [Number, String], default: 0 },
+    /** Déplace part des dés + calculateur vers `#monster-life-dice-tools`. */
+    relocateLifeDiceTools: { type: Boolean, default: false },
 });
 
 const sections = computed(() => {
@@ -94,6 +103,18 @@ const levelContainerStyle = computed(
     () => getCharacteristicContainerStyle(levelColorToken.value) || {},
 );
 
+/**
+ * Un 0 numérique n’est pas un total forcé : le champ reste vide.
+ *
+ * @param {unknown} value
+ * @returns {string}
+ */
+function blankNumericZero(value) {
+    const text = value == null ? "" : String(value).trim();
+    if (text !== "" && Number(text) === 0 && /^-?\d+(\.\d+)?$/.test(text)) return "";
+    return value == null ? "" : String(value);
+}
+
 function buildInitialData(creature) {
     /** @type {Record<string, string|number|null>} */
     const rawLevel = creature?.level;
@@ -107,7 +128,7 @@ function buildInitialData(creature) {
     };
     for (const col of CREATURE_COMPOSABLE_COLUMNS) {
         const ctx = contextColumnForComposable(col);
-        data[col] = creature?.[col] ?? "";
+        data[col] = blankNumericZero(creature?.[col]);
         data[ctx] = creature?.[ctx] ?? "";
     }
     return data;
@@ -165,12 +186,60 @@ const safePreviewLevel = computed(() => {
     return n;
 });
 
+/** Niveau envoyé au calcul : null tant qu’il est dans le domaine, pour obtenir tout le tableau. */
+const previewRequestLevel = computed(() => {
+    const options = useCharacteristicLevel(String(form.level ?? "")).options;
+    if (options.includes(safePreviewLevel.value)) return null;
+    return safePreviewLevel.value;
+});
+
 const { runtime: previewRuntime, loading: previewLoading } = useCreatureEditPreview(
     () => props.creature?.id,
     statsEntity,
     draftOverrides,
-    safePreviewLevel,
+    previewRequestLevel,
 );
+
+/**
+ * Formule affichée et totaux par niveau, lus sur l’aperçu runtime.
+ *
+ * @param {string} column
+ * @returns {{ formulaDisplay: string, levelRows: Array<{ level: number, total: string }> }}
+ */
+function previewForColumn(column) {
+    const def = getByDbColumn(
+        "creature",
+        column,
+        props.characteristicEntity === "*" ? "" : props.characteristicEntity,
+    );
+    const key = def?.key || `${column}_creature`;
+    const levels = previewRuntime.value?.levels;
+    const list = Array.isArray(levels) ? levels : [];
+    const read = (entry) => entry?.characteristics?.[key] || entry?.characteristics?.[`${column}_creature`];
+    const first = read(list[0]);
+    return {
+        formulaDisplay: first?.formula_display ? String(first.formula_display) : "",
+        levelRows: list.map((entry) => {
+            const total = read(entry)?.total;
+            const shown =
+                total == null || total === ""
+                    ? "—"
+                    : Number.isFinite(Number(total))
+                      ? String(Math.round(Number(total)))
+                      : String(total);
+            return { level: entry.level, total: shown };
+        }),
+    };
+}
+
+const columnPreviews = computed(() => {
+    /** @type {Record<string, { formulaDisplay: string, levelRows: Array<{ level: number, total: string }> }>} */
+    const out = {};
+    for (const column of CREATURE_COMPOSABLE_COLUMNS) {
+        out[column] = previewForColumn(column);
+    }
+    return out;
+});
 
 provideCreatureLevelSelection(useCreatureLevelSelection({
     levelRaw: () => String(safePreviewLevel.value),
@@ -200,9 +269,6 @@ const previewCompetenceGroups = computed(() =>
     }),
 );
 
-/** Seuil : colonne minmax(16rem,22rem) à côté des champs. */
-const PREVIEW_COLUMN_MIN_WIDTH = 720;
-
 const stickyTop = ref(8);
 const layoutRootRef = ref(null);
 const previewAnchorRef = ref(null);
@@ -215,8 +281,9 @@ const previewBox = ref({
     maxHeight: 0,
     visible: false,
 });
-const previewFits = ref(true);
-const previewOpen = ref(true);
+/** L’aperçu ne réserve plus de colonne : les cartes ont la même largeur que le niveau. */
+const previewFits = ref(false);
+const previewOpen = ref(false);
 let headerResizeObserver = null;
 let layoutResizeObserver = null;
 let panelResizeObserver = null;
@@ -327,12 +394,8 @@ const previewFixedStyle = computed(() => ({
 /**
  * @param {number} width
  */
-function syncPreviewFits(width) {
-    const fits = width >= PREVIEW_COLUMN_MIN_WIDTH;
-    if (fits !== previewFits.value) {
-        previewFits.value = fits;
-        previewOpen.value = fits;
-    }
+function syncPreviewFits() {
+    previewFits.value = false;
 }
 
 function togglePreview() {
@@ -349,11 +412,11 @@ onMounted(() => {
         layoutResizeObserver = new ResizeObserver((entries) => {
             const entry = entries[0];
             if (!entry) return;
-            syncPreviewFits(entry.contentRect.width);
+            syncPreviewFits();
             syncPreviewBox();
         });
         layoutResizeObserver.observe(layoutRootRef.value);
-        syncPreviewFits(layoutRootRef.value.getBoundingClientRect().width);
+        syncPreviewFits();
     }
 
     // Entête édition téléportée : souvent absente au 1er tick.
@@ -426,12 +489,62 @@ function getSubmitPayload(options = {}) {
     return payload;
 }
 
+function updateUrl() {
+    return route(props.updateRouteName, { [props.updateRouteParamName]: props.entityId });
+}
+
+/**
+ * Enregistre sans quitter l’édition (modal : JSON ; page : retour sur Modifier).
+ *
+ * @param {Record<string, unknown>} payload
+ * @param {boolean} [trackForm=false]
+ */
+async function persistWithoutLeaving(payload, trackForm = false) {
+    if (isEmbeddedInModal.value) {
+        if (trackForm) {
+            form.processing = true;
+            form.clearErrors();
+        }
+        try {
+            await patchEntityStay(updateUrl(), payload);
+            if (trackForm) {
+                form.defaults();
+            }
+            notificationStore.success("Modifications enregistrées avec succès", {
+                duration: 3000,
+                placement: "top-right",
+            });
+        } catch (error) {
+            const errors = inertiaErrorsFromAxios(error);
+            if (errors && trackForm) {
+                form.setError(errors);
+            }
+            const first = errors ? Object.values(errors).find((msg) => String(msg).trim() !== "") : null;
+            notificationStore.error(first || "Erreur lors de la sauvegarde.", {
+                duration: 8000,
+                placement: "top-right",
+            });
+        } finally {
+            if (trackForm) {
+                form.processing = false;
+            }
+        }
+        return;
+    }
+    if (trackForm) {
+        form.transform((data) => ({ ...data, redirect_after_update: "edit" }));
+        form.patch(updateUrl(), {
+            preserveScroll: true,
+            onFinish: () => form.transform((data) => data),
+        });
+        return;
+    }
+    router.patch(updateUrl(), { ...payload, redirect_after_update: "edit" }, { preserveScroll: true });
+}
+
 function submit() {
     ensureLevel();
-    form.patch(
-        route(props.updateRouteName, { [props.updateRouteParamName]: props.entityId }),
-        { preserveScroll: true },
-    );
+    persistWithoutLeaving(form.data(), true);
 }
 
 defineExpose({
@@ -457,11 +570,7 @@ function onCalculatorApply(payload) {
     if (props.lifeDiceSource === "formula" && payload.lifeFormula) {
         data.life_formula = payload.lifeFormula;
     }
-    router.patch(
-        route(props.updateRouteName, { [props.updateRouteParamName]: props.entityId }),
-        data,
-        { preserveScroll: true },
-    );
+    persistWithoutLeaving(data, false);
 }
 </script>
 
@@ -483,33 +592,38 @@ function onCalculatorApply(payload) {
                 <CharacteristicFormulaField
                     v-model="form.level"
                     label="Niveau"
-                    hint="Écritures acceptées (1–30) : fixe `6`, liste `1,2,5,12`, plage `1-4` / `{[5-8]}`, dé `1d4+5` / `{8+[1d4]}`, formule `{[invocateur]/2}`."
+                    hint="Nombre 6, liste 2;4;5;7, fourchette 1|7 ou {[agilite]}|{[force]} (la première borne est la plus petite). Le tiret est une soustraction, pas une fourchette. Dé 2d6 ou {[niveau] - 1}d{[force] + 2}. Pas un dé et une fourchette ensemble. Formule {[invocateur]/2}."
                     :allow-domains="true"
-                    placeholder="6 ou 1,2,5 ou {[5-8]}"
+                    placeholder="6 ou 2;4;7 ou 1|5"
                     :preview-variables="previewVariables"
                     class="min-w-0 flex-1"
                 />
             </div>
-            <div class="form-control">
-                <label class="label py-0">
-                    <span class="label-text text-xs">Part des dés</span>
-                </label>
-                <input
-                    v-model="form.life_dice_total"
-                    type="number"
-                    min="0"
-                    class="input input-bordered input-sm w-28"
-                    placeholder="—"
-                />
-            </div>
-            <Btn
-                color="secondary"
-                size="sm"
-                type="button"
-                @click="calculatorOpen = true"
-            >
-                Calculateur de PV
-            </Btn>
+            <Teleport to="#monster-life-dice-tools" :disabled="!relocateLifeDiceTools">
+                <div class="flex items-end gap-2">
+                    <div class="form-control">
+                        <label class="label py-0">
+                            <span class="label-text text-xs">Part des dés</span>
+                        </label>
+                        <input
+                            v-model="form.life_dice_total"
+                            type="number"
+                            min="0"
+                            class="input input-bordered input-sm w-28"
+                            placeholder="—"
+                        />
+                    </div>
+                    <Btn
+                        color="secondary"
+                        size="sm"
+                        type="button"
+                        class="shrink-0"
+                        @click="calculatorOpen = true"
+                    >
+                        Calculateur de PV
+                    </Btn>
+                </div>
+            </Teleport>
         </div>
         <p v-if="form.errors.level" class="text-xs text-error">{{ form.errors.level }}</p>
         <p v-if="form.errors.life_dice_total" class="text-xs text-error">
@@ -584,6 +698,10 @@ function onCalculatorApply(payload) {
                         :suggestions="suggestions"
                         :errors="form.errors"
                         :entity="characteristicEntity"
+                        :formula-display="columnPreviews[col]?.formulaDisplay || ''"
+                        :level-rows="columnPreviews[col]?.levelRows || []"
+                        :level-rows-loading="previewLoading"
+                        :advice-level="safePreviewLevel"
                     />
 
                     <div class="flex justify-end pt-1">

@@ -51,9 +51,10 @@ Portée : bonus contextuel, niveau, et plus tard bonus d’équipement.
 | Arrondi haut | `{[niveau] / 3}+` | `ceil` |
 | Arrondi bas | `{([vitalite] - 10) / 2}-` | `floor` |
 | Référence | `[level]`, `[vitalite]`, `[force]` | Alias FR acceptés |
-| Fourchette | `{[5-8]}` | Domaine 5…8 (**niveau seulement**) |
-| Dé | `{8 + [1d4]}` | Domaine 9…12 (**niveau seulement**) |
-| Liste | `1,2,5,12` | Domaine explicite, trié, 1–30, max 20 (**niveau seulement**) |
+| Fourchette | `1\|7`, `{formule}\|{formule}` | Du plus petit au plus grand (**niveau seulement**). Le tiret n’est pas ce séparateur. |
+| Dé | `2d6`, `{formule}d{formule}` | Les deux côtés sont un nombre ou une formule (**niveau seulement**) |
+| Liste | `2;4;5;7` | Niveaux précis, triés, 1–30, max 20 (**niveau seulement**) |
+| Domaine dans une formule | `{[5-8]}`, `{8+[1d4]}` | Le tiret et le `d` sont à l’intérieur des accolades |
 
 Fonctions autorisées : `floor`, `ceil`, `round`, `sqrt`, `abs`, `exp`, `log`,
 `cos`, `sin`, `tan`, `asin`, `acos`, `atan`, `pow`, `min`, `max`.
@@ -127,9 +128,17 @@ Compétences (UI) : le total, sa maîtrise et sa limite permanente viennent uniq
 - Champ dédié : `CharacteristicFormulaField.vue` (validation live + aperçu + aide « ? »).
 - Éditeur monstre/PNJ : `CreatureComposableCharacteristicsEditor.vue` (branché sur les pages Edit).
 - Persistance : `CreatureComposableCharacteristicsPersister` + validation `ValidatesCreatureComposableCharacteristics`.
-- Pour chaque caractéristique composable : deux saisies distinctes —
-  **total explicite** (colonne existante) et **bonus contextuel** (`*_context`).
-- Le niveau accepte les domaines ; le contexte ne les accepte pas.
+- Pour chaque caractéristique composable : case « Modifier la valeur », puis
+  **Ajout d’un bonus** (`*_context`, ajouté à la formule affichée ; une valeur
+  négative se soustrait) et **Forcer le total** (colonne existante).
+- Forcer le total l’emporte, sauf s’il est vide ou égal à `0` : la formule
+  générale s’applique alors, bonus compris. Un `0` numérique n’est pas enregistré.
+- Un tableau « valeurs par niveau » est affiché sous les saisies et suit l’aperçu
+  runtime (`resolvedStatsPreview`), sans recalcul local.
+- Le niveau accepte un nombre, une liste `2;4;5;7`, une fourchette `1|7` ou
+  `{formule}|{formule}` (première borne ≤ seconde), un dé `2d6` ou
+  `{formule}d{formule}`. Le tiret reste une soustraction. Pas un dé et une
+  fourchette en même temps. Le bonus n’accepte pas ces domaines.
 
 ## Modèle de données
 
@@ -152,8 +161,8 @@ Liste des colonnes : `App\Support\Creature\CreatureComposableColumns`.
 
 1. résout le domaine de niveau ;
 2. pour chaque niveau, sépare objets (`X_object`) et contexte ;
-3. priorise le total explicite s’il existe ;
-4. sinon compose base + objets + contexte ;
+3. priorise le total forcé s’il est renseigné et différent de 0 ;
+4. sinon compose base + objets + bonus de fiche ;
 5. renvoie `levels[{ level, characteristics }]` + `items.lines` (rétrocompat `computed`).
 
 ## Reprise de l’existant

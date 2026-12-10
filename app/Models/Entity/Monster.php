@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property-read int|null $scenarios_count
  * @property-read Collection<int, Spell> $spellInvocations
  * @property-read int|null $spell_invocations_count
+ *
  * @method static \Database\Factories\Entity\MonsterFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster newQuery()
@@ -47,24 +48,31 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereOfficialId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereSize($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereUpdatedAt($value)
+ *
  * @property string|null $life_formula
  * @property int $is_boss
  * @property string $boss_pa
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereBossPa($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereIsBoss($value)
+ *
  * @property string $state
  * @property int $read_level
  * @property int $write_level
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereReadLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereState($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereWriteLevel($value)
+ *
  * @property-read Collection<int, Language> $languages
  * @property-read int|null $languages_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster withoutTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster visibleToUser(?\App\Models\User $user)
+ *
  * @property int $acrobatics_mastery
  * @property int $animal_handling_mastery
  * @property int $arcana_mastery
@@ -89,6 +97,7 @@ use Illuminate\Support\Carbon;
  * @property int $save_chance_mastery
  * @property int $save_vitality_mastery
  * @property int $save_wisdom_mastery
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereAcrobaticsMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereAnimalHandlingMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereArcanaMastery($value)
@@ -114,6 +123,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereStealthMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereSurvivalMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereLifeFormula($value)
+ *
  * @mixin \Eloquent
  */
 class Monster extends Model
@@ -228,5 +238,39 @@ class Monster extends Model
     public function spellInvocations()
     {
         return $this->belongsToMany(Spell::class, 'spell_invocation');
+    }
+
+    /**
+     * Identifiant DofusDB du lien « Ouvrir sur DofusDB ».
+     *
+     * La fiche JDR garde `dofusdb_id` vide, pour rester distincte du scrap.
+     * Si une autre fiche du même nom a un id, c’est celui-là qui ouvre la référence du jeu.
+     *
+     * @example $monster->load('creature')->dofusdbLinkId() // '101' ou null
+     */
+    public function dofusdbLinkId(): ?string
+    {
+        $own = trim((string) ($this->dofusdb_id ?? ''));
+        if ($own !== '') {
+            return $own;
+        }
+
+        $this->loadMissing('creature');
+        $name = trim((string) ($this->creature?->name ?? ''));
+        if ($name === '') {
+            return null;
+        }
+
+        $found = static::query()
+            ->whereKeyNot($this->getKey())
+            ->whereNotNull('dofusdb_id')
+            ->where('dofusdb_id', '!=', '')
+            ->whereHas('creature', fn ($query) => $query->where('name', $name))
+            ->orderBy('id')
+            ->value('dofusdb_id');
+
+        $found = trim((string) ($found ?? ''));
+
+        return $found !== '' ? $found : null;
     }
 }

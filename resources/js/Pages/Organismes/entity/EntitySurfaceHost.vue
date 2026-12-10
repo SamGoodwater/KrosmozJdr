@@ -33,7 +33,7 @@ function embedApiFor(surfaceId) {
     return {
         embeddedInModal: true,
         onCancel: () => store.closeById(surfaceId),
-        onSaved: () => store.closeById(surfaceId),
+        onSaved: () => {},
         onExpand: () => {
             const entry = store.stack.find((s) => s.id === surfaceId);
             if (!entry) {
@@ -203,7 +203,12 @@ function entityLabel(entry) {
                             : {{ entityLabel(entry) }}
                         </span>
                     </h3>
-                    <div class="flex items-center gap-2">
+                    <div class="flex min-w-0 flex-1 items-center justify-end gap-2">
+                        <div
+                            v-if="store.top?.id === entry.id"
+                            id="entity-edit-modal-tools"
+                            class="min-w-0 flex-1"
+                        />
                         <Btn
                             color="primary"
                             variant="ghost"

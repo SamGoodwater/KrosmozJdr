@@ -41,6 +41,8 @@ describe('getEntityDofusDbId', () => {
         expect(getEntityDofusDbId({ dofusdb_id: 42 })).toBe('42');
         expect(getEntityDofusDbId({ _data: { dofusdb_id: '7' } })).toBe('7');
         expect(getEntityDofusDbId({ dofusdbId: 9 })).toBe('9');
+        expect(getEntityDofusDbId({ dofusdb_id: '', dofusdb_link_id: '101' })).toBe('101');
+        expect(getEntityDofusDbId({ _data: { dofusdb_id: null, dofusdb_link_id: '101' } })).toBe('101');
         expect(getEntityDofusDbId({})).toBeNull();
     });
 });

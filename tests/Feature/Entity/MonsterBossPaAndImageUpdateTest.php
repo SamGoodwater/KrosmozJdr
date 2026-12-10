@@ -36,6 +36,43 @@ class MonsterBossPaAndImageUpdateTest extends TestCase
         $this->assertSame('', $monster->fresh()->boss_pa);
     }
 
+    public function test_stay_update_returns_json_without_leaving_the_editor(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create([
+            'is_boss' => true,
+            'boss_pa' => '',
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.monsters.update', $monster), [
+                'is_boss' => true,
+                'boss_pa' => '12',
+                'redirect_after_update' => 'stay',
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        $this->assertSame('12', $monster->fresh()->boss_pa);
+    }
+
+    public function test_page_update_returns_to_the_edit_page(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create([
+            'is_boss' => false,
+            'boss_pa' => '',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('entities.monsters.index'))
+            ->patch(route('entities.monsters.update', $monster), [
+                'is_boss' => false,
+                'boss_pa' => '4',
+            ])
+            ->assertRedirect(route('entities.monsters.edit', $monster));
+    }
+
     public function test_update_stores_boss_pa_when_boss(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

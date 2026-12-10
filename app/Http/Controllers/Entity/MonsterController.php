@@ -27,6 +27,7 @@ use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Profile\ProfileMasteryColumns;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -329,7 +330,14 @@ class MonsterController extends Controller
 
         $monster->load(['creature', 'monsterRace']);
 
-        return back()->with('success', 'Monstre mis à jour avec succès.');
+        return EntityUpdateRedirect::respond(
+            $request,
+            'Monstre mis à jour avec succès.',
+            fn () => redirect()->route('entities.monsters.edit', $monster),
+            editRedirect: fn () => redirect()->route('entities.monsters.edit', $monster),
+            indexRedirect: fn () => redirect()->route('entities.monsters.index'),
+            showRedirect: fn () => redirect()->route('entities.monsters.show', $monster),
+        );
     }
 
     public function updateCreatureTraits(UpdateMonsterCreatureTraitsRequest $request, Monster $monster): RedirectResponse

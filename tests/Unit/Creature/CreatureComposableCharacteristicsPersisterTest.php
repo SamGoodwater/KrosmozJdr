@@ -45,4 +45,23 @@ final class CreatureComposableCharacteristicsPersisterTest extends TestCase
 
         $this->assertSame(['ca' => '10', 'ca_context' => '{[niveau] / 2}'], $payload);
     }
+
+    public function test_a_numeric_zero_total_is_cleared_so_the_formula_applies(): void
+    {
+        $creature = Creature::factory()->create([
+            'ca' => '14',
+            'ca_context' => '0',
+        ]);
+
+        $persister = new CreatureComposableCharacteristicsPersister;
+        $persister->apply($creature, $persister->extractPayload([
+            'ca' => '0',
+            'ca_context' => '0',
+        ]));
+
+        $creature->refresh();
+        $this->assertFalse($creature->hasExplicitTotal('ca'));
+        $this->assertNull($creature->ca);
+        $this->assertSame('0', $creature->ca_context);
+    }
 }

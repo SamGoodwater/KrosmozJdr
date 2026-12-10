@@ -329,7 +329,39 @@ function onHeaderSave() {
                     />
                 </div>
 
-                <div class="flex items-center gap-1">
+                <Teleport v-if="embeddedInModal" to="#entity-edit-modal-tools">
+                    <div class="flex w-full min-w-0 items-center gap-1">
+                        <EntityActions
+                            class="min-w-0 flex-1"
+                            :entity-type="entityType"
+                            :entity="entity"
+                            format="buttons"
+                            display="icon-only"
+                            size="sm"
+                            color="neutral"
+                            :whitelist="resolvedActionsWhitelist"
+                            :context="{ inModal: true, modalMode: 'edit' }"
+                            @action="handleOptionsAction"
+                        />
+                        <Btn
+                            color="primary"
+                            size="sm"
+                            type="button"
+                            class="btn-square shrink-0"
+                            :title="headerProcessing ? ACTION.save.processing : ACTION.save.label"
+                            :aria-label="headerProcessing ? ACTION.save.processing : ACTION.save.label"
+                            :disabled="headerProcessing || !formApi"
+                            data-cy="entity-edit-save-icon"
+                            @click="onHeaderSave"
+                        >
+                            <i
+                                :class="headerProcessing ? 'fa-solid fa-spinner fa-spin' : ACTION.save.icon"
+                                aria-hidden="true"
+                            />
+                        </Btn>
+                    </div>
+                </Teleport>
+                <div v-else class="flex items-center gap-1">
                     <span class="text-xs text-base-content/70 sr-only sm:not-sr-only">Options</span>
                     <EntityActions
                         :entity-type="entityType"
@@ -339,13 +371,25 @@ function onHeaderSave() {
                         size="sm"
                         color="neutral"
                         :whitelist="resolvedActionsWhitelist"
-                        :context="
-                            embeddedInModal
-                                ? { inModal: true, modalMode: 'edit' }
-                                : { inPage: true, pageMode: 'edit' }
-                        "
+                        :context="{ inPage: true, pageMode: 'edit' }"
                         @action="handleOptionsAction"
                     />
+                    <Btn
+                        color="primary"
+                        size="sm"
+                        type="button"
+                        class="btn-square shrink-0"
+                        :title="headerProcessing ? ACTION.save.processing : ACTION.save.label"
+                        :aria-label="headerProcessing ? ACTION.save.processing : ACTION.save.label"
+                        :disabled="headerProcessing || !formApi"
+                        data-cy="entity-edit-save-icon"
+                        @click="onHeaderSave"
+                    >
+                        <i
+                            :class="headerProcessing ? 'fa-solid fa-spinner fa-spin' : ACTION.save.icon"
+                            aria-hidden="true"
+                        />
+                    </Btn>
                 </div>
 
                 <div class="flex flex-col gap-1">

@@ -537,4 +537,38 @@ class MonsterTableControllerTest extends TestCase
             $row['rowParams']['entity']['creature']['image']
         );
     }
+
+    public function test_a_player_sees_the_dofusdb_link_of_a_same_name_sheet(): void
+    {
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $sourceCreature = Creature::factory()->create([
+            'name' => 'Bouftou lien table',
+            'created_by' => $player->id,
+        ]);
+        $sheetCreature = Creature::factory()->create([
+            'name' => 'Bouftou lien table',
+            'created_by' => $player->id,
+        ]);
+        Monster::factory()->create([
+            'creature_id' => $sourceCreature->id,
+            'dofusdb_id' => '101',
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $sheet = Monster::factory()->create([
+            'creature_id' => $sheetCreature->id,
+            'dofusdb_id' => null,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+
+        $response = $this->actingAs($player)
+            ->getJson('/api/tables/monsters?format=entities&limit=50');
+
+        $response->assertOk();
+        $entity = collect($response->json('entities'))->firstWhere('id', $sheet->id);
+        $this->assertNotNull($entity);
+        $this->assertNull($entity['dofusdb_id']);
+        $this->assertSame('101', $entity['dofusdb_link_id']);
+    }
 }
