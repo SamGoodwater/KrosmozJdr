@@ -2,6 +2,10 @@
 
 Commandes métier hors recettes CLI quotidiennes. Vocabulaire Artisan : [app/Console/COMMANDS.md](../../app/Console/COMMANDS.md).
 
+## Inventaire code inutilisé
+
+Classement (pas de suppression automatique) : [UNUSED_CODE_INVENTORY.md](./UNUSED_CODE_INVENTORY.md) + [UNUSED_CODE_INVENTORY.json](./UNUSED_CODE_INVENTORY.json). Après lot A : 1 candidat restant (`EntityActionButton`, test seul) ; campagnes / scénarios / boutiques = WIP à garder.
+
 ## Grille d’équipements JDR
 
 `php artisan ia:equipment-grid` dresse la couverture niveau × slot × voie. `--write` crée les cases vides en `draft` (interdit en production, jamais `playable`). Config : `resources/ia/equipment-grid.json`. Détail : [docs/IA/CATALOGUE.md](../IA/CATALOGUE.md).

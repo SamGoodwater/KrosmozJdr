@@ -1837,29 +1837,6 @@
     "file": "data-display/Row.vue"
   },
   {
-    "name": "PropertyDisplay",
-    "description": "PropertyDisplay — wrapper léger vers CharacteristicProperty (affichage unifié).",
-    "props": [
-      {
-        "name": "property",
-        "type": "Object",
-        "desc": "- { icon, label, tooltip, color, value }"
-      },
-      {
-        "name": "variant",
-        "type": "String",
-        "desc": "- 'badge' | 'icon' | 'inline'"
-      },
-      {
-        "name": "size",
-        "type": "String",
-        "desc": "- 'xs' | 'sm' | 'md'"
-      }
-    ],
-    "slots": [],
-    "file": "data-display/PropertyDisplay.vue"
-  },
-  {
     "name": "List",
     "description": "List Atom (DaisyUI)",
     "props": [
@@ -1995,44 +1972,6 @@
     "file": "data-display/FilePreview.vue"
   },
   {
-    "name": "EntityUsableDot",
-    "description": "EntityUsableDot — Indicateur discret d'état (`state`)",
-    "props": [
-      {
-        "name": "state",
-        "type": "string|null",
-        "desc": "- raw|draft|auto|playable|archived (ou null)"
-      },
-      {
-        "name": "playableLabel",
-        "type": "string",
-        "desc": "- Texte tooltip si state=playable"
-      },
-      {
-        "name": "draftLabel",
-        "type": "string",
-        "desc": "- Texte tooltip si state=draft"
-      },
-      {
-        "name": "rawLabel",
-        "type": "string",
-        "desc": "- Texte tooltip si state=raw"
-      },
-      {
-        "name": "autoLabel",
-        "type": "string",
-        "desc": "- Texte tooltip si state=auto"
-      },
-      {
-        "name": "archivedLabel",
-        "type": "string",
-        "desc": "- Texte tooltip si state=archived"
-      }
-    ],
-    "slots": [],
-    "file": "data-display/EntityUsableDot.vue"
-  },
-  {
     "name": "EntityStateBadge",
     "description": "EntityStateBadge — pastille d'état entité (raw / draft / auto / playable / archived).",
     "props": [
@@ -2137,13 +2076,6 @@
     "props": [],
     "slots": [],
     "file": "data-display/Document.vue"
-  },
-  {
-    "name": "CustomCellExample",
-    "description": "CustomCellExample — Exemple de composant personnalisé pour les cellules",
-    "props": [],
-    "slots": [],
-    "file": "data-display/CustomCellExample.vue"
   },
   {
     "name": "Container",
@@ -2347,54 +2279,6 @@
     ],
     "slots": [],
     "file": "data-display/CharacteristicProperty.vue"
-  },
-  {
-    "name": "CharacteristicFormula",
-    "description": "CharacteristicFormula — wrapper de compatibilité vers CharacteristicProperty.",
-    "props": [
-      {
-        "name": "def",
-        "type": "Object",
-        "desc": "- Définition (key, name, short_name, icon, color, unit, descriptions)"
-      },
-      {
-        "name": "value",
-        "type": "string|number",
-        "desc": "- Valeur affichée"
-      },
-      {
-        "name": "formulaResolved",
-        "type": "string",
-        "desc": ""
-      },
-      {
-        "name": "formulaRaw",
-        "type": "string",
-        "desc": ""
-      },
-      {
-        "name": "levelTable",
-        "type": "Array<{level, value}>",
-        "desc": ""
-      },
-      {
-        "name": "unit",
-        "type": "string",
-        "desc": ""
-      },
-      {
-        "name": "displayMode",
-        "type": "string",
-        "desc": "- 'minimal'|'compact'|'extended'|'detailed'"
-      },
-      {
-        "name": "compact",
-        "type": "boolean",
-        "desc": "- Legacy: si true, équivaut à displayMode='minimal'"
-      }
-    ],
-    "slots": [],
-    "file": "data-display/CharacteristicFormula.vue"
   },
   {
     "name": "CharacteristicChip",

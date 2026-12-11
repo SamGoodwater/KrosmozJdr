@@ -10,7 +10,8 @@ import { Capability } from "@/Models/Entity/Capability";
 import EditActionDock from "@/Pages/Molecules/action/EditActionDock.vue";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
 import CapabilityViewText from "@/Pages/Molecules/entity/capability/CapabilityViewText.vue";
-import EntityPickerCore from "@/Pages/Organismes/entity/EntityPickerCore.vue";
+import Btn from "@/Pages/Atoms/action/Btn.vue";
+import EntityRelationPickerModal from "@/Pages/Organismes/entity/EntityRelationPickerModal.vue";
 import { warnDev } from "@/Utils/dev-logger";
 
 const props = defineProps({
@@ -33,7 +34,7 @@ const notificationStore = useNotificationStore();
 
 const localIds = ref(props.relations.map((r) => Number(r.id)).filter((n) => Number.isFinite(n)));
 const pickedExtras = ref([]);
-const pickerValue = ref(null);
+const pickerOpen = ref(false);
 
 watch(
     () => props.relations,
@@ -77,20 +78,29 @@ const normalizePicked = (raw) => {
     return { ...data, id, name: data.name ?? `#${id}` };
 };
 
-const addEntity = (raw) => {
+const addEntity = (raw, { silent = false } = {}) => {
     const entity = normalizePicked(raw);
-    if (!entity) return;
-    if (localIds.value.includes(entity.id)) return;
+    if (!entity) return false;
+    if (localIds.value.includes(entity.id)) return false;
     pickedExtras.value = [...pickedExtras.value, entity];
     localIds.value = [...localIds.value, entity.id];
-    pickerValue.value = null;
-    notificationStore.success("Capacité ajoutée à la liste.", { duration: 2000, placement: "top-right" });
+    if (!silent) {
+        notificationStore.success("Capacité ajoutée à la liste.", { duration: 2000, placement: "top-right" });
+    }
+    return true;
 };
 
-const onPickerSelected = (entities) => {
-    const entity = Array.isArray(entities) ? entities[0] : null;
-    if (!entity) return;
-    addEntity(entity);
+const onPickerConfirm = (entities) => {
+    let added = 0;
+    for (const entity of Array.isArray(entities) ? entities : []) {
+        if (addEntity(entity, { silent: true })) added += 1;
+    }
+    if (added > 0) {
+        notificationStore.success(
+            added > 1 ? `${added} capacités ajoutées.` : "Capacité ajoutée à la liste.",
+            { duration: 2000, placement: "top-right" },
+        );
+    }
 };
 
 const removeId = (id) => {
@@ -164,18 +174,27 @@ const save = () => {
         </ul>
         <p v-else class="text-sm text-base-content/50 italic">Aucune capacité liée.</p>
 
-        <div class="space-y-2">
-            <p class="text-sm font-medium">Ajouter une capacité</p>
-            <EntityPickerCore
-                :model-value="pickerValue"
-                entity-type="capabilities"
-                :multiple="false"
-                variant="extended"
-                :blacklist="localIds"
-                placeholder="Rechercher une capacité…"
+        <div>
+            <Btn
+                type="button"
+                color="primary"
+                variant="outline"
                 size="sm"
-                @update:model-value="pickerValue = $event"
-                @update:selected-entities="onPickerSelected"
+                class="gap-2"
+                @click="pickerOpen = true"
+            >
+                <i class="fa-solid fa-plus" aria-hidden="true" />
+                Ajouter des capacités
+            </Btn>
+            <EntityRelationPickerModal
+                :open="pickerOpen"
+                entity-type="capabilities"
+                item-label="capacité"
+                item-label-plural="capacités"
+                :blacklist="localIds"
+                :local-items="availableItems"
+                @close="pickerOpen = false"
+                @confirm="onPickerConfirm"
             />
         </div>
 

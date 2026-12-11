@@ -5,9 +5,6 @@
  * @description
  * Facade for select fields. Routes everything through SelectSearchField which
  * supports single select, multi-select with chips, search, deduplication, etc.
- *
- * SelectFieldNative is kept as a fallback import but is no longer the default
- * for `multiple` — SelectSearchField now handles both modes.
  */
 import { useAttrs } from "vue";
 import { computed } from "vue";

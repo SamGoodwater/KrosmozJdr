@@ -1,5 +1,19 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Ajouter des liens d’entités via un modal
+
+Sur les fiches d’édition, on n’a plus de barre de recherche pour lier un
+équipement, un sort, un trait, etc. Un bouton ouvre un modal avec les filtres
+de la bibliothèque et des vues texte. On prépare une sélection en bas, on
+valide, et les liens apparaissent en vues texte dans le bloc.
+
+## Décembre 2026 — PA, PM, PO et invocations
+
+Forcer le total de ces caractéristiques donne exactement le nombre saisi.
+Un bonus remplace le défaut au lieu de s’y ajouter : 4 PA de bonus font 4 PA,
+plus l’équipement. Un objet ne donne son bonus que lorsque le monstre atteint
+son niveau.
+
 ## Décembre 2026 — Calculateur de PV et max conseillé
 
 Sur la fiche monstre, la part des dés et le calculateur de PV sont à côté de la

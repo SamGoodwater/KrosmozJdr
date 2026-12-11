@@ -7,8 +7,9 @@ import { useForm } from "@inertiajs/vue3";
 import { useNotificationStore } from "@/Composables/store/useNotificationStore";
 import EditActionDock from "@/Pages/Molecules/action/EditActionDock.vue";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
-import InputField from "@/Pages/Molecules/data-input/InputField.vue";
+import Btn from "@/Pages/Atoms/action/Btn.vue";
 import LanguageChip from "@/Pages/Molecules/entity/language/LanguageChip.vue";
+import EntityRelationPickerModal from "@/Pages/Organismes/entity/EntityRelationPickerModal.vue";
 import { warnDev } from "@/Utils/dev-logger";
 
 const props = defineProps({
@@ -62,32 +63,29 @@ const linkedLanguages = computed(() =>
     localIds.value.map((id) => byId.value.get(id)).filter(Boolean)
 );
 
-const query = ref("");
+const pickerOpen = ref(false);
 
-const availableSorted = computed(() => {
-    const list = [...props.availableItems];
-    list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-    return list;
-});
-
-const filteredToAdd = computed(() => {
-    const q = query.value.trim().toLowerCase();
-    const idSet = new Set(localIds.value);
-    return availableSorted.value.filter((c) => {
-        if (idSet.has(Number(c.id))) return false;
-        if (!q) return true;
-        const name = String(c.name || "").toLowerCase();
-        const desc = String(c.description || "").toLowerCase();
-        return name.includes(q) || desc.includes(q);
-    });
-});
-
-const addId = (id) => {
+const addId = (id, { silent = false } = {}) => {
     const n = Number(id);
-    if (!Number.isFinite(n) || localIds.value.includes(n)) return;
+    if (!Number.isFinite(n) || localIds.value.includes(n)) return false;
     localIds.value = [...localIds.value, n];
-    query.value = "";
-    notificationStore.success("Langue ajoutée à la liste.", { duration: 2000, placement: "top-right" });
+    if (!silent) {
+        notificationStore.success("Langue ajoutée à la liste.", { duration: 2000, placement: "top-right" });
+    }
+    return true;
+};
+
+const onPickerConfirm = (entities) => {
+    let added = 0;
+    for (const entity of Array.isArray(entities) ? entities : []) {
+        if (addId(entity.id, { silent: true })) added += 1;
+    }
+    if (added > 0) {
+        notificationStore.success(
+            added > 1 ? `${added} langues ajoutées.` : "Langue ajoutée à la liste.",
+            { duration: 2000, placement: "top-right" },
+        );
+    }
 };
 
 const removeId = (id) => {
@@ -159,23 +157,28 @@ const save = () => {
         </ul>
         <p v-else class="text-sm text-base-content/50 italic">Aucune langue liée.</p>
 
-        <div class="space-y-2">
-            <InputField v-model="query" label="Ajouter une langue" placeholder="Filtrer par nom…" size="sm" />
-            <div
-                v-if="query.trim() && filteredToAdd.length > 0"
-                class="max-h-40 overflow-y-auto rounded border border-base-300/80 bg-glass-3xl text-[13px]"
-                style="--bg-color: var(--color-base-100)"
+        <div>
+            <Btn
+                type="button"
+                color="primary"
+                variant="outline"
+                size="sm"
+                class="gap-2"
+                @click="pickerOpen = true"
             >
-                <button
-                    v-for="opt in filteredToAdd.slice(0, 20)"
-                    :key="opt.id"
-                    type="button"
-                    class="w-full text-left px-2.5 py-1.5 hover:bg-base-200 border-b border-base-200/80 last:border-0"
-                    @mousedown.prevent="addId(opt.id)"
-                >
-                    <span class="font-medium">{{ opt.name || `#${opt.id}` }}</span>
-                </button>
-            </div>
+                <i class="fa-solid fa-plus" aria-hidden="true" />
+                Ajouter des langues
+            </Btn>
+            <EntityRelationPickerModal
+                :open="pickerOpen"
+                entity-type="languages"
+                item-label="langue"
+                item-label-plural="langues"
+                :blacklist="localIds"
+                :local-items="availableItems"
+                @close="pickerOpen = false"
+                @confirm="onPickerConfirm"
+            />
         </div>
 
         <div class="flex justify-end border-t border-base-300 pt-2">

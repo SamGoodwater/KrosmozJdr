@@ -40,6 +40,12 @@ Si la colonne de total (`ca`, `ini`, `life`…) est **non nulle**, elle est affi
 Si la colonne de total est **null**, le moteur compose les trois couches
 (`source = composed`).
 
+### PA, PM, PO et invocations
+
+Ces quatre caractéristiques n’ont pas de formule de progression. Sans saisie, le total est le **défaut** plus l’équipement. Un **bonus** (`*_context`) remplace ce défaut : le total est le bonus plus l’équipement, pas défaut + bonus. Un **total forcé** (colonne non vide et différente de 0) est exactement la saisie : ni le défaut, ni le bonus, ni l’équipement ne s’ajoutent.
+
+L’équipement lié compte seulement quand le niveau de la créature est **supérieur ou égal** au niveau de l’objet. Un anneau de niveau 5 posé sur un monstre 1–7 ne change les totaux qu’à partir du niveau 5. La liste `items.lines` porte `required_level` pour le même filtre à l’affichage.
+
 ## Grammaire des formules saisies
 
 Portée : bonus contextuel, niveau, et plus tard bonus d’équipement.

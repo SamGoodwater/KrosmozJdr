@@ -81,7 +81,7 @@ final class ClassSheetContentRenderer
             }
         }
 
-        // Le tableau de progression est rendu en Vue (`BreedProgressionRecap`) sur la fiche classe.
+        // Le tableau de progression est rendu en Vue (`BreedShowBody` / niveaux) sur la fiche classe.
         $parts[] = '<p><em>N’oublie pas les gains de ta spécialisation aux paliers 1, 3, 6, 9, 12, 15 et 20 — ils sont sur sa fiche, pas ici.</em></p>';
 
         return implode('', $parts);

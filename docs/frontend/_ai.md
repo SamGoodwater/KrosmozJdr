@@ -8,7 +8,7 @@
 - `vue-i18n` est documenté historiquement mais non branché côté `resources/js`.
 - State principal : props Inertia (`@inertiajs/vue3` 3), composables, Pinia 4 (peer `@vue/devtools-api`).
 - Tableaux : TanStack Table 9 (`useTable` + `tableFeatures` dans `TanStackTable.vue`). Chargement Minimal/Line : `EntityViewSkeleton` (plusieurs cartes image+texte, pas un seul bloc). Vue colonnes : `TanStackTableSkeletonBody`.
-- CMS sections : même largeur sur une page, celle de la section la plus large (`sectionLayout.js`). Titre en lecture : un vrai titre reste ; « Texte », « Section » ou vide ne s’affichent pas (`sectionTitle.js`). Sans titre, le plan et le repli montrent les premiers mots + `...`. Bandeau fil d’Ariane + plan sur les pages de contenu et les fiches classe / spécialisation, sans bouton de modification de page. Repli par section (ouvert par défaut). Un `*_table` ou une fiche pleine colonne (`alignWithColumn`) étire les autres ; sinon `md:w-2/3` centré. Texte élargi : mesure centrée. Overflow-x si dépassement (`SectionRenderer`, `PageRenderer` / `EntitySectionsRenderer`). Lazy / fetch : `SectionContentSkeleton` calqué sur le template. HTML différé (3 premières sections) via `api.cms.sections.content` ; PATCH sans placeholder `content_deferred`. Bibliothèques `entity_table` : bouton Créer (`CreateEntityModal`) si `can.create`.
+- CMS sections : même largeur sur une page, celle de la section la plus large (`sectionLayout.js`). Titre en lecture : un vrai titre reste ; « Texte », « Section » ou vide ne s’affichent pas (`sectionTitle.js`). Sans titre, le plan et le repli montrent les premiers mots + `...`. Bandeau fil d’Ariane + plan sur les pages de contenu et les fiches classe / spécialisation, sans bouton de modification de page. Repli par section (ouvert par défaut). Un `*_table` ou une fiche pleine colonne (`alignWithColumn`) étire les autres ; sinon `md:w-2/3` centré. Texte élargi : mesure centrée. Overflow-x si dépassement (`SectionRenderer`, `PageRenderer` ; fiches classe/spé : `BreedShowBody` / `SpecializationShowBody`). Lazy / fetch : `SectionContentSkeleton` calqué sur le template. HTML différé (3 premières sections) via `api.cms.sections.content` ; PATCH sans placeholder `content_deferred`. Bibliothèques `entity_table` : bouton Créer (`CreateEntityModal`) si `can.create`.
 - Sélection vue minimale : checkbox haut-gauche visible seulement carte **déployée** (ou déjà cochée).
 - `Container fluid` : `w-full min-w-0` (évite le shrink-to-fit dans un parent flex).
 - Footer desktop (`Layouts/Footer.vue`) : 2 lignes, logo centré ; padding via le layout, pas la molécule.
@@ -29,7 +29,7 @@
 - Header compact : `EntityEditHeader` — Teleport `body` + `fixed` sous le
   `padding-top` de `#main-content` (`useFixedToMainContent`, hors overflow-x-clip) ;
   modal = sticky local. Monstre/PNJ : `getExtraSubmitData` fusionne PM/PO…
-  Images : `POST /api/entities/{type}/{id}/upload-image`.
+  Images : `POST /api/entities/{type}/{id}/upload-image` uniquement pour le champ `image` (pas `image_full_*` / `image_filter`).
 - Grille : `layout-profile="sheet"` (2 cols sections, champs 2 cols dès `md`) ;
   `spell` / `capability` = champs 1 col (labels longs). Section `span: 2` +
   `columns: 1` = pleine largeur pour **liens d’entités** (type, race, classe…).

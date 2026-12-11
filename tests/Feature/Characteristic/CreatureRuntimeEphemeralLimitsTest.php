@@ -121,6 +121,7 @@ final class CreatureRuntimeEphemeralLimitsTest extends TestCase
         $item = Item::factory()->create([
             'effect' => '{"acrobatics":4,"strength":4,"initiative":3,"wakfu_recharge":2}',
             'bonus' => null,
+            'level' => '1',
             'state' => Item::STATE_PLAYABLE,
         ]);
         $creature->items()->attach([$item->id => ['quantity' => 1]]);
@@ -241,5 +242,62 @@ final class CreatureRuntimeEphemeralLimitsTest extends TestCase
         $this->assertSame(12.0, (float) $buffed['save_dc_agility_creature']['permanent']);
         $this->assertSame(4.0, (float) $buffed['save_dc_agility_creature']['ephemeral']);
         $this->assertSame(16.0, (float) $buffed['save_dc_agility_creature']['total']);
+    }
+
+    public function test_fixed_combat_stats_ignore_the_default_when_forced_or_given_a_bonus(): void
+    {
+        $monster = Monster::factory()->create();
+        $creature = $monster->creature;
+        $creature->forceFill([
+            'level' => '1|7',
+            'pa' => '4',
+            'pa_context' => '6',
+            'pm' => null,
+            'pm_context' => '1',
+            'po' => null,
+            'po_context' => '2',
+            'invocation' => null,
+            'invocation_context' => '3',
+        ])->save();
+
+        $item = Item::factory()->create([
+            'effect' => '{"action_points":1,"movement_points":1,"range":1,"summoning":1}',
+            'bonus' => null,
+            'level' => '5',
+            'state' => Item::STATE_PLAYABLE,
+        ]);
+        $creature->items()->attach([$item->id => ['quantity' => 1]]);
+
+        $byLevel = collect(app(CreatureRuntimeStatsService::class)
+            ->resolve($creature->fresh()->load('items'), 'monster')['levels'])
+            ->keyBy('level');
+
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], $byLevel->keys()->all());
+
+        $forced = $byLevel[1]['characteristics']['action_points_creature'];
+        $this->assertSame('total_column', $forced['source']);
+        $this->assertSame(4.0, (float) $forced['total']);
+        $this->assertSame(4.0, (float) $byLevel[7]['characteristics']['action_points_creature']['total']);
+
+        $this->assertSame(1.0, (float) $byLevel[1]['characteristics']['movement_points_creature']['total']);
+        $this->assertSame(1.0, (float) $byLevel[4]['characteristics']['movement_points_creature']['total']);
+        $this->assertSame(2.0, (float) $byLevel[5]['characteristics']['movement_points_creature']['total']);
+        $this->assertSame(2.0, (float) $byLevel[7]['characteristics']['movement_points_creature']['total']);
+
+        $this->assertSame(2.0, (float) $byLevel[1]['characteristics']['range_creature']['total']);
+        $this->assertSame(3.0, (float) $byLevel[5]['characteristics']['range_creature']['total']);
+
+        // Le défaut 1 n’est pas dans la base. Le total reste plafonné par le bonus de maîtrise.
+        $summonLow = $byLevel[1]['characteristics']['summoning_creature'];
+        $this->assertSame(0.0, (float) $summonLow['base']);
+        $this->assertSame(3.0, (float) $summonLow['context']);
+        $this->assertSame(0.0, (float) $summonLow['object']);
+        $this->assertSame(1.0, (float) $summonLow['total']);
+
+        $summonHigh = $byLevel[5]['characteristics']['summoning_creature'];
+        $this->assertSame(0.0, (float) $summonHigh['base']);
+        $this->assertSame(1.0, (float) $summonHigh['object']);
+        $this->assertSame(3.0, (float) $summonHigh['context']);
+        $this->assertSame(2.0, (float) $summonHigh['total']);
     }
 }

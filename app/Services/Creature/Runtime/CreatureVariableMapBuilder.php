@@ -65,8 +65,8 @@ final class CreatureVariableMapBuilder
             }
             /** @var Characteristic $characteristic */
             $characteristic = $row->characteristic;
-            $col = $row->db_column;
-            if ($col === null || $col === '') {
+            $col = $this->inheritedDbColumn($base, $overlay);
+            if ($col === null) {
                 continue;
             }
             $key = $characteristic->key;
@@ -99,6 +99,26 @@ final class CreatureVariableMapBuilder
         }
 
         return $variables;
+    }
+
+    /**
+     * Colonne de stockage : surcharge si elle en pose une.
+     *
+     * Les invocations monstre n’ont pas de colonne propre : on garde `invocation`.
+     */
+    private function inheritedDbColumn(?CharacteristicCreature $base, ?CharacteristicCreature $overlay): ?string
+    {
+        $overlayCol = $overlay?->db_column;
+        if (is_string($overlayCol) && $overlayCol !== '') {
+            return $overlayCol;
+        }
+        $key = $overlay?->characteristic?->key ?? $base?->characteristic?->key;
+        if ($overlay !== null && $key !== 'summoning_creature') {
+            return null;
+        }
+        $baseCol = $base?->db_column;
+
+        return (is_string($baseCol) && $baseCol !== '') ? $baseCol : null;
     }
 
     private function isLikelyScalarStat(mixed $value): bool

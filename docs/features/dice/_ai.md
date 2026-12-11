@@ -23,6 +23,6 @@
 - PHP : `app/Services/Jdr/DiceFormulaService.php`, `DiceNotationService.php`, `LifeDiceCalculator.php`
 - JS : `resources/js/Utils/dice/diceParser.js`, `lifeDiceCalculator.js`
 - UI : `DiceFormulaStrip.vue`, `SearchInput.vue`, `DiceRollerModal.vue`, `LifeDiceCalculatorModal.vue`
-- Conversion moyenne → dés : `diceEquivalents.js` (`suggestDice`, critique = dés ×2) ; UI barèmes : `SpellReferenceScales.vue`
+- Conversion moyenne → dés : `diceEquivalents.js` (`suggestDice`, critique = dés ×2) ; UI barèmes : `CharacteristicScalesTool` / `SpellReferenceScalesModal`
 - Reconnu : dé, tranche **ou** opérateur (`50-17`). Un nombre seul (`12`) n’est pas une formule de recherche.
 - Historique : props `history` `{ formula, value }[]`, pas de localStorage / cookie.

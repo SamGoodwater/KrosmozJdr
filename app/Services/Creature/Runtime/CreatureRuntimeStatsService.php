@@ -47,6 +47,18 @@ final class CreatureRuntimeStatsService
     private ?array $ephemeralKeysMemo = null;
 
     /**
+     * Valeurs fixes : pas de formule de progression. Le défaut ne s’ajoute pas à un bonus.
+     *
+     * @var list<string>
+     */
+    private const FIXED_COMBAT_STAT_KEYS = [
+        'action_points_creature',
+        'movement_points_creature',
+        'range_creature',
+        'summoning_creature',
+    ];
+
+    /**
      * @param  array<string, int|float>  $ephemeralValues  Valeurs des buffs actifs (clé buff_debuff => valeur), vide hors combat
      * @return array{
      *   entity: string,
@@ -73,10 +85,6 @@ final class CreatureRuntimeStatsService
         $levels = $levelOverride !== null
             ? [max(LevelDomainResolver::MIN_PLAYABLE_LEVEL, min(LevelDomainResolver::MAX_PLAYABLE_LEVEL, $levelOverride))]
             : $this->levelDomain->resolve($creature->level);
-        $itemTotals = $this->itemBonusLimiter->apply(
-            $this->itemBonusAggregator->aggregateTotals($creature->items)
-        );
-        $objectByKey = $this->objectBonusMerger->mapToCharacteristicKeys($entity, $itemTotals);
         $dbColumnByKey = $this->mapCharacteristicKeysToDbColumns($entity);
         $ephemeralKeys = $this->ephemeralCharacteristicKeys();
         $ephemeralValues = array_intersect_key($ephemeralValues, array_fill_keys($ephemeralKeys, true));
@@ -85,6 +93,10 @@ final class CreatureRuntimeStatsService
         $lastUnresolved = [];
 
         foreach ($levels as $level) {
+            $itemTotals = $this->itemBonusLimiter->apply(
+                $this->itemBonusAggregator->aggregateTotals($creature->items, $level)
+            );
+            $objectByKey = $this->objectBonusMerger->mapToCharacteristicKeys($entity, $itemTotals);
             $resolved = $this->resolveAtLevel(
                 $creature,
                 $entity,
@@ -137,7 +149,9 @@ final class CreatureRuntimeStatsService
             'computed' => $computedBc,
             'unresolved_computed_keys' => $lastUnresolved,
             'items' => [
-                'aggregated' => $itemTotals,
+                'aggregated' => $this->itemBonusLimiter->apply(
+                    $this->itemBonusAggregator->aggregateTotals($creature->items)
+                ),
                 'lines' => $this->itemBonusAggregator->aggregatePerItemLines($creature->items),
             ],
         ];
@@ -333,10 +347,15 @@ final class CreatureRuntimeStatsService
                 }
 
                 $column = $dbColumnByKey[$key] ?? null;
-                $variables['base'] = $permanentVars['base'] = $this->intrinsicBaseValue($creature, $column, $def);
                 $object = (float) ($objectByKey[$key] ?? 0);
                 $contextRaw = is_string($column) ? $creature->contextBonusRaw($column) : null;
                 $context = $this->evaluateContext($contextRaw, $permanentVars);
+                $intrinsic = $this->intrinsicBaseValue($creature, $column, $def);
+                if ($this->bonusReplacesFixedDefault($key, $contextRaw)) {
+                    // PA, PM, PO, invocations : le bonus remplace le défaut, il ne s’y ajoute pas.
+                    $intrinsic = 0.0;
+                }
+                $variables['base'] = $permanentVars['base'] = $intrinsic;
                 $base = $this->evaluateBaseFormula($key, $entity, $permanentVars);
 
                 // Si pas de formule de base et pas de contexte/objet, ignorer (sauf si formule pure sans colonne).
@@ -626,6 +645,19 @@ final class CreatureRuntimeStatsService
             ];
         }
 
+        $formulaDisplay = isset($def['formula_display']) && is_string($def['formula_display'])
+            ? $def['formula_display']
+            : null;
+        if (in_array($key, self::FIXED_COMBAT_STAT_KEYS, true)) {
+            if ($source === 'total_column') {
+                $formulaDisplay = 'valeur forcée';
+            } elseif ($contextRaw !== null && trim($contextRaw) !== '' && ! $this->isNumericZero($contextRaw)) {
+                $formulaDisplay = 'bonus + équip.';
+            } else {
+                $formulaDisplay = 'défaut + équip.';
+            }
+        }
+
         return [
             'key' => $key,
             'base' => $base,
@@ -638,12 +670,34 @@ final class CreatureRuntimeStatsService
             'source' => $source,
             'context_raw' => $contextRaw,
             'formula' => $formula,
-            'formula_display' => isset($def['formula_display']) && is_string($def['formula_display'])
-                ? $def['formula_display']
-                : null,
+            'formula_display' => $formulaDisplay,
             'substituted' => $this->formulas->substitutePlaceholdersForDisplay($shownFormula, $variables),
             'placeholders' => $placeholders,
         ];
+    }
+
+    /**
+     * Un bonus saisi sur PA, PM, PO ou les invocations remplace le défaut.
+     *
+     * @example $this->bonusReplacesFixedDefault('action_points_creature', '4') // true
+     */
+    private function bonusReplacesFixedDefault(string $key, ?string $contextRaw): bool
+    {
+        if (! in_array($key, self::FIXED_COMBAT_STAT_KEYS, true)) {
+            return false;
+        }
+        if ($contextRaw === null || trim($contextRaw) === '' || $this->isNumericZero($contextRaw)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private function isNumericZero(string $raw): bool
+    {
+        $text = trim($raw);
+
+        return is_numeric($text) && (float) $text == 0.0;
     }
 
     /**
@@ -720,6 +774,27 @@ final class CreatureRuntimeStatsService
     }
 
     /**
+     * Colonne de stockage : la surcharge d’entité si elle en pose une.
+     *
+     * Les invocations monstre n’ont pas de colonne propre : on garde `invocation`.
+     * Les autres surcharges sans colonne (CA, dégâts…) restent calculées par formule.
+     */
+    private function inheritedDbColumn(?CharacteristicCreature $base, ?CharacteristicCreature $overlay): ?string
+    {
+        $overlayCol = $overlay?->db_column;
+        if (is_string($overlayCol) && $overlayCol !== '') {
+            return $overlayCol;
+        }
+        $key = $overlay?->characteristic?->key ?? $base?->characteristic?->key;
+        if ($overlay !== null && $key !== 'summoning_creature') {
+            return null;
+        }
+        $baseCol = $base?->db_column;
+
+        return (is_string($baseCol) && $baseCol !== '') ? $baseCol : null;
+    }
+
+    /**
      * Valeur intrinsèque exposée à `[base]` : colonne numérique de la créature, sinon `default_value`, sinon 0.
      *
      * @param  array<string, mixed>|null  $def
@@ -793,8 +868,8 @@ final class CreatureRuntimeStatsService
             if ($row === null || $row->characteristic === null) {
                 continue;
             }
-            $col = (string) $row->db_column;
-            if ($col === '') {
+            $col = $this->inheritedDbColumn($base, $overlay);
+            if ($col === null) {
                 continue;
             }
             $map[$row->characteristic->key] = $col;

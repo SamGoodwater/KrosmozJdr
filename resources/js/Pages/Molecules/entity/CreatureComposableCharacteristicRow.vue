@@ -104,9 +104,9 @@ const limitsLine = computed(() => {
 const syntaxHint =
     "Nombre (12, -3), formule {[niveau] / 3}+ (rien ou - après } = arrondi inférieur, + = supérieur), ou table {1:3, 6:4}. Les clés s’écrivent entre crochets. L’équipement ne s’écrit pas ici.";
 const bonusHint =
-    "S’ajoute à la formule affichée au-dessus. Une valeur négative se soustrait. L’équipement est déjà dans la formule : il ne se ressaisit pas. Potions et sorts de combat non plus.";
+    "S’ajoute à la formule affichée au-dessus, pas au défaut. PA, PM, PO et invocations n’ont pas de formule : le bonus remplace le défaut, puis l’équipement s’ajoute si le monstre a au moins le niveau de l’objet. Une valeur négative se soustrait.";
 const forceHint =
-    "Remplace la formule et le bonus : la caractéristique vaut exactement cette saisie, à chaque niveau. Vide ou 0 : on garde la formule (et le bonus, s’il y en a un).";
+    "La caractéristique vaut exactement cette saisie : ni le défaut, ni la formule, ni l’équipement ne s’ajoutent. Vide ou 0 : on garde la formule (et le bonus, s’il y en a un).";
 
 /**
  * Un total forcé est une saisie non vide et différente de 0.

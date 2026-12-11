@@ -4,7 +4,6 @@
  *
  * @description
  * Badge coloré (variant soft par défaut), libellé métier optionnel, tooltip optionnel.
- * Pour un point seul + tooltip sans texte, préférer {@link EntityUsableDot}.
  *
  * @props {string|null} state
  * @props {string} size - xs | sm | md (Badge)

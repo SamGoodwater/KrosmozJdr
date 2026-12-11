@@ -267,6 +267,23 @@ function runtimeKeyCandidates(characteristicKey) {
     return [...new Set(out)];
 }
 
+/**
+ * Un objet ne donne son bonus qu’à partir de son niveau.
+ *
+ * @param {object|null|undefined} line
+ * @param {number|string|null|undefined} levelEffective
+ * @returns {boolean}
+ *
+ * @example itemBonusAppliesAtLevel({ required_level: 5 }, 4) // false
+ */
+export function itemBonusAppliesAtLevel(line, levelEffective) {
+    const required = Number(line?.required_level);
+    if (!Number.isFinite(required) || required <= 1) return true;
+    const level = Number(levelEffective);
+    if (!Number.isFinite(level)) return true;
+    return level >= required;
+}
+
 export function characteristicAtLevel(runtime, levelEffective, characteristicKey) {
     if (!runtime || !characteristicKey) return null;
     const levels = Array.isArray(runtime.levels) ? runtime.levels : [];

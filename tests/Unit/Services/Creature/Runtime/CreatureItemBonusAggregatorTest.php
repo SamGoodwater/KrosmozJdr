@@ -68,4 +68,23 @@ final class CreatureItemBonusAggregatorTest extends TestCase
         $totals = $aggregator->aggregateTotals(new Collection([$item]));
         $this->assertSame(3, $totals['life_points_max']);
     }
+
+    #[Test]
+    public function it_skips_an_item_until_the_creature_reaches_its_level(): void
+    {
+        $aggregator = new CreatureItemBonusAggregator;
+        $item = (object) [
+            'id' => 5,
+            'name' => 'Anneau',
+            'level' => '5',
+            'effect' => '{"action_points": 1}',
+            'pivot' => (object) ['quantity' => 1],
+        ];
+        $items = new Collection([$item]);
+
+        $this->assertSame([], $aggregator->aggregateTotals($items, 4));
+        $this->assertSame(1, $aggregator->aggregateTotals($items, 5)['action_points']);
+        $this->assertSame(1, $aggregator->aggregateTotals($items, 7)['action_points']);
+        $this->assertSame(5, $aggregator->aggregatePerItemLines($items)[0]['required_level']);
+    }
 }

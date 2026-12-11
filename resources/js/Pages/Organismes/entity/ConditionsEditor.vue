@@ -4,9 +4,11 @@ import axios from "axios";
 import { useForm } from "@inertiajs/vue3";
 import { useNotificationStore } from "@/Composables/store/useNotificationStore";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
+import Btn from "@/Pages/Atoms/action/Btn.vue";
 import InputField from "@/Pages/Molecules/data-input/InputField.vue";
 import EditActionDock from "@/Pages/Molecules/action/EditActionDock.vue";
 import ConditionBadges from "@/Pages/Molecules/entity/condition/ConditionBadges.vue";
+import EntityRelationPickerModal from "@/Pages/Organismes/entity/EntityRelationPickerModal.vue";
 import { mergeEntityOptionsById } from "@/Utils/entity/mergeEntityOptionsById";
 import { warnDev } from "@/Utils/dev-logger";
 
@@ -26,6 +28,7 @@ const props = defineProps({
 
 const notificationStore = useNotificationStore();
 const query = ref("");
+const pickerOpen = ref(false);
 const localIds = ref(normalizeIds(props.relations));
 const localAvailable = ref([...props.availableItems]);
 
@@ -43,27 +46,25 @@ const byId = computed(() => mergeEntityOptionsById(props.relations, localAvailab
 const selectedConditions = computed(() => localIds.value.map((id) => byId.value.get(id)).filter(Boolean));
 const selectedSet = computed(() => new Set(localIds.value));
 
-const filteredToAdd = computed(() => {
-    const q = query.value.trim().toLowerCase();
-    return [...localAvailable.value]
-        .filter((condition) => !selectedSet.value.has(Number(condition.id)))
-        .filter((condition) => {
-            if (!q) return true;
-            return [condition.name, condition.description, condition.dofusdb_id]
-                .some((value) => String(value || "").toLowerCase().includes(q));
-        })
-        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "fr"));
-});
-
 const originalSignature = computed(() => JSON.stringify([...normalizeIds(props.relations)].sort((a, b) => a - b)));
 const localSignature = computed(() => JSON.stringify([...localIds.value].sort((a, b) => a - b)));
 const hasUnsavedChanges = computed(() => originalSignature.value !== localSignature.value);
 
-function addCondition(id) {
+function addCondition(id, entity = null) {
     const n = Number(id);
     if (!Number.isFinite(n) || selectedSet.value.has(n)) return;
+    if (entity && typeof entity === "object") {
+        const data = entity._data && typeof entity._data === "object" ? { ...entity._data, ...entity } : entity;
+        localAvailable.value = [...localAvailable.value, { ...data, id: n }];
+    }
     localIds.value = [...localIds.value, n];
     query.value = "";
+}
+
+function onPickerConfirm(entities) {
+    for (const entity of Array.isArray(entities) ? entities : []) {
+        addCondition(entity.id, entity);
+    }
 }
 
 function removeCondition(id) {
@@ -136,28 +137,42 @@ function save() {
         <p v-else class="text-sm text-base-content/50 italic">Aucun état lié.</p>
 
         <div class="space-y-2">
-            <InputField v-model="query" label="Ajouter un état" placeholder="Rechercher ou créer un état…" size="sm" />
-            <div
-                v-if="query.trim()"
-                class="max-h-56 overflow-y-auto rounded border border-base-300/80 bg-glass-3xl text-[13px]"
-                style="--bg-color: var(--color-base-100)"
+            <Btn
+                type="button"
+                color="primary"
+                variant="outline"
+                size="sm"
+                class="gap-2"
+                @click="pickerOpen = true"
             >
+                <i class="fa-solid fa-plus" aria-hidden="true" />
+                Ajouter des états
+            </Btn>
+            <EntityRelationPickerModal
+                :open="pickerOpen"
+                entity-type="conditions"
+                item-label="état"
+                item-label-plural="états"
+                :blacklist="[...selectedSet]"
+                :local-items="availableItems"
+                @close="pickerOpen = false"
+                @confirm="onPickerConfirm"
+            />
+            <div class="flex flex-wrap items-end gap-2 pt-1">
+                <InputField
+                    v-model="query"
+                    label="Ou créer un nouvel état"
+                    placeholder="Nom de l’état…"
+                    size="sm"
+                    class="flex-1 min-w-[12rem]"
+                />
                 <button
-                    v-for="opt in filteredToAdd.slice(0, 20)"
-                    :key="opt.id"
                     type="button"
-                    class="w-full text-left px-2.5 py-1.5 hover:bg-base-200 border-b border-base-200/80"
-                    @mousedown.prevent="addCondition(opt.id)"
+                    class="btn btn-outline btn-sm"
+                    :disabled="!query.trim()"
+                    @click="createFromQuery"
                 >
-                    <span class="font-medium">{{ opt.name || `#${opt.id}` }}</span>
-                    <span v-if="opt.dofusdb_id" class="text-base-content/55 text-xs ml-1.5">DofusDB {{ opt.dofusdb_id }}</span>
-                </button>
-                <button
-                    type="button"
-                    class="w-full text-left px-2.5 py-2 hover:bg-base-200 text-primary font-medium"
-                    @mousedown.prevent="createFromQuery"
-                >
-                    Créer « {{ query.trim() }} »
+                    Créer
                 </button>
             </div>
         </div>

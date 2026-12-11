@@ -26,12 +26,16 @@ final class CreatureItemBonusAggregator
      * Somme par clé courte (ex. strength, athletics) — même convention que ItemEffectsToBonusConverter.
      *
      * @param  Collection<int, Item>|\Illuminate\Database\Eloquent\Collection<int, Item>  $items
+     * @param  int|null  $creatureLevel  Si renseigné, ignore les objets d’un niveau supérieur
      * @return array<string, int>
      */
-    public function aggregateTotals($items): array
+    public function aggregateTotals($items, ?int $creatureLevel = null): array
     {
         $totals = [];
         foreach ($items as $item) {
+            if (! $this->appliesAtCreatureLevel($item, $creatureLevel)) {
+                continue;
+            }
             $qty = (int) ($item->pivot->quantity ?? 1);
             if ($qty < 1) {
                 $qty = 1;
@@ -50,7 +54,7 @@ final class CreatureItemBonusAggregator
      * Détail par objet (pour décomposition UI).
      *
      * @param  Collection<int, Item>|\Illuminate\Database\Eloquent\Collection<int, Item>  $items
-     * @return list<array{item_id: int, name: string, quantity: int, bonuses: array<string, int>}>
+     * @return list<array{item_id: int, name: string, quantity: int, required_level: int, bonuses: array<string, int>}>
      */
     public function aggregatePerItemLines($items): array
     {
@@ -72,6 +76,7 @@ final class CreatureItemBonusAggregator
                 'item_id' => (int) $item->id,
                 'name' => (string) $item->name,
                 'quantity' => $qty,
+                'required_level' => $this->requiredCreatureLevel($item),
                 'bonuses' => $scaled,
             ];
         }
@@ -80,7 +85,48 @@ final class CreatureItemBonusAggregator
     }
 
     /**
-     * @param  Item|object{effect?: mixed, bonus?: mixed}  $item
+     * Le bonus d’un objet ne compte qu’au niveau de créature supérieur ou égal au sien.
+     *
+     * Sans niveau de créature, tous les objets sont gardés (liste brute).
+     */
+    private function appliesAtCreatureLevel(object $item, ?int $creatureLevel): bool
+    {
+        if ($creatureLevel === null) {
+            return true;
+        }
+
+        return $creatureLevel >= $this->requiredCreatureLevel($item);
+    }
+
+    /**
+     * Niveau minimal de la créature pour profiter de l’objet. Vide ou illisible → 1.
+     *
+     * @example $this->requiredCreatureLevel((object) ['level' => '5']) // 5
+     */
+    private function requiredCreatureLevel(object $item): int
+    {
+        $raw = trim((string) ($item->level ?? ''));
+        if ($raw === '') {
+            return 1;
+        }
+        if (is_numeric($raw)) {
+            return max(1, (int) $raw);
+        }
+        if (preg_match_all('/\d+/', $raw, $matches) !== false && $matches[0] !== []) {
+            $levels = array_values(array_filter(
+                array_map(intval(...), $matches[0]),
+                static fn (int $level): bool => $level >= 1,
+            ));
+            if ($levels !== []) {
+                return min($levels);
+            }
+        }
+
+        return 1;
+    }
+
+    /**
+     * @param  Item|object{effect?: mixed, bonus?: mixed, level?: mixed}  $item
      * @return array<string, float>
      */
     private function decodeItemBonuses(object $item): array

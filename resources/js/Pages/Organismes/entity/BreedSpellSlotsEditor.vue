@@ -14,7 +14,8 @@ import Container from "@/Pages/Atoms/data-display/Container.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import SpellViewText from "@/Pages/Molecules/entity/spell/SpellViewText.vue";
-import EntityPickerCore from "@/Pages/Organismes/entity/EntityPickerCore.vue";
+import Btn from "@/Pages/Atoms/action/Btn.vue";
+import EntityRelationPickerModal from "@/Pages/Organismes/entity/EntityRelationPickerModal.vue";
 import { Spell } from "@/Models/Entity/Spell";
 import {
     getStandardBreedSlotDefinitions,
@@ -68,8 +69,14 @@ const pivotDefaults = () => ({
 /** @type {Record<number, Record<string, string>>} */
 const pivotValues = ref({});
 
-/** Valeur EntityPicker par emplacement (reset après ajout). */
-const slotPickerValues = ref({});
+/** Emplacement cible du modal d’ajout (null = fermé). */
+const pickerSlot = ref(null);
+const pickerOpen = computed({
+    get: () => pickerSlot.value != null,
+    set: (open) => {
+        if (!open) pickerSlot.value = null;
+    },
+});
 
 const initializePivotValues = () => {
     const pivots = {};
@@ -183,7 +190,6 @@ const addToSlot = (spell, def) => {
             slot_index: String(def.slot_index),
             choice_order: String(nextChoiceOrder(def)),
         };
-        slotPickerValues.value[slotKey(def)] = null;
         notificationStore.success(`« ${normalized.name || normalized.id} » déplacé vers cet emplacement.`, {
             duration: 2500,
             placement: "top-right",
@@ -196,17 +202,23 @@ const addToSlot = (spell, def) => {
         slot_index: String(def.slot_index),
         choice_order: String(nextChoiceOrder(def)),
     };
-    slotPickerValues.value[slotKey(def)] = null;
     notificationStore.success(`« ${normalized.name || normalized.id} » ajouté à l’emplacement.`, {
         duration: 2500,
         placement: "top-right",
     });
 };
 
-const onSlotPickerSelected = (entities, def) => {
-    const entity = Array.isArray(entities) ? entities[0] : null;
-    if (!entity) return;
-    addToSlot(entity, def);
+const openSlotPicker = (def) => {
+    pickerSlot.value = def;
+};
+
+const onSlotPickerConfirm = (entities) => {
+    const def = pickerSlot.value;
+    if (!def) return;
+    for (const entity of Array.isArray(entities) ? entities : []) {
+        addToSlot(entity, def);
+    }
+    pickerSlot.value = null;
 };
 
 const removeItem = (spellId) => {
@@ -346,23 +358,31 @@ const save = () => {
                     v-if="canAddToSlot(def)"
                     class="mt-2 ml-0 sm:ml-6 sm:border-l sm:border-base-300/50 sm:pl-3"
                 >
-                    <p class="text-xs text-base-content/60 mb-1">
+                    <Btn
+                        type="button"
+                        color="primary"
+                        variant="outline"
+                        size="xs"
+                        class="gap-1.5"
+                        @click="openSlotPicker(def)"
+                    >
+                        <i class="fa-solid fa-plus" aria-hidden="true" />
                         Ajouter ({{ def.character_level }}/{{ def.slot_index }})
-                    </p>
-                    <EntityPickerCore
-                        :model-value="slotPickerValues[slotKey(def)] ?? null"
-                        entity-type="spells"
-                        :multiple="false"
-                        variant="extended"
-                        :blacklist="slotBlacklist(def)"
-                        placeholder="Rechercher un sort…"
-                        size="sm"
-                        @update:model-value="slotPickerValues[slotKey(def)] = $event"
-                        @update:selected-entities="onSlotPickerSelected($event, def)"
-                    />
+                    </Btn>
                 </div>
             </div>
         </div>
+
+        <EntityRelationPickerModal
+            :open="pickerOpen"
+            entity-type="spells"
+            item-label="sort"
+            item-label-plural="sorts"
+            :blacklist="pickerSlot ? slotBlacklist(pickerSlot) : []"
+            :local-items="availableItems"
+            @close="pickerSlot = null"
+            @confirm="onSlotPickerConfirm"
+        />
 
         <div
             v-if="orphanRelationItems.length"

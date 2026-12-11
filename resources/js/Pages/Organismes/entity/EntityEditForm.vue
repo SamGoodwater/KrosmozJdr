@@ -29,6 +29,7 @@ import { registerSaveShortcut } from '@/Composables/utils/saveShortcutRegistry';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
 import { useEntityStateAction } from '@/Composables/entity/useEntityStateAction';
 import { normalizeEntityType } from '@/Entities/entity-registry';
+import { resolveEntityImageUploadUrl } from '@/Utils/entity/resolveEntityImageUploadUrl';
 import { getRarityOptions } from '@/Utils/Entity/SharedConstants';
 import { LAYOUT_STICKY_ABOVE_MOBILE_DOCK_CLASS } from '@/Composables/layout/viewport-breakpoints';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
@@ -1228,25 +1229,21 @@ const getFileAccept = (fieldKey, fieldConfig) => {
 
 /**
  * URL d’upload immédiat pour un champ fichier image (retourne une URL string).
- * Config explicite (`uploadUrl`) sinon endpoint générique de l’entité en édition.
+ * Config explicite (`uploadUrl`) sinon endpoint générique — uniquement le champ `image`
+ * (l’API synchronise la colonne `image`, pas `image_full_male` / `image_filter`).
  *
  * @param {string} fieldKey
  * @param {object} fieldConfig
  * @returns {string|null}
  */
 const getFileUploadUrl = (fieldKey, fieldConfig) => {
-    const configured = fieldConfig?.uploadUrl;
-    if (typeof configured === 'string' && configured.trim() !== '') {
-        return configured.trim();
-    }
-    if (!isImageField(fieldKey, fieldConfig)) {
-        return null;
-    }
-    const entityId = props.entity?.id ?? null;
-    if (entityId == null || entityId === '') {
-        return null;
-    }
-    return `/api/entities/${entitiesPluralSegment.value}/${encodeURIComponent(String(entityId))}/upload-image`;
+    return resolveEntityImageUploadUrl({
+        fieldKey,
+        entityType: entitiesPluralSegment.value,
+        entityId: props.entity?.id ?? null,
+        configuredUrl: fieldConfig?.uploadUrl,
+        isImage: isImageField(fieldKey, fieldConfig),
+    });
 };
 
 const humanizeFieldKey = (fieldKey) => {

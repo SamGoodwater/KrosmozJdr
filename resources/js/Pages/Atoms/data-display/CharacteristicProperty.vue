@@ -19,7 +19,7 @@
  * @props {string} density — full | medium | short | icon-only
  * @props {string} badge — none | solid | outline
  * @props {string} layout — inline | card
- * @props {boolean} [showValue] — Afficher la valeur dans le déclencheur (désactiver pour l’ancien variant `icon` de PropertyDisplay)
+ * @props {boolean} [showValue] — Afficher la valeur dans le déclencheur (désactiver pour un variant icône seule)
  * @props {boolean} [showLabel] — Afficher le libellé court / complet (Cat., Types, etc.)
  * @props {boolean} [showIcon] — Afficher l’icône caractéristique (désactiver si une icône externe la remplace)
  * @props {boolean} [wrapValue] — Valeur multiligne (description, textarea) : pas de truncate

@@ -13,7 +13,8 @@ import Container from "@/Pages/Atoms/data-display/Container.vue";
 import InputField from "@/Pages/Molecules/data-input/InputField.vue";
 import EditActionDock from "@/Pages/Molecules/action/EditActionDock.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
-import EntityPickerCore from "@/Pages/Organismes/entity/EntityPickerCore.vue";
+import Btn from "@/Pages/Atoms/action/Btn.vue";
+import EntityRelationPickerModal from "@/Pages/Organismes/entity/EntityRelationPickerModal.vue";
 import { mergeEntityOptionsById } from "@/Utils/entity/mergeEntityOptionsById";
 import { warnDev } from "@/Utils/dev-logger";
 
@@ -35,7 +36,7 @@ const props = defineProps({
 
 const notificationStore = useNotificationStore();
 const query = ref("");
-const pickerValue = ref(null);
+const pickerOpen = ref(false);
 const localRows = ref(normalizeRelations(props.relations));
 const localAvailable = ref([...props.availableItems]);
 const creating = ref(false);
@@ -105,13 +106,12 @@ function addTrait(id, entity = null) {
     }
     localRows.value = [...localRows.value, { id: n, level: 1 }];
     query.value = "";
-    pickerValue.value = null;
 }
 
-function onPickerSelected(entities) {
-    const entity = Array.isArray(entities) ? entities[0] : null;
-    if (!entity) return;
-    addTrait(entity.id, entity);
+function onPickerConfirm(entities) {
+    for (const entity of Array.isArray(entities) ? entities : []) {
+        addTrait(entity.id, entity);
+    }
 }
 
 function removeTrait(id) {
@@ -212,17 +212,26 @@ function save() {
 
         <div class="space-y-2">
             <template v-if="searchApiEntityType">
-                <p class="text-sm font-medium">Ajouter un trait</p>
-                <EntityPickerCore
-                    :model-value="pickerValue"
-                    :entity-type="searchApiEntityType"
-                    :multiple="false"
-                    variant="extended"
-                    :blacklist="[...selectedIds]"
-                    placeholder="Rechercher un trait…"
+                <Btn
+                    type="button"
+                    color="primary"
+                    variant="outline"
                     size="sm"
-                    @update:model-value="pickerValue = $event"
-                    @update:selected-entities="onPickerSelected"
+                    class="gap-2"
+                    @click="pickerOpen = true"
+                >
+                    <i class="fa-solid fa-plus" aria-hidden="true" />
+                    Ajouter des traits
+                </Btn>
+                <EntityRelationPickerModal
+                    :open="pickerOpen"
+                    :entity-type="searchApiEntityType"
+                    item-label="trait"
+                    item-label-plural="traits"
+                    :blacklist="[...selectedIds]"
+                    :local-items="availableItems"
+                    @close="pickerOpen = false"
+                    @confirm="onPickerConfirm"
                 />
                 <div class="flex flex-wrap items-end gap-2 pt-1">
                     <InputField

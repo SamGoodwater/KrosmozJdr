@@ -1,37 +1,5 @@
 [
   {
-    "name": "UpdateProfileInformationForm",
-    "description": "",
-    "props": [
-      {
-        "name": "mustVerifyEmail",
-        "type": "Boolean",
-        "desc": "- Indique si la vérification email est requise"
-      },
-      {
-        "name": "status",
-        "type": "String",
-        "desc": "- Statut de la vérification email"
-      }
-    ],
-    "slots": [],
-    "file": "user/UpdateProfileInformationForm.vue"
-  },
-  {
-    "name": "UpdatePasswordForm",
-    "description": "",
-    "props": [],
-    "slots": [],
-    "file": "user/UpdatePasswordForm.vue"
-  },
-  {
-    "name": "DeleteUserForm",
-    "description": "",
-    "props": [],
-    "slots": [],
-    "file": "user/DeleteUserForm.vue"
-  },
-  {
     "name": "TypeManagerTable",
     "description": "TypeManagerTable (Organism)",
     "props": [],
@@ -50,19 +18,6 @@
     ],
     "slots": [],
     "file": "tools/SpellReferenceScalesModal.vue"
-  },
-  {
-    "name": "SpellReferenceScales",
-    "description": "Compatibilité : l’ancien outil « Barèmes de sorts » délègue à l’outil générique avec présélection du groupe sort.",
-    "props": [
-      {
-        "name": "compact",
-        "type": "Boolean",
-        "desc": ""
-      }
-    ],
-    "slots": [],
-    "file": "tools/SpellReferenceScales.vue"
   },
   {
     "name": "DiceRollerModal",
@@ -122,39 +77,6 @@
     "props": [],
     "slots": [],
     "file": "section/SectionLazyGate.vue"
-  },
-  {
-    "name": "SectionCommonFields",
-    "description": "SectionCommonFields Component",
-    "props": [
-      {
-        "name": "form",
-        "type": "Object",
-        "desc": "- Objet formulaire Inertia"
-      },
-      {
-        "name": "showOrder",
-        "type": "Boolean",
-        "desc": "- Afficher le champ ordre"
-      },
-      {
-        "name": "showAdvanced",
-        "type": "Boolean",
-        "desc": "- Afficher les champs avancés (write_level, state)"
-      },
-      {
-        "name": "roleOptions",
-        "type": "Array",
-        "desc": "- Options pour les selects read_level/write_level"
-      },
-      {
-        "name": "stateOptions",
-        "type": "Array",
-        "desc": "- Options pour le select d'état"
-      }
-    ],
-    "slots": [],
-    "file": "section/SectionCommonFields.vue"
   },
   {
     "name": "PageTopNav",
@@ -572,13 +494,6 @@
     "file": "section/modals/CreatePageModal.vue"
   },
   {
-    "name": "ScrappingResultsTable",
-    "description": "ScrappingResultsTable — Tableau résultats (lignes entité + relation + détail dépliable). Reçoit rows et getters (statut, triple*, comparisonRows) ; émet toggle-expand, open-compare, open-entity, update:selectedIds. Affiche le type d'entité via EntityLabel (icône + label).",
-    "props": [],
-    "slots": [],
-    "file": "scrapping/ScrappingResultsTable.vue"
-  },
-  {
     "name": "ScrappingOptionsPanel",
     "description": "ScrappingOptionsPanel — Historique et erreurs batch. Les options d’import (mode, propriétés, relations) sont sur le formulaire principal.",
     "props": [],
@@ -728,13 +643,6 @@
     "file": "entity/SpellDegreesEditor.vue"
   },
   {
-    "name": "SpellDegreeEffectRow",
-    "description": "",
-    "props": [],
-    "slots": [],
-    "file": "entity/SpellDegreeEffectRow.vue"
-  },
-  {
     "name": "PinnedEntitiesHost",
     "description": "PinnedEntitiesHost — Fenêtres flottantes multi-entités (épinglage local).",
     "props": [],
@@ -789,13 +697,6 @@
     "props": [],
     "slots": [],
     "file": "entity/EntitySurfaceHost.vue"
-  },
-  {
-    "name": "EntitySectionsRenderer",
-    "description": "Fiches immersives (ex. classes) : masque les titres génériques (Texte, Contenu…) et le chrome meta hors édition.",
-    "props": [],
-    "slots": [],
-    "file": "entity/EntitySectionsRenderer.vue"
   },
   {
     "name": "EntityRelationsManager",
@@ -984,13 +885,6 @@
     "props": [],
     "slots": [],
     "file": "entity/BreedSpellSlotsEditor.vue"
-  },
-  {
-    "name": "BreedSectionsWithLevelSpells",
-    "description": "Sections CMS d’une classe + cartes SpellViewMinimal sous chaque « Niveau N » à sorts.",
-    "props": [],
-    "slots": [],
-    "file": "entity/BreedSectionsWithLevelSpells.vue"
   },
   {
     "name": "BreedElementOrientationsEditor",

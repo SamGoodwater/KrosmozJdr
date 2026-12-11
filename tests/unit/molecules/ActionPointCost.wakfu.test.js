@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
-import CapabilityWakfuCost from "@/Pages/Molecules/entity/capability/CapabilityWakfuCost.vue";
+import ActionPointCost from "@/Pages/Molecules/entity/shared/ActionPointCost.vue";
 
 const TooltipStub = {
     template: '<div><div data-cy="tooltip-content"><slot name="content" /></div><slot /></div>',
 };
 
+/**
+ * @param {string|null} value
+ */
 function mountCost(value) {
-    return mount(CapabilityWakfuCost, {
-        props: { value },
+    return mount(ActionPointCost, {
+        props: { value, fromWakfuReserve: true },
         global: { stubs: { Tooltip: TooltipStub, Image: true } },
     });
 }
 
-describe("CapabilityWakfuCost", () => {
+describe("ActionPointCost (réserve de Wakfu)", () => {
     it("affiche « 2 PA » avec la réserve de Wakfu et l'explique au survol", () => {
         const wrapper = mountCost("2");
         const badge = wrapper.get('[aria-label="2 PA depuis la réserve de Wakfu"]');

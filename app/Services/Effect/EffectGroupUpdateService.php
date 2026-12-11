@@ -7,6 +7,7 @@ namespace App\Services\Effect;
 use App\Models\Effect;
 use App\Models\EffectDegree;
 use App\Services\Scrapping\Core\Integration\IntegrationService;
+use App\Support\Spell\EffectConditionParams;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -88,6 +89,9 @@ final class EffectGroupUpdateService
             }
             if ($params && ! empty($params['cells_formula'])) {
                 $params['cells_formula'] = $sanitizer->sanitize($params['cells_formula']);
+            }
+            if (is_array($params)) {
+                $params = EffectConditionParams::sanitizeParams($params);
             }
             $durationFormula = $row['duration_formula'] ?? null;
             if ($durationFormula) {

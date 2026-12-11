@@ -305,6 +305,11 @@
     "description": "Empêche de pousser des credentials vers GitHub."
   },
   {
+    "path": "operations/UNUSED_CODE_INVENTORY.md",
+    "title": "Inventaire — code inutilisé",
+    "description": "Classement atoms/molecules/organismes/pages après graphe d’imports + Inertia + globs. Analyse seule ; JSON machine associé."
+  },
+  {
     "path": "project/_ai.md",
     "title": "Project — IA",
     "description": "Site Laravel + Vue/Inertia pour gérer règles CMS, bibliothèques d'entités et administration JDR."

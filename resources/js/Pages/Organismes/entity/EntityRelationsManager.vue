@@ -23,11 +23,11 @@ import InputField from '@/Pages/Molecules/data-input/InputField.vue';
 import Badge from '@/Pages/Atoms/data-display/Badge.vue';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
 import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
-import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import { useEntitySurfaceStore } from "@/Composables/store/useEntitySurfaceStore";
-import EntityPickerCore from '@/Pages/Organismes/entity/EntityPickerCore.vue';
+import EntityRelationPickerModal from '@/Pages/Organismes/entity/EntityRelationPickerModal.vue';
 import { normalizeEntityType, getEntityResponseAdapter } from '@/Entities/entity-registry';
 import { resolveEntityViewComponent } from '@/Utils/entity/resolveEntityViewComponent';
+import { buildRelationSyncPayload } from '@/Utils/entity/relationSyncPayload';
 import { warnDev } from '@/Utils/dev-logger';
 
 const props = defineProps({
@@ -102,7 +102,7 @@ const selectedRelationIds = computed(() =>
     localRelations.value.map((item) => relationId(item)).filter((id) => id != null)
 );
 
-const pickerValue = ref(null);
+const pickerOpen = ref(false);
 
 const relationEntityType = computed(() =>
     normalizeEntityType(props.config.relatedEntityType || props.relationType)
@@ -264,105 +264,28 @@ const initializePivotValues = () => {
 // Initialiser au montage
 initializePivotValues();
 
-// Recherche
-const searchQuery = ref('');
-const remoteSearchItems = ref([]);
-const remoteSearchLoading = ref(false);
-let remoteSearchAbort = null;
-
 const searchApiEntityType = computed(() => {
-    const raw = props.config?.searchApiEntityType;
+    const raw = props.config?.searchApiEntityType || props.config?.relatedEntityType || props.relationType;
     return raw ? normalizeEntityType(raw) : null;
 });
 
-let remoteSearchTimer = null;
-
-async function runRemoteSearch(query) {
-    const entityKey = searchApiEntityType.value;
-    if (!entityKey || String(query || '').trim().length < 2) {
-        remoteSearchItems.value = [];
-        return;
-    }
-    remoteSearchAbort?.abort();
-    remoteSearchAbort = new AbortController();
-    remoteSearchLoading.value = true;
-    try {
-        const params = new URLSearchParams({
-            format: 'entities',
-            limit: '40',
-            search: String(query).trim(),
-        });
-        const extraParams = props.config?.searchApiParams;
-        if (extraParams && typeof extraParams === 'object') {
-            Object.entries(extraParams).forEach(([key, value]) => {
-                if (value == null || value === '') return;
-                params.set(key, String(value));
-            });
+const pickerLockedFilters = computed(() => {
+    const raw = props.config?.searchApiParams;
+    if (!raw || typeof raw !== 'object') return {};
+    /** @type {Record<string, unknown>} */
+    const out = {};
+    for (const [key, value] of Object.entries(raw)) {
+        if (value == null || value === '') continue;
+        if (key.startsWith('filters[') || key === 'filters') {
+            // Les filtres catalogue se passent déjà sous forme d’objet.
+            continue;
         }
-        const res = await fetch(`${route(`api.tables.${entityKey}`)}?${params}`, {
-            headers: { Accept: 'application/json' },
-            credentials: 'same-origin',
-            signal: remoteSearchAbort.signal,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const payload = await res.json();
-        const adapter = getEntityResponseAdapter(entityKey);
-        const adapted = typeof adapter === 'function' ? adapter(payload) : payload;
-        const rows = Array.isArray(adapted?.rows)
-            ? adapted.rows.map((r) => r?.rowParams?.entity || r).filter(Boolean)
-            : Array.isArray(payload?.entities)
-                ? payload.entities
-                : [];
-        remoteSearchItems.value = rows.map((row) => (row?._data ? row._data : row));
-    } catch (e) {
-        if (e?.name === 'AbortError') return;
-        warnDev('[EntityRelationsManager] remote search failed', e);
-        remoteSearchItems.value = [];
-    } finally {
-        remoteSearchLoading.value = false;
+        out[key] = value;
     }
-}
-
-watch(searchQuery, (q) => {
-    if (!searchApiEntityType.value) {
-        remoteSearchItems.value = [];
-        return;
+    if (raw.filters && typeof raw.filters === 'object') {
+        return { ...out, ...raw.filters };
     }
-    if (remoteSearchTimer) clearTimeout(remoteSearchTimer);
-    remoteSearchTimer = setTimeout(() => {
-        runRemoteSearch(q);
-    }, 250);
-});
-
-// Éléments filtrés selon la recherche (local + API optionnelle)
-const filteredAvailableItems = computed(() => {
-    if (!searchQuery.value) {
-        return [];
-    }
-    const query = searchQuery.value.toLowerCase();
-    const searchFields = props.config.searchFields || ['name', 'description'];
-    const selectedIds = new Set(localRelations.value.map((item) => relationId(item)).filter((id) => id != null));
-
-    const matchesLocal = (props.availableItems || []).filter((item) => {
-        if (selectedIds.has(Number(item.id))) return false;
-        return searchFields.some((field) => {
-            const value = item[field];
-            return value && String(value).toLowerCase().includes(query);
-        });
-    });
-
-    if (!searchApiEntityType.value) {
-        return matchesLocal;
-    }
-
-    const localIds = new Set(matchesLocal.map((item) => relationId(item)).filter((id) => id != null));
-    const fromRemote = (remoteSearchItems.value || []).filter((item) => {
-        const id = relationId(item);
-        if (id == null || selectedIds.has(id) || localIds.has(id)) return false;
-        return true;
-    });
-
-    return [...matchesLocal, ...fromRemote];
+    return out;
 });
 
 // Construire le nom de la route
@@ -422,21 +345,30 @@ const addItem = (item) => {
     }
 
     emit('update:relations', localRelations.value);
-    searchQuery.value = '';
-    pickerValue.value = null;
-    notificationStore.success(
-        `${props.config.itemLabel.charAt(0).toUpperCase() + props.config.itemLabel.slice(1)} "${normalized.name}" ajouté`,
-        {
-            duration: 3000,
-            placement: 'top-center',
-        }
-    );
 };
 
-const onPickerSelectedEntities = (entities) => {
-    const entity = Array.isArray(entities) ? entities[0] : null;
-    if (!entity) return;
-    addItem(entity);
+/**
+ * Ajoute le lot choisi dans le modal (vues texte validées).
+ *
+ * @param {object[]} entities
+ */
+const onPickerConfirm = (entities) => {
+    const list = Array.isArray(entities) ? entities : [];
+    let added = 0;
+    for (const entity of list) {
+        const before = localRelations.value.length;
+        addItem(entity);
+        if (localRelations.value.length > before) added += 1;
+    }
+    if (added > 0) {
+        const label = added > 1
+            ? `${added} ${props.config.itemLabelPlural}`
+            : `${props.config.itemLabel} « ${list[0]?.name || ''} »`;
+        notificationStore.success(`${label} ajouté${added > 1 ? 's' : ''}`, {
+            duration: 3000,
+            placement: 'top-center',
+        });
+    }
 };
 
 const removeItem = (itemId) => {
@@ -502,35 +434,17 @@ const relationsForm = useForm({
 // Sauvegarder les changements
 const saveRelations = () => {
     const itemIds = localRelations.value.map(item => item.id);
-    
-    // Si des pivots sont définis, envoyer les données avec les pivots
-    if (props.config.pivotFields && props.config.pivotFields.length > 0) {
-        // Format: { item_id: { pivot_field: value } }
-        const dataWithPivots = {};
-        itemIds.forEach(itemId => {
-            dataWithPivots[itemId] = {};
-            props.config.pivotFields.forEach((field) => {
-                const value = pivotValues.value[itemId]?.[field] ?? '';
-                if (pivotOverride(field)?.type === 'text') {
-                    dataWithPivots[itemId][field] = String(value).trim();
-                } else if ((field === 'quantity' || field === 'price') && value !== '') {
-                    dataWithPivots[itemId][field] = Number(value) || 0;
-                } else if (field === 'character_level' || field === 'slot_index') {
-                    const n = Number(value);
-                    dataWithPivots[itemId][field] = Number.isFinite(n) && n >= 1 ? n : 1;
-                } else if (field === 'choice_order') {
-                    const n = Number(value);
-                    dataWithPivots[itemId][field] = Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-                } else {
-                    dataWithPivots[itemId][field] = value;
-                }
-            });
-        });
-        relationsForm[props.relationType] = dataWithPivots;
-    } else {
-        // Pas de pivot, format simple (array d'IDs)
-        relationsForm[props.relationType] = itemIds;
-    }
+    const fields = props.config.pivotFields;
+    const textFields = Array.isArray(fields)
+        ? fields.filter((field) => pivotOverride(field)?.type === 'text')
+        : [];
+
+    relationsForm[props.relationType] = buildRelationSyncPayload(
+        itemIds,
+        fields,
+        pivotValues.value,
+        textFields,
+    );
     
     // Construire les paramètres de route (panoply pour panoplies, creature pour creatures, etc.)
     const entityParamName = props.entityType.endsWith('ies') 
@@ -581,169 +495,106 @@ const displayField = (item, field) => {
             <Badge :content="localRelations.length.toString()" color="primary" class="ml-auto" />
         </div>
 
-        <!-- Liste des éléments actuels -->
-        <div v-if="localRelations.length > 0" class="space-y-2">
-            <div
-                v-for="entry in relationEntries"
-                :key="entry.item.id"
-                class="p-3 bg-base-200 rounded-box hover:bg-base-300 transition-colors"
-            >
-                <div class="flex items-start justify-between gap-4">
-                    <div class="flex-1 min-w-0">
-                        <button
-                            v-if="canConsultRelation"
-                            type="button"
-                            class="group inline-flex max-w-full items-center gap-2 rounded-md px-1 py-1 text-left transition-colors hover:bg-base-300/60"
-                            @click="openRelationModal(entry.viewEntity)"
-                        >
-                            <component
-                                :is="relationTextViewComponent"
-                                v-bind="getRelationTextProps(entry.viewEntity)"
-                            />
-                            <Tooltip content="Consulter dans une modale" placement="top">
-                                <Icon
-                                    source="fa-solid fa-up-right-from-square"
-                                    size="xs"
-                                    class="opacity-0 transition-opacity group-hover:opacity-70"
-                                />
-                            </Tooltip>
-                        </button>
-
-                        <div v-else class="font-medium">
-                            {{ displayField(entry.item, config.displayFields[0] || 'name') }}
-                        </div>
-                        <div
-                            v-if="config.displayFields[1] && displayField(entry.item, config.displayFields[1])"
-                            class="text-sm text-base-content/70 line-clamp-1"
-                        >
-                            {{ displayField(entry.item, config.displayFields[1]) }}
-                        </div>
-                        <div
-                            v-if="config.displayFields[2] && displayField(entry.item, config.displayFields[2])"
-                            class="text-xs text-base-content/50 mt-1"
-                        >
-                            {{ config.displayFields[2] === 'level' ? `Niveau ${displayField(entry.item, config.displayFields[2])}` : displayField(entry.item, config.displayFields[2]) }}
-                        </div>
-                        
-                        <!-- Champs de pivot -->
-                        <div v-if="config.pivotFields && config.pivotFields.length > 0" class="mt-3 space-y-2 pt-3 border-t border-base-300">
-                            <div 
-                                v-for="pivotField in config.pivotFields" 
-                                :key="pivotField"
-                                class="flex items-center gap-2"
-                            >
-                                <label class="text-xs font-medium text-base-content/70 w-28 shrink-0">
-                                    {{ getPivotLabel(pivotField) }}
-                                </label>
-                                <InputField
-                                    v-if="pivotField !== 'comment'"
-                                    v-model="pivotValues[entry.item.id][pivotField]"
-                                    :type="pivotInputType(pivotField)"
-                                    :placeholder="getPivotPlaceholder(pivotField)"
-                                    :title="pivotOverride(pivotField)?.help || undefined"
-                                    size="sm"
-                                    class="flex-1"
-                                />
-                                <InputField
-                                    v-else
-                                    v-model="pivotValues[entry.item.id][pivotField]"
-                                    type="text"
-                                    placeholder="Commentaire..."
-                                    size="sm"
-                                    class="flex-1"
-                                />
-                            </div>
-                        </div>
-                    </div>
+        <!-- Liste liée : vues texte (+ pivots si besoin) -->
+        <div v-if="localRelations.length > 0" class="space-y-3">
+            <ul class="flex list-none flex-wrap gap-2 p-0 m-0">
+                <li
+                    v-for="entry in relationEntries"
+                    :key="entry.item.id"
+                    class="inline-flex max-w-full items-center gap-1 rounded-md border border-base-300/70 bg-base-100/70 px-1.5 py-1"
+                >
+                    <button
+                        v-if="canConsultRelation"
+                        type="button"
+                        class="min-w-0 text-left"
+                        title="Consulter"
+                        @click="openRelationModal(entry.viewEntity)"
+                    >
+                        <component
+                            :is="relationTextViewComponent"
+                            v-bind="getRelationTextProps(entry.viewEntity)"
+                        />
+                    </button>
+                    <span v-else class="text-sm font-medium">
+                        {{ displayField(entry.item, config.displayFields[0] || 'name') }}
+                    </span>
                     <Tooltip :content="`Retirer cet ${config.itemLabel}`" placement="top">
                         <Btn
                             variant="ghost"
-                            size="sm"
+                            size="xs"
                             color="error"
                             class="shrink-0"
                             :aria-label="`Retirer cet ${config.itemLabel}`"
                             @click.stop="removeItem(entry.item.id)"
                         >
-                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             <span class="sr-only">Retirer</span>
                         </Btn>
                     </Tooltip>
-                </div>
-            </div>
-        </div>
-        <div v-else class="text-center py-8 text-base-content/50">
-            <p>Aucun {{ config.itemLabel }} dans cette relation</p>
-        </div>
+                </li>
+            </ul>
 
-        <!-- Recherche et ajout d'éléments -->
-        <div class="border-t pt-4">
-            <div v-if="searchApiEntityType" class="space-y-2">
-                <p class="text-sm font-medium">
-                    Rechercher un {{ config.itemLabel }} à ajouter
-                </p>
-                <EntityPickerCore
-                    :model-value="pickerValue"
-                    :entity-type="searchApiEntityType"
-                    :multiple="false"
-                    variant="extended"
-                    :blacklist="selectedRelationIds"
-                    :placeholder="`Rechercher un ${config.itemLabel}…`"
-                    size="sm"
-                    @update:model-value="pickerValue = $event"
-                    @update:selected-entities="onPickerSelectedEntities"
-                />
-            </div>
-            <div v-else class="space-y-2">
-                <InputField
-                    v-model="searchQuery"
-                    :label="`Rechercher un ${config.itemLabel} à ajouter`"
-                    :placeholder="`Tapez le nom d'un ${config.itemLabel}...`"
-                >
-                    <template #helper>
-                        <span class="text-xs text-base-content/60">
-                            Recherchez parmi les {{ config.itemLabelPlural }} disponibles
-                        </span>
-                    </template>
-                </InputField>
-
-                <!-- Résultats de recherche -->
+            <div
+                v-if="config.pivotFields && config.pivotFields.length > 0"
+                class="space-y-2 rounded-lg border border-base-300/60 bg-base-200/40 p-2"
+            >
                 <div
-                    v-if="searchQuery && filteredAvailableItems.length > 0"
-                    class="max-h-60 overflow-y-auto border border-base-300 rounded-box bg-base-100 shadow-lg z-10"
+                    v-for="entry in relationEntries"
+                    :key="`pivot-${entry.item.id}`"
+                    class="space-y-2 border-b border-base-300/50 pb-2 last:border-0 last:pb-0"
                 >
+                    <p class="text-xs font-medium text-base-content/70">
+                        {{ displayField(entry.item, 'name') || `#${entry.item.id}` }}
+                    </p>
                     <div
-                        v-for="item in filteredAvailableItems.slice(0, 10)"
-                        :key="item.id"
-                        @mousedown.prevent="addItem(item)"
-                        class="p-3 hover:bg-base-200 cursor-pointer transition-colors border-b border-base-300 last:border-b-0"
+                        v-for="pivotField in config.pivotFields"
+                        :key="pivotField"
+                        class="flex items-center gap-2"
                     >
-                        <div class="font-medium">
-                            {{ displayField(item, config.displayFields[0] || 'name') }}
-                        </div>
-                        <div
-                            v-if="config.displayFields[1] && displayField(item, config.displayFields[1])"
-                            class="text-sm text-base-content/70 line-clamp-2 mt-1"
-                        >
-                            {{ displayField(item, config.displayFields[1]) }}
-                        </div>
-                        <div
-                            v-if="config.displayFields[2] && displayField(item, config.displayFields[2])"
-                            class="text-xs text-base-content/50 mt-1"
-                        >
-                            {{ config.displayFields[2] === 'level' ? `Niveau ${displayField(item, config.displayFields[2])}` : displayField(item, config.displayFields[2]) }}
-                        </div>
+                        <label class="w-28 shrink-0 text-xs font-medium text-base-content/70">
+                            {{ getPivotLabel(pivotField) }}
+                        </label>
+                        <InputField
+                            v-model="pivotValues[entry.item.id][pivotField]"
+                            :type="pivotInputType(pivotField)"
+                            :placeholder="getPivotPlaceholder(pivotField)"
+                            :title="pivotOverride(pivotField)?.help || undefined"
+                            size="sm"
+                            class="flex-1"
+                        />
                     </div>
-                    <div v-if="filteredAvailableItems.length > 10" class="p-2 text-center text-xs text-base-content/50">
-                        {{ filteredAvailableItems.length - 10 }} autres résultats...
-                    </div>
-                </div>
-                <div
-                    v-else-if="searchQuery && filteredAvailableItems.length === 0"
-                    class="p-4 text-center text-base-content/50 text-sm border border-base-300 rounded-box"
-                >
-                    Aucun {{ config.itemLabel }} trouvé ou tous les {{ config.itemLabelPlural }} sont déjà liés
                 </div>
             </div>
+        </div>
+        <div v-else class="py-4 text-center text-sm text-base-content/50">
+            <p>Aucun {{ config.itemLabel }} lié. Utilisez le bouton ci-dessous pour en ajouter.</p>
+        </div>
+
+        <!-- Ajout via modal (filtres bibliothèque + vues texte) -->
+        <div class="border-t pt-4">
+            <Btn
+                type="button"
+                color="primary"
+                variant="outline"
+                size="sm"
+                class="gap-2"
+                data-cy="entity-relations-open-picker"
+                @click="pickerOpen = true"
+            >
+                <i class="fa-solid fa-plus" aria-hidden="true" />
+                Ajouter des {{ config.itemLabelPlural }}
+            </Btn>
+            <EntityRelationPickerModal
+                :open="pickerOpen"
+                :entity-type="searchApiEntityType || relationEntityType"
+                :item-label="config.itemLabel"
+                :item-label-plural="config.itemLabelPlural"
+                :blacklist="selectedRelationIds"
+                :locked-filters="pickerLockedFilters"
+                :local-items="availableItems"
+                @close="pickerOpen = false"
+                @confirm="onPickerConfirm"
+            />
         </div>
 
         <!-- Bouton de sauvegarde -->

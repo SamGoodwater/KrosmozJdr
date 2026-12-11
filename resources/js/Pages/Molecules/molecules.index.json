@@ -765,24 +765,6 @@
     "file": "feedback/NotificationToast.vue"
   },
   {
-    "name": "PanoplyItemsManager",
-    "description": "PanoplyItemsManager Molecule",
-    "props": [
-      {
-        "name": "items",
-        "type": "Array",
-        "desc": "- Liste des items actuellement dans la panoplie"
-      },
-      {
-        "name": "availableItems",
-        "type": "Array",
-        "desc": "- Liste de tous les items disponibles (optionnel, pour recherche)"
-      }
-    ],
-    "slots": [],
-    "file": "entity/PanoplyItemsManager.vue"
-  },
-  {
     "name": "EntityUpdateDiffView",
     "description": "Tableau avant / après d’une maj DofusDB ou d’une conversion IA. Chaque cellule changée se choisit (ancienne ou nouvelle) ; les en-têtes « Avant » / « Après » sélectionnent toute la colonne.",
     "props": [],
@@ -851,13 +833,6 @@
     "file": "entity/EntityDofusdbRefreshPanel.vue"
   },
   {
-    "name": "EntityActionsList",
-    "description": "EntityActionsList Molecule",
-    "props": [],
-    "slots": [],
-    "file": "entity/EntityActionsList.vue"
-  },
-  {
     "name": "EntityActionsDropdown",
     "description": "EntityActionsDropdown Molecule",
     "props": [],
@@ -887,7 +862,7 @@
   },
   {
     "name": "CreatureComposableCharacteristicRow",
-    "description": "Ligne d’édition : total explicite + bonus contextuel pour une colonne composable.",
+    "description": "Ligne d’édition : formule affichée, bonus ajouté, total forcé, tableau par niveau.",
     "props": [],
     "slots": [],
     "file": "entity/CreatureComposableCharacteristicRow.vue"
@@ -2092,29 +2067,6 @@
     "file": "entity/monster/MonsterLineRow.vue"
   },
   {
-    "name": "MonsterLegendaryPaMark",
-    "description": "Chip « Boss + PA légendaires » pour la rangée de propriétés sous le nom.",
-    "props": [
-      {
-        "name": "legendaryPa",
-        "type": "number|string|null",
-        "desc": "- Pool de PA légendaires"
-      },
-      {
-        "name": "tooltip",
-        "type": "string",
-        "desc": "- Texte du survol (règle des PA légendaires)"
-      },
-      {
-        "name": "sizeClass",
-        "type": "string",
-        "desc": "- Classes Tailwind pour l’icône Boss"
-      }
-    ],
-    "slots": [],
-    "file": "entity/monster/MonsterLegendaryPaMark.vue"
-  },
-  {
     "name": "MonsterInvokedBySpells",
     "description": "Liste lecture seule des sorts qui invoquent un monstre (vue texte).",
     "props": [],
@@ -2541,13 +2493,6 @@
     "file": "entity/condition/ConditionDissipableHighlight.vue"
   },
   {
-    "name": "CapabilityWakfuCost",
-    "description": "Alias capacité de {@link ActionPointCost} (PA depuis la réserve par défaut).",
-    "props": [],
-    "slots": [],
-    "file": "entity/capability/CapabilityWakfuCost.vue"
-  },
-  {
     "name": "CapabilityViewText",
     "description": "CapabilityViewText — Vue Texte pour Capability",
     "props": [
@@ -2712,24 +2657,6 @@
     "file": "entity/breed/BreedVariantsDisplay.vue"
   },
   {
-    "name": "BreedSpellSlotsDisplay",
-    "description": "Affichage des sorts par emplacement (lecture seule).",
-    "props": [
-      {
-        "name": "breed",
-        "type": "Object",
-        "desc": "- Instance Breed ou payload brut (spells, spell_slots)"
-      },
-      {
-        "name": "density",
-        "type": "'comfortable'|'compact'|'minimal'",
-        "desc": "- confortable = fiche large, compact = modal/tableau, minimal = une ligne/slot"
-      }
-    ],
-    "slots": [],
-    "file": "entity/breed/BreedSpellSlotsDisplay.vue"
-  },
-  {
     "name": "BreedShowBody",
     "description": "Corps de fiche classe (bibliothèque CMS + page Show) : présentation → voies → passif+mécanique → catalogues sorts/capacités → progression.",
     "props": [
@@ -2741,13 +2668,6 @@
     ],
     "slots": [],
     "file": "entity/breed/BreedShowBody.vue"
-  },
-  {
-    "name": "BreedProgressionRecap",
-    "description": "Tableau récap de progression de classe (Vue) — sorts en puces élément, DV, passif, capacités.",
-    "props": [],
-    "slots": [],
-    "file": "entity/breed/BreedProgressionRecap.vue"
   },
   {
     "name": "BreedProgressionRead",
@@ -2947,13 +2867,6 @@
     "file": "data-input/SelectSearchField.vue"
   },
   {
-    "name": "SelectFieldNative",
-    "description": "SelectFieldNative Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/SelectFieldNative.vue"
-  },
-  {
     "name": "SelectField",
     "description": "SelectField Molecule (DaisyUI, Atomic Design)",
     "props": [],
@@ -2973,27 +2886,6 @@
     "props": [],
     "slots": [],
     "file": "data-input/RichTextEditorField.vue"
-  },
-  {
-    "name": "RatingField",
-    "description": "RatingField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/RatingField.vue"
-  },
-  {
-    "name": "RangeField",
-    "description": "RangeField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/RangeField.vue"
-  },
-  {
-    "name": "RadioField",
-    "description": "RadioField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/RadioField.vue"
   },
   {
     "name": "NormsConditionSelector",
@@ -3090,13 +2982,6 @@
     "file": "data-input/FormulaExpressionInput.vue"
   },
   {
-    "name": "FilterField",
-    "description": "FilterField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/FilterField.vue"
-  },
-  {
     "name": "FileField",
     "description": "FileField Molecule (DaisyUI, Atomic Design)",
     "props": [],
@@ -3109,20 +2994,6 @@
     "props": [],
     "slots": [],
     "file": "data-input/FieldTemplate.vue"
-  },
-  {
-    "name": "DateField",
-    "description": "DateField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/DateField.vue"
-  },
-  {
-    "name": "ColorField",
-    "description": "ColorField Molecule (DaisyUI, Atomic Design)",
-    "props": [],
-    "slots": [],
-    "file": "data-input/ColorField.vue"
   },
   {
     "name": "CheckboxField",
@@ -3394,53 +3265,6 @@
     "file": "data-display/ChangelogRoadmap.vue"
   },
   {
-    "name": "AvatarGroup",
-    "description": "AvatarGroup Molecule (DaisyUI + Custom Utility)",
-    "props": [
-      {
-        "name": "avatars",
-        "type": "Array",
-        "desc": "- Liste d'avatars à afficher (optionnel si slot)"
-      },
-      {
-        "name": "size",
-        "type": "String",
-        "desc": "- Taille des avatars (xs, sm, md, lg, xl, ...)"
-      },
-      {
-        "name": "overlap",
-        "type": "Boolean",
-        "desc": "- Chevauchement des avatars (par défaut false)"
-      },
-      {
-        "name": "max",
-        "type": "Number",
-        "desc": "- Nombre max d'avatars affichés, le reste en \"+N\""
-      },
-      {
-        "name": "ring",
-        "type": "String",
-        "desc": "ringColor, ringOffset, ringOffsetColor - Props DaisyUI pour Avatar"
-      },
-      {
-        "name": "shadow",
-        "type": "String",
-        "desc": "backdrop, opacity - utilitaires custom"
-      }
-    ],
-    "slots": [
-      {
-        "name": "default",
-        "desc": "- Liste d'Avatar (optionnel si avatars fourni)"
-      },
-      {
-        "name": "more",
-        "desc": "- Contenu personnalisé pour le \"+N\" (optionnel)"
-      }
-    ],
-    "file": "data-display/AvatarGroup.vue"
-  },
-  {
     "name": "AdminDoughnutChart",
     "description": "Graphique en anneau (Chart.js) pour les tableaux de bord admin.",
     "props": [],
@@ -3481,29 +3305,6 @@
     "props": [],
     "slots": [],
     "file": "content/TypeRegistryRowMenu.vue"
-  },
-  {
-    "name": "ThemeController",
-    "description": "ThemeController Molecule (DaisyUI Theme Controller + Swap)",
-    "props": [
-      {
-        "name": "value",
-        "type": "String",
-        "desc": "- Valeur du thème à activer quand coché (\"dark\" ou \"light\"), défaut \"dark\""
-      },
-      {
-        "name": "modelValue",
-        "type": "Boolean",
-        "desc": "- Etat coché (v-model natif)"
-      },
-      {
-        "name": "ariaLabel",
-        "type": "String",
-        "desc": "id, class - hérités de commonProps"
-      }
-    ],
-    "slots": [],
-    "file": "action/ThemeController.vue"
   },
   {
     "name": "PageSaveActions",
@@ -3632,13 +3433,6 @@
       }
     ],
     "file": "action/Modal.vue"
-  },
-  {
-    "name": "FloatingPanel",
-    "description": "FloatingPanel Molecule",
-    "props": [],
-    "slots": [],
-    "file": "action/FloatingPanel.vue"
   },
   {
     "name": "EditActionDock",

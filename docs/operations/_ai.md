@@ -8,6 +8,7 @@ Confirmations CLI : `-y` / `--yes` accepte, `--no` refuse. `-n` = `--no-interact
 
 ## Fichiers pivots
 
+- [UNUSED_CODE_INVENTORY.md](UNUSED_CODE_INVENTORY.md) / `.json` — inventaire code mort (analyse) ; 1 orphelin restant `EntityActionButton` ; WIP campagnes/scénarios/shops hors purge
 - `app/Console/COMMANDS.md` — vocabulaire CLI unique
 - `php artisan ia:equipment-grid` — grille d’équipements JDR (rapport ; `--write` = trous `draft`)
 - `php artisan ia:convert {spell|encounter|npc|item|consumable}` — conversion IA → `auto` (clé Anthropic, Http fake en tests). Alias rencontre : `ia:convert-encounter`.

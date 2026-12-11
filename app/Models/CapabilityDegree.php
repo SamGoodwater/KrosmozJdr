@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Casts\NullableBoolean;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Condition;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property-read Capability $capability
  * @property-read Collection<int, Condition> $conditions
  * @property-read int|null $conditions_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree query()
@@ -57,6 +59,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereRitualAvailable($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereTimeBeforeUseAgain($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class CapabilityDegree extends Model
@@ -111,9 +114,9 @@ class CapabilityDegree extends Model
         'capability_id' => 'integer',
         'position' => 'integer',
         'required_level' => 'integer',
-        'pa_from_wakfu_reserve' => 'boolean',
-        'po_editable' => 'boolean',
-        'ritual_available' => 'boolean',
+        'pa_from_wakfu_reserve' => NullableBoolean::class,
+        'po_editable' => NullableBoolean::class,
+        'ritual_available' => NullableBoolean::class,
         'inherits_conditions' => 'boolean',
     ];
 

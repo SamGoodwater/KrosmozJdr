@@ -21,6 +21,7 @@ import DegreeValueFlash from "@/Pages/Atoms/feedback/DegreeValueFlash.vue";
 import { truncateFormula } from "@/Composables/entity/creatureLevelSelection";
 import {
     characteristicAtLevel,
+    itemBonusAppliesAtLevel,
     levelTableFromRuntime,
     mergeRuntimeIntoViewModel,
     viewModelFromFormulaGroupItem,
@@ -130,6 +131,7 @@ function itemContributionsForKey(key) {
         let amount = bonuses[short];
         if (amount == null && bonuses[key] != null) amount = bonuses[key];
         if (amount == null || Number(amount) === 0) continue;
+        if (!itemBonusAppliesAtLevel(line, props.levelEffective)) continue;
         out.push({
             item_id: line.item_id,
             name: line.name,
