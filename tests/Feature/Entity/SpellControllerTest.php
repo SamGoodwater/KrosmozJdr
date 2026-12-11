@@ -738,21 +738,22 @@ class SpellControllerTest extends TestCase
     }
 
     /**
-     * Test : redirect_after_update=stay renvoie en arrière (modal liste : pas de navigation vers la fiche sort).
+     * Test : redirect_after_update=stay sans Inertia → JSON (modal reste ouvert).
      */
-    public function test_spell_update_redirects_back_when_stay_requested(): void
+    public function test_spell_update_returns_json_when_stay_requested_without_inertia(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $spell = Spell::factory()->create();
 
         $response = $this->actingAs($admin)
-            ->from(route('entities.spells.index'))
-            ->patch(route('entities.spells.update', $spell), [
+            ->patchJson(route('entities.spells.update', $spell), [
                 'name' => 'Nom stay '.$spell->id,
                 'redirect_after_update' => 'stay',
             ]);
 
-        $response->assertRedirect(route('entities.spells.index'));
+        $response->assertOk()
+            ->assertJsonPath('ok', true);
+        $this->assertSame('Nom stay '.$spell->id, $spell->fresh()->name);
     }
 
     /**

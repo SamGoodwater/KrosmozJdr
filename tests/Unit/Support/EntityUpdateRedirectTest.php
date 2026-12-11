@@ -19,6 +19,7 @@ class EntityUpdateRedirectTest extends TestCase
         $request = Request::create('/entities/capabilities/1', 'PATCH', [
             'redirect_after_update' => 'stay',
         ]);
+        $request->headers->set('X-Inertia', 'true');
         $request->headers->set('Referer', url('/entities/breeds/1'));
         $this->app->instance('request', $request);
 
@@ -35,6 +36,23 @@ class EntityUpdateRedirectTest extends TestCase
         $this->assertStringNotContainsString('/edit', $location);
         $this->assertStringNotContainsString('/default', $location);
         $this->assertSame('ok', session('success'));
+    }
+
+    public function test_stay_without_inertia_returns_json(): void
+    {
+        $request = Request::create('/entities/capabilities/1', 'PATCH', [
+            'redirect_after_update' => 'stay',
+        ]);
+
+        $response = EntityUpdateRedirect::respond(
+            $request,
+            'ok',
+            fn (): RedirectResponse => redirect()->to('/default'),
+            editRedirect: fn (): RedirectResponse => redirect()->to('/edit'),
+        );
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame(['ok' => true, 'message' => 'ok'], $response->getData(true));
     }
 
     public function test_edit_uses_edit_redirect(): void

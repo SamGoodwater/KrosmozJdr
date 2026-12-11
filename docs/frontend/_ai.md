@@ -42,7 +42,9 @@
 - Modal globale : `EntitySurfaceHost` + `useEntitySurfaceStore` (affichage / édition,
   pile, remplacement affichage→édition). Embed : `EntityEditEmbedBridge` (provide
   dans le Teleport) + `useEntityEditEmbed` → `redirect_after_update=stay` ; PATCH
-  via `EntityUpdateRedirect` (`stay` → `back()`, sans navigation vers show/edit).
+  via `EntityUpdateRedirect` (`stay` sans `X-Inertia` → JSON `{ok}`, modal
+  ouvert ; avec Inertia, `stay` → `back()`). Les `update` typés
+  `RedirectResponse` seulement (ex. capacités) doivent accepter `JsonResponse`.
 - État : le select (header page/modal, barre du formulaire) enregistre tout de suite
   (`PATCH /api/entities/{type}/{id}/state` via `persistState`). La fiche ne passe
   pas en « modifié » pour ce seul changement ; Annuler ne le revient pas.
