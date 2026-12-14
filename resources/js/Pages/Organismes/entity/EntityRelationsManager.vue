@@ -197,6 +197,7 @@ const getRelationTextProps = (viewEntity) => {
 const pivotValues = ref({});
 
 const PIVOT_DEFAULTS = {
+    quantity: '1',
     character_level: '1',
     slot_index: '1',
     choice_order: '0',

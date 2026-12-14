@@ -484,9 +484,9 @@ class ShopControllerTest extends TestCase
     }
 
     /**
-     * Test : Les quantités zéro ou négatives sont ignorées
+     * Une quantité 0 / négative sur un nouvel article retombe à 1 (colonne unsigned).
      */
-    public function test_zero_or_negative_quantities_are_ignored(): void
+    public function test_zero_or_negative_quantities_default_to_one_on_new_lines(): void // pragma: allowlist secret
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $shop = Shop::factory()->create();
@@ -504,7 +504,76 @@ class ShopControllerTest extends TestCase
             ]);
 
         $response->assertRedirect();
-        $this->assertCount(0, $shop->fresh()->items);
+        $fresh = $shop->fresh()->items;
+        $this->assertCount(2, $fresh);
+        $this->assertSame(1, (int) $fresh->find($item1->id)->pivot->quantity);
+        $this->assertSame(1, (int) $fresh->find($item2->id)->pivot->quantity);
+    }
+
+    /**
+     * Sans quantité, un article déjà lié reste en boutique (prix/commentaire à jour).
+     */
+    public function test_missing_quantity_keeps_existing_shop_item(): void // pragma: allowlist secret
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $shop = Shop::factory()->create();
+        $kept = Item::factory()->create();
+        $other = Item::factory()->create();
+        $shop->items()->attach($kept->id, ['quantity' => 7, 'price' => 50.00, 'comment' => 'vieux']);
+        $shop->items()->attach($other->id, ['quantity' => 2, 'price' => 10.00]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.shops.edit', $shop))
+            ->post(route('entities.shops.updateItems', $shop), [
+                '_method' => 'PATCH',
+                'items' => [
+                    $kept->id => [
+                        'price' => 80.00,
+                        'comment' => 'nouveau',
+                    ],
+                    $other->id => [
+                        'quantity' => 2,
+                        'price' => 10.00,
+                    ],
+                ],
+            ]);
+
+        $response->assertRedirect();
+        $fresh = $shop->fresh()->items;
+        $this->assertCount(2, $fresh);
+        $pivot = $fresh->find($kept->id)->pivot;
+        $this->assertSame(7, (int) $pivot->quantity);
+        $this->assertEquals(80.00, (float) $pivot->price);
+        $this->assertSame('nouveau', $pivot->comment);
+    }
+
+    /**
+     * Ajout sans quantité (placeholder UI) rattache avec 1, sans vider le stock.
+     */
+    public function test_missing_quantity_attaches_new_item_with_default_one(): void // pragma: allowlist secret
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $shop = Shop::factory()->create();
+        $existing = Item::factory()->create();
+        $added = Item::factory()->create();
+        $shop->items()->attach($existing->id, ['quantity' => 4, 'price' => 20.00]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.shops.edit', $shop))
+            ->post(route('entities.shops.updateItems', $shop), [
+                '_method' => 'PATCH',
+                'items' => [
+                    $existing->id => ['quantity' => 4, 'price' => 20.00],
+                    $added->id => ['price' => 15.00],
+                ],
+            ]);
+
+        $response->assertRedirect();
+        $fresh = $shop->fresh()->items;
+        $this->assertCount(2, $fresh);
+        $this->assertSame(4, (int) $fresh->find($existing->id)->pivot->quantity);
+        $this->assertSame(1, (int) $fresh->find($added->id)->pivot->quantity);
+        $this->assertEquals(15.00, (float) $fresh->find($added->id)->pivot->price);
     }
 
     /**
