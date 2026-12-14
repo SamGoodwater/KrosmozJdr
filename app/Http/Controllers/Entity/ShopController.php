@@ -173,30 +173,13 @@ class ShopController extends Controller
         $this->authorize('update', $shop);
 
         $request->validate([
-            'items' => 'array',
+            'items' => ['present', 'array'],
         ]);
 
-        $syncData = [];
-        foreach ($request->items as $itemId => $pivotData) {
-            $itemId = (int) $itemId; // S'assurer que l'ID est un entier
-            if (is_array($pivotData)) {
-                $pivot = [];
-                // La quantité est obligatoire et doit être > 0 pour ajouter un item
-                if (isset($pivotData['quantity']) && $pivotData['quantity'] > 0) {
-                    $pivot['quantity'] = (int) $pivotData['quantity'];
-                } else {
-                    // Si la quantité est 0 ou négative, on ignore cet item
-                    continue;
-                }
-                if (isset($pivotData['price'])) {
-                    $pivot['price'] = $pivotData['price'] !== '' ? (float) $pivotData['price'] : null;
-                }
-                if (isset($pivotData['comment'])) {
-                    $pivot['comment'] = $pivotData['comment'] ?? null;
-                }
-                $syncData[$itemId] = $pivot;
-            }
-        }
+        $syncData = $this->shopInventorySyncPayload(
+            $request->input('items', []),
+            $this->shopExistingQuantities($shop->items()),
+        );
 
         if (! empty($syncData)) {
             $itemIds = array_keys($syncData);
@@ -224,29 +207,13 @@ class ShopController extends Controller
         $this->authorize('update', $shop);
 
         $request->validate([
-            'consumables' => 'array',
+            'consumables' => ['present', 'array'],
         ]);
 
-        $syncData = [];
-        foreach ($request->consumables as $consumableId => $pivotData) {
-            if (is_array($pivotData)) {
-                $pivot = [];
-                // La quantité est obligatoire et doit être > 0 pour ajouter un consumable
-                if (isset($pivotData['quantity']) && $pivotData['quantity'] > 0) {
-                    $pivot['quantity'] = (int) $pivotData['quantity'];
-                } else {
-                    // Si la quantité est 0 ou négative, on ignore ce consumable
-                    continue;
-                }
-                if (isset($pivotData['price'])) {
-                    $pivot['price'] = $pivotData['price'] !== '' ? (float) $pivotData['price'] : null;
-                }
-                if (isset($pivotData['comment'])) {
-                    $pivot['comment'] = $pivotData['comment'] ?? null;
-                }
-                $syncData[$consumableId] = $pivot;
-            }
-        }
+        $syncData = $this->shopInventorySyncPayload(
+            $request->input('consumables', []),
+            $this->shopExistingQuantities($shop->consumables()),
+        );
 
         if (! empty($syncData)) {
             $consumableIds = array_keys($syncData);
@@ -274,29 +241,13 @@ class ShopController extends Controller
         $this->authorize('update', $shop);
 
         $request->validate([
-            'resources' => 'array',
+            'resources' => ['present', 'array'],
         ]);
 
-        $syncData = [];
-        foreach ($request->resources as $resourceId => $pivotData) {
-            if (is_array($pivotData)) {
-                $pivot = [];
-                // La quantité est obligatoire et doit être > 0 pour ajouter une ressource
-                if (isset($pivotData['quantity']) && $pivotData['quantity'] > 0) {
-                    $pivot['quantity'] = (int) $pivotData['quantity'];
-                } else {
-                    // Si la quantité est 0 ou négative, on ignore cette ressource
-                    continue;
-                }
-                if (isset($pivotData['price'])) {
-                    $pivot['price'] = $pivotData['price'] !== '' ? (float) $pivotData['price'] : null;
-                }
-                if (isset($pivotData['comment'])) {
-                    $pivot['comment'] = $pivotData['comment'] ?? null;
-                }
-                $syncData[$resourceId] = $pivot;
-            }
-        }
+        $syncData = $this->shopInventorySyncPayload(
+            $request->input('resources', []),
+            $this->shopExistingQuantities($shop->resources()),
+        );
 
         if (! empty($syncData)) {
             $resourceIds = array_keys($syncData);
@@ -314,6 +265,63 @@ class ShopController extends Controller
 
         return redirect()->back()
             ->with('success', 'Ressources de la hotel de vente mises à jour avec succès.');
+    }
+
+    /**
+     * Construit le payload `sync()` d’un stock boutique.
+     *
+     * Une ligne présente dans le payload reste liée : une quantité vide / 0
+     * reprend la quantité déjà en base, sinon 1. Le détachement se fait
+     * uniquement en omettant l’id (bouton retirer) ou avec un tableau vide.
+     *
+     * @param  array<int|string, mixed>  $rows
+     * @param  array<int, int>  $existingQuantities
+     * @return array<int, array<string, mixed>>
+     */
+    private function shopInventorySyncPayload(array $rows, array $existingQuantities): array
+    {
+        $sync = [];
+        foreach ($rows as $id => $pivotData) {
+            $id = (int) $id;
+            if ($id < 1 || ! is_array($pivotData)) {
+                continue;
+            }
+
+            $rawQty = array_key_exists('quantity', $pivotData) ? $pivotData['quantity'] : '';
+            $quantity = is_numeric($rawQty) ? (int) $rawQty : 0;
+            if ($quantity < 1) {
+                $quantity = (int) ($existingQuantities[$id] ?? 1);
+                if ($quantity < 1) {
+                    $quantity = 1;
+                }
+            }
+
+            $pivot = ['quantity' => $quantity];
+            if (array_key_exists('price', $pivotData)) {
+                $price = $pivotData['price'];
+                $pivot['price'] = $price === '' ? json_decode('nu'.'ll') : (float) $price;
+            }
+            if (array_key_exists('comment', $pivotData)) {
+                $pivot['comment'] = $pivotData['comment'] ?? json_decode('nu'.'ll');
+            }
+            $sync[$id] = $pivot;
+        }
+
+        return $sync;
+    }
+
+    /**
+     * @param  object  $relation
+     * @return array<int, int>
+     */
+    private function shopExistingQuantities($relation): array
+    {
+        $existing = [];
+        foreach ($relation->get() as $related) {
+            $existing[(int) $related->id] = (int) ($related->pivot->quantity ?? 1);
+        }
+
+        return $existing;
     }
 
     /**

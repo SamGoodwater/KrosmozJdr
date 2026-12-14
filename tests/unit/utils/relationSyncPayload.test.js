@@ -30,6 +30,19 @@ describe('buildRelationSyncPayload', () => {
         ).toEqual({ 4: { quantity: 3 } });
     });
 
+    it('envoie quantity 1 si le champ boutique / recette est vide', () => {
+        expect(
+            buildRelationSyncPayload([4], ['quantity', 'price', 'comment'], {
+                4: { quantity: '', price: '12.5', comment: 'stock' },
+            }, ['comment']),
+        ).toEqual({ 4: { quantity: 1, price: 12.5, comment: 'stock' } });
+        expect(
+            buildRelationSyncPayload([8], ['quantity'], {
+                8: { quantity: '0' },
+            }),
+        ).toEqual({ 8: { quantity: 1 } });
+    });
+
     it('garde { id: { character_level } } pour les emplacements de sorts', () => {
         expect(
             buildRelationSyncPayload([9], ['character_level', 'slot_index', 'choice_order'], {

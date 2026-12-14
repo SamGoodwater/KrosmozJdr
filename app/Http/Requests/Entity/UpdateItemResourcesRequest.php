@@ -2,15 +2,14 @@
 
 namespace App\Http\Requests\Entity;
 
+use App\Models\Entity\Consumable;
 use App\Models\Entity\Item;
 use App\Models\Entity\Resource;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * FormRequest pour la mise à jour des ressources d'un Item.
- *
- * Valide les relations many-to-many entre items et resources avec quantités.
+ * Recette de craft (item ou consommable) : ressources liées avec quantités.
  */
 class UpdateItemResourcesRequest extends FormRequest
 {
@@ -19,9 +18,10 @@ class UpdateItemResourcesRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $model = $this->route('item');
+        $model = $this->route('item') ?? $this->route('consumable');
 
-        return $model instanceof Item && ($this->user()?->can('update', $model) === true);
+        return ($model instanceof Item || $model instanceof Consumable)
+            && (bool) $this->user()?->can('update', $model);
     }
 
     /**
@@ -77,12 +77,18 @@ class UpdateItemResourcesRequest extends FormRequest
 
         foreach ($resources as $resourceId => $pivotData) {
             $resourceId = (int) $resourceId;
-
-            if (is_array($pivotData) && isset($pivotData['quantity']) && $pivotData['quantity'] > 0) {
-                $normalized[$resourceId] = [
-                    'quantity' => (int) $pivotData['quantity'],
-                ];
+            if ($resourceId < 1) {
+                continue;
             }
+            if (! is_array($pivotData)) {
+                $normalized[$resourceId] = $pivotData;
+
+                continue;
+            }
+            if (isset($pivotData['quantity']) && is_numeric($pivotData['quantity'])) {
+                $pivotData['quantity'] = (int) $pivotData['quantity'];
+            }
+            $normalized[$resourceId] = $pivotData;
         }
 
         $this->merge(['resources' => $normalized]);

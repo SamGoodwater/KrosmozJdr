@@ -417,4 +417,35 @@ class ItemControllerTest extends TestCase
             ->has('item.data.panoplies.0.items', 2)
         );
     }
+
+    /**
+     * Une quantité 0 sur un ingrédient ne doit pas le retirer silencieusement de la recette.
+     */
+    public function test_update_resources_rejects_zero_quantity_without_dropping_others(): void // pragma: allowlist secret
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create();
+        $keep = Resource::factory()->create();
+        $dropAttempt = Resource::factory()->create();
+        $item->resources()->attach([
+            $keep->id => ['quantity' => 5],
+            $dropAttempt->id => ['quantity' => 2],
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.updateResources', $item), [
+                '_method' => 'PATCH',
+                'resources' => [
+                    $keep->id => ['quantity' => 5],
+                    $dropAttempt->id => ['quantity' => 0],
+                ],
+            ]);
+
+        $response->assertSessionHasErrors('resources.'.$dropAttempt->id.'.quantity');
+        $fresh = $item->fresh()->resources;
+        $this->assertCount(2, $fresh);
+        $this->assertSame(5, (int) $fresh->find($keep->id)->pivot->quantity);
+        $this->assertSame(2, (int) $fresh->find($dropAttempt->id)->pivot->quantity);
+    }
 }

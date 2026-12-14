@@ -67,7 +67,10 @@ export function buildRelationSyncPayload(itemIds, pivotFields, pivotValues = {},
             const value = read(itemId, field);
             if (texts.has(field)) {
                 dataWithPivots[itemId][field] = value;
-            } else if ((field === 'quantity' || field === 'price') && value !== '') {
+            } else if (field === 'quantity') {
+                const n = Number(value);
+                dataWithPivots[itemId][field] = Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+            } else if (field === 'price' && value !== '') {
                 dataWithPivots[itemId][field] = Number(value) || 0;
             } else if (field === 'character_level' || field === 'slot_index') {
                 const n = Number(value);
