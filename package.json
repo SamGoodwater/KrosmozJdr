@@ -43,7 +43,7 @@
         "@eslint/js": "^10.0.1",
         "@inertiajs/vue3": "^3.11.0",
         "@tailwindcss/forms": "^0.5.11",
-        "@tailwindcss/oxide": "4.3.3",
+        "@tailwindcss/oxide": "4.3.5",
         "@tailwindcss/typography": "^0.5.20",
         "@tailwindcss/vite": "^4.3.5",
         "@vitejs/plugin-vue": "^5.2.4",
@@ -75,7 +75,7 @@
         "@csstools/postcss-oklab-function": "^5.0.17",
         "@floating-ui/dom": "^1.8.0",
         "@floating-ui/vue": "^2.0.1",
-        "@playwright/test": "^1.65.2",
+        "@playwright/test": "^1.66.0",
         "@tailwindcss/postcss": "^4.3.5",
         "@tanstack/table-core": "^9.3.1",
         "@tanstack/vue-table": "^9.3.1",
@@ -95,7 +95,7 @@
         "@tiptap/starter-kit": "^3.35.2",
         "@tiptap/vue-3": "^3.35.2",
         "@vue/devtools-api": "^8.2.1",
-        "cally": "^0.9.2",
+        "cally": "^0.10.1",
         "chart.js": "^4.6.3",
         "colord": "^2.14.1",
         "comment-parser": "^1.4.11",
@@ -107,15 +107,15 @@
         "mysql2": "^3.26.6",
         "photoswipe": "^5.4.4",
         "pinia": "^4.1.0",
-        "playwright": "^1.65.2"
+        "playwright": "^1.66.0"
     },
     "optionalDependencies": {
-        "@tailwindcss/oxide-darwin-arm64": "4.3.3",
-        "@tailwindcss/oxide-darwin-x64": "4.3.3",
-        "@tailwindcss/oxide-linux-arm64-gnu": "4.3.3",
-        "@tailwindcss/oxide-linux-x64-gnu": "4.3.3",
-        "@tailwindcss/oxide-win32-arm64-msvc": "4.3.3",
-        "@tailwindcss/oxide-win32-x64-msvc": "4.3.3"
+        "@tailwindcss/oxide-darwin-arm64": "4.3.5",
+        "@tailwindcss/oxide-darwin-x64": "4.3.5",
+        "@tailwindcss/oxide-linux-arm64-gnu": "4.3.5",
+        "@tailwindcss/oxide-linux-x64-gnu": "4.3.5",
+        "@tailwindcss/oxide-win32-arm64-msvc": "4.3.5",
+        "@tailwindcss/oxide-win32-x64-msvc": "4.3.5"
     },
     "pnpm": {
         "onlyBuiltDependencies": [
