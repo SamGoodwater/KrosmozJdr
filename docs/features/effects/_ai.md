@@ -4,9 +4,10 @@
 
 ## Fichiers pivots
 
-- **Sorts (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — progression unique `Spell → degrés → effets`
-  - `app/Models/SpellDegree.php`, `SpellDegreeEffect.php`
+- **Sorts / équipements (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item`)
+  - `app/Models/SpellDegree.php`, `SpellDegreeEffect.php` (+ `pa_from_wakfu_reserve`, `exclude_allies`, `exclude_enemies`)
   - `app/Services/Spell/SpellDegreeResolver.php`, `SpellDegreeService.php`, `SpellDegreesSerializer.php`
+  - Équipements : API `/api/items/{item}/degrees` (`ItemDegreeController`) ; UI profil `item` dans `SpellDegreesEditor`
   - `php artisan spells:migrate-degrees` (+ `--dry-run`, `--spell=`) : legacy `effect_spell` → `spell_degrees`
   - API : `GET/POST /api/spells/{spell}/degrees`, `PUT` bulk (`sync-bulk`), PATCH/DELETE degré,
     `materialize-effects`, sync effets. Mutations : `auth` + `SpellPolicy::update` (auteur|admin),
@@ -43,6 +44,11 @@
     `monster_id` legacy OK. Affichage : si `value_formula` est vide, la ligne reprend
     `params.value` (retrait de PA/PM, bonus chiffré, texte d’un effet « autre »).
     `SpellDegreeEffectParamsRules` liste ces clés (et un catch-all `params.*`) : `validated()` les omettrait sinon, et la synchro recrée les lignes sans elles.
+  - Bonus auto Frapper/Soigner : `params.auto_bonuses` (bool `all`, `modifiers`, `damages`|
+    `heals`, `consumable`) — couche d’ajout à `value_formula` (dédup), pas de réécriture.
+    Absent = affichage legacy (DO selon élément). Éditeur `EffectAutoBonusesEditor` sous
+    la formule ; composeur `spellAutoBonuses.js` + `abbreviateDamageFormula` /
+    `abbreviateHealFormula` (3ᵉ arg). Seed « tout true » à la création / changement d’action.
   - Facteurs multiples (`params`) : `applies_to` (`caster`|`targets`|`caster_and_targets`),
     `value_up_to` (bool, « jusqu’à » la formule), `trigger_turn` (int 0..255, défaut 0 =
     au lancer ; 1 = début du tour n+1 du lanceur ; durée part du déclenchement ; pas de

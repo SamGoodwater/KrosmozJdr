@@ -1,8 +1,9 @@
 /**
- * Brouillon local des degrés d’un sort : dirty, résolution d’affichage, flush bulk.
+ * Brouillon local des degrés d’un sort ou d’un équipement : dirty, résolution, flush bulk.
  *
  * @example
  * const draft = useSpellDegreesDraft({ spellId, spellDegrees, spellFallback });
+ * const itemDraft = useSpellDegreesDraft({ ownerType: 'item', ownerId: itemId, spellDegrees });
  * await draft.flushAll();
  */
 import { computed, ref, toRaw, watch } from 'vue';
@@ -14,6 +15,7 @@ export const SPELL_PROPERTIES_SOURCES = Object.freeze(['own', 'previous', 'spell
 /** @type {ReadonlyArray<string>} */
 export const SPELL_DEGREE_PROPERTY_KEYS = Object.freeze([
     'pa',
+    'pa_from_wakfu_reserve',
     'po_min',
     'po_max',
     'po_editable',
@@ -21,6 +23,8 @@ export const SPELL_DEGREE_PROPERTY_KEYS = Object.freeze([
     'cast_in_line',
     'cast_in_diagonal',
     'area',
+    'exclude_allies',
+    'exclude_enemies',
     'cast_per_turn',
     'cast_per_target',
     'number_between_two_cast',
@@ -186,7 +190,9 @@ export function serializeEffectRowForApi(row, index) {
 
 /**
  * @param {object} options
- * @param {import('vue').MaybeRefOrGetter<number>} options.spellId
+ * @param {import('vue').MaybeRefOrGetter<number>} [options.spellId]
+ * @param {'spell'|'item'} [options.ownerType='spell']
+ * @param {import('vue').MaybeRefOrGetter<number>} [options.ownerId]
  * @param {import('vue').MaybeRefOrGetter<object>} options.spellDegrees
  * @param {import('vue').MaybeRefOrGetter<object|null|undefined>} [options.spell]
  */
@@ -198,7 +204,22 @@ export function useSpellDegreesDraft(options) {
     const dirty = ref(false);
     const dirtyDegreeIds = ref(/** @type {Set<number>} */ (new Set()));
 
-    const spellId = computed(() => Number(unrefMaybe(options.spellId)));
+    const ownerType = computed(() => {
+        const raw = unrefMaybe(options.ownerType) || 'spell';
+        return raw === 'item' ? 'item' : 'spell';
+    });
+    const ownerId = computed(() => {
+        if (ownerType.value === 'item') {
+            return Number(unrefMaybe(options.ownerId) ?? unrefMaybe(options.spellId));
+        }
+        return Number(unrefMaybe(options.spellId) ?? unrefMaybe(options.ownerId));
+    });
+    const spellId = ownerId;
+    const degreesBaseUrl = computed(() =>
+        ownerType.value === 'item'
+            ? `/api/items/${ownerId.value}/degrees`
+            : `/api/spells/${ownerId.value}/degrees`,
+    );
     const spellProps = computed(() => spellFallbackProperties(unrefMaybe(options.spell)));
 
     watch(
@@ -282,7 +303,7 @@ export function useSpellDegreesDraft(options) {
     }
 
     async function reloadDegrees() {
-        const { data } = await axios.get(`/api/spells/${spellId.value}/degrees`);
+        const { data } = await axios.get(degreesBaseUrl.value);
         degreesPayload.value = data?.data || { degrees: [], default_degree_id: null };
         dirty.value = false;
         dirtyDegreeIds.value = new Set();
@@ -295,12 +316,14 @@ export function useSpellDegreesDraft(options) {
         try {
             const prev = degrees.value[degrees.value.length - 1];
             const nextLevel = prev?.required_level != null ? Number(prev.required_level) + 1 : 1;
-            const { data } = await axios.post(`/api/spells/${spellId.value}/degrees`, {
-                required_level: nextLevel,
-            });
+            const body = { required_level: nextLevel };
+            if (ownerType.value === 'item') {
+                body.pa_from_wakfu_reserve = true;
+            }
+            const { data } = await axios.post(degreesBaseUrl.value, body);
             degreesPayload.value = data?.data || degreesPayload.value;
             activeIndex.value = Math.max(0, (degreesPayload.value.degrees?.length || 1) - 1);
-            return degreesPayload.value;
+            return { payload: degreesPayload.value, degreeId: data?.degree_id ?? null };
         } catch (err) {
             errorMessage.value = err.response?.data?.message || 'Impossible d’ajouter le degré.';
             throw err;
@@ -315,9 +338,31 @@ export function useSpellDegreesDraft(options) {
         saving.value = true;
         errorMessage.value = '';
         try {
-            const { data } = await axios.delete(`/api/spells/${spellId.value}/degrees/${deg.id}`);
+            const { data } = await axios.delete(`${degreesBaseUrl.value}/${deg.id}`);
             degreesPayload.value = data?.data || { degrees: [] };
             activeIndex.value = 0;
+            dirty.value = false;
+            dirtyDegreeIds.value = new Set();
+            return degreesPayload.value;
+        } catch (err) {
+            errorMessage.value = err.response?.data?.message || 'Suppression impossible.';
+            throw err;
+        } finally {
+            saving.value = false;
+        }
+    }
+
+    async function deleteDegreeById(degreeId) {
+        const id = Number(degreeId);
+        if (!id) return degreesPayload.value;
+        saving.value = true;
+        errorMessage.value = '';
+        try {
+            const { data } = await axios.delete(`${degreesBaseUrl.value}/${id}`);
+            degreesPayload.value = data?.data || { degrees: [] };
+            if (activeIndex.value >= degreesPayload.value.degrees.length) {
+                activeIndex.value = 0;
+            }
             dirty.value = false;
             dirtyDegreeIds.value = new Set();
             return degreesPayload.value;
@@ -332,11 +377,14 @@ export function useSpellDegreesDraft(options) {
     async function materializeEffects() {
         const deg = active.value;
         if (!deg?.id) return;
+        if (ownerType.value === 'item') {
+            return;
+        }
         saving.value = true;
         errorMessage.value = '';
         try {
             const { data } = await axios.post(
-                `/api/spells/${spellId.value}/degrees/${deg.id}/materialize-effects`,
+                `${degreesBaseUrl.value}/${deg.id}/materialize-effects`,
             );
             degreesPayload.value = data?.data || degreesPayload.value;
             markDirty(deg.id);
@@ -366,7 +414,7 @@ export function useSpellDegreesDraft(options) {
         saving.value = true;
         errorMessage.value = '';
         try {
-            const { data } = await axios.put(`/api/spells/${spellId.value}/degrees`, {
+            const { data } = await axios.put(degreesBaseUrl.value, {
                 degrees: list.map((d) => buildDegreeApiPayload(d)),
             });
             degreesPayload.value = data?.data || degreesPayload.value;
@@ -404,9 +452,12 @@ export function useSpellDegreesDraft(options) {
         reloadDegrees,
         addDegree,
         deleteActiveDegree,
+        deleteDegreeById,
         materializeEffects,
         flushAll,
         buildDegreeApiPayload,
+        ownerType,
+        degreesBaseUrl,
     };
 }
 

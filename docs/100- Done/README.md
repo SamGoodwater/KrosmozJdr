@@ -1,5 +1,51 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Édition des équipements refondue
+
+L’édition d’un équipement regroupe bonus et effets en une liste (caractéristiques,
+traits, capacités, sorts, texte libre, degrés d’effet), avec type d’objet
+cherchable et création admin, puis recette et prix à formule. Les vues lecture
+reprennent la même structure. Les degrés partagent le moteur des sorts.
+
+## Décembre 2026 — Modifier juste après la création
+
+Créer un équipement (ou une autre fiche qui a le formulaire court) depuis une
+bibliothèque ouvre tout de suite la fenêtre de modification. On reste sur
+la bibliothèque. Même chose pour la création à la main, par l’IA ou par JSON.
+
+## Décembre 2026 — Modificateurs visibles par niveau
+
+Sur l’édition des six caractéristiques principales, sous les valeurs par
+niveau, une ligne « Mod. » montre le modificateur dérivé du score. On ne
+peut pas le saisir à part : il suit le score.
+
+## Décembre 2026 — Bonus auto sur Frapper et Soigner
+
+Dans l’éditeur d’effet, Frapper et Soigner ont des cases pour inclure
+modificateurs, dommages (ou bonus de soin) et consommable. Tout est coché
+par défaut ; on peut personnaliser. La formule saisie reste la base ; les
+cases ajoutent les bonus sans écraser ce qui est déjà écrit à la main.
+Un aperçu montre la formule complète.
+
+## Décembre 2026 — Un seul champ pour modifier une caractéristique
+
+Quand on coche « Modifier la valeur », il n’y a plus qu’une saisie : un bonus
+par défaut (formule et équipement restent). On peut cocher « Forcer le total »
+si besoin, mais c’est déconseillé pour garder le même socle partout.
+
+## Décembre 2026 — Maîtrise et expertise sur les compétences monstre
+
+Sur l’édition des caractéristiques, chaque compétence a un choix Rien /
+Maîtrise / Expertise, visible tout de suite. La maîtrise ajoute le bonus de
+maîtrise ; l’expertise le double. Ça s’enregistre avec le monstre et se voit
+tout de suite dans l’aperçu.
+
+## Décembre 2026 — Édition monstre : plus de plantage en changeant la PO
+
+Mettre la portée (ou une autre carac) à 0 ne bloque plus l’enregistrement ni
+les onglets. La part des dés à côté de la formule de PV n’utilise plus un
+Teleport fragile dans l’aperçu des caractéristiques.
+
 ## Décembre 2026 — Ajouter des liens d’entités via un modal
 
 Sur les fiches d’édition, on n’a plus de barre de recherche pour lier un

@@ -61,24 +61,60 @@ function appendFormValue(formData, value, key) {
     formData.append(key, String(value));
 }
 
-export async function patchEntityStay(url, payload) {
+/**
+ * En-têtes JSON + jeton CSRF (pas d’en-tête Inertia : pas de navigation).
+ *
+ * @returns {Record<string, string>}
+ */
+function jsonHeaders() {
     const token = typeof document !== "undefined"
         ? document.querySelector('meta[name="csrf-token"]')?.getAttribute("content")
         : null;
-    const body = { ...payload, redirect_after_update: "stay" };
-    /** @type {Record<string, unknown> | FormData} */
-    let data = body;
-    if (containsFile(body)) {
-        const formData = new FormData();
-        Object.entries(body).forEach(([key, value]) => appendFormValue(formData, value, key));
-        data = formData;
+    return {
+        Accept: "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+        ...(token ? { "X-CSRF-TOKEN": token } : {}),
+    };
+}
+
+/**
+ * @param {Record<string, unknown>} payload
+ * @returns {Record<string, unknown>|FormData}
+ */
+function toRequestBody(payload) {
+    if (!containsFile(payload)) {
+        return payload;
     }
-    const { data: response } = await axios.patch(url, data, {
-        headers: {
-            Accept: "application/json",
-            "X-Requested-With": "XMLHttpRequest",
-            ...(token ? { "X-CSRF-TOKEN": token } : {}),
-        },
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => appendFormValue(formData, value, key));
+    return formData;
+}
+
+export async function patchEntityStay(url, payload) {
+    const body = { ...payload, redirect_after_update: "stay" };
+    const { data: response } = await axios.patch(url, toRequestBody(body), {
+        headers: jsonHeaders(),
+    });
+    return response;
+}
+
+/**
+ * Création d’entité sans navigation Inertia.
+ *
+ * @description
+ * `Accept: application/json` : le contrôleur répond `{ id, edit_url }`
+ * (`RedirectsAfterEntityCreate`) au lieu de rediriger vers le catalogue.
+ *
+ * @param {string} url
+ * @param {Record<string, unknown>} payload
+ * @returns {Promise<{ success?: boolean, id?: number, edit_url?: string, message?: string }>}
+ *
+ * @example
+ * const created = await postEntityCreate('/entities/items', { name: 'Épée' });
+ */
+export async function postEntityCreate(url, payload) {
+    const { data: response } = await axios.post(url, toRequestBody(payload), {
+        headers: jsonHeaders(),
     });
     return response;
 }

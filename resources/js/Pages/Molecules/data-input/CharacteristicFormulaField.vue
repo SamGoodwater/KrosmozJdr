@@ -173,8 +173,9 @@ const browseable = computed(() => !props.allowDomains && props.suggestions.lengt
                             <li v-else>Fourchettes et dés réservés au champ niveau.</li>
                         </ul>
                         <p class="text-xs text-warning">
-                            L’équipement est déjà dans la formule affichée. « Ajout d’un bonus »
-                            s’y additionne ; « Forcer le total » remplace le tout (vide ou 0 : on garde la formule).
+                            Par défaut on ajoute un bonus (formule + équipement restent).
+                            Forcer le total remplace le tout — à éviter pour garder le même socle
+                            (vide ou 0 : on revient à la formule).
                         </p>
                         <p class="text-xs opacity-70">
                             Doc : features/characteristics/COMPUTED_VALUES.md

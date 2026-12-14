@@ -8,6 +8,7 @@ use App\Enums\CharacteristicNature;
 use App\Models\Characteristic;
 use App\Models\CharacteristicCreature;
 use App\Models\Entity\Creature;
+use App\Models\Entity\Monster;
 use App\Services\Characteristic\Domain\LevelDomainResolver;
 use App\Services\Characteristic\Formula\FormulaConfigDecoder;
 use App\Services\Characteristic\Formula\FormulaExpressionParser;
@@ -16,6 +17,7 @@ use App\Services\Characteristic\Formula\FormulaVariableResolver;
 use App\Services\Characteristic\Formula\SafeExpressionEvaluator;
 use App\Services\Characteristic\Getter\CharacteristicGetterService;
 use App\Support\Creature\CreatureComposableColumns;
+use App\Support\Profile\ProfileMasteryColumns;
 
 /**
  * Calcule les caractéristiques d'une créature niveau par niveau : base + objets + contexte,
@@ -189,43 +191,95 @@ final class CreatureRuntimeStatsService
             }
         }
 
-        foreach ($this->sanitizePreviewOverrides($columnOverrides) as $column => $value) {
+        [$creatureOverrides, $profileMasteryOverrides] = $this->partitionPreviewOverrides($columnOverrides);
+
+        foreach ($creatureOverrides as $column => $value) {
             $preview->setAttribute($column, $value);
         }
+
+        $this->applyProfileMasteryPreviewOverrides($preview, $profileMasteryOverrides);
 
         return $this->resolve($preview, $entity, [], $levelOverride);
     }
 
     /**
      * @param  array<mixed, mixed>  $overrides
-     * @return array<string, string|null>
+     * @return array{0: array<string, string|null>, 1: array<string, int>}
      */
-    private function sanitizePreviewOverrides(array $overrides): array
+    private function partitionPreviewOverrides(array $overrides): array
     {
-        $allowed = array_fill_keys([
+        $creatureAllowed = array_fill_keys([
             ...CreatureComposableColumns::all(),
             ...CreatureComposableColumns::contextColumns(),
             'level',
             'life_dice_total',
         ], true);
+        $profileAllowed = array_fill_keys(ProfileMasteryColumns::SKILL_COLUMNS, true);
 
-        $clean = [];
+        $creatureClean = [];
+        $profileClean = [];
         foreach ($overrides as $column => $value) {
-            if (! is_string($column) || ! isset($allowed[$column])) {
+            if (! is_string($column)) {
+                continue;
+            }
+            if (isset($profileAllowed[$column])) {
+                if ($value === null || $value === '') {
+                    $profileClean[$column] = 0;
+
+                    continue;
+                }
+                if (! is_scalar($value) || ! is_numeric($value)) {
+                    continue;
+                }
+                $profileClean[$column] = max(0, min(
+                    ProfileMasteryColumns::maxFor($column),
+                    (int) $value,
+                ));
+
+                continue;
+            }
+            if (! isset($creatureAllowed[$column])) {
                 continue;
             }
             if ($value === null || $value === '') {
-                $clean[$column] = null;
+                $creatureClean[$column] = null;
 
                 continue;
             }
             if (! is_scalar($value)) {
                 continue;
             }
-            $clean[$column] = mb_substr(trim((string) $value), 0, 400);
+            $creatureClean[$column] = mb_substr(trim((string) $value), 0, 400);
         }
 
-        return $clean;
+        return [$creatureClean, $profileClean];
+    }
+
+    /**
+     * Applique les paliers de maîtrise brouillon sur la relation monstre (aperçu édition).
+     *
+     * @param  array<string, int>  $profileMasteryOverrides
+     */
+    private function applyProfileMasteryPreviewOverrides(Creature $preview, array $profileMasteryOverrides): void
+    {
+        if ($profileMasteryOverrides === []) {
+            return;
+        }
+
+        $monster = $preview->relationLoaded('monster')
+            ? $preview->getRelation('monster')
+            : $preview->monster()->first();
+        if (! $monster instanceof Monster) {
+            return;
+        }
+
+        $draftMonster = $monster->replicate();
+        $draftMonster->id = $monster->getKey();
+        $draftMonster->exists = true;
+        foreach ($profileMasteryOverrides as $column => $tier) {
+            $draftMonster->setAttribute($column, $tier);
+        }
+        $preview->setRelation('monster', $draftMonster);
     }
 
     /**

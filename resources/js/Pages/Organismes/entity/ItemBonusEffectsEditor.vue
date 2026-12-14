@@ -1,0 +1,459 @@
+<script setup>
+/**
+ * Bloc « Bonus et effets » : lignes ordonnées (carac / trait / capacité / sort / texte / degré).
+ */
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import {
+    bonusEntryLabel,
+    createBonusEntryId,
+    hydrateBonusEntries,
+    serializeBonusEntriesForSubmit,
+} from '@/Utils/entity/itemBonusEntries.js';
+import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
+import EntityPickerCore from '@/Pages/Organismes/entity/EntityPickerCore.vue';
+import SpellDegreesEditor from '@/Pages/Organismes/entity/SpellDegreesEditor.vue';
+import SelectSearchField from '@/Pages/Molecules/data-input/SelectSearchField.vue';
+
+const props = defineProps({
+    modelValue: { type: Array, default: () => [] },
+    bonus: { type: [String, Object, null], default: null },
+    effect: { type: [String, Object, null], default: null },
+    itemId: { type: Number, required: true },
+    spellDegrees: { type: Object, default: () => ({ degrees: [], default_degree_id: null }) },
+    effectFormOptions: { type: Object, default: () => ({}) },
+});
+
+const emit = defineEmits(['update:modelValue', 'dirty-change']);
+
+const characteristicsStore = useCharacteristicsPiniaStore();
+const degreesEditorRef = ref(null);
+const localDegrees = ref(props.spellDegrees || { degrees: [], default_degree_id: null });
+const draftType = ref(null);
+const editingIndex = ref(null);
+const degreesDirty = ref(false);
+
+const draft = reactive({
+    characteristic_key: '',
+    value: '',
+    entity_id: null,
+    entity_name: '',
+    text: '',
+    condition: '',
+    comment: '',
+});
+
+const entries = computed({
+    get: () => (Array.isArray(props.modelValue) ? props.modelValue : []),
+    set: (v) => emit('update:modelValue', v),
+});
+
+const characteristicOptions = computed(() => {
+    const map = characteristicsStore.characteristics || {};
+    return Object.entries(map)
+        .map(([key, meta]) => ({
+            value: key,
+            label: meta?.short_name || meta?.name || key,
+        }))
+        .sort((a, b) => String(a.label).localeCompare(String(b.label), 'fr'));
+});
+
+const hasDegreeEntries = computed(() =>
+    entries.value.some((e) => e?.type === 'degree' && Number(e.degree_id) > 0),
+);
+
+watch(
+    () => props.spellDegrees,
+    (v) => {
+        localDegrees.value = v || { degrees: [], default_degree_id: null };
+    },
+    { deep: true },
+);
+
+onMounted(async () => {
+    try {
+        await characteristicsStore.fetchOnce();
+    } catch {
+        // catalogue optionnel
+    }
+    if (!Array.isArray(props.modelValue) || props.modelValue.length === 0) {
+        const hydrated = hydrateBonusEntries(props.modelValue, props.bonus, props.effect);
+        if (hydrated.length) {
+            entries.value = hydrated;
+        }
+    }
+});
+
+function resetDraft() {
+    draft.characteristic_key = '';
+    draft.value = '';
+    draft.entity_id = null;
+    draft.entity_name = '';
+    draft.text = '';
+    draft.condition = '';
+    draft.comment = '';
+}
+
+function openDraft(type, index = null) {
+    draftType.value = type;
+    editingIndex.value = index;
+    resetDraft();
+    if (index != null && entries.value[index]) {
+        const row = entries.value[index];
+        draft.condition = row.condition || '';
+        draft.comment = row.comment || '';
+        if (type === 'characteristic') {
+            draft.characteristic_key = row.characteristic_key || '';
+            draft.value = row.value ?? '';
+        } else if (type === 'text') {
+            draft.text = row.text || '';
+        } else if (['trait', 'capability', 'spell'].includes(type)) {
+            draft.entity_id = row.entity_id ?? null;
+            draft.entity_name = row.entity_name || '';
+        }
+    }
+}
+
+function cancelDraft() {
+    draftType.value = null;
+    editingIndex.value = null;
+    resetDraft();
+}
+
+function onEntitySelected(entities) {
+    const first = Array.isArray(entities) ? entities[0] : null;
+    if (first) {
+        draft.entity_name = first.name || first.creature?.name || '';
+    }
+}
+
+function validateDraft() {
+    if (!draftType.value) return false;
+    if (draftType.value === 'characteristic') {
+        return Boolean(String(draft.characteristic_key || '').trim()) && draft.value !== '' && draft.value != null;
+    }
+    if (draftType.value === 'text') {
+        return Boolean(String(draft.text || '').trim());
+    }
+    if (['trait', 'capability', 'spell'].includes(draftType.value)) {
+        return Number(draft.entity_id) > 0;
+    }
+    return true;
+}
+
+function commitDraft() {
+    if (!validateDraft() || !draftType.value) return;
+    const row = {
+        id: editingIndex.value != null ? entries.value[editingIndex.value]?.id : createBonusEntryId(),
+        type: draftType.value,
+        condition: String(draft.condition || '').trim() || null,
+        comment: String(draft.comment || '').trim() || null,
+    };
+    if (draftType.value === 'characteristic') {
+        row.characteristic_key = String(draft.characteristic_key).trim();
+        row.value = draft.value;
+    } else if (draftType.value === 'text') {
+        row.text = String(draft.text).trim();
+    } else if (['trait', 'capability', 'spell'].includes(draftType.value)) {
+        row.entity_id = Number(draft.entity_id);
+        row.entity_name = draft.entity_name || null;
+    }
+    const next = [...entries.value];
+    if (editingIndex.value != null) {
+        next.splice(editingIndex.value, 1, row);
+    } else {
+        next.push(row);
+    }
+    entries.value = next;
+    cancelDraft();
+}
+
+async function addDegreeEntry() {
+    const editor = degreesEditorRef.value;
+    if (editor?.addDegree) {
+        await editor.addDegree();
+        return;
+    }
+    const { default: axios } = await import('axios');
+    const { data } = await axios.post(`/api/items/${props.itemId}/degrees`, {
+        required_level: 1,
+        pa_from_wakfu_reserve: true,
+    });
+    localDegrees.value = data?.data || localDegrees.value;
+    const degreeId = data?.degree_id || localDegrees.value?.degrees?.slice(-1)?.[0]?.id;
+    if (degreeId) {
+        onDegreeAdded(degreeId);
+    }
+}
+
+function onDegreeAdded(degreeId) {
+    const id = Number(degreeId);
+    if (!id) return;
+    if (entries.value.some((e) => e.type === 'degree' && Number(e.degree_id) === id)) return;
+    entries.value = [
+        ...entries.value,
+        {
+            id: createBonusEntryId(),
+            type: 'degree',
+            degree_id: id,
+            condition: null,
+            comment: null,
+        },
+    ];
+}
+
+function onDegreeRemoved(degreeId) {
+    const id = Number(degreeId);
+    entries.value = entries.value.filter(
+        (e) => !(e.type === 'degree' && Number(e.degree_id) === id),
+    );
+}
+
+function onDegreesChanged(payload) {
+    localDegrees.value = payload || localDegrees.value;
+    const ids = new Set((localDegrees.value?.degrees || []).map((d) => Number(d.id)));
+    const kept = entries.value.filter(
+        (e) => e.type !== 'degree' || ids.has(Number(e.degree_id)),
+    );
+    for (const deg of localDegrees.value?.degrees || []) {
+        if (!kept.some((e) => e.type === 'degree' && Number(e.degree_id) === Number(deg.id))) {
+            kept.push({
+                id: createBonusEntryId(),
+                type: 'degree',
+                degree_id: Number(deg.id),
+                condition: null,
+                comment: null,
+            });
+        }
+    }
+    if (JSON.stringify(kept) !== JSON.stringify(entries.value)) {
+        entries.value = kept;
+    }
+}
+
+function removeEntry(index) {
+    const row = entries.value[index];
+    if (!row) return;
+    if (row.type === 'degree' && row.degree_id && degreesEditorRef.value?.deleteDegreeById) {
+        degreesEditorRef.value.deleteDegreeById(row.degree_id).then(() => {
+            onDegreeRemoved(row.degree_id);
+        });
+        return;
+    }
+    const next = [...entries.value];
+    next.splice(index, 1);
+    entries.value = next;
+}
+
+function moveEntry(index, delta) {
+    const target = index + delta;
+    if (target < 0 || target >= entries.value.length) return;
+    const next = [...entries.value];
+    const [row] = next.splice(index, 1);
+    next.splice(target, 0, row);
+    entries.value = next;
+}
+
+function entryTypeLabel(type) {
+    return (
+        {
+            characteristic: 'Caractéristique',
+            trait: 'Trait',
+            capability: 'Capacité',
+            spell: 'Sort',
+            text: 'Texte',
+            degree: 'Degré',
+        }[type] || type
+    );
+}
+
+function entityPickerType(type) {
+    if (type === 'trait') return 'creature-traits';
+    if (type === 'capability') return 'capabilities';
+    if (type === 'spell') return 'spells';
+    return 'creature-traits';
+}
+
+watch(degreesDirty, (v) => emit('dirty-change', Boolean(v)));
+
+async function flushDegrees() {
+    const fn = degreesEditorRef.value?.flushAll || degreesEditorRef.value?.flushSave;
+    if (typeof fn === 'function') {
+        return fn();
+    }
+    return true;
+}
+
+function getEntriesForSubmit() {
+    return serializeBonusEntriesForSubmit(entries.value);
+}
+
+defineExpose({
+    flushDegrees,
+    getEntriesForSubmit,
+    isDirty: degreesDirty,
+});
+</script>
+
+<template>
+    <div class="space-y-4" data-cy="item-bonus-effects-editor">
+        <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline" @click="openDraft('characteristic')">
+                + Caractéristique
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" @click="openDraft('trait')">
+                + Trait
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" @click="openDraft('capability')">
+                + Capacité
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" @click="openDraft('spell')">
+                + Sort
+            </button>
+            <button type="button" class="btn btn-sm btn-outline" @click="openDraft('text')">
+                + Texte
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" @click="addDegreeEntry">
+                + Degré d’effet
+            </button>
+        </div>
+
+        <div
+            v-if="draftType && draftType !== 'degree'"
+            class="rounded-box border border-primary/40 bg-base-100 p-3 space-y-3"
+        >
+            <div class="text-sm font-medium">
+                {{ editingIndex != null ? 'Modifier' : 'Ajouter' }} —
+                {{ entryTypeLabel(draftType) }}
+            </div>
+
+            <SelectSearchField
+                v-if="draftType === 'characteristic'"
+                v-model="draft.characteristic_key"
+                label="Caractéristique"
+                :options="characteristicOptions"
+                searchable
+                placeholder="Rechercher…"
+            />
+            <label v-if="draftType === 'characteristic'" class="form-control w-full max-w-xs">
+                <span class="label-text text-xs">Valeur</span>
+                <input v-model="draft.value" type="text" class="input input-bordered input-sm" placeholder="10 ou formule" />
+            </label>
+
+            <div v-if="['trait', 'capability', 'spell'].includes(draftType)" class="max-w-xl">
+                <label class="label text-xs py-0">{{ entryTypeLabel(draftType) }}</label>
+                <EntityPickerCore
+                    :entity-type="entityPickerType(draftType)"
+                    :model-value="draft.entity_id"
+                    variant="compact"
+                    :placeholder="`Rechercher un ${entryTypeLabel(draftType).toLowerCase()}…`"
+                    @update:model-value="draft.entity_id = $event"
+                    @update:selected-entities="onEntitySelected"
+                />
+            </div>
+
+            <label v-if="draftType === 'text'" class="form-control w-full">
+                <span class="label-text text-xs">Texte libre</span>
+                <textarea v-model="draft.text" class="textarea textarea-bordered" rows="3" />
+            </label>
+
+            <label class="form-control w-full">
+                <span class="label-text text-xs">Condition (optionnel)</span>
+                <textarea v-model="draft.condition" class="textarea textarea-bordered textarea-sm" rows="2" />
+            </label>
+            <label class="form-control w-full">
+                <span class="label-text text-xs">Commentaire (optionnel)</span>
+                <textarea v-model="draft.comment" class="textarea textarea-bordered textarea-sm" rows="2" />
+            </label>
+
+            <div class="flex gap-2 justify-end">
+                <button type="button" class="btn btn-ghost btn-sm" @click="cancelDraft">Annuler</button>
+                <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    :disabled="!validateDraft()"
+                    @click="commitDraft"
+                >
+                    Valider
+                </button>
+            </div>
+        </div>
+
+        <div v-if="entries.length" class="space-y-2">
+            <div
+                v-for="(entry, index) in entries"
+                :key="entry.id || index"
+                class="rounded-box border border-base-300 bg-base-200/40 p-3"
+            >
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div class="min-w-0 space-y-1">
+                        <div class="text-xs uppercase tracking-wide text-base-content/60">
+                            {{ entryTypeLabel(entry.type) }}
+                        </div>
+                        <div class="text-sm font-medium">
+                            {{ bonusEntryLabel(entry, characteristicsStore.characteristics) }}
+                        </div>
+                        <p v-if="entry.condition" class="text-xs text-warning">
+                            Condition : {{ entry.condition }}
+                        </p>
+                        <p v-if="entry.comment" class="text-xs text-base-content/60 italic">
+                            {{ entry.comment }}
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        <button
+                            v-if="entry.type !== 'degree'"
+                            type="button"
+                            class="btn btn-ghost btn-xs"
+                            @click="openDraft(entry.type, index)"
+                        >
+                            Modifier
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-xs"
+                            :disabled="index === 0"
+                            @click="moveEntry(index, -1)"
+                        >
+                            ↑
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-xs"
+                            :disabled="index === entries.length - 1"
+                            @click="moveEntry(index, 1)"
+                        >
+                            ↓
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-xs text-error"
+                            @click="removeEntry(index)"
+                        >
+                            Retirer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p v-else class="text-sm text-base-content/60">Aucun bonus pour l’instant.</p>
+
+        <div
+            v-show="hasDegreeEntries || localDegrees?.degrees?.length"
+            class="rounded-box border border-base-300 p-3"
+        >
+            <h4 class="text-sm font-semibold mb-2">Degrés d’effet</h4>
+            <SpellDegreesEditor
+                ref="degreesEditorRef"
+                :spell-id="itemId"
+                owner-type="item"
+                profile="item"
+                :spell-degrees="localDegrees"
+                :effect-form-options="effectFormOptions"
+                @changed="onDegreesChanged"
+                @dirty-change="degreesDirty = $event"
+                @degree-added="onDegreeAdded"
+                @degree-removed="onDegreeRemoved"
+            />
+        </div>
+    </div>
+</template>

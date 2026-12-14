@@ -72,7 +72,7 @@ export function buildItemFormFieldsConfig(options = {}) {
         item_type_id: itemTypeOptions.length
             ? {
                   type: 'select',
-                  label: 'Type d’équipement',
+                  label: 'Type d’objet',
                   required: false,
                   showInCompact: true,
                   options: itemTypeOptions,
@@ -82,26 +82,8 @@ export function buildItemFormFieldsConfig(options = {}) {
                   type: 'number',
                   label: 'Type (ID)',
                   required: false,
-                  help: 'Identifiant du type d’équipement (type_item_types).',
+                  help: 'Identifiant du type d’équipement.',
               },
-        effect: {
-            type: 'textarea',
-            label: 'Effet (résumé)',
-            required: false,
-            help: 'Résumé converti (Krosmoz). Les bonus structurés sont dans Bonus / Effets & usages.',
-        },
-        bonus: {
-            type: 'textarea',
-            label: 'Bonus (JSON)',
-            required: false,
-            help: 'Objet plat clé → valeur, ex. {"strength":10,"vitality":20}.',
-        },
-        recipe: {
-            type: 'textarea',
-            label: 'Recette (texte)',
-            required: false,
-            help: 'Notes libres. La recette structurée (ressources + quantités) est gérée sous le formulaire.',
-        },
         official_id: {
             type: 'text',
             label: 'ID officiel',
@@ -166,27 +148,8 @@ export const ITEM_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'stats',
         title: 'Caractéristiques',
-        subtitle: 'Niveau et rareté.',
-        fieldKeys: ['level', 'rarity'],
-    },
-    {
-        id: 'links',
-        title: 'Type d’objet',
-        subtitle: 'Lien vers le type d’équipement.',
-        span: 2,
-        columns: 1,
-        fieldKeys: ['item_type_id'],
-    },
-    {
-        id: 'advanced',
-        title: 'Effet, bonus & recette',
-        subtitle: 'Texte d’effet, bonus structurés et notes de craft.',
-        span: 2,
-        columns: 1,
-        collapsedByDefault: true,
-        collapsedActionLabel: 'Afficher',
-        expandedActionLabel: 'Masquer',
-        fieldKeys: ['effect', 'bonus', 'recipe'],
+        subtitle: 'Niveau, rareté et type d’objet.',
+        fieldKeys: ['level', 'rarity', 'item_type_id'],
     },
     {
         id: 'admin',
@@ -195,6 +158,7 @@ export const ITEM_FORM_FIELD_SECTIONS_EDIT = [
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',
+        afterSlot: true,
         fieldKeys: [
             'official_id',
             'dofusdb_id',

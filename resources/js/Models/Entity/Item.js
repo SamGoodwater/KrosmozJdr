@@ -53,6 +53,10 @@ export class Item extends BaseModel {
         return this._data.bonus || null;
     }
 
+    get bonusEntries() {
+        return Array.isArray(this._data.bonus_entries) ? this._data.bonus_entries : [];
+    }
+
     get recipe() {
         return this._data.recipe || null;
     }
@@ -88,6 +92,14 @@ export class Item extends BaseModel {
         }
         const n = Math.round(Number(v));
         return Number.isFinite(n) ? n : null;
+    }
+
+    get priceFormula() {
+        return this._data.price_formula ?? null;
+    }
+
+    get priceTotalForced() {
+        return Boolean(this._data.price_total_forced);
     }
 
     /**
@@ -510,8 +522,11 @@ export class Item extends BaseModel {
             description: this.description,
             effect: this.effect,
             bonus: this.bonus,
+            bonus_entries: this.bonusEntries,
             recipe: this.recipe,
             price_custom: this.priceCustom,
+            price_formula: this.priceFormula,
+            price_total_forced: this.priceTotalForced,
             rarity: this.rarity,
             dofus_version: this.dofusVersion,
             state: this.state,

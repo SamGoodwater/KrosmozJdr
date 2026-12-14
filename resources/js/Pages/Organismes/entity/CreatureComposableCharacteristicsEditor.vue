@@ -11,10 +11,12 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
 import CreatureComposableCharacteristicRow from "@/Pages/Molecules/entity/CreatureComposableCharacteristicRow.vue";
+import CreatureLifeDiceToolsControls from "@/Pages/Molecules/entity/CreatureLifeDiceToolsControls.vue";
 import LifeDiceCalculatorModal from "@/Pages/Organismes/entity/LifeDiceCalculatorModal.vue";
 import CreatureEditRuntimePreviewPanel from "@/Pages/Molecules/entity/CreatureEditRuntimePreviewPanel.vue";
 import { buildCharacteristicKeySuggestionsFromStore } from "@/Composables/characteristic/useCharacteristicKeySuggestions";
 import { useCreatureEditPreview } from "@/Composables/entity/useCreatureEditPreview";
+import { useCreatureLifeDiceToolsBridge } from "@/Composables/entity/creatureLifeDiceToolsBridge";
 import {
     provideCreatureLevelSelection,
     useCreatureLevelSelection,
@@ -23,9 +25,16 @@ import {
     CREATURE_COMPOSABLE_COLUMNS,
     contextColumnForComposable,
 } from "@/Support/Creature/creatureComposableColumns";
+import {
+    PROFILE_SKILL_MASTERY_COLUMNS,
+    clampSkillMasteryTier,
+    frenchMasteriesFromProfile,
+} from "@/Support/Creature/creatureSkillMasteryMap";
 import { buildCreatureComposableEditSections } from "@/Utils/Entity/buildCreatureComposableEditSections";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
+import { abilityModKeyForColumn } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay";
 import { getByDbColumn } from "@/Composables/store/useCharacteristicsStore";
 import {
     getCharacteristicColorStyle,
@@ -62,9 +71,22 @@ const props = defineProps({
     classLifeDice: { type: String, default: "1d8" },
     lifeFormula: { type: String, default: "" },
     vitalityModifier: { type: [Number, String], default: 0 },
-    /** Déplace part des dés + calculateur vers `#monster-life-dice-tools`. */
+    /**
+     * Déplace part des dés + calculateur vers l’aside formule de PV (pont, pas Teleport).
+     */
     relocateLifeDiceTools: { type: Boolean, default: false },
+    /**
+     * Paliers de maîtrise profil (monstre) : `acrobatics_mastery` → 0|1|2.
+     * @type {Record<string, number|string>}
+     */
+    profileMasteries: { type: Object, default: () => ({}) },
 });
+
+const lifeDiceBridge = useCreatureLifeDiceToolsBridge();
+
+const showSkillMasterySwitch = computed(
+    () => props.characteristicEntity === "monster",
+);
 
 const sections = computed(() => {
     const built = buildCreatureComposableEditSections();
@@ -115,7 +137,12 @@ function blankNumericZero(value) {
     return value == null ? "" : String(value);
 }
 
-function buildInitialData(creature) {
+/**
+ * @param {Object|null|undefined} creature
+ * @param {Record<string, unknown>} [masteries]
+ * @returns {Record<string, string|number|null>}
+ */
+function buildInitialData(creature, masteries = {}) {
     /** @type {Record<string, string|number|null>} */
     const rawLevel = creature?.level;
     const level =
@@ -131,21 +158,64 @@ function buildInitialData(creature) {
         data[col] = blankNumericZero(creature?.[col]);
         data[ctx] = creature?.[ctx] ?? "";
     }
+    for (const col of PROFILE_SKILL_MASTERY_COLUMNS) {
+        data[col] = clampSkillMasteryTier(masteries?.[col] ?? 0);
+    }
     return data;
 }
 
-const form = useForm(buildInitialData(props.creature));
+const form = useForm(buildInitialData(props.creature, props.profileMasteries));
+
+/**
+ * Synchronise le pont aside monstre ↔ formulaire (évite Teleport dans l’arbre aperçu).
+ */
+function syncLifeDiceBridgeFromForm() {
+    if (!props.relocateLifeDiceTools) {
+        lifeDiceBridge.active = false;
+        lifeDiceBridge.openCalculator = null;
+        lifeDiceBridge.lifeDiceTotalError = "";
+        return;
+    }
+    lifeDiceBridge.active = true;
+    const next = form.life_dice_total ?? "";
+    if (String(lifeDiceBridge.lifeDiceTotal ?? "") !== String(next)) {
+        lifeDiceBridge.lifeDiceTotal = next;
+    }
+    lifeDiceBridge.lifeDiceTotalError = form.errors?.life_dice_total
+        ? String(form.errors.life_dice_total)
+        : "";
+    lifeDiceBridge.openCalculator = () => {
+        calculatorOpen.value = true;
+    };
+}
 
 watch(
-    () => props.creature,
-    (creature) => {
+    () => [props.creature, props.profileMasteries],
+    ([creature, masteries]) => {
         if (!creature) return;
-        const next = buildInitialData(creature);
+        const next = buildInitialData(creature, masteries || {});
         Object.keys(next).forEach((key) => {
             form[key] = next[key];
         });
     },
     { deep: true },
+);
+
+watch(
+    () => [props.relocateLifeDiceTools, form.life_dice_total, form.errors?.life_dice_total],
+    () => syncLifeDiceBridgeFromForm(),
+    { immediate: true },
+);
+
+watch(
+    () => lifeDiceBridge.lifeDiceTotal,
+    (value) => {
+        if (!props.relocateLifeDiceTools) return;
+        const next = value == null ? "" : value;
+        if (String(form.life_dice_total ?? "") !== String(next)) {
+            form.life_dice_total = next;
+        }
+    },
 );
 
 const previewVariables = computed(() => {
@@ -177,7 +247,28 @@ const draftOverrides = computed(() => {
         out[col] = form[col] == null ? "" : String(form[col]);
         out[ctx] = form[ctx] == null ? "" : String(form[ctx]);
     }
+    if (showSkillMasterySwitch.value) {
+        for (const col of PROFILE_SKILL_MASTERY_COLUMNS) {
+            out[col] = String(clampSkillMasteryTier(form[col]));
+        }
+    }
     return out;
+});
+
+/** Créature + paliers FR pour tags M/E de l’aperçu compétences. */
+const creatureForCompetencePreview = computed(() => {
+    if (!showSkillMasterySwitch.value) {
+        return props.creature;
+    }
+    /** @type {Record<string, number>} */
+    const profile = {};
+    for (const col of PROFILE_SKILL_MASTERY_COLUMNS) {
+        profile[col] = clampSkillMasteryTier(form[col]);
+    }
+    return {
+        ...props.creature,
+        ...frenchMasteriesFromProfile(profile),
+    };
 });
 
 const safePreviewLevel = computed(() => {
@@ -202,9 +293,14 @@ const { runtime: previewRuntime, loading: previewLoading } = useCreatureEditPrev
 
 /**
  * Formule affichée et totaux par niveau, lus sur l’aperçu runtime.
+ * Pour les 6 scores, ajoute aussi les modificateurs dérivés (lecture seule).
  *
  * @param {string} column
- * @returns {{ formulaDisplay: string, levelRows: Array<{ level: number, total: string }> }}
+ * @returns {{
+ *   formulaDisplay: string,
+ *   levelRows: Array<{ level: number, total: string }>,
+ *   modifierRows: Array<{ level: number, total: string }>,
+ * }}
  */
 function previewForColumn(column) {
     const def = getByDbColumn(
@@ -217,6 +313,7 @@ function previewForColumn(column) {
     const list = Array.isArray(levels) ? levels : [];
     const read = (entry) => entry?.characteristics?.[key] || entry?.characteristics?.[`${column}_creature`];
     const first = read(list[0]);
+    const modKey = abilityModKeyForColumn(column);
     return {
         formulaDisplay: first?.formula_display ? String(first.formula_display) : "",
         levelRows: list.map((entry) => {
@@ -229,11 +326,26 @@ function previewForColumn(column) {
                       : String(total);
             return { level: entry.level, total: shown };
         }),
+        modifierRows: modKey
+            ? list.map((entry) => {
+                  const total = entry?.characteristics?.[modKey]?.total;
+                  return {
+                      level: entry.level,
+                      total: formatSignedModifier(
+                          total == null || total === ""
+                              ? null
+                              : Number.isFinite(Number(total))
+                                ? Math.round(Number(total))
+                                : total,
+                      ),
+                  };
+              })
+            : [],
     };
 }
 
 const columnPreviews = computed(() => {
-    /** @type {Record<string, { formulaDisplay: string, levelRows: Array<{ level: number, total: string }> }>} */
+    /** @type {Record<string, { formulaDisplay: string, levelRows: Array<{ level: number, total: string }>, modifierRows: Array<{ level: number, total: string }> }>} */
     const out = {};
     for (const column of CREATURE_COMPOSABLE_COLUMNS) {
         out[column] = previewForColumn(column);
@@ -262,7 +374,7 @@ const previewGroups = computed(() =>
 );
 
 const previewCompetenceGroups = computed(() =>
-    buildCreatureCompetenceGroupsByPrimary(props.creature, {
+    buildCreatureCompetenceGroupsByPrimary(creatureForCompetencePreview.value, {
         runtime: previewRuntime.value,
         includeZero: true,
         preferShortName: true,
@@ -437,6 +549,11 @@ onUnmounted(() => {
     headerResizeObserver = null;
     layoutResizeObserver = null;
     panelResizeObserver = null;
+    if (props.relocateLifeDiceTools) {
+        lifeDiceBridge.active = false;
+        lifeDiceBridge.openCalculator = null;
+        lifeDiceBridge.lifeDiceTotalError = "";
+    }
 });
 
 watch([previewOpen, previewFits], async () => {
@@ -476,7 +593,7 @@ function getSubmitPayload(options = {}) {
     }
 
     // Header Enregistrer : n’envoyer que les écarts, sinon les "" vident PM/PO en base.
-    const initial = buildInitialData(props.creature);
+    const initial = buildInitialData(props.creature, props.profileMasteries);
     /** @type {Record<string, unknown>} */
     const payload = {};
     Object.keys(data).forEach((key) => {
@@ -599,36 +716,14 @@ function onCalculatorApply(payload) {
                     class="min-w-0 flex-1"
                 />
             </div>
-            <Teleport to="#monster-life-dice-tools" :disabled="!relocateLifeDiceTools">
-                <div class="flex items-end gap-2">
-                    <div class="form-control">
-                        <label class="label py-0">
-                            <span class="label-text text-xs">Part des dés</span>
-                        </label>
-                        <input
-                            v-model="form.life_dice_total"
-                            type="number"
-                            min="0"
-                            class="input input-bordered input-sm w-28"
-                            placeholder="—"
-                        />
-                    </div>
-                    <Btn
-                        color="secondary"
-                        size="sm"
-                        type="button"
-                        class="shrink-0"
-                        @click="calculatorOpen = true"
-                    >
-                        Calculateur de PV
-                    </Btn>
-                </div>
-            </Teleport>
+            <CreatureLifeDiceToolsControls
+                v-if="!relocateLifeDiceTools"
+                v-model="form.life_dice_total"
+                :error="form.errors.life_dice_total || ''"
+                @open-calculator="calculatorOpen = true"
+            />
         </div>
         <p v-if="form.errors.level" class="text-xs text-error">{{ form.errors.level }}</p>
-        <p v-if="form.errors.life_dice_total" class="text-xs text-error">
-            {{ form.errors.life_dice_total }}
-        </p>
 
         <div
             ref="layoutRootRef"
@@ -700,8 +795,10 @@ function onCalculatorApply(payload) {
                         :entity="characteristicEntity"
                         :formula-display="columnPreviews[col]?.formulaDisplay || ''"
                         :level-rows="columnPreviews[col]?.levelRows || []"
+                        :modifier-level-rows="columnPreviews[col]?.modifierRows || []"
                         :level-rows-loading="previewLoading"
                         :advice-level="safePreviewLevel"
+                        :show-mastery-switch="showSkillMasterySwitch"
                     />
 
                     <div class="flex justify-end pt-1">

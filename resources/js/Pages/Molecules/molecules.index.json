@@ -854,6 +854,13 @@
     "file": "entity/DofusDbReferencePanel.vue"
   },
   {
+    "name": "CreatureLifeDiceToolsControls",
+    "description": "Part des dés + calculateur de PV (aside formule monstre ou éditeur caracs).",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreatureLifeDiceToolsControls.vue"
+  },
+  {
     "name": "CreatureEditRuntimePreviewPanel",
     "description": "Contenu de l’aperçu runtime (édition créature) : caracs + compétences.",
     "props": [],
@@ -862,7 +869,7 @@
   },
   {
     "name": "CreatureComposableCharacteristicRow",
-    "description": "Ligne d’édition : formule affichée, bonus ajouté, total forcé, tableau par niveau.",
+    "description": "Ligne d’édition : formule affichée, une saisie (bonus ou total forcé), tableau par niveau.",
     "props": [],
     "slots": [],
     "file": "entity/CreatureComposableCharacteristicRow.vue"
@@ -1224,6 +1231,13 @@
     "props": [],
     "slots": [],
     "file": "entity/spell/EffectConditionHelp.vue"
+  },
+  {
+    "name": "EffectAutoBonusesEditor",
+    "description": "Cases à cocher : bonus auto Frapper / Soigner (`params.auto_bonuses`).",
+    "props": [],
+    "slots": [],
+    "file": "entity/spell/EffectAutoBonusesEditor.vue"
   },
   {
     "name": "AreaShapePicker",
@@ -2183,6 +2197,13 @@
     ],
     "slots": [],
     "file": "entity/monster/MonsterBossMark.vue"
+  },
+  {
+    "name": "LanguageViewText",
+    "description": "LanguageViewText — Vue texte pour une langue (lien d’édition / picker).",
+    "props": [],
+    "slots": [],
+    "file": "entity/language/LanguageViewText.vue"
   },
   {
     "name": "LanguageViewMinimal",

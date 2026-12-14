@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\Entity\ItemDegreeController;
 use App\Http\Controllers\Api\Spell\SpellDegreeController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,5 +30,28 @@ Route::prefix('spells')->group(function () {
             ->name('spells.degrees.materialize-effects');
         Route::put('{spell}/degrees/{degree}/effects', [SpellDegreeController::class, 'syncEffects'])
             ->name('spells.degrees.effects.sync');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| API Item degrees — même moteur, porteur équipement
+|--------------------------------------------------------------------------
+*/
+Route::prefix('items')->group(function () {
+    Route::middleware('web')->group(function () {
+        Route::get('{item}/degrees', [ItemDegreeController::class, 'index'])
+            ->name('items.degrees.index');
+    });
+
+    Route::middleware(['web', 'auth'])->group(function () {
+        Route::post('{item}/degrees', [ItemDegreeController::class, 'store'])
+            ->name('items.degrees.store');
+        Route::put('{item}/degrees', [ItemDegreeController::class, 'syncBulk'])
+            ->name('items.degrees.sync-bulk');
+        Route::match(['put', 'patch'], '{item}/degrees/{degree}', [ItemDegreeController::class, 'update'])
+            ->name('items.degrees.update');
+        Route::delete('{item}/degrees/{degree}', [ItemDegreeController::class, 'destroy'])
+            ->name('items.degrees.destroy');
     });
 });

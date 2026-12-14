@@ -40,6 +40,7 @@ import {
 import { formatDisplacementForDisplay } from "@/Utils/Entity/displacementFormat";
 import {
     abbreviateDamageFormula,
+    abbreviateHealFormula,
     expandShortAbilityTokens,
     parseFormulaToParts,
     resolveCritFormula,
@@ -207,16 +208,28 @@ const rawValueFormula = computed(() => {
 });
 
 const isDamageAction = computed(() => action.value === "frapper");
+const isHealAction = computed(() => action.value === "soigner");
 
 const damageAbbrev = computed(() => {
     if (!isDamageAction.value || !rawValueFormula.value) {
         return null;
     }
-    return abbreviateDamageFormula(rawValueFormula.value, m.value.characteristic);
+    return abbreviateDamageFormula(
+        rawValueFormula.value,
+        m.value.characteristic,
+        m.value.autoBonuses,
+    );
+});
+
+const healAbbrev = computed(() => {
+    if (!isHealAction.value || !rawValueFormula.value) {
+        return null;
+    }
+    return abbreviateHealFormula(rawValueFormula.value, m.value.autoBonuses);
 });
 
 const plainFormulaParts = computed(() => {
-    if (isDamageAction.value) {
+    if (isDamageAction.value || isHealAction.value) {
         return null;
     }
     const expanded = expandShortAbilityTokens(rawValueFormula.value);
@@ -234,7 +247,14 @@ const critRaw = computed(() =>
 const critAbbrev = computed(() => {
     if (!critRaw.value) return null;
     if (isDamageAction.value) {
-        return abbreviateDamageFormula(critRaw.value, m.value.characteristic);
+        return abbreviateDamageFormula(
+            critRaw.value,
+            m.value.characteristic,
+            m.value.autoBonuses,
+        );
+    }
+    if (isHealAction.value) {
+        return abbreviateHealFormula(critRaw.value, m.value.autoBonuses);
     }
     return {
         visible: parseFormulaToParts(expandShortAbilityTokens(critRaw.value)),
@@ -527,8 +547,9 @@ const valueRulesTitle = computed(() => valueRulesTexts.value.join(" · "));
                 <!-- soigner -->
                 <template v-else-if="action === 'soigner'">
                     <SpellFormulaPartsInline
-                        v-if="plainFormulaParts?.length"
-                        :parts="plainFormulaParts"
+                        v-if="healAbbrev"
+                        :parts="healAbbrev.visible"
+                        :full-parts="healAbbrev.full"
                     />
                 </template>
 

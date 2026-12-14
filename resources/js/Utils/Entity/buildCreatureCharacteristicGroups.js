@@ -12,6 +12,7 @@ import {
     CREATURE_RESISTANCE_PERCENT_FULL_LABELS,
     CREATURE_RESISTANCE_PERCENT_LABELS,
 } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay";
 
 /**
  * Construit les groupes de caractéristiques pour CharacteristicsCard à partir d'une créature.
@@ -275,17 +276,6 @@ export function resolveComputedCharacteristicValue(
         return fromRuntime;
     }
     return null;
-}
-
-/**
- * @param {number|string|null|undefined} mod
- * @returns {string}
- */
-function formatSignedModifier(mod) {
-    if (mod === null || mod === undefined || mod === "") return "—";
-    const n = Number(mod);
-    if (!Number.isFinite(n)) return String(mod);
-    return n >= 0 ? `+${n}` : String(n);
 }
 
 function buildModifierItems(_creature, getCompDef, runtime, levelEffective = null) {

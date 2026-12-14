@@ -23,6 +23,7 @@ import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
+import { creatureWithMonsterSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
 import {
     provideCreatureLevelSelection,
@@ -236,7 +237,8 @@ const getCell = (fieldKey) => {
 
 const creatureData = computed(() => {
     const m = props.monster;
-    return m?.creature ?? m?.data?.creature ?? null;
+    const raw = m?.creature ?? m?.data?.creature ?? null;
+    return creatureWithMonsterSkillMasteries(raw, m);
 });
 
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);

@@ -6,6 +6,7 @@ namespace App\Services\Spell;
 
 use App\Models\Entity\Condition;
 use App\Models\Entity\Creature;
+use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Spell;
 use App\Models\SpellDegree;
@@ -100,6 +101,62 @@ final class SpellDegreesSerializer
             'degrees' => $serialized,
             'default_degree_id' => $degrees->first()->id,
         ];
+    }
+
+    /**
+     * Sérialisation des degrés d’un équipement (propriétés propres, pas d’héritage sort).
+     *
+     * @return array{degrees: list<array<string, mixed>>, default_degree_id: int|null}
+     */
+    public function serializeItem(Item $item): array
+    {
+        $item->loadMissing(['degrees.effects.subEffect']);
+        $degrees = $item->degrees->sortBy('position')->values();
+        if ($degrees->isEmpty()) {
+            return [
+                'degrees' => [],
+                'default_degree_id' => null,
+            ];
+        }
+
+        $serialized = $degrees->map(function (SpellDegree $degree) {
+            $properties = $this->publicProperties($degree->only(SpellDegree::PROPERTY_KEYS));
+            $effects = $degree->effects;
+
+            return [
+                'id' => $degree->id,
+                'position' => $degree->position,
+                'required_level' => $degree->required_level,
+                'inherits_effects' => false,
+                'properties_source' => SpellDegree::PROPERTIES_SOURCE_OWN,
+                'effects_source_degree_id' => $degree->id,
+                'properties' => $properties,
+                'resolved_properties' => $properties,
+                'property_sources' => $this->propertySourcesOwn(),
+                'area' => $properties['area'] ?? null,
+                'rows' => $effects->map(fn (SpellDegreeEffect $pivot) => $this->resolver->serializeEffectRow($pivot))
+                    ->values()
+                    ->all(),
+            ];
+        })->all();
+
+        return [
+            'degrees' => $serialized,
+            'default_degree_id' => $degrees->first()->id,
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function propertySourcesOwn(): array
+    {
+        $out = [];
+        foreach (SpellDegree::PROPERTY_KEYS as $key) {
+            $out[$key] = 'own';
+        }
+
+        return $out;
     }
 
     /**

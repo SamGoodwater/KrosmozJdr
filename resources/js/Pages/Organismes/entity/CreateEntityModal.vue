@@ -4,13 +4,13 @@
  *
  * @description
  * Modal de création courte : à la main, JSON (admin), ou IA (admin, types convertibles).
- * Après création, redirection vers la vue Modifier pour le reste de la fiche.
+ * Après création, le modal d’édition s’ouvre sur la même page.
  *
  * @example
  * <CreateEntityModal open entity-type="npc" @close="close" @created="onCreated" />
  */
-import { computed, ref, watch } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { computed, nextTick, ref, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import Modal from '@/Pages/Molecules/action/Modal.vue';
 import Btn from '@/Pages/Atoms/action/Btn.vue';
@@ -22,6 +22,8 @@ import { getEntityConfig as getRegistryEntityConfig, normalizeEntityType } from 
 import { isAiConvertibleEntityType } from '@/Entities/entity-actions-config';
 import { createDefaultEntityFromDescriptors, createFieldsConfigFromDescriptors } from '@/Utils/entity/descriptor-form';
 import { getEntityCreateCoreFieldKeys, getEntityCreateLabel } from '@/Utils/entity/entity-create-config';
+import { openCreatedEntityEditor } from '@/Utils/entity/openCreatedEntityEditor';
+import { useEntitySurfaceStore } from '@/Composables/store/useEntitySurfaceStore';
 import { usePermissions } from '@/Composables/permissions/usePermissions';
 import { useProtectedAdminAction } from '@/Composables/auth/useProtectedAdminAction';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
@@ -80,6 +82,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'created']);
 
 const page = usePage();
+const entitySurface = useEntitySurfaceStore();
 const { isAdmin } = usePermissions();
 const {
     showPasswordModal,
@@ -234,9 +237,23 @@ const handleClose = () => {
     emit('close');
 };
 
-const handleSubmit = () => {
-    emit('created');
+/**
+ * Ferme la création et ouvre le modal d’édition de la fiche créée.
+ *
+ * @param {number|string} id
+ * @param {string} [name]
+ * @param {string} [via]
+ */
+async function finishCreate(id, name = '', via = 'manual') {
+    const entityId = Number(id);
+    emit('created', { id: entityId, via });
     handleClose();
+    await nextTick();
+    openCreatedEntityEditor(entitySurface, normalizedEntityType.value, entityId, name);
+}
+
+const handleSubmit = (payload) => {
+    finishCreate(payload?.id, payload?.name, 'manual');
 };
 
 const handleCancel = () => {
@@ -274,7 +291,6 @@ async function runAiCreate() {
             { headers: { Accept: 'application/json' } },
         );
         const id = Number(created?.data?.id);
-        const editUrl = created?.data?.edit_url;
         if (!id) {
             throw new Error('Création refusée : identifiant manquant.');
         }
@@ -290,11 +306,7 @@ async function runAiCreate() {
             },
             { headers: { Accept: 'application/json' } },
         );
-        emit('created', { id, via: 'ia' });
-        handleClose();
-        if (editUrl) {
-            router.visit(editUrl);
-        }
+        await finishCreate(id, stubNameFromBrief(), 'ia');
     } catch (error) {
         if (error?.response?.status === 423) {
             aiBusy.value = false;
@@ -378,7 +390,6 @@ async function runJsonCreate() {
             { headers: { Accept: 'application/json' } },
         );
         const id = Number(created?.data?.id);
-        const editUrl = created?.data?.edit_url;
         if (!id) {
             throw new Error('Création refusée : identifiant manquant.');
         }
@@ -394,11 +405,7 @@ async function runJsonCreate() {
             },
             { headers: { Accept: 'application/json' } },
         );
-        emit('created', { id, via: 'json' });
-        handleClose();
-        if (editUrl) {
-            router.visit(editUrl);
-        }
+        await finishCreate(id, stubNameFromJsonPayload(payload), 'json');
     } catch (error) {
         if (error?.response?.status === 423) {
             aiBusy.value = false;
@@ -561,8 +568,8 @@ async function readCreateJsonFile(file) {
             </div>
 
             <p class="text-sm text-base-content/80">
-                Quelques champs pour démarrer. Ensuite la fiche s’ouvre en
-                <span class="font-medium">Modifier</span> pour le reste.
+                Quelques champs pour démarrer. Ensuite la fenêtre
+                <span class="font-medium">Modifier</span> s’ouvre pour le reste.
             </p>
 
             <div v-if="pane === 'manual'" class="max-h-[70vh] overflow-y-auto pr-2">

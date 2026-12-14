@@ -11,12 +11,12 @@ import { Link } from "@inertiajs/vue3";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
-import CharacteristicEffectsGrid from "@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue";
 import EntityLineRowActions from "@/Pages/Molecules/entity/shared/EntityLineRowActions.vue";
 import CheckboxCore from "@/Pages/Atoms/data-input/CheckboxCore.vue";
-import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
 import { emitLineRowClick, emitLineRowDblClick } from "@/Composables/table/useEntityTableRowPointer";
 import { getRarityConfig } from "@/Utils/Entity/SharedConstants";
+import ItemBonusEntriesDisplay from "@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue";
+import { hydrateBonusEntries } from "@/Utils/entity/itemBonusEntries.js";
 import { getRowEntity } from "@/Utils/Entity/rowEntity";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getItemFieldDescriptors } from "@/Entities/item/item-descriptors";
@@ -99,16 +99,9 @@ const typeCell = computed(() => getCell("item_type"));
 const descriptionFull = computed(() => entity.value?.description ?? entity.value?._data?.description ?? "");
 const ruleNotes = computed(() => itemRuleNotes(entity.value));
 
-const effectItems = computed(() => {
-    const bonus = entity.value?.bonus ?? entity.value?._data?.bonus;
-    const effect = entity.value?.effect ?? entity.value?._data?.effect;
-    const cell = buildCharacteristicEffectCell({
-        rawValues: [bonus, effect],
-        options: {},
-        sourceGroups: ["item", "panoply"],
-        size: "sm",
-    });
-    return cell?.type === "chips" ? cell.params?.items || [] : [];
+const hasBonusDisplay = computed(() => {
+    const data = entity.value?._data || entity.value || {};
+    return hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect).length > 0;
 });
 
 const rarityConfig = computed(() => {
@@ -235,12 +228,16 @@ const rarityConfig = computed(() => {
             <EntityRuleNotes :notes="ruleNotes" />
         </div>
         </div>
-        <!-- Bonus : icônes (détail au survol) -->
+        <!-- Bonus : icônes / entrées structurées -->
         <div
-            v-if="effectItems.length > 0"
+            v-if="hasBonusDisplay"
             class="w-full pt-2 mt-1 border-t border-base-300"
         >
-            <CharacteristicEffectsGrid :items="effectItems" label-mode="icon-only" />
+            <ItemBonusEntriesDisplay
+                :item="entity"
+                density="compact"
+                label-mode="icon-only"
+            />
         </div>
     </div>
 

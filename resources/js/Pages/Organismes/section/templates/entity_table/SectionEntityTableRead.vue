@@ -5,7 +5,7 @@
  * Rend un vrai TanStack Table d'entités via EntityTanStackTable.
  * Source: API Table v2 (`api.tables.{entity}`) au format `entities`,
  * en pagination serveur (évite le plafond historique `limit: 50` → 2 pages).
- * Bouton Créer (admins) : CreateEntityModal puis vue Modifier.
+ * Bouton Créer (admins) : CreateEntityModal puis modal d’édition, sans quitter la page.
  */
 import { computed, ref } from "vue";
 import { router } from "@inertiajs/vue3";

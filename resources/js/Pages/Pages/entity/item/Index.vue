@@ -87,6 +87,38 @@ const tableConfig = computed(() => {
     return config.build(ctx);
 });
 
+const itemDescriptors = computed(() =>
+    getItemFieldDescriptors({
+        capabilities: {
+            updateAny: canModify.value,
+            createAny: canCreate.value,
+        },
+        itemTypes: props.itemTypes || [],
+    }),
+);
+const fieldsConfig = computed(() =>
+    createFieldsConfigFromDescriptors(itemDescriptors.value, {
+        capabilities: { updateAny: canModify.value, createAny: canCreate.value },
+        itemTypes: props.itemTypes || [],
+    }),
+);
+const defaultEntity = computed(() => createDefaultEntityFromDescriptors(itemDescriptors.value));
+
+const handleCreate = () => {
+    if (canCreate.value) {
+        createModalOpen.value = true;
+    }
+};
+
+const handleCloseCreateModal = () => {
+    createModalOpen.value = false;
+};
+
+const handleEntityCreated = () => {
+    createModalOpen.value = false;
+    refreshToken.value += 1;
+};
+
 // Handlers
 const openModal = (entity) => openFullModal(entity);
 
@@ -108,9 +140,7 @@ const { handleKeyboardIntent } = useEntityIndexTableIntents({
 });
 
 const handleCreateRequest = () => {
-    if (canCreate.value) {
-        createModalOpen.value = true;
-    }
+    handleCreate();
 };
 
 // Handler pour les actions du tableau

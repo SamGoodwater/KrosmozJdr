@@ -66,6 +66,28 @@ trait SpellDegreeEffectParamsRules
             "{$p}.value_rules.*.conditions.*.op" => 'nullable|string|in:'.implode(',', EffectConditionParams::OPERATORS),
             "{$p}.value_rules.*.conditions.*.right" => ['nullable', 'string', 'max:'.EffectConditionParams::SIDE_MAX_LENGTH, new EffectConditionSideFormula],
             "{$p}.value_rules.*.conditions.*.join" => 'nullable|string|in:'.implode(',', EffectConditionParams::JOINS),
+            // Bonus auto Frapper/Soigner (couche d’ajout à value_formula, pas une réécriture).
+            "{$p}.auto_bonuses" => 'nullable|array',
+            "{$p}.auto_bonuses.all" => 'nullable|boolean',
+            "{$p}.auto_bonuses.consumable" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers" => 'nullable|array',
+            "{$p}.auto_bonuses.modifiers.strength" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers.intelligence" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers.chance" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers.agility" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers.vitality" => 'nullable|boolean',
+            "{$p}.auto_bonuses.modifiers.wisdom" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages" => 'nullable|array',
+            "{$p}.auto_bonuses.damages.earth" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages.neutral" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages.water" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages.fire" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages.air" => 'nullable|boolean',
+            "{$p}.auto_bonuses.damages.multiple" => 'nullable|boolean',
+            "{$p}.auto_bonuses.heals" => 'nullable|array',
+            "{$p}.auto_bonuses.heals.creature" => 'nullable|boolean',
+            "{$p}.auto_bonuses.heals.object" => 'nullable|boolean',
+            "{$p}.auto_bonuses.heals.spell" => 'nullable|boolean',
         ];
     }
 }

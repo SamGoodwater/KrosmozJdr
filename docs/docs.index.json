@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur la fiche monstre, la part des dés et le calculateur de PV sont à côté de la"
+    "description": "Dans l’éditeur d’effet, Frapper et Soigner ont des cases pour inclure"
   },
   {
     "path": "backend/_ai.md",
@@ -306,8 +306,8 @@
   },
   {
     "path": "operations/UNUSED_CODE_INVENTORY.md",
-    "title": "Inventaire — code inutilisé",
-    "description": "Classement atoms/molecules/organismes/pages après graphe d’imports + Inertia + globs. Analyse seule ; JSON machine associé."
+    "title": "Inventaire — code inutilisé / obsolète",
+    "description": "1. Graphe d’imports Vue (`resources/js`) + `Inertia::render` PHP."
   },
   {
     "path": "project/_ai.md",

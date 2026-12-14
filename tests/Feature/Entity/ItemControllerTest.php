@@ -417,4 +417,44 @@ class ItemControllerTest extends TestCase
             ->has('item.data.panoplies.0.items', 2)
         );
     }
+
+    public function test_admin_can_update_bonus_entries_and_price_formula(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create([
+            'level' => '5',
+            'rarity' => 0,
+            'bonus' => null,
+            'price_calculated' => 100,
+            'price_custom' => 0,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'bonus_entries' => [
+                    [
+                        'type' => 'characteristic',
+                        'characteristic_key' => 'strength',
+                        'value' => 4,
+                        'condition' => null,
+                        'comment' => null,
+                    ],
+                    [
+                        'type' => 'text',
+                        'text' => 'Bonus de style',
+                    ],
+                ],
+                'price_formula' => '[calculated_price] * 2',
+                'price_total_forced' => false,
+            ]);
+
+        $response->assertRedirect();
+        $item->refresh();
+        $this->assertIsArray($item->bonus_entries);
+        $this->assertCount(2, $item->bonus_entries);
+        $this->assertSame('{"strength":4}', $item->bonus);
+        $this->assertSame('[calculated_price] * 2', $item->price_formula);
+    }
 }

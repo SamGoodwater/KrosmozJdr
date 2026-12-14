@@ -257,6 +257,10 @@ export function buildUnifiedSubEffectModel(input) {
             conditions: Array.isArray(params.conditions) ? params.conditions : [],
             valueRules: Array.isArray(params.value_rules) ? params.value_rules : [],
             valueUpTo: Boolean(params.value_up_to),
+            autoBonuses:
+                params.auto_bonuses && typeof params.auto_bonuses === "object"
+                    ? params.auto_bonuses
+                    : null,
             textFallback:
                 typeof params.value === "string" && params.value.trim() !== ""
                     ? toDisplayLabel(params.value.trim())
@@ -364,6 +368,10 @@ export function buildUnifiedSubEffectModel(input) {
         valueRules: [],
         valueUpTo: false,
         triggerTurn: normalizeTriggerTurn(chip.trigger_turn),
+        autoBonuses:
+            chip.auto_bonuses && typeof chip.auto_bonuses === "object"
+                ? chip.auto_bonuses
+                : null,
         textFallback: rawText,
         rawTextValue: rawText,
     };

@@ -33,11 +33,11 @@ import EntityRuleNotes from '@/Pages/Molecules/entity/shared/EntityRuleNotes.vue
 import { itemRuleNotes } from '@/Utils/Entity/itemRuleNotes';
 import ResourceIngredientsList from '@/Pages/Molecules/data-display/ResourceIngredientsList.vue';
 import RichTextReadonlyView from '@/Pages/Molecules/data-display/RichTextReadonlyView.vue';
-import CharacteristicEffectsGrid from '@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue';
-import { buildCharacteristicEffectCell } from '@/Composables/entity/useCharacteristicEffectFormatter';
 import ItemPanoplyMark from '@/Pages/Molecules/entity/item/ItemPanoplyMark.vue';
+import ItemBonusEntriesDisplay from '@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue';
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import { buildKamasPriceTooltip } from '@/Utils/Entity/buildKamasPriceTooltip';
+import { hydrateBonusEntries } from '@/Utils/entity/itemBonusEntries.js';
 
 const props = defineProps({
     item: { type: Object, required: true },
@@ -99,16 +99,14 @@ const ingredients = computed(() => {
 
 const ruleNotes = computed(() => itemRuleNotes(props.item));
 
-const bonusItems = computed(() => {
-    const bonus = props.item?.bonus ?? props.item?._data?.bonus;
-    const effect = props.item?.effect ?? props.item?._data?.effect;
-    const cell = buildCharacteristicEffectCell({
-        rawValues: [bonus, effect],
-        options: { context: 'extended' },
-        sourceGroups: ['item', 'panoply'],
-        size: 'lg',
-    });
-    return cell?.type === 'chips' ? cell.params?.items || [] : [];
+const hasBonusDisplay = computed(() => {
+    const data = props.item?._data || props.item || {};
+    return hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect).length > 0;
+});
+
+const spellDegreesPayload = computed(() => {
+    const data = props.item?._data || props.item || {};
+    return data.spellDegrees || data.spell_degrees || null;
 });
 
 const canShowField = (fieldKey) => {
@@ -417,11 +415,16 @@ const handleAction = async (actionKey) => {
             </div>
         </div>
 
-        <!-- Bonus -->
-        <div v-if="canShowField('bonus') && bonusItems.length > 0" class="space-y-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Bonus</h3>
+        <!-- Bonus et effets -->
+        <div v-if="canShowField('bonus') && hasBonusDisplay" class="space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Bonus et effets</h3>
             <div class="text-primary-200 p-3 rounded-lg bg-base-200/50 entity-radius-box">
-                <CharacteristicEffectsGrid :items="bonusItems" label-mode="full" />
+                <ItemBonusEntriesDisplay
+                    :item="item"
+                    :spell-degrees="spellDegreesPayload"
+                    density="full"
+                    label-mode="full"
+                />
             </div>
         </div>
 

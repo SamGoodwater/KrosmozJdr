@@ -6,7 +6,22 @@
  * isSignedBudgetDisplay(-5, 5) // true
  * formatSignedBudgetCell(3, true) // '±3'
  * formatSignedBudgetCell(0, true) // '0'
+ * formatSignedModifier(2) // '+2'
+ * formatSignedModifier(-1) // '-1'
  */
+
+/**
+ * Modificateur de caractéristique : toujours signé (+N / −N / 0).
+ *
+ * @param {number|string|null|undefined} mod
+ * @returns {string}
+ */
+export function formatSignedModifier(mod) {
+    if (mod === null || mod === undefined || mod === "") return "—";
+    const n = Number(mod);
+    if (!Number.isFinite(n)) return String(mod);
+    return n >= 0 ? `+${n}` : String(n);
+}
 
 /**
  * @param {number|null|undefined} minNumeric

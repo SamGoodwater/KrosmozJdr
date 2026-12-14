@@ -18,6 +18,7 @@ import CharacteristicsCard from "@/Pages/Organismes/data-display/Characteristics
 import CheckboxCore from "@/Pages/Atoms/data-input/CheckboxCore.vue";
 import { emitLineRowClick, emitLineRowDblClick } from "@/Composables/table/useEntityTableRowPointer";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
+import { creatureWithMonsterSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
@@ -83,7 +84,10 @@ const bossTooltip = computed(() =>
 );
 
 /** Données créature (colonnes `*_mastery`, stats, etc.) */
-const creature = computed(() => entity.value?.creature ?? entity.value?._data?.creature ?? null);
+const creature = computed(() => {
+    const raw = entity.value?.creature ?? entity.value?._data?.creature ?? null;
+    return creatureWithMonsterSkillMasteries(raw, entity.value);
+});
 
 const creatureIdForStats = computed(() => creature.value?.id ?? null);
 const { runtime: fetchedRuntime } = useCreatureResolvedStats(creatureIdForStats);

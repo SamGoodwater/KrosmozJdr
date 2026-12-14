@@ -37,7 +37,7 @@ import {
     invalidateKrefEntityPreviewCache,
     toKrefPreviewApiEntityType,
 } from '@/Composables/richText/krefEntityPreviewCache';
-import { inertiaErrorsFromAxios, patchEntityStay } from '@/Utils/entity/patchEntityStay';
+import { inertiaErrorsFromAxios, patchEntityStay, postEntityCreate } from '@/Utils/entity/patchEntityStay';
 
 const props = defineProps({
     entity: {
@@ -154,7 +154,7 @@ const props = defineProps({
         type: String,
         default: null,
     },
-    /** Création via CreateEntityModal : redirige vers la fiche édition après store (Q9). */
+    /** Création via CreateEntityModal : POST JSON, puis le parent ouvre le modal d’édition. */
     redirectAfterCreate: {
         type: Boolean,
         default: false,
@@ -1391,21 +1391,23 @@ const submit = async () => {
         ? (props.getExtraSubmitData() || null)
         : null;
 
+    const mergedSubmitData = {
+        ...form.data(),
+        ...(extraSubmitData && typeof extraSubmitData === 'object' ? extraSubmitData : {}),
+    };
+
     if (isEmbeddedInModal.value && method === 'patch') {
-        const payload = {
-            ...form.data(),
-            ...(extraSubmitData && typeof extraSubmitData === 'object' ? extraSubmitData : {}),
-        };
-        await submitEmbeddedStay(route(routeName, routeParams, false), payload, entityId);
+        await submitEmbeddedStay(route(routeName, routeParams, false), mergedSubmitData, entityId);
+        return;
+    }
+
+    if (props.redirectAfterCreate && method === 'post') {
+        await submitEmbeddedCreate(route(routeName, routeParams, false), mergedSubmitData);
         return;
     }
 
     if (resolvedRedirectAfterUpdate.value && method === 'patch') {
         form.redirect_after_update = resolvedRedirectAfterUpdate.value;
-    }
-
-    if (props.redirectAfterCreate && method === 'post') {
-        form.redirect_after_create = 'edit';
     }
 
     if (extraSubmitData && typeof extraSubmitData === 'object') {
@@ -1483,6 +1485,47 @@ async function submitEmbeddedStay(url, payload, entityId) {
         const first = errors
             ? Object.values(errors).find((msg) => msg.trim() !== '')
             : error?.response?.data?.message;
+        notificationStore.error(
+            first || 'Erreur lors de la sauvegarde (réseau, session ou validation).',
+            { duration: 8000, placement: 'top-right' },
+        );
+    } finally {
+        form.processing = false;
+    }
+}
+
+/**
+ * Création depuis le modal : réponse JSON `{ id, edit_url }`, sans changer de page.
+ *
+ * @param {string} url
+ * @param {Record<string, unknown>} payload
+ */
+async function submitEmbeddedCreate(url, payload) {
+    form.processing = true;
+    form.clearErrors();
+    try {
+        const created = await postEntityCreate(url, payload);
+        const id = Number(created?.id);
+        if (!Number.isFinite(id) || id <= 0) {
+            throw new Error('Création refusée : identifiant manquant.');
+        }
+        notificationStore.success('Création effectuée avec succès', {
+            duration: 3000,
+            placement: 'top-right',
+        });
+        emit('submit', {
+            ...payload,
+            id,
+            edit_url: created?.edit_url ?? null,
+        });
+    } catch (error) {
+        const errors = inertiaErrorsFromAxios(error);
+        if (errors) {
+            form.setError(errors);
+        }
+        const first = errors
+            ? Object.values(errors).find((msg) => msg.trim() !== '')
+            : error?.response?.data?.message || error?.message;
         notificationStore.error(
             first || 'Erreur lors de la sauvegarde (réseau, session ou validation).',
             { duration: 8000, placement: 'top-right' },

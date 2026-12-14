@@ -742,6 +742,13 @@
     "file": "entity/EntityRelationsManager.vue"
   },
   {
+    "name": "EntityRelationPickerModal",
+    "description": "Modal de sélection d’entités à lier (filtres bibliothèque + vues texte).",
+    "props": [],
+    "slots": [],
+    "file": "entity/EntityRelationPickerModal.vue"
+  },
+  {
     "name": "EntityPickerCore",
     "description": "EntityPickerCore",
     "props": [],

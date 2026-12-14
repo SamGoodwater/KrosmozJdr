@@ -8,16 +8,17 @@ use App\Http\Requests\Entity\StoreItemRequest;
 use App\Http\Requests\Entity\UpdateItemRequest;
 use App\Http\Requests\Entity\UpdateItemResourcesRequest;
 use App\Http\Resources\Entity\ItemResource;
-use App\Models\Effect;
 use App\Models\Entity\Item;
 use App\Models\Entity\Resource;
 use App\Models\Type\ItemType;
 use App\Models\User;
 use App\Services\Characteristic\Pricing\EntityPriceRecalculator;
+use App\Services\Effect\EffectGroupEditorDataService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Services\Spell\SpellDegreesSerializer;
+use App\Support\Entity\ItemBonusEntries;
 use App\Support\Entity\ItemPanoplyPayload;
-use App\Support\Entity\ObjectEffectEditOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -100,6 +101,7 @@ class ItemController extends Controller
             'itemType',
             'createdBy',
             'resources' => fn ($q) => $q->visibleToUser($viewer),
+            'degrees.effects.subEffect',
             'effectUsages.effectDegree.effect',
             'objectEffects',
             ...ItemPanoplyPayload::eagerLoad($viewer),
@@ -113,7 +115,7 @@ class ItemController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Item $item)
+    public function edit(Item $item, SpellDegreesSerializer $degreesSerializer, EffectGroupEditorDataService $editorData)
     {
         $this->authorize('update', $item);
 
@@ -121,39 +123,19 @@ class ItemController extends Controller
             'itemType',
             'createdBy',
             'resources',
-            'effectUsages.effectDegree.effect',
-            'objectEffects',
+            'degrees.effects.subEffect',
             ...ItemPanoplyPayload::eagerLoad(request()->user()),
         ]);
 
-        // Liste complète non embarquée : EntityRelationsManager / api.tables.resources
-        $availableResources = [];
-
-        $effectUsages = $item->effectUsages()->with(['effectDegree.effect'])->get()->sortBy(fn ($u) => $u->effectDegree?->required_creature_level ?? 0)->values()->map(fn ($u) => [
-            'id' => $u->id,
-            'effect_degree_id' => $u->effect_degree_id,
-            'effect' => $u->effectDegree ? [
-                'id' => $u->effectDegree->id,
-                'name' => ($u->effectDegree->effect->name ?? $u->effectDegree->effect->slug ?? 'Effet #'.$u->effectDegree->effect_id).' · D'.$u->effectDegree->degree,
-                'slug' => $u->effectDegree->slug,
-                'degree' => $u->effectDegree->degree,
-                'target_type' => $u->effectDegree->effect->target_type ?? Effect::TARGET_DIRECT,
-                'area' => $u->effectDegree->area,
-                'effect_definition_id' => $u->effectDegree->effect_id,
-            ] : null,
-            'required_creature_level' => $u->effectDegree?->required_creature_level,
-        ])->values()->all();
-
-        // Liste complète non embarquée : recherche via GET /api/effects/effects (EffectUsagesManager).
-        $availableEffects = [];
-
-        return Inertia::render('Pages/entity/item/Edit', array_merge([
+        return Inertia::render('Pages/entity/item/Edit', [
             'item' => new ItemResource($item),
-            'availableResources' => $availableResources,
-            'effectUsages' => $effectUsages,
-            'availableEffects' => $availableEffects,
-            'effectEntityType' => 'item',
-        ], ObjectEffectEditOptions::inertiaPropsFor($item)));
+            'availableResources' => [],
+            'itemTypes' => ItemType::query()
+                ->orderBy('name')
+                ->get(['id', 'name', 'dofusdb_type_id', 'show_in_catalog']),
+            'spellDegrees' => $degreesSerializer->serializeItem($item),
+            'effectFormOptions' => $editorData->formOptions(),
+        ]);
     }
 
     /**
@@ -163,7 +145,16 @@ class ItemController extends Controller
     {
         $this->authorize('update', $item);
 
-        $item->update($request->validated());
+        $data = $request->validated();
+        if (array_key_exists('bonus_entries', $data)) {
+            $entries = ItemBonusEntries::normalize($data['bonus_entries']);
+            $data['bonus_entries'] = $entries;
+            $flat = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
+            $data['bonus'] = $flat;
+            $data['effect'] = $flat;
+        }
+
+        $item->update($data);
         $item->load(['itemType', 'createdBy']);
 
         return back()->with('success', 'Item mis à jour avec succès.');

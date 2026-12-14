@@ -2249,7 +2249,7 @@
       {
         "name": "showValue",
         "type": "boolean",
-        "desc": "— Afficher la valeur dans le déclencheur (désactiver pour l’ancien variant `icon` de PropertyDisplay)"
+        "desc": "— Afficher la valeur dans le déclencheur (désactiver pour un variant icône seule)"
       },
       {
         "name": "showLabel",

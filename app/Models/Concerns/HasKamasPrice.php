@@ -74,11 +74,25 @@ trait HasKamasPrice
     }
 
     /**
-     * Total kamas (entier, plancher à 0) : part calculée + part personnalisée (peut être négative).
+     * Total kamas (entier, plancher à 0) : formule (`price_formula`) ou calculé + custom.
      */
     public function totalPriceKamas(): int
     {
         $calc = $this->price_calculated !== null ? (int) $this->price_calculated : 0;
+        $formula = property_exists($this, 'price_formula') || isset($this->attributes['price_formula'])
+            ? ($this->price_formula ?? null)
+            : null;
+        $forced = (bool) ($this->price_total_forced ?? false);
+
+        if (is_string($formula) && trim($formula) !== '') {
+            return app(\App\Support\Entity\ItemPriceFormula::class)->evaluate(
+                $calc,
+                $formula,
+                $forced,
+                $this->price_custom !== null ? (int) $this->price_custom : null,
+            );
+        }
+
         $custom = $this->price_custom !== null ? (int) $this->price_custom : 0;
 
         return max(0, (int) round($calc + $custom));

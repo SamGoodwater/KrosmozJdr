@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\Entity\ItemPanoplyPayload;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -29,10 +30,13 @@ class ItemResource extends JsonResource
             'description' => $this->description,
             'effect' => $this->effect,
             'bonus' => $this->bonus,
+            'bonus_entries' => is_array($this->bonus_entries) ? $this->bonus_entries : [],
             'recipe' => $this->recipe,
             'price' => $this->displayPriceKamas(),
             'price_calculated' => $this->price_calculated !== null ? (int) $this->price_calculated : null,
             'price_custom' => $this->price_custom !== null ? (int) $this->price_custom : null,
+            'price_formula' => $this->price_formula,
+            'price_total_forced' => (bool) ($this->price_total_forced ?? false),
             'rarity' => $this->rarity,
             'dofus_version' => $this->dofus_version,
             'state' => $this->state,
@@ -50,6 +54,10 @@ class ItemResource extends JsonResource
             'createdBy' => $this->whenLoaded('createdBy'),
             'itemType' => $this->whenLoaded('itemType'),
             'resources' => $this->getResourcesArray(),
+            'spellDegrees' => $this->when(
+                $this->relationLoaded('degrees'),
+                fn () => app(SpellDegreesSerializer::class)->serializeItem($this->resource)
+            ),
             'panoplies' => $this->whenLoaded(
                 'panoplies',
                 fn () => ItemPanoplyPayload::fromItem($this->resource, $request->user())

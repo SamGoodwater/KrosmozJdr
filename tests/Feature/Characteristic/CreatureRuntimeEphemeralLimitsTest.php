@@ -59,6 +59,35 @@ final class CreatureRuntimeEphemeralLimitsTest extends TestCase
         $this->assertSame(23.0, (float) $buffed['acrobatics_creature']['total']);
     }
 
+    public function test_preview_applies_draft_profile_mastery_overrides(): void
+    {
+        $monster = Monster::factory()->create(['acrobatics_mastery' => 0]);
+        $creature = $monster->creature;
+        $creature->forceFill(['level' => '5', 'agi' => '10'])->save();
+
+        $service = app(CreatureRuntimeStatsService::class);
+        $base = $service->resolvePreview($creature->fresh()->load('monster'), 'monster', [], 5);
+        $draft = $service->resolvePreview(
+            $creature->fresh()->load('monster'),
+            'monster',
+            ['acrobatics_mastery' => '2'],
+            5,
+        );
+
+        $this->assertSame(
+            0.0,
+            (float) ($base['levels'][0]['variables']['acrobatics_mastery_profile'] ?? -1),
+        );
+        $this->assertSame(
+            2.0,
+            (float) ($draft['levels'][0]['variables']['acrobatics_mastery_profile'] ?? -1),
+        );
+        $this->assertGreaterThan(
+            (float) $base['levels'][0]['characteristics']['acrobatics_creature']['total'],
+            (float) $draft['levels'][0]['characteristics']['acrobatics_creature']['total'],
+        );
+    }
+
     public function test_npc_skill_is_capped_at_fifteen(): void
     {
         $npc = Npc::factory()->create();

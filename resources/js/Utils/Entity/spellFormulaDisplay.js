@@ -6,6 +6,12 @@
  * // { visible: [...], full: [...], hasBonus: true }
  */
 
+import {
+    autoBonusKindFromSlug,
+    composeFullFormula,
+    normalizeAutoBonuses,
+} from "@/Utils/Entity/spellAutoBonuses";
+
 /** @type {Readonly<Record<string, string>>} */
 export const SHORT_ABILITY_TO_MOD_KEY = Object.freeze({
     intel: "modifier_intelligence_creature",
@@ -201,25 +207,18 @@ export function resolveCritFormula({ actionSlug, valueFormula, valueFormulaCrit 
 }
 
 /**
- * Abrège une formule de dégâts : dés + premier modificateur + Bonus.
+ * Construit le rendu abrégé (dés + 1ʳᵉ puce + « Bonus ») à partir d’une formule complète.
  *
- * @param {string|null|undefined} formula
- * @param {string|null|undefined} characteristic
+ * @param {string} fullFormula
  * @returns {{
  *   visible: FormulaDisplayPart[],
  *   full: FormulaDisplayPart[],
  *   fullFormula: string,
  *   hasBonus: boolean,
  * }}
- *
- * @example
- * abbreviateDamageFormula('1d4+[intel]', 'fire')
  */
-export function abbreviateDamageFormula(formula, characteristic) {
-    const expanded = expandShortAbilityTokens(formula ?? "");
-    const fullFormula = appendDamageBonuses(expanded, characteristic);
+function abbreviateFromFullFormula(fullFormula) {
     const full = parseFormulaToParts(fullFormula);
-
     if (!full.length) {
         return { visible: [], full: [], fullFormula: "", hasBonus: false };
     }
@@ -261,6 +260,54 @@ export function abbreviateDamageFormula(formula, characteristic) {
 
     return { visible, full, fullFormula, hasBonus };
 }
+
+/**
+ * Abrège une formule de dégâts : dés + premier modificateur + Bonus.
+ *
+ * @param {string|null|undefined} formula
+ * @param {string|null|undefined} characteristic
+ * @param {object|null|undefined} [autoBonuses] - `params.auto_bonuses` ; absent = legacy élément
+ * @returns {{
+ *   visible: FormulaDisplayPart[],
+ *   full: FormulaDisplayPart[],
+ *   fullFormula: string,
+ *   hasBonus: boolean,
+ * }}
+ *
+ * @example
+ * abbreviateDamageFormula('1d4+[intel]', 'fire')
+ */
+export function abbreviateDamageFormula(formula, characteristic, autoBonuses = null) {
+    const expanded = expandShortAbilityTokens(formula ?? "");
+    const flags = normalizeAutoBonuses(autoBonuses, "frapper");
+    const fullFormula = flags
+        ? expandShortAbilityTokens(composeFullFormula(expanded, flags, "frapper"))
+        : appendDamageBonuses(expanded, characteristic);
+    return abbreviateFromFullFormula(fullFormula);
+}
+
+/**
+ * Abrège une formule de soin (même logique Bonus si auto_bonuses / termes heal).
+ *
+ * @param {string|null|undefined} formula
+ * @param {object|null|undefined} [autoBonuses]
+ * @returns {{
+ *   visible: FormulaDisplayPart[],
+ *   full: FormulaDisplayPart[],
+ *   fullFormula: string,
+ *   hasBonus: boolean,
+ * }}
+ */
+export function abbreviateHealFormula(formula, autoBonuses = null) {
+    const expanded = expandShortAbilityTokens(formula ?? "");
+    const flags = normalizeAutoBonuses(autoBonuses, "soigner");
+    const fullFormula = flags
+        ? expandShortAbilityTokens(composeFullFormula(expanded, flags, "soigner"))
+        : expanded;
+    return abbreviateFromFullFormula(fullFormula);
+}
+
+export { autoBonusKindFromSlug, composeFullFormula, normalizeAutoBonuses };
 
 /**
  * Libellé d’onglet de degré (réexport pour tests).

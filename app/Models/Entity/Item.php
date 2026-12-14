@@ -131,9 +131,12 @@ class Item extends Model implements HasMedia
         'description',
         'effect',
         'bonus',
+        'bonus_entries',
         'recipe',
         'price_calculated',
         'price_custom',
+        'price_formula',
+        'price_total_forced',
         'rarity',
         'dofus_version',
         'state',
@@ -153,6 +156,8 @@ class Item extends Model implements HasMedia
     protected $casts = [
         'price_calculated' => 'integer',
         'price_custom' => 'integer',
+        'price_total_forced' => 'boolean',
+        'bonus_entries' => 'array',
         'rarity' => 'integer',
         'read_level' => 'integer',
         'write_level' => 'integer',
@@ -229,6 +234,16 @@ class Item extends Model implements HasMedia
     public function shops()
     {
         return $this->belongsToMany(Shop::class, 'item_shop')->withPivot('quantity', 'price', 'comment');
+    }
+
+    /**
+     * Degrés d’effet natifs (même table que les sorts).
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\SpellDegree, $this>
+     */
+    public function degrees()
+    {
+        return $this->morphMany(\App\Models\SpellDegree::class, 'degreeable')->orderBy('position');
     }
 
     /**

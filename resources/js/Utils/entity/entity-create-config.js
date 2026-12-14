@@ -3,7 +3,7 @@
  *
  * @description
  * CreateEntityModal n’affiche qu’un **socle** (nom, description, quelques clés métier).
- * Le reste se complète sur la vue Modifier après création.
+ * Le reste se complète dans le modal Modifier, ouvert juste après la création.
  *
  * @example
  * import { getEntityCreateCoreFieldKeys } from '@/Utils/entity/entity-create-config';

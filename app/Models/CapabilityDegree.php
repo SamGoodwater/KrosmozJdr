@@ -37,7 +37,6 @@ use Illuminate\Support\Carbon;
  * @property-read Capability $capability
  * @property-read Collection<int, Condition> $conditions
  * @property-read int|null $conditions_count
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree query()
@@ -59,7 +58,6 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereRitualAvailable($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereTimeBeforeUseAgain($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CapabilityDegree whereUpdatedAt($value)
- *
  * @mixin \Eloquent
  */
 class CapabilityDegree extends Model

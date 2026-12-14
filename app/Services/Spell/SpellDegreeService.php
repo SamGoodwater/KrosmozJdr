@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\Spell;
 
+use App\Models\Entity\Item;
 use App\Models\Entity\Spell;
 use App\Models\SpellDegree;
 use App\Services\Effect\EffectTextSanitizer;
 use App\Support\Spell\EffectConditionParams;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -35,6 +37,8 @@ final class SpellDegreeService
             $props = $this->resolver->resolveProperties($spell, $previous);
             $payload = [
                 'spell_id' => $spell->id,
+                'degreeable_type' => $spell::class,
+                'degreeable_id' => $spell->id,
                 'position' => $position,
                 'required_level' => $overrides['required_level']
                     ?? (($previous !== null ? ($previous->required_level ?? 0) : 0) + 1),
@@ -101,15 +105,71 @@ final class SpellDegreeService
     }
 
     /**
+     * Crée un degré rattaché à un équipement (profil item : PA Wakfu par défaut).
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public function createDegreeForItem(Item $item, array $overrides = []): SpellDegree
+    {
+        return DB::transaction(function () use ($item, $overrides): SpellDegree {
+            $item->loadMissing('degrees');
+            $ordered = $item->degrees->sortBy('position');
+            $previous = $ordered->isEmpty() ? null : $ordered->last();
+            $position = (int) ($previous !== null ? $previous->position : 0) + 1;
+
+            $payload = [
+                'spell_id' => null,
+                'degreeable_type' => $item::class,
+                'degreeable_id' => $item->id,
+                'position' => $position,
+                'required_level' => $overrides['required_level']
+                    ?? (($previous !== null ? ($previous->required_level ?? 0) : 0) + 1),
+                'inherits_effects' => false,
+                'properties_source' => SpellDegree::PROPERTIES_SOURCE_OWN,
+                'pa_from_wakfu_reserve' => array_key_exists('pa_from_wakfu_reserve', $overrides)
+                    ? (bool) $overrides['pa_from_wakfu_reserve']
+                    : true,
+            ];
+
+            foreach (SpellDegree::PROPERTY_KEYS as $key) {
+                if ($key === 'pa_from_wakfu_reserve') {
+                    continue;
+                }
+                if (array_key_exists($key, $overrides)) {
+                    $payload[$key] = $overrides[$key];
+                } elseif ($previous !== null) {
+                    $payload[$key] = $previous->getAttribute($key);
+                } else {
+                    $payload[$key] = null;
+                }
+            }
+
+            return SpellDegree::query()->create($payload)->fresh(['effects.subEffect'])
+                ?? SpellDegree::query()->create($payload);
+        });
+    }
+
+    /**
      * Synchronise plusieurs degrés en une transaction (enregistrement unique UI).
      *
      * @param  list<array<string, mixed>>  $degreesPayload
      */
     public function syncDegreesBulk(Spell $spell, array $degreesPayload): Spell
     {
-        return DB::transaction(function () use ($spell, $degreesPayload): Spell {
-            $spell->loadMissing('degrees');
-            $byId = $spell->degrees->keyBy('id');
+        $this->syncDegreesBulkForOwner($spell, $degreesPayload);
+
+        return $spell->fresh(['degrees.effects.subEffect']) ?? $spell;
+    }
+
+    /**
+     * @param  Spell|Item  $owner
+     * @param  list<array<string, mixed>>  $degreesPayload
+     */
+    public function syncDegreesBulkForOwner(Model $owner, array $degreesPayload): Model
+    {
+        return DB::transaction(function () use ($owner, $degreesPayload): Model {
+            $owner->loadMissing('degrees');
+            $byId = $owner->degrees->keyBy('id');
 
             foreach ($degreesPayload as $item) {
                 $id = isset($item['id']) ? (int) $item['id'] : 0;
@@ -127,7 +187,7 @@ final class SpellDegreeService
                 }
             }
 
-            return $spell->fresh(['degrees.effects.subEffect']) ?? $spell;
+            return $owner->fresh(['degrees.effects.subEffect']) ?? $owner;
         });
     }
 
@@ -211,9 +271,15 @@ final class SpellDegreeService
     {
         DB::transaction(function () use ($degree): void {
             $spellId = $degree->spell_id;
+            $degreeableType = $degree->degreeable_type;
+            $degreeableId = $degree->degreeable_id;
             $this->preserveInheritedEffectsBeforeDelete($degree);
             $degree->delete();
-            $this->renumberPositions($spellId);
+            if ($spellId) {
+                $this->renumberPositions((int) $spellId);
+            } elseif ($degreeableType && $degreeableId) {
+                $this->renumberPositionsForMorph((string) $degreeableType, (int) $degreeableId);
+            }
         });
     }
 
@@ -246,11 +312,18 @@ final class SpellDegreeService
 
     public function renumberPositions(int $spellId): void
     {
-        $degrees = SpellDegree::query()
-            ->where('spell_id', $spellId)
-            ->orderBy('position')
-            ->orderBy('id')
-            ->get();
+        $this->renumberPositionsForMorph(Spell::class, $spellId, $spellId);
+    }
+
+    public function renumberPositionsForMorph(string $type, int $id, ?int $spellId = null): void
+    {
+        $query = SpellDegree::query()->orderBy('position')->orderBy('id');
+        if ($spellId !== null) {
+            $query->where('spell_id', $spellId);
+        } else {
+            $query->where('degreeable_type', $type)->where('degreeable_id', $id);
+        }
+        $degrees = $query->get();
         $pos = 1;
         foreach ($degrees as $degree) {
             if ((int) $degree->position !== $pos) {

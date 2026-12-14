@@ -44,7 +44,7 @@ minimal compact → survol : overlay déployé → double-clic / quick-view : mo
 
 - L’overlay (`EntityMinimalCard`) ne décale pas la grille. En popover (`displayMode="extended"`), une seule carte (slot expanded, hauteur du contenu) : pas de coquille compacte ni de chrome tooltip autour (`OverlayTrigger` `chromeless`). Même overlay pour un kref d’entité dans un texte de section (`ReferenceInlineNodeView` → `loadKrefEntityMinimalOverlay`). En mode `hover`, la carte reste déployée tant qu’un tooltip **ou un menu Dropdown** issu d’elle est ouvert (panneaux téléportés hors de la carte : changement d’état, actions « ⋮ »). Les tooltips et popovers d’entités n’ont **qu’une** boîte : `OverlayTrigger` n’ajoute `tooltip-floating-surface` que si le panneau n’a pas déjà de chrome (`chromeless`, contenu sort / chips, ou `panelClass` Popover).
 - Les bibliothèques (TanStack) s’ouvrent en **vue minimale**. Le mode ligne reste disponible ; le mode colonnes déjà choisi est conservé.
-- **Créer** (Index et pages CMS `entity_table`) : bouton si droit `create` → modal courte (`CreateEntityModal`) avec nom / description / quelques clés ; onglet Conversion IA pour les admins (types convertibles). Ensuite la fiche s’ouvre en **Modifier**.
+- **Créer** (Index et pages CMS `entity_table`) : bouton si droit `create` → modal courte (`CreateEntityModal`) avec nom / description / quelques clés ; onglets Conversion IA et JSON pour les admins (types convertibles). Ensuite le modal **Modifier** s’ouvre, sans quitter la bibliothèque.
 - En carte minimale **déployée**, la description des consommables, ressources et équipements n’est plus coupée.
 - Le menu d’options de la carte minimale n’a plus de fond : les icônes restent nues à droite du titre.
 - **Tous** les `*ViewMinimal` (hors `language`) passent par `EntityMinimalCard` : double-clic → modal, whitelist d’actions commune, pin flottant.
@@ -54,7 +54,8 @@ minimal compact → survol : overlay déployé → double-clic / quick-view : mo
 - La **page** n’est pas l’entrée principale : **Agrandir** depuis la modal, ou Ctrl+clic.
 - En `line` : même logique → modal full (`EntityLineRowActions`).
 - Badges type / rareté / niveau (ressources, équipements, consommables) : infobulle via `EntityFieldTooltip`. Hors tableau `characteristics` (type, rareté) : description courte (`FIELD_HELPERS`). Caractéristiques BDD (poids, prix, stats) : helper + limites min/max figées.
-- **Prix (kamas)** : l’infobulle de la fiche Full (et le helper descripteur) explique la formule. Ressource = prix Dofus. Consommable = somme de la recette. Équipement = bonus × prix unitaire + 150 × niveau + 200 × rareté. Un bouton « actualiser » (droits `update`) réécrit le calculé et vide l’ajustement manuel. L’édition item/consommable utilise `ItemPriceEditSection`.
+- **Prix (kamas)** : l’infobulle de la fiche Full (et le helper descripteur) explique la formule. Ressource = prix Dofus. Consommable = somme de la recette. Équipement = bonus × prix unitaire + 150 × niveau + 200 × rareté, ajustable via `price_formula` / total forcé. Un bouton « actualiser » (droits `update`) réécrit le calculé et vide l’ajustement manuel. L’édition item/consommable utilise `ItemPriceEditSection`.
+- **Bonus équipements** : `ItemBonusEntriesDisplay` (Minimal / Line / Full) lit `bonus_entries` ; sinon chips `bonus`/`effect`.
 - Actions du titre : autant de raccourcis que la largeur restante (titre → bord) ; le reste dans le dropdown `EntityActions`. Mesure : `useHorizontalOverflowCount` + `measureFlexRowLeftoverPx`. Sorts : même ligne que le titre.
 - **Monstres — équipements** : s’il y en a (`creature.items`), liste identique aux sorts (`EntityViewTextLink` + aperçu `ItemViewMinimal`) en Minimal / Line / Full. Section Full masquée si la liste est vide.
 - **Panoplies** : pas d’illustration DofusDB. La vignette reprend les images des pièces (jusqu’à 4), sinon les initiales du nom. Les équipements s’affichent en vue texte (icône + nom, clic → `ItemViewMinimal`) en Line / Minimal / Full. Les bonus de set (`{ "2": { force: 1 }, "3": {…} }`) s’affichent **palier par palier** (`PanoplyBonusTiers`) : une ligne (badge du nombre de pièces + chips) en Minimal et Line ; en Full, une colonne par palier (chiffre en haut, caractéristiques icon + nom en dessous). En **Minimal déployé**, une ligne **Total** sous les paliers additionne pièces + tous les paliers du set (chips à la suite, sans badge de pièces). Les paliers vides ou à 0 sont omis. Un équipement du set affiche la panoplie via `ItemPanoplyMark` : icône seule en vue minimal compacte (tooltip = nom + pièces en vue texte + bonus) ; icône + nom en minimal déployé et Line (même tooltip) ; en Full, nom, liste des pièces et bonus en colonnes. Page Modifier : équipements et bonus de set en premier (cartes du formulaire) ; nom, description et droits en bas. Recherche d’équipements via le catalogue (`EntityPickerCore`) ; chaque pièce a un bouton retirer ; les bonus se saisissent comme les effets d’équipement (caractéristique + valeur, par nombre de pièces).
@@ -96,7 +97,7 @@ Applicable aux **monstres** et **PNJ** (créature liée) ; sorts/objets gardent 
 
 ## Tableau objets
 
-La vue **Line** (`ItemLineRow`) reste courte : description sur 2 lignes, **bonus** en icônes (`items.bonus`, repli sur `effect`), recette sur la fiche Full.
+La vue **Line** (`ItemLineRow`) reste courte : description sur 2 lignes, **bonus** via `ItemBonusEntriesDisplay` (`bonus_entries` ou chips `bonus`/`effect`), recette sur la fiche Full.
 
 La vue **Colonnes** (`item-descriptors.js`) :
 

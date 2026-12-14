@@ -14,6 +14,7 @@ import EffectContextCondition from '@/Pages/Molecules/entity/spell/EffectContext
 import EffectContextMove from '@/Pages/Molecules/entity/spell/EffectContextMove.vue';
 import EffectConditionList from '@/Pages/Molecules/entity/spell/EffectConditionList.vue';
 import EffectValueRulesEditor from '@/Pages/Molecules/entity/spell/EffectValueRulesEditor.vue';
+import EffectAutoBonusesEditor from '@/Pages/Molecules/entity/spell/EffectAutoBonusesEditor.vue';
 import FormulaExpressionInput from '@/Pages/Molecules/data-input/FormulaExpressionInput.vue';
 import {
     APPLIES_TO_OPTIONS,
@@ -22,6 +23,10 @@ import {
     normalizeValueUpTo,
 } from '@/Utils/Entity/effectConditions.js';
 import { SHORT_ABILITY_TO_MOD_KEY } from '@/Utils/Entity/spellFormulaDisplay.js';
+import {
+    autoBonusKindFromSlug,
+    defaultAutoBonuses,
+} from '@/Utils/Entity/spellAutoBonuses.js';
 import { resolveDef } from '@/Composables/entity/useCharacteristicDisplay';
 
 const props = defineProps({
@@ -82,6 +87,8 @@ function schemaHas(key) {
 }
 
 const isFrapper = computed(() => slug.value === 'frapper');
+const isSoigner = computed(() => slug.value === 'soigner');
+const autoBonusKind = computed(() => autoBonusKindFromSlug(slug.value));
 const isBuffChar = computed(() =>
     ['booster', 'retirer', 'voler-caracteristiques'].includes(slug.value),
 );
@@ -207,7 +214,31 @@ function defaultParams() {
         value_rules: [],
         value_up_to: false,
         trigger_turn: 0,
+        auto_bonuses: null,
     };
+}
+
+const autoBonusesModel = computed({
+    get() {
+        return props.row?.params?.auto_bonuses ?? null;
+    },
+    set(v) {
+        ensureParams().auto_bonuses = v;
+        markDirty();
+    },
+});
+
+/**
+ * Initialise `auto_bonuses` (tout true) si l’action est Frapper/Soigner et la clé absente.
+ *
+ * @param {string|null|undefined} kind
+ */
+function ensureAutoBonusesSeed(kind) {
+    if (!kind) return;
+    const p = ensureParams();
+    if (p.auto_bonuses == null) {
+        p.auto_bonuses = defaultAutoBonuses(kind);
+    }
 }
 
 /** Suggestions de formules (clés courtes + modificateurs complets). */
@@ -295,7 +326,9 @@ function resetIncompatibleParams(previousSlug) {
     const prevBuff = ['booster', 'retirer', 'voler-caracteristiques'].includes(previousSlug);
     const nextBuff = isBuffChar.value;
     const prevElement = ['frapper', 'soigner'].includes(previousSlug);
-    const nextElement = isFrapper.value || slug.value === 'soigner';
+    const nextElement = isFrapper.value || isSoigner.value;
+    const nextKind = autoBonusKindFromSlug(slug.value);
+    const prevKind = autoBonusKindFromSlug(previousSlug);
 
     if (prevBuff !== nextBuff || prevElement !== nextElement) {
         next.characteristic = '';
@@ -317,6 +350,11 @@ function resetIncompatibleParams(previousSlug) {
     }
     if (!hasLifeSteal.value) {
         next.life_steal_formula = '';
+    }
+    if (!nextKind) {
+        next.auto_bonuses = null;
+    } else if (prevKind !== nextKind || next.auto_bonuses == null) {
+        next.auto_bonuses = defaultAutoBonuses(nextKind);
     }
     if (nextBuff && next.characteristic && !String(next.characteristic).endsWith('_spell')) {
         const mapped = LEGACY_CHAR_TO_OBJECT_KEY[next.characteristic];
@@ -342,6 +380,7 @@ watch(
         }
         const sub = subEffectForRow();
         if (sub) props.row.sub_effect = sub;
+        ensureAutoBonusesSeed(autoBonusKindFromSlug(sub?.slug ?? slug.value));
     },
     { immediate: true },
 );
@@ -536,6 +575,14 @@ watch(
                     <p class="text-xs text-base-content/70">{{ critHelp }}</p>
                 </div>
             </div>
+
+            <EffectAutoBonusesEditor
+                v-if="autoBonusKind"
+                :kind="autoBonusKind"
+                v-model="autoBonusesModel"
+                :base-formula="row.params?.value_formula || ''"
+                @dirty="markDirty"
+            />
 
             <EffectValueRulesEditor
                 v-if="hasValue"

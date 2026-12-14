@@ -115,6 +115,27 @@ export const CREATURE_ABILITY_STAT_DEFS = Object.freeze([
     },
 ]);
 
+/** @type {Readonly<Record<string, string>>} */
+const ABILITY_STAT_TO_MOD_KEY = Object.freeze(
+    Object.fromEntries(CREATURE_ABILITY_STAT_DEFS.map((d) => [d.stat, d.modKey])),
+);
+
+/**
+ * Clé runtime du modificateur pour une colonne score (`strong` → `modifier_strength_creature`).
+ *
+ * @param {string|null|undefined} dbColumn
+ * @returns {string|null}
+ *
+ * @example
+ * abilityModKeyForColumn('vitality') // 'modifier_vitality_creature'
+ * abilityModKeyForColumn('pa') // null
+ */
+export function abilityModKeyForColumn(dbColumn) {
+    const col = dbColumn != null ? String(dbColumn).trim() : "";
+    if (!col) return null;
+    return ABILITY_STAT_TO_MOD_KEY[col] ?? null;
+}
+
 /**
  * Paliers de résistance relative (règles 5.3.1) → code court (UI dense).
  * V = Vulnérable, F = Faiblesse, R = Résistant, I = Invulnérable.

@@ -11,10 +11,10 @@ import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
-import CharacteristicEffectsGrid from "@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
-import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
 import { getRarityConfig } from "@/Utils/Entity/SharedConstants";
+import ItemBonusEntriesDisplay from "@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue";
+import { hydrateBonusEntries } from "@/Utils/entity/itemBonusEntries.js";
 import EntityMinimalCard from "@/Pages/Molecules/entity/shared/EntityMinimalCard.vue";
 import EntityMinimalTitle from "@/Pages/Molecules/entity/shared/EntityMinimalTitle.vue";
 import { useEntityMinimalShell } from "@/Composables/entity/useEntityMinimalShell";
@@ -101,16 +101,10 @@ const descriptionFull = computed(
     () => entity.value?.description ?? entity.value?._data?.description ?? ""
 );
 
-const effectItems = computed(() => {
-    const bonus = entity.value?.bonus ?? entity.value?._data?.bonus;
-    const effect = entity.value?.effect ?? entity.value?._data?.effect;
-    const cell = buildCharacteristicEffectCell({
-        rawValues: [bonus, effect],
-        options: {},
-        sourceGroups: ["item", "panoply"],
-        size: "sm",
-    });
-    return cell?.type === "chips" ? cell.params?.items || [] : [];
+const hasBonusDisplay = computed(() => {
+    const data = entity.value?._data || entity.value || {};
+    const entries = hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect);
+    return entries.length > 0;
 });
 
 const rarityConfig = computed(() => {
@@ -226,10 +220,14 @@ const handleAction = async (actionKey) => {
                     </div>
                 </div>
                 <div
-                    v-if="effectItems.length > 0"
+                    v-if="hasBonusDisplay"
                     class="w-full pt-1.5 mt-1 border-t border-base-300"
                 >
-                    <CharacteristicEffectsGrid :items="effectItems" label-mode="icon-only" />
+                    <ItemBonusEntriesDisplay
+                        :item="entity"
+                        density="compact"
+                        label-mode="icon-only"
+                    />
                 </div>
             </div>
         </template>
@@ -322,10 +320,14 @@ const handleAction = async (actionKey) => {
                     </div>
                 </div>
                 <div
-                    v-if="effectItems.length > 0"
+                    v-if="hasBonusDisplay"
                     class="w-full pt-1.5 mt-1 border-t border-base-300"
                 >
-                    <CharacteristicEffectsGrid :items="effectItems" label-mode="icon-only" />
+                    <ItemBonusEntriesDisplay
+                        :item="entity"
+                        density="compact"
+                        label-mode="icon-only"
+                    />
                 </div>
                 <ResourceIngredientsList
                     v-if="ingredients.length > 0"

@@ -20,12 +20,31 @@ const props = defineProps({
     spell: { type: Object, default: null },
     effectFormOptions: { type: Object, default: () => ({}) },
     embeddedInModal: { type: Boolean, default: false },
+    /**
+     * Profil UI : `spell` (complet) ou `item` (zone, durée, délai, PA Wakfu, exclusions, sous-effets).
+     * @type {'spell'|'item'}
+     */
+    profile: {
+        type: String,
+        default: 'spell',
+        validator: (v) => ['spell', 'item'].includes(v),
+    },
+    /** Porteur API (`spell` par défaut, `item` pour les équipements). */
+    ownerType: {
+        type: String,
+        default: 'spell',
+        validator: (v) => ['spell', 'item'].includes(v),
+    },
 });
 
-const emit = defineEmits(['changed', 'dirty-change']);
+const emit = defineEmits(['changed', 'dirty-change', 'degree-added', 'degree-removed']);
+
+const isItemProfile = computed(() => props.profile === 'item' || props.ownerType === 'item');
 
 const draft = useSpellDegreesDraft({
     spellId: () => props.spellId,
+    ownerId: () => props.spellId,
+    ownerType: () => (isItemProfile.value ? 'item' : props.ownerType),
     spellDegrees: () => props.spellDegrees,
     spell: () => props.spell,
 });
@@ -92,15 +111,29 @@ function propertySummary(deg) {
     if (!deg) return '';
     const p = draft.resolvedFor(deg);
     const parts = [];
-    if (p.pa != null && p.pa !== '') parts.push(`${p.pa} PA`);
-    const poMin = p.po_min ?? '';
-    const poMax = p.po_max ?? '';
-    if (poMin !== '' || poMax !== '') {
-        parts.push(`PO ${formatPoRange(poMin, poMax)}`);
+    if (p.pa != null && p.pa !== '') {
+        parts.push(isItemProfile.value ? `${p.pa} PA (Wakfu)` : `${p.pa} PA`);
+    }
+    if (!isItemProfile.value) {
+        const poMin = p.po_min ?? '';
+        const poMax = p.po_max ?? '';
+        if (poMin !== '' || poMax !== '') {
+            parts.push(`PO ${formatPoRange(poMin, poMax)}`);
+        }
+        if (p.sight_line) parts.push('LdV');
     }
     if (p.area) parts.push(getAreaHumanReadable(p.area) || p.area);
-    if (p.sight_line) parts.push('LdV');
+    if (p.duration) parts.push(`Durée ${p.duration}`);
+    if (p.casting_time) parts.push(`Délai ${p.casting_time}`);
     return parts.join(' · ') || 'Propriétés non renseignées';
+}
+
+function ensureItemDefaults(deg) {
+    if (!deg || !isItemProfile.value) return;
+    const propsLocal = ensureProperties(deg);
+    if (propsLocal.pa_from_wakfu_reserve !== true) {
+        propsLocal.pa_from_wakfu_reserve = true;
+    }
 }
 
 function onPropertiesSource(value) {
@@ -175,12 +208,33 @@ function duplicateEffectRow(index) {
 async function handleDelete() {
     if (!active.value?.id) return;
     if (!confirm('Supprimer ce degré ?')) return;
+    const removedId = active.value.id;
     await deleteActiveDegree();
+    emit('degree-removed', removedId);
 }
 
 async function handleAdd() {
-    await addDegree();
+    const result = await addDegree();
+    const createdId =
+        result?.degreeId ??
+        degrees.value[degrees.value.length - 1]?.id ??
+        null;
+    if (createdId != null) {
+        emit('degree-added', createdId);
+    }
+    if (active.value) {
+        ensureItemDefaults(active.value);
+        markDirty(active.value.id);
+    }
 }
+
+watch(
+    active,
+    (deg) => {
+        if (deg) ensureItemDefaults(deg);
+    },
+    { immediate: true },
+);
 
 defineExpose({
     flushSave: () => flushAll(),
@@ -188,22 +242,36 @@ defineExpose({
     isDirty: dirty,
     errorMessage,
     reloadDegrees,
+    addDegree: handleAdd,
+    deleteDegreeById: draft.deleteDegreeById,
     hasDegrees: computed(() => degrees.value.length > 0),
+    degrees,
 });
 </script>
 
 <template>
-    <div class="space-y-3" data-cy="spell-degrees-editor">
+    <div class="space-y-3" data-cy="spell-degrees-editor" :data-profile="profile">
         <p class="text-sm text-base-content/70 max-w-2xl">
-            Un onglet = un degré (niveau). Propriétés de lancement + sous-effets par degré.
-            « + Degré » copie le précédent (champs et sous-effets).
+            <template v-if="isItemProfile">
+                Un onglet = un degré (niveau requis). Zone, durée, délai, PA (réserve de Wakfu) et
+                sous-effets. « + Degré » copie le précédent.
+            </template>
+            <template v-else>
+                Un onglet = un degré (niveau). Propriétés de lancement + sous-effets par degré.
+                « + Degré » copie le précédent (champs et sous-effets).
+            </template>
         </p>
 
         <p v-if="errorMessage" class="text-sm text-error">{{ errorMessage }}</p>
 
         <div v-if="!degrees.length" class="rounded-box border border-dashed border-base-300 p-4 text-sm">
-            Aucun degré. Les propriétés du sort s’appliquent telles quelles. Ajoutez un premier degré
-            pour définir la progression.
+            <template v-if="isItemProfile">
+                Aucun degré d’effet. Ajoutez un premier degré pour définir zone, durée et sous-effets.
+            </template>
+            <template v-else>
+                Aucun degré. Les propriétés du sort s’appliquent telles quelles. Ajoutez un premier degré
+                pour définir la progression.
+            </template>
             <div class="mt-2">
                 <button
                     type="button"
@@ -224,7 +292,7 @@ defineExpose({
                 :dirty-ids="dirtyDegreeIds"
                 :properties-source="active?.properties_source || 'own'"
                 :saving="saving"
-                :show-previous-source="activeIndex > 0"
+                :show-previous-source="!isItemProfile && activeIndex > 0"
                 @select="selectDegree"
                 @add="handleAdd"
                 @update:properties-source="onPropertiesSource"
@@ -255,38 +323,130 @@ defineExpose({
                     </button>
                 </div>
 
-                <SpellCastPropertiesGrid
-                    :model-value="displayProperties"
-                    :readonly="propertiesReadonly"
-                    :source-label="sourceLabel"
-                    :property-sources="propertySources"
-                    @update:model-value="onPropertiesUpdate"
-                    @dirty="markDirty"
-                />
-
-                <div class="grid gap-2 sm:grid-cols-2 border-t border-base-300 pt-3">
-                    <SpellDegreePropertyField
-                        v-for="toggle in [
-                            ['cast_in_line', 'Lancer en ligne'],
-                            ['cast_in_diagonal', 'Lancer en diagonale'],
-                        ]"
-                        :key="toggle[0]"
-                        :characteristic-key="toggle[0]"
-                        :label="toggle[1]"
-                        icon="fa-solid fa-toggle-on"
-                    >
-                        <label class="flex cursor-pointer items-center gap-2 text-xs">
+                <template v-if="isItemProfile">
+                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        <SpellDegreePropertyField
+                            characteristic-key="area"
+                            label="Zone"
+                            icon="fa-solid fa-bullseye"
+                        >
                             <input
-                                v-model="ensureProperties(active)[toggle[0]]"
-                                type="checkbox"
-                                class="checkbox checkbox-sm"
-                                :disabled="propertiesReadonly"
-                                @change="markDirty"
+                                v-model="ensureProperties(active).area"
+                                type="text"
+                                class="input input-bordered input-sm w-full"
+                                placeholder="ex. cercle:2"
+                                @input="markDirty"
                             />
-                            <span>Actif</span>
-                        </label>
-                    </SpellDegreePropertyField>
-                </div>
+                        </SpellDegreePropertyField>
+                        <SpellDegreePropertyField
+                            characteristic-key="duration"
+                            label="Durée"
+                            icon="fa-solid fa-hourglass-half"
+                        >
+                            <input
+                                v-model="ensureProperties(active).duration"
+                                type="text"
+                                class="input input-bordered input-sm w-full"
+                                placeholder="ex. 2"
+                                @input="markDirty"
+                            />
+                        </SpellDegreePropertyField>
+                        <SpellDegreePropertyField
+                            characteristic-key="casting_time"
+                            label="Délai avant effet"
+                            icon="fa-solid fa-clock"
+                        >
+                            <input
+                                v-model="ensureProperties(active).casting_time"
+                                type="text"
+                                class="input input-bordered input-sm w-full"
+                                placeholder="ex. 0"
+                                @input="markDirty"
+                            />
+                        </SpellDegreePropertyField>
+                        <SpellDegreePropertyField
+                            characteristic-key="pa"
+                            label="PA (réserve Wakfu)"
+                            icon="fa-solid fa-bolt"
+                        >
+                            <input
+                                v-model="ensureProperties(active).pa"
+                                type="text"
+                                class="input input-bordered input-sm w-full"
+                                placeholder="ex. 2"
+                                @input="
+                                    ensureProperties(active).pa_from_wakfu_reserve = true;
+                                    markDirty();
+                                "
+                            />
+                        </SpellDegreePropertyField>
+                        <SpellDegreePropertyField
+                            characteristic-key="exclude_allies"
+                            label="Exclure ami·e·s"
+                            icon="fa-solid fa-user-group"
+                        >
+                            <label class="flex cursor-pointer items-center gap-2 text-xs">
+                                <input
+                                    v-model="ensureProperties(active).exclude_allies"
+                                    type="checkbox"
+                                    class="checkbox checkbox-sm"
+                                    @change="markDirty"
+                                />
+                                <span>Actif</span>
+                            </label>
+                        </SpellDegreePropertyField>
+                        <SpellDegreePropertyField
+                            characteristic-key="exclude_enemies"
+                            label="Exclure ennemi·e·s"
+                            icon="fa-solid fa-skull-crossbones"
+                        >
+                            <label class="flex cursor-pointer items-center gap-2 text-xs">
+                                <input
+                                    v-model="ensureProperties(active).exclude_enemies"
+                                    type="checkbox"
+                                    class="checkbox checkbox-sm"
+                                    @change="markDirty"
+                                />
+                                <span>Actif</span>
+                            </label>
+                        </SpellDegreePropertyField>
+                    </div>
+                </template>
+
+                <template v-else>
+                    <SpellCastPropertiesGrid
+                        :model-value="displayProperties"
+                        :readonly="propertiesReadonly"
+                        :source-label="sourceLabel"
+                        :property-sources="propertySources"
+                        @update:model-value="onPropertiesUpdate"
+                        @dirty="markDirty"
+                    />
+
+                    <div class="grid gap-2 sm:grid-cols-2 border-t border-base-300 pt-3">
+                        <SpellDegreePropertyField
+                            v-for="toggle in [
+                                ['cast_in_line', 'Lancer en ligne'],
+                                ['cast_in_diagonal', 'Lancer en diagonale'],
+                            ]"
+                            :key="toggle[0]"
+                            :characteristic-key="toggle[0]"
+                            :label="toggle[1]"
+                            icon="fa-solid fa-toggle-on"
+                        >
+                            <label class="flex cursor-pointer items-center gap-2 text-xs">
+                                <input
+                                    v-model="ensureProperties(active)[toggle[0]]"
+                                    type="checkbox"
+                                    class="checkbox checkbox-sm"
+                                    :disabled="propertiesReadonly"
+                                    @change="markDirty"
+                                />
+                                <span>Actif</span>
+                            </label>
+                        </SpellDegreePropertyField>
+                    </div>
+                </template>
 
                 <div class="border-t border-base-300 pt-3 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -295,7 +455,7 @@ defineExpose({
                         </h4>
                         <div class="flex flex-wrap gap-2">
                             <label
-                                v-if="activeIndex > 0"
+                                v-if="!isItemProfile && activeIndex > 0"
                                 class="flex items-center gap-2 text-xs cursor-pointer"
                             >
                                 <input
@@ -307,7 +467,7 @@ defineExpose({
                                 Reprendre les sous-effets du degré précédent
                             </label>
                             <button
-                                v-if="active.inherits_effects"
+                                v-if="!isItemProfile && active.inherits_effects"
                                 type="button"
                                 class="btn btn-outline btn-xs"
                                 :disabled="saving"
@@ -326,7 +486,10 @@ defineExpose({
                         </div>
                     </div>
 
-                    <p v-if="active.inherits_effects" class="text-xs text-base-content/70">
+                    <p
+                        v-if="!isItemProfile && active.inherits_effects"
+                        class="text-xs text-base-content/70"
+                    >
                         Ce degré réutilise les sous-effets du niveau précédent. Personnalisez pour
                         les modifier.
                     </p>

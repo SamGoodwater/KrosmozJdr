@@ -30,10 +30,12 @@ import EntityRelationsManager from "@/Pages/Organismes/entity/EntityRelationsMan
 import EntityLanguagesEditor from "@/Pages/Organismes/entity/EntityLanguagesEditor.vue";
 import CreatureTraitsEditor from "@/Pages/Organismes/entity/CreatureTraitsEditor.vue";
 import CreatureComposableCharacteristicsEditor from "@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue";
+import CreatureLifeDiceToolsControls from "@/Pages/Molecules/entity/CreatureLifeDiceToolsControls.vue";
 import EntityEditHeader from "@/Pages/Molecules/entity/shared/EntityEditHeader.vue";
 import CmsPageModal from "@/Pages/Organismes/section/CmsPageModal.vue";
 import EntityEditContainer from "@/Pages/Molecules/entity/shared/EntityEditContainer.vue";
 import MonsterInvokedBySpells from "@/Pages/Molecules/entity/monster/MonsterInvokedBySpells.vue";
+import { readMonsterProfileSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
 import {
     buildMonsterFormFieldsConfig,
     MONSTER_FORM_FIELD_SECTIONS_EDIT,
@@ -91,6 +93,11 @@ function getExtraSubmitData() {
 
 const monsterModel = computed(() =>
     props.monster instanceof Monster ? props.monster : new Monster(props.monster),
+);
+
+/** Paliers compétence (0 / 1 / 2) sur la fiche monstre, pour l’éditeur de caracs. */
+const profileSkillMasteries = computed(() =>
+    readMonsterProfileSkillMasteries(monsterModel.value),
 );
 
 const monsterName = computed(
@@ -241,7 +248,9 @@ function onDeleted() {
             @submit="onFormSaved"
         >
             <template #field-aside-life_formula>
-                <div id="monster-life-dice-tools" class="shrink-0 pb-5" />
+                <div id="monster-life-dice-tools" class="shrink-0 pb-5">
+                    <CreatureLifeDiceToolsControls use-bridge />
+                </div>
             </template>
 
             <template #section-append-descriptif>
@@ -286,6 +295,7 @@ function onDeleted() {
                         relocate-life-dice-tools
                         :life-formula="liveLifeFormula"
                         :vitality-modifier="vitalityModifier"
+                        :profile-masteries="profileSkillMasteries"
                     />
                 </section>
 

@@ -18,6 +18,7 @@ import { provideCharacteristicRuntime } from "@/Composables/entity/characteristi
 import { useEntityMinimalShell } from "@/Composables/entity/useEntityMinimalShell";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
+import { creatureWithMonsterSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
 import {
@@ -107,7 +108,10 @@ const canShowField = (fieldKey) => {
 
 const entity = computed(() => props.monster);
 
-const creatureData = computed(() => entity.value?.creature ?? entity.value?._data?.creature ?? null);
+const creatureData = computed(() => {
+    const raw = entity.value?.creature ?? entity.value?._data?.creature ?? null;
+    return creatureWithMonsterSkillMasteries(raw, entity.value);
+});
 
 const creatureIdForStats = computed(
     () => creatureData.value?.id ?? entity.value?.creature_id ?? entity.value?._data?.creature_id ?? null,
