@@ -457,4 +457,66 @@ class ItemControllerTest extends TestCase
         $this->assertSame('{"strength":4}', $item->bonus);
         $this->assertSame('[calculated_price] * 2', $item->price_formula);
     }
+
+    public function test_update_empty_bonus_entries_does_not_wipe_dofus_bonus(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $dofusBonus = json_encode([
+            ['characteristic' => 10, 'from' => 6, 'to' => 6, 'effectId' => 118],
+        ], JSON_THROW_ON_ERROR);
+        $item = Item::factory()->create([
+            'name' => 'Anneau',
+            'bonus' => $dofusBonus,
+            'effect' => null,
+            'bonus_entries' => null,
+            'created_by' => $admin->id,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'name' => 'Anneau modifié',
+                'bonus_entries' => [],
+            ]);
+
+        $response->assertRedirect();
+        $item->refresh();
+        $this->assertSame('Anneau modifié', $item->name);
+        $this->assertNotEmpty($item->bonus_entries);
+        $this->assertSame('strength', $item->bonus_entries[0]['characteristic_key']);
+        $this->assertSame('{"strength":6}', $item->bonus);
+        $this->assertSame('{"strength":6}', $item->effect);
+    }
+
+    public function test_update_empty_bonus_entries_clears_when_already_structured(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create([
+            'bonus' => '{"strength":4}',
+            'effect' => '{"strength":4}',
+            'bonus_entries' => [
+                [
+                    'id' => 'be_1',
+                    'type' => 'characteristic',
+                    'characteristic_key' => 'strength',
+                    'value' => 4,
+                ],
+            ],
+            'created_by' => $admin->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'bonus_entries' => [],
+            ])
+            ->assertRedirect();
+
+        $item->refresh();
+        $this->assertSame([], $item->bonus_entries ?? []);
+        $this->assertNull($item->bonus);
+        $this->assertNull($item->effect);
+    }
 }

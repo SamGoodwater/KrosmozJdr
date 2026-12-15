@@ -148,10 +148,22 @@ class ItemController extends Controller
         $data = $request->validated();
         if (array_key_exists('bonus_entries', $data)) {
             $entries = ItemBonusEntries::normalize($data['bonus_entries']);
+            $hadStructured = is_array($item->bonus_entries) && $item->bonus_entries !== [];
+            if ($entries === [] && ! $hadStructured) {
+                $recovered = ItemBonusEntries::fromFlatBonusEffect($item->bonus, $item->effect);
+                if ($recovered !== []) {
+                    $entries = $recovered;
+                }
+            }
             $data['bonus_entries'] = $entries;
-            $flat = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
-            $data['bonus'] = $flat;
-            $data['effect'] = $flat;
+            if ($entries === [] && ! $hadStructured) {
+                // Payload vide + bonus jamais structurés : ne pas écraser bonus/effect legacy.
+                unset($data['bonus'], $data['effect']);
+            } else {
+                $flat = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
+                $data['bonus'] = $flat;
+                $data['effect'] = $flat;
+            }
         }
 
         $item->update($data);

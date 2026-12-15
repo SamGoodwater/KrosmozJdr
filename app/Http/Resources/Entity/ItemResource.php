@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Entity;
 
 use App\Services\Spell\SpellDegreesSerializer;
+use App\Support\Entity\ItemBonusEntries;
 use App\Support\Entity\ItemPanoplyPayload;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,7 +31,9 @@ class ItemResource extends JsonResource
             'description' => $this->description,
             'effect' => $this->effect,
             'bonus' => $this->bonus,
-            'bonus_entries' => is_array($this->bonus_entries) ? $this->bonus_entries : [],
+            'bonus_entries' => (is_array($this->bonus_entries) && $this->bonus_entries !== [])
+                ? $this->bonus_entries
+                : ItemBonusEntries::fromFlatBonusEffect($this->bonus, $this->effect),
             'recipe' => $this->recipe,
             'price' => $this->displayPriceKamas(),
             'price_calculated' => $this->price_calculated !== null ? (int) $this->price_calculated : null,

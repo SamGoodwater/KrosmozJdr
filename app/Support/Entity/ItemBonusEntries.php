@@ -101,14 +101,14 @@ final class ItemBonusEntries
     /**
      * Construit des lignes caractéristique depuis l’ancien JSON plat bonus/effect.
      *
+     * Utilise {@see KrosmozItemBonusDecoder} : JSON objet Krosmoz **et** liste d’effets DofusDB.
+     * L’`effect` converti prime sur le `bonus` brut.
+     *
      * @return list<array<string, mixed>>
      */
-    public static function fromFlatBonusEffect(?string $bonus, ?string $effect): array
+    public static function fromFlatBonusEffect(mixed $bonus, mixed $effect): array
     {
-        $map = self::decodeFlat($bonus);
-        if ($map === []) {
-            $map = self::decodeFlat($effect);
-        }
+        $map = (new KrosmozItemBonusDecoder)->decode($effect, $bonus);
         $out = [];
         foreach ($map as $key => $value) {
             if (! is_string($key) || $key === '') {
@@ -121,7 +121,7 @@ final class ItemBonusEntries
                 'id' => 'legacy_'.$key,
                 'type' => self::TYPE_CHARACTERISTIC,
                 'characteristic_key' => $key,
-                'value' => is_numeric($value) ? (0 + $value) : (string) $value,
+                'value' => is_numeric($value) ? self::numericScalar($value) : (string) $value,
                 'condition' => null,
                 'comment' => null,
             ];
@@ -180,6 +180,16 @@ final class ItemBonusEntries
         }
 
         return $decoded;
+    }
+
+    /**
+     * Entier si la valeur est un nombre entier, sinon float (le décodeur DofusDB sort des float).
+     */
+    private static function numericScalar(mixed $value): int|float
+    {
+        $n = 0 + $value;
+
+        return is_float($n) && $n == (int) $n ? (int) $n : $n;
     }
 
     private static function nullableString(mixed $value): ?string
