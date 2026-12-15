@@ -7,7 +7,8 @@
 - **Sorts / équipements (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item`)
   - `app/Models/SpellDegree.php`, `SpellDegreeEffect.php` (+ `pa_from_wakfu_reserve`, `exclude_allies`, `exclude_enemies`)
   - `app/Services/Spell/SpellDegreeResolver.php`, `SpellDegreeService.php`, `SpellDegreesSerializer.php`
-  - Équipements : API `/api/items/{item}/degrees` (`ItemDegreeController`) ; UI profil `item` dans `SpellDegreesEditor`
+  - Équipements : API `/api/items/{item}/degrees` (`ItemDegreeController`) ; UI profil `item` dans `SpellDegreesEditor`.
+    Morph `degreeable_type` = alias `spell` / `item` (`Relation::morphMap`), pas le FQCN — sinon `$item->degrees()` est vide.
   - `php artisan spells:migrate-degrees` (+ `--dry-run`, `--spell=`) : legacy `effect_spell` → `spell_degrees`
   - API : `GET/POST /api/spells/{spell}/degrees`, `PUT` bulk (`sync-bulk`), PATCH/DELETE degré,
     `materialize-effects`, sync effets. Mutations : `auth` + `SpellPolicy::update` (auteur|admin),

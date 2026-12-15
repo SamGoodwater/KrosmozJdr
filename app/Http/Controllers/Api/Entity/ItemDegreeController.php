@@ -105,8 +105,7 @@ class ItemDegreeController extends Controller
     private function assertDegreeBelongsToItem(Item $item, SpellDegree $degree): void
     {
         abort_unless(
-            $degree->degreeable_type === Item::class
-            && (int) $degree->degreeable_id === (int) $item->id,
+            $degree->belongsToDegreeable($item),
             404,
         );
     }
