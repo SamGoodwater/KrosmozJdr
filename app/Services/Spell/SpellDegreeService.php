@@ -37,7 +37,7 @@ final class SpellDegreeService
             $props = $this->resolver->resolveProperties($spell, $previous);
             $payload = [
                 'spell_id' => $spell->id,
-                'degreeable_type' => $spell::class,
+                'degreeable_type' => $spell->getMorphClass(),
                 'degreeable_id' => $spell->id,
                 'position' => $position,
                 'required_level' => $overrides['required_level']
@@ -119,7 +119,7 @@ final class SpellDegreeService
 
             $payload = [
                 'spell_id' => null,
-                'degreeable_type' => $item::class,
+                'degreeable_type' => $item->getMorphClass(),
                 'degreeable_id' => $item->id,
                 'position' => $position,
                 'required_level' => $overrides['required_level']

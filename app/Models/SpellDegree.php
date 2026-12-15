@@ -177,6 +177,20 @@ class SpellDegree extends Model
     }
 
     /**
+     * True si ce degré est rattaché au porteur (alias morphMap ou FQCN).
+     */
+    public function belongsToDegreeable(Model $owner): bool
+    {
+        if ((int) $this->degreeable_id !== (int) $owner->getKey()) {
+            return false;
+        }
+
+        $type = (string) $this->degreeable_type;
+
+        return $type === $owner->getMorphClass() || $type === $owner::class;
+    }
+
+    /**
      * @return BelongsTo<Spell, $this>
      */
     public function spell(): BelongsTo

@@ -28,12 +28,16 @@ class ItemDegreeControllerTest extends TestCase
 
         $response->assertCreated();
         $this->assertDatabaseHas('spell_degrees', [
-            'degreeable_type' => Item::class,
+            'degreeable_type' => 'item',
             'degreeable_id' => $item->id,
             'required_level' => 1,
         ]);
         $degree = SpellDegree::query()->where('degreeable_id', $item->id)->first();
         $this->assertNotNull($degree);
         $this->assertTrue((bool) $degree->pa_from_wakfu_reserve);
+        $this->assertTrue($degree->belongsToDegreeable($item));
+        $this->assertCount(1, $item->fresh()->degrees);
+        $this->assertNotEmpty($response->json('data.degrees'));
+        $this->assertSame($degree->id, $response->json('degree_id'));
     }
 }

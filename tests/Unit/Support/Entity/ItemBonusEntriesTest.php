@@ -74,4 +74,26 @@ class ItemBonusEntriesTest extends TestCase
         $this->assertSame('strength', $rows[0]['characteristic_key']);
         $this->assertSame(3, $rows[0]['value']);
     }
+
+    #[Test]
+    public function from_flat_bonus_effect_reads_dofusdb_effects_array(): void
+    {
+        $bonus = json_encode([
+            ['characteristic' => 10, 'from' => 4, 'to' => 4, 'effectId' => 118],
+        ], JSON_THROW_ON_ERROR);
+        $rows = ItemBonusEntries::fromFlatBonusEffect($bonus, null);
+        $this->assertCount(1, $rows);
+        $this->assertSame('strength', $rows[0]['characteristic_key']);
+        $this->assertSame(4, $rows[0]['value']);
+    }
+
+    #[Test]
+    public function from_flat_bonus_effect_prefers_krosmoz_effect_over_dofus_bonus(): void
+    {
+        $bonus = json_encode([
+            ['characteristic' => 10, 'from' => 9, 'to' => 9],
+        ], JSON_THROW_ON_ERROR);
+        $rows = ItemBonusEntries::fromFlatBonusEffect($bonus, '{"strength":2}');
+        $this->assertSame(2, $rows[0]['value']);
+    }
 }

@@ -28,7 +28,7 @@ return new class extends Migration
             ->chunkById(500, function ($rows): void {
                 foreach ($rows as $row) {
                     DB::table('spell_degrees')->where('id', $row->id)->update([
-                        'degreeable_type' => 'App\\Models\\Entity\\Spell',
+                        'degreeable_type' => 'spell',
                         'degreeable_id' => $row->spell_id,
                     ]);
                 }
@@ -49,7 +49,7 @@ return new class extends Migration
 
         // Remettre spell_id pour les lignes Spell avant de le forcer NOT NULL.
         DB::table('spell_degrees')
-            ->where('degreeable_type', 'App\\Models\\Entity\\Spell')
+            ->whereIn('degreeable_type', ['spell', 'App\\Models\\Entity\\Spell'])
             ->whereNull('spell_id')
             ->update(['spell_id' => DB::raw('degreeable_id')]);
 

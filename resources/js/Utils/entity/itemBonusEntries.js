@@ -26,11 +26,17 @@ export function createBonusEntryId() {
  */
 export function decodeFlatBonus(raw) {
     if (raw == null || raw === '') return {};
-    if (typeof raw === 'object' && !Array.isArray(raw)) return { ...raw };
+    if (Array.isArray(raw)) {
+        return mapFromDofusEffects(raw);
+    }
+    if (typeof raw === 'object') return { ...raw };
     if (typeof raw !== 'string') return {};
     try {
         const decoded = JSON.parse(raw);
-        if (decoded && typeof decoded === 'object' && !Array.isArray(decoded)) {
+        if (Array.isArray(decoded)) {
+            return mapFromDofusEffects(decoded);
+        }
+        if (decoded && typeof decoded === 'object') {
             return decoded;
         }
     } catch {
@@ -41,14 +47,15 @@ export function decodeFlatBonus(raw) {
 
 /**
  * Construit des lignes caractéristique depuis bonus/effect plats.
+ * `effect` (Krosmoz) prime sur `bonus` (souvent JSON DofusDB brut).
  *
  * @param {unknown} bonus
  * @param {unknown} effect
  * @returns {Array<Record<string, unknown>>}
  */
 export function entriesFromFlatBonusEffect(bonus, effect) {
-    const map = decodeFlatBonus(bonus);
-    const source = Object.keys(map).length ? map : decodeFlatBonus(effect);
+    const fromEffect = decodeFlatBonus(effect);
+    const source = Object.keys(fromEffect).length ? fromEffect : decodeFlatBonus(bonus);
     return Object.entries(source)
         .filter(([key]) => typeof key === 'string' && key.trim() !== '')
         .map(([key, value]) => ({
@@ -169,4 +176,100 @@ function emptyToNull(value) {
     if (value == null) return null;
     const text = String(value).trim();
     return text === '' ? null : text;
+}
+
+/**
+ * Miroir front de KrosmozItemBonusDecoder pour les listes d’effets DofusDB.
+ *
+ * @param {unknown[]} effects
+ * @returns {Record<string, number>}
+ */
+function mapFromDofusEffects(effects) {
+    const out = {};
+    if (!Array.isArray(effects)) return out;
+    for (const effect of effects) {
+        if (!effect || typeof effect !== 'object') continue;
+        const charId = Number.isFinite(Number(effect.characteristic))
+            ? Number(effect.characteristic)
+            : null;
+        const elementId = Number.isFinite(Number(effect.elementId))
+            ? Number(effect.elementId)
+            : null;
+        const key = shortKeyFromDofus(charId, elementId);
+        if (!key) continue;
+        const value = dofusEffectValue(effect);
+        if (value === 0) continue;
+        out[key] = (out[key] || 0) + value;
+    }
+    return out;
+}
+
+/**
+ * @param {number|null} characteristicId
+ * @param {number|null} elementId
+ * @returns {string|null}
+ */
+function shortKeyFromDofus(characteristicId, elementId) {
+    switch (characteristicId) {
+        case 10:
+            return 'strength';
+        case 11:
+            return 'vitality';
+        case 12:
+            return 'wisdom';
+        case 13:
+            return 'chance';
+        case 14:
+            return 'agility';
+        case 15:
+            return 'intelligence';
+        case 16:
+            return 'fixed_damage_multiple';
+        case 88:
+            return 'fixed_damage_earth';
+        case 89:
+            return 'fixed_damage_fire';
+        case 90:
+            return 'fixed_damage_water';
+        case 91:
+            return 'fixed_damage_air';
+        case 92:
+            return 'fixed_damage_neutral';
+        case -1:
+            switch (elementId) {
+                case 1:
+                    return 'fixed_damage_earth';
+                case 2:
+                    return 'fixed_damage_fire';
+                case 3:
+                    return 'fixed_damage_water';
+                case 4:
+                    return 'fixed_damage_air';
+                case 0:
+                case 5:
+                    return 'fixed_damage_neutral';
+                default:
+                    return null;
+            }
+        default:
+            return null;
+    }
+}
+
+/**
+ * @param {Record<string, unknown>} effect
+ * @returns {number}
+ */
+function dofusEffectValue(effect) {
+    const from = Number.isFinite(Number(effect.from)) ? Number(effect.from) : null;
+    const to = Number.isFinite(Number(effect.to)) ? Number(effect.to) : null;
+    const val = effect.value ?? effect.min ?? effect.max ?? null;
+    if (val == null && from != null && to != null) {
+        if (to === 0) return from;
+        return (from + to) / 2;
+    }
+    if (val == null && to != null) return to;
+    if (val == null && from != null) return from;
+    const n = Number(val);
+    return Number.isFinite(n) ? n : 0;
 }
