@@ -35,21 +35,23 @@ class CapabilityControllerUpdateTest extends TestCase
     }
 
     /**
-     * Modal EntitySurfaceHost : stay → back (pas de navigation vers la fiche capacité).
+     * Modal EntitySurfaceHost : stay sans Inertia → JSON (TypeError si le contrôleur
+     * est encore typé RedirectResponse seulement).
      */
-    public function test_update_redirects_back_when_stay_requested(): void
+    public function test_update_returns_json_when_stay_requested_without_inertia(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $capability = Capability::factory()->create(['created_by' => $admin->id]);
 
         $response = $this->actingAs($admin)
-            ->from(route('entities.capabilities.index'))
-            ->patch(route('entities.capabilities.update', $capability), [
+            ->patchJson(route('entities.capabilities.update', $capability), [
                 'name' => 'Capacité stay '.$capability->id,
                 'redirect_after_update' => 'stay',
             ]);
 
-        $response->assertRedirect(route('entities.capabilities.index'));
+        $response->assertOk()
+            ->assertJsonPath('ok', true);
+        $this->assertSame('Capacité stay '.$capability->id, $capability->fresh()->name);
     }
 
     public function test_update_redirects_to_edit_when_requested(): void

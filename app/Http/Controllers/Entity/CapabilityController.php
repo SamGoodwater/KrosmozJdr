@@ -184,7 +184,7 @@ class CapabilityController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateCapabilityRequest $request, Capability $capability): RedirectResponse
+    public function update(UpdateCapabilityRequest $request, Capability $capability): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $capability);
 
