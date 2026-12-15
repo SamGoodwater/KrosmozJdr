@@ -95,6 +95,16 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceCalculated($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceCustom($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item visibleToUser(?\App\Models\User $user)
+ * @property array<array-key, mixed>|null $bonus_entries
+ * @property string|null $price_formula
+ * @property bool $price_total_forced
+ * @property bool $price_include_bonus
+ * @property bool $price_include_resources
+ * @property-read Collection<int, \App\Models\SpellDegree> $degrees
+ * @property-read int|null $degrees_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item whereBonusEntries($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceFormula($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceTotalForced($value)
  * @mixin \Eloquent
  */
 class Item extends Model implements HasMedia
@@ -119,6 +129,14 @@ class Item extends Model implements HasMedia
     public const MEDIA_FILE_PATTERN_IMAGES = 'image-[id]-[name]';
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'price_include_bonus' => true,
+        'price_include_resources' => false,
+    ];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -137,6 +155,8 @@ class Item extends Model implements HasMedia
         'price_custom',
         'price_formula',
         'price_total_forced',
+        'price_include_bonus',
+        'price_include_resources',
         'rarity',
         'dofus_version',
         'state',
@@ -157,6 +177,8 @@ class Item extends Model implements HasMedia
         'price_calculated' => 'integer',
         'price_custom' => 'integer',
         'price_total_forced' => 'boolean',
+        'price_include_bonus' => 'boolean',
+        'price_include_resources' => 'boolean',
         'bonus_entries' => 'array',
         'rarity' => 'integer',
         'read_level' => 'integer',
@@ -202,6 +224,15 @@ class Item extends Model implements HasMedia
     public function resources()
     {
         return $this->belongsToMany(Resource::class, 'item_resource')->withPivot('quantity');
+    }
+
+    /**
+     * Somme qty × prix unitaire des ressources de craft (live).
+     */
+    public function resourcesPriceKamas(): int
+    {
+        return app(\App\Services\Characteristic\Pricing\EntityPriceRecalculator::class)
+            ->computeItemResourcesPrice($this);
     }
 
     /**

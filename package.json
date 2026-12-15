@@ -103,8 +103,8 @@
         "dotenv": "^17.4.2",
         "glob": "^14.0.9",
         "interactjs": "^1.10.29",
-        "marked": "^18.4.1",
-        "mysql2": "^3.26.6",
+        "marked": "^18.4.2",
+        "mysql2": "^3.27.0",
         "photoswipe": "^5.4.4",
         "pinia": "^4.1.0",
         "playwright": "^1.66.0"

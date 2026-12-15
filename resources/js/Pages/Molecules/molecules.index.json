@@ -2273,37 +2273,47 @@
   },
   {
     "name": "ItemPriceEditSection",
-    "description": "Bloc prix (édition item / consommable) : calculé, ajustement, total, actualisation.",
+    "description": "Bloc prix (édition équipement) : calculé, formule ajouter/multiplier ou total forcé.",
     "props": [
       {
         "name": "updateUrl",
         "type": "string",
-        "desc": "- Route PATCH de l’entité"
+        "desc": ""
       },
       {
         "name": "recalculateUrl",
         "type": "string",
-        "desc": "- Route POST de recalcul"
+        "desc": ""
       },
       {
         "name": "priceCalculated",
         "type": "number|null",
-        "desc": "- Part calculée (kamas)"
+        "desc": ""
       },
       {
         "name": "priceCustom",
         "type": "number|null",
-        "desc": "- Ajustement signé"
+        "desc": "- Legacy : lu comme ajout `[calculated_price] + N`"
+      },
+      {
+        "name": "priceFormula",
+        "type": "string|null",
+        "desc": ""
+      },
+      {
+        "name": "priceTotalForced",
+        "type": "boolean",
+        "desc": ""
       },
       {
         "name": "formulaHint",
         "type": "string",
-        "desc": "- Rappel de la formule"
+        "desc": ""
       },
       {
         "name": "allowRecalculate",
         "type": "boolean",
-        "desc": "- Affiche le bouton Actualiser (désactivé si jouable)"
+        "desc": ""
       }
     ],
     "slots": [],
@@ -2322,6 +2332,13 @@
     "props": [],
     "slots": [],
     "file": "entity/item/ItemLineRow.vue"
+  },
+  {
+    "name": "ItemBonusEntriesDisplay",
+    "description": "Affichage lecture des bonus_entries (chips carac, liens texte, degrés, condition/commentaire). Repli sur les chips bonus/effect plats si aucune entrée structurée.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemBonusEntriesDisplay.vue"
   },
   {
     "name": "CreatureTraitViewText",
@@ -3030,6 +3047,14 @@
     "slots": [],
     "file": "data-input/CharacteristicFormulaField.vue"
   },
+  {
+    "name": "CharacteristicSearchField",
+    "description": "Sélecteur de caractéristique : selects Groupe/Nature/Statut + un input (DSL `nature:…&group:…=texte`).",
+    "props": [],
+    "slots": [],
+    "file": "data-input/CharacteristicSearchField.vue"
+  },
+
   {
     "name": "AreaNotationField",
     "description": "Champ de zone avec aperçu, validation et rappel de la notation Krosmoz.",

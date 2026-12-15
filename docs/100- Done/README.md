@@ -1,5 +1,25 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Recherche de caractéristiques filtrable
+
+L’ajout d’une caractéristique (bonus d’équipement) propose enfin la vraie liste,
+avec des filtres par défaut selon le contexte et un seul champ de recherche
+(les paramètres se tapent aussi dans l’input : `nature:…&group:…=texte`).
+Icône, couleur et fiche au survol. Condition et commentaire sont en une ligne.
+
+## Décembre 2026 — Recette et prix en blocs
+
+Sur la modification d’un équipement, la section Recette et prix est en deux
+colonnes : à gauche le prix des bonus (détail de formule), à droite des cartes
+ressources + une carte d’ajout. En bas, un bandeau compose le prix final
+(toggles bonus / ressources, ajouter / multiplier / formule, icône kamas).
+
+## Décembre 2026 — Recette équipement en tableau simple
+
+Sur la modification d’un équipement, la recette n’ouvre plus une bibliothèque
+en modal. Une ligne par ressource : quantité, prix total avec prix à l’unité,
+bouton pour retirer, et « Ajouter une ressource » avec recherche inline.
+
 ## Décembre 2026 — Édition des équipements refondue
 
 L’édition d’un équipement regroupe bonus et effets en une liste (caractéristiques,

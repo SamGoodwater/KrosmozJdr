@@ -37,6 +37,11 @@ class ItemResource extends JsonResource
             'price_custom' => $this->price_custom !== null ? (int) $this->price_custom : null,
             'price_formula' => $this->price_formula,
             'price_total_forced' => (bool) ($this->price_total_forced ?? false),
+            'price_include_bonus' => (bool) ($this->price_include_bonus ?? true),
+            'price_include_resources' => (bool) ($this->price_include_resources ?? false),
+            'price_resources' => $this->relationLoaded('resources')
+                ? $this->resourcesPriceKamas()
+                : null,
             'rarity' => $this->rarity,
             'dofus_version' => $this->dofus_version,
             'state' => $this->state,
@@ -84,11 +89,16 @@ class ItemResource extends JsonResource
         try {
             if ($this->relationLoaded('resources')) {
                 return $this->resources->map(function ($resource) {
+                    $price = $resource->price;
+                    $priceInt = is_numeric($price) ? (int) round((float) $price) : null;
+
                     return [
                         'id' => $resource->id,
                         'name' => $resource->name,
                         'description' => $resource->description,
                         'level' => $resource->level,
+                        'image' => $resource->image,
+                        'price' => $priceInt !== null && $priceInt > 0 ? $priceInt : ($priceInt === 0 ? 0 : null),
                         'pivot' => $resource->pivot ? [
                             'quantity' => $resource->pivot->quantity ?? null,
                         ] : null,

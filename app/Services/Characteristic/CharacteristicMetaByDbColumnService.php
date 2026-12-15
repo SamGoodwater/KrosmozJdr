@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Characteristic;
 
+use App\Enums\CharacteristicNature;
 use App\Models\Characteristic;
 use App\Models\CharacteristicConsumable;
 use App\Models\CharacteristicCreature;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Log;
 final class CharacteristicMetaByDbColumnService
 {
     /** Clé de cache pour le share Inertia `characteristics` (invalidée à la sauvegarde des pivots / masters). */
-    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v12';
+    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v13';
 
     /**
      * Mapping db_column → définition pour PJ / PNJ (entity `*` uniquement).
@@ -412,59 +413,92 @@ final class CharacteristicMetaByDbColumnService
 
     /**
      * Agrège toutes les caractéristiques pour le frontend (chargement au démarrage).
+     * Ne met pas en cache un payload vide (ex. panne DB temporaire).
      *
      * @return array<string, mixed>
      */
     public function buildAllForFrontend(): array
     {
-        return Cache::remember(self::FRONTEND_CACHE_KEY, 3600, function () {
-            $spellByDbColumn = $this->buildSpellByDbColumn();
-            $spellByCharacteristicKey = $this->buildSpellByCharacteristicKey();
-            $creatureComputedByKey = $this->buildCreatureComputedByKey();
+        $cached = Cache::get(self::FRONTEND_CACHE_KEY);
+        if (is_array($cached) && $this->frontendPayloadLooksPopulated($cached)) {
+            return $cached;
+        }
 
-            return [
-                'creature' => [
-                    'byDbColumn' => $this->applyComposableBonusAliases(
-                        $this->buildCreatureByDbColumn(),
-                        $creatureComputedByKey,
-                    ),
-                    'monsterByDbColumn' => $this->applyComposableBonusAliases(
-                        $this->buildMonsterCreatureByDbColumn(),
-                        $creatureComputedByKey,
-                    ),
-                    'byComputedKey' => $creatureComputedByKey,
-                    'byMonsterField' => $this->buildMonsterFieldMeta(),
-                ],
-                'spell' => [
-                    'byDbColumn' => $spellByDbColumn,
-                    'byCharacteristicKey' => $spellByCharacteristicKey,
-                ],
-                'capability' => [
-                    'byDbColumn' => $spellByDbColumn,
-                    'byCharacteristicKey' => $spellByCharacteristicKey,
-                ],
-                'item' => [
-                    'byDbColumn' => $this->buildObjectByDbColumn(CharacteristicObject::ENTITY_ITEM),
-                    'byCharacteristicKey' => $this->buildObjectByCharacteristicKey(CharacteristicObject::ENTITY_ITEM),
-                    'byDofusdbId' => $this->buildObjectByDofusdbId(CharacteristicObject::ENTITY_ITEM),
-                ],
-                'consumable' => [
-                    'byDbColumn' => $this->buildConsumableByDbColumn(),
-                    'byCharacteristicKey' => $this->buildConsumableByCharacteristicKey(),
-                    'byDofusdbId' => $this->buildConsumableByDofusdbId(),
-                ],
-                'resource' => [
-                    'byDbColumn' => [],
-                    'byCharacteristicKey' => [],
-                    'byDofusdbId' => [],
-                ],
-                'panoply' => [
-                    'byDbColumn' => $this->buildObjectByDbColumn(CharacteristicObject::ENTITY_PANOPLY),
-                    'byCharacteristicKey' => $this->buildObjectByCharacteristicKey(CharacteristicObject::ENTITY_PANOPLY),
-                    'byDofusdbId' => $this->buildObjectByDofusdbId(CharacteristicObject::ENTITY_PANOPLY),
-                ],
-            ];
-        });
+        $payload = $this->buildAllForFrontendUncached();
+        if ($this->frontendPayloadLooksPopulated($payload)) {
+            Cache::put(self::FRONTEND_CACHE_KEY, $payload, 3600);
+        } else {
+            Cache::forget(self::FRONTEND_CACHE_KEY);
+            $this->reportMetaBuildFailure(
+                'buildAllForFrontend',
+                new \RuntimeException('Payload caractéristiques frontend vide — cache non écrit.'),
+            );
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildAllForFrontendUncached(): array
+    {
+        $spellByDbColumn = $this->buildSpellByDbColumn();
+        $spellByCharacteristicKey = $this->buildSpellByCharacteristicKey();
+        $creatureComputedByKey = $this->buildCreatureComputedByKey();
+
+        return [
+            'creature' => [
+                'byDbColumn' => $this->applyComposableBonusAliases(
+                    $this->buildCreatureByDbColumn(),
+                    $creatureComputedByKey,
+                ),
+                'monsterByDbColumn' => $this->applyComposableBonusAliases(
+                    $this->buildMonsterCreatureByDbColumn(),
+                    $creatureComputedByKey,
+                ),
+                'byComputedKey' => $creatureComputedByKey,
+                'byMonsterField' => $this->buildMonsterFieldMeta(),
+            ],
+            'spell' => [
+                'byDbColumn' => $spellByDbColumn,
+                'byCharacteristicKey' => $spellByCharacteristicKey,
+            ],
+            'capability' => [
+                'byDbColumn' => $spellByDbColumn,
+                'byCharacteristicKey' => $spellByCharacteristicKey,
+            ],
+            'item' => [
+                'byDbColumn' => $this->buildObjectByDbColumn(CharacteristicObject::ENTITY_ITEM),
+                'byCharacteristicKey' => $this->buildObjectByCharacteristicKey(CharacteristicObject::ENTITY_ITEM),
+                'byDofusdbId' => $this->buildObjectByDofusdbId(CharacteristicObject::ENTITY_ITEM),
+            ],
+            'consumable' => [
+                'byDbColumn' => $this->buildConsumableByDbColumn(),
+                'byCharacteristicKey' => $this->buildConsumableByCharacteristicKey(),
+                'byDofusdbId' => $this->buildConsumableByDofusdbId(),
+            ],
+            'resource' => [
+                'byDbColumn' => [],
+                'byCharacteristicKey' => [],
+                'byDofusdbId' => [],
+            ],
+            'panoply' => [
+                'byDbColumn' => $this->buildObjectByDbColumn(CharacteristicObject::ENTITY_PANOPLY),
+                'byCharacteristicKey' => $this->buildObjectByCharacteristicKey(CharacteristicObject::ENTITY_PANOPLY),
+                'byDofusdbId' => $this->buildObjectByDofusdbId(CharacteristicObject::ENTITY_PANOPLY),
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function frontendPayloadLooksPopulated(array $payload): bool
+    {
+        $creatureByDb = $payload['creature']['byDbColumn'] ?? null;
+
+        return is_array($creatureByDb) && $creatureByDb !== [];
     }
 
     /**
@@ -655,16 +689,31 @@ final class CharacteristicMetaByDbColumnService
     }
 
     /**
-     * @return array{nature?: string, intrinsic_characteristic_id?: int, intrinsic_key?: string}
+     * @return array{nature?: string, status?: string, group?: string, intrinsic_characteristic_id?: int, intrinsic_key?: string}
      */
     private function characteristicNatureExtra(Characteristic $characteristic): array
     {
         $characteristic->loadMissing(['intrinsicCharacteristic', 'masterCharacteristic']);
         $c = $characteristic->effectiveCharacteristic();
         $extra = [];
-        if (is_string($c->nature) && $c->nature !== '') {
-            $extra['nature'] = $c->nature;
+
+        $nature = $c->nature;
+        if ($nature instanceof CharacteristicNature) {
+            $extra['nature'] = $nature->value;
+        } elseif (is_string($nature) && $nature !== '') {
+            $extra['nature'] = $nature;
         }
+
+        $status = $c->status ?? null;
+        if (is_string($status) && $status !== '') {
+            $extra['status'] = $status;
+        }
+
+        $group = $c->group ?? null;
+        if (is_string($group) && $group !== '') {
+            $extra['group'] = $group;
+        }
+
         if ($characteristic->intrinsic_characteristic_id !== null) {
             $extra['intrinsic_characteristic_id'] = (int) $characteristic->intrinsic_characteristic_id;
         }

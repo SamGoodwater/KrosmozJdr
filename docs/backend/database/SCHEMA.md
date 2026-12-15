@@ -937,9 +937,12 @@ erDiagram
     description : text
     effect : varchar(255)
     bonus : text
+    bonus_entries : longtext
     recipe : varchar(255)
     price_calculated : bigint(20)
     price_custom : bigint(20)
+    price_formula : varchar(512)
+    price_total_forced : tinyint(1)
     price : varchar(255)
     rarity : int(11)
     dofus_version : varchar(255)
@@ -1594,6 +1597,7 @@ erDiagram
     inherits_effects : tinyint(1)
     properties_source : varchar(16)
     pa : varchar(64)
+    pa_from_wakfu_reserve : tinyint(1)
     po_min : varchar(64)
     po_max : varchar(64)
     po_editable : tinyint(1)
@@ -1601,6 +1605,8 @@ erDiagram
     cast_in_line : tinyint(1)
     cast_in_diagonal : tinyint(1)
     area : varchar(64)
+    exclude_allies : tinyint(1)
+    exclude_enemies : tinyint(1)
     cast_per_turn : varchar(64)
     cast_per_target : varchar(64)
     number_between_two_cast : varchar(64)
@@ -1617,6 +1623,8 @@ erDiagram
     spares_chosen_targets : tinyint(1)
     created_at : timestamp
     updated_at : timestamp
+    degreeable_type : varchar(255)
+    degreeable_id : bigint(20) unsigned
   }
   SPELL_INVOCATION {
     spell_id : bigint(20) unsigned

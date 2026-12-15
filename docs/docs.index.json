@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Dans l’éditeur d’effet, Frapper et Soigner ont des cases pour inclure"
+    "description": "L’édition d’un équipement regroupe bonus et effets en une liste (caractéristiques,"
   },
   {
     "path": "backend/_ai.md",
@@ -117,7 +117,7 @@
   {
     "path": "features/effects/_ai.md",
     "title": "Effets — IA",
-    "description": "**Sorts (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — progression unique `Spell → degrés → effets`"
+    "description": "**Sorts / équipements (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item`)"
   },
   {
     "path": "features/effects/MAPPINGS_HORS_PERIMETRE.md",

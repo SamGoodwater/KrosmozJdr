@@ -12,7 +12,7 @@ import {
 import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
 import EntityPickerCore from '@/Pages/Organismes/entity/EntityPickerCore.vue';
 import SpellDegreesEditor from '@/Pages/Organismes/entity/SpellDegreesEditor.vue';
-import SelectSearchField from '@/Pages/Molecules/data-input/SelectSearchField.vue';
+import CharacteristicSearchField from '@/Pages/Molecules/data-input/CharacteristicSearchField.vue';
 
 const props = defineProps({
     modelValue: { type: Array, default: () => [] },
@@ -45,16 +45,6 @@ const draft = reactive({
 const entries = computed({
     get: () => (Array.isArray(props.modelValue) ? props.modelValue : []),
     set: (v) => emit('update:modelValue', v),
-});
-
-const characteristicOptions = computed(() => {
-    const map = characteristicsStore.characteristics || {};
-    return Object.entries(map)
-        .map(([key, meta]) => ({
-            value: key,
-            label: meta?.short_name || meta?.name || key,
-        }))
-        .sort((a, b) => String(a.label).localeCompare(String(b.label), 'fr'));
 });
 
 const hasDegreeEntries = computed(() =>
@@ -326,12 +316,13 @@ defineExpose({
                 {{ entryTypeLabel(draftType) }}
             </div>
 
-            <SelectSearchField
+            <CharacteristicSearchField
                 v-if="draftType === 'characteristic'"
                 v-model="draft.characteristic_key"
                 label="Caractéristique"
-                :options="characteristicOptions"
-                searchable
+                :default-groups="['creature']"
+                :default-natures="['intrinsic', 'descriptif']"
+                :default-statuses="['validee']"
                 placeholder="Rechercher…"
             />
             <label v-if="draftType === 'characteristic'" class="form-control w-full max-w-xs">
@@ -353,17 +344,29 @@ defineExpose({
 
             <label v-if="draftType === 'text'" class="form-control w-full">
                 <span class="label-text text-xs">Texte libre</span>
-                <textarea v-model="draft.text" class="textarea textarea-bordered" rows="3" />
+                <textarea v-model="draft.text" class="textarea textarea-bordered textarea-sm" rows="2" />
             </label>
 
-            <label class="form-control w-full">
-                <span class="label-text text-xs">Condition (optionnel)</span>
-                <textarea v-model="draft.condition" class="textarea textarea-bordered textarea-sm" rows="2" />
-            </label>
-            <label class="form-control w-full">
-                <span class="label-text text-xs">Commentaire (optionnel)</span>
-                <textarea v-model="draft.comment" class="textarea textarea-bordered textarea-sm" rows="2" />
-            </label>
+            <div class="grid gap-2 sm:grid-cols-2">
+                <label class="form-control w-full">
+                    <span class="label-text text-xs">Condition (optionnel)</span>
+                    <input
+                        v-model="draft.condition"
+                        type="text"
+                        class="input input-bordered input-sm"
+                        placeholder="Condition…"
+                    />
+                </label>
+                <label class="form-control w-full">
+                    <span class="label-text text-xs">Commentaire (optionnel)</span>
+                    <input
+                        v-model="draft.comment"
+                        type="text"
+                        class="input input-bordered input-sm"
+                        placeholder="Commentaire…"
+                    />
+                </label>
+            </div>
 
             <div class="flex gap-2 justify-end">
                 <button type="button" class="btn btn-ghost btn-sm" @click="cancelDraft">Annuler</button>

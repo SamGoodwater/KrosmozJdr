@@ -115,8 +115,12 @@ class ItemController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Item $item, SpellDegreesSerializer $degreesSerializer, EffectGroupEditorDataService $editorData)
-    {
+    public function edit(
+        Item $item,
+        SpellDegreesSerializer $degreesSerializer,
+        EffectGroupEditorDataService $editorData,
+        EntityPriceRecalculator $priceRecalculator,
+    ) {
         $this->authorize('update', $item);
 
         $item->load([
@@ -135,6 +139,7 @@ class ItemController extends Controller
                 ->get(['id', 'name', 'dofusdb_type_id', 'show_in_catalog']),
             'spellDegrees' => $degreesSerializer->serializeItem($item),
             'effectFormOptions' => $editorData->formOptions(),
+            'priceBonusBreakdown' => $priceRecalculator->explainItem($item),
         ]);
     }
 

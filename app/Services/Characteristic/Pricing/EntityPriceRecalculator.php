@@ -60,15 +60,47 @@ final class EntityPriceRecalculator
      */
     public function computeItem(Item $item): int
     {
+        return (int) ($this->explainItem($item)['total'] ?? 0);
+    }
+
+    /**
+     * Détail du prix des bonus pour l’édition équipement.
+     *
+     * @return array<string, mixed>
+     */
+    public function explainItem(Item $item): array
+    {
         $decoder = app(KrosmozItemBonusDecoder::class);
         $bonus = $decoder->decode($item->effect, $item->bonus);
 
-        return $this->equipmentPriceCalculator->calculate(
+        return $this->equipmentPriceCalculator->explain(
             $bonus,
             $this->objectPriceUnits(),
             $this->parseLevel($item->level),
             max(0, (int) ($item->rarity ?? 0)),
         );
+    }
+
+    /**
+     * Somme qty × prix unitaire des ressources liées (recette).
+     */
+    public function computeItemResourcesPrice(Item $item): int
+    {
+        if (! $item->relationLoaded('resources')) {
+            $item->load('resources');
+        }
+
+        $sum = 0.0;
+        foreach ($item->resources as $resource) {
+            $qty = (int) ($resource->pivot?->quantity ?? 0);
+            if ($qty <= 0) {
+                continue;
+            }
+            $unit = is_numeric($resource->price) ? (float) $resource->price : 0.0;
+            $sum += $unit * $qty;
+        }
+
+        return (int) max(0, round($sum));
     }
 
     /**

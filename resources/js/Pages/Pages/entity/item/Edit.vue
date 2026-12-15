@@ -12,12 +12,11 @@ import { useNotificationStore } from '@/Composables/store/useNotificationStore';
 import { Item } from '@/Models/Entity/Item';
 import { hydrateBonusEntries } from '@/Utils/entity/itemBonusEntries.js';
 import EntityEditForm from '@/Pages/Organismes/entity/EntityEditForm.vue';
-import EntityRelationsManager from '@/Pages/Organismes/entity/EntityRelationsManager.vue';
 import ItemBonusEffectsEditor from '@/Pages/Organismes/entity/ItemBonusEffectsEditor.vue';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
-import ItemPriceEditSection from '@/Pages/Molecules/entity/item/ItemPriceEditSection.vue';
+import ItemRecipeAndPriceSection from '@/Pages/Organismes/entity/ItemRecipeAndPriceSection.vue';
 import {
     buildItemFormFieldsConfig,
     ITEM_FORM_FIELD_SECTIONS_EDIT,
@@ -34,6 +33,7 @@ const props = defineProps({
     itemTypes: { type: Array, default: () => [] },
     spellDegrees: { type: Object, default: () => ({ degrees: [], default_degree_id: null }) },
     effectFormOptions: { type: Object, default: () => ({}) },
+    priceBonusBreakdown: { type: Object, default: () => ({}) },
     /** True quand la page est chargée dans EntitySurfaceHost (modal). */
     embeddedInModal: {
         type: Boolean,
@@ -197,32 +197,20 @@ async function createItemType() {
                     :default-open="true"
                     root-class="lg:col-span-2"
                 >
-                    <div class="space-y-4">
-                        <EntityRelationsManager
-                            :relations="item.resources || []"
-                            :available-items="availableResources"
-                            :entity-id="item.id"
-                            entity-type="items"
-                            relation-type="resources"
-                            relation-name="Ressources nécessaires (recette de craft)"
-                            :config="{
-                                displayFields: ['name', 'description', 'level'],
-                                searchFields: ['name', 'description'],
-                                pivotFields: ['quantity'],
-                                itemLabel: 'ressource',
-                                itemLabelPlural: 'ressources',
-                            }"
-                        />
-                        <ItemPriceEditSection
-                            :update-url="route('entities.items.update', { item: item.id })"
-                            :recalculate-url="route('entities.items.recalculatePrice', { item: item.id })"
-                            :price-calculated="item.priceCalculated"
-                            :price-custom="item.priceCustom"
-                            :price-formula="item.priceFormula"
-                            :price-total-forced="item.priceTotalForced"
-                            formula-hint="Bonus de caractéristiques + 150 kamas × niveau + 200 kamas × rareté. Variable [calculated_price]."
-                        />
-                    </div>
+                    <ItemRecipeAndPriceSection
+                        :item-id="item.id"
+                        :resources="item.resources || []"
+                        :price-calculated="item.priceCalculated"
+                        :price-custom="item.priceCustom"
+                        :price-formula="item.priceFormula"
+                        :price-total-forced="item.priceTotalForced"
+                        :price-include-bonus="item.priceIncludeBonus"
+                        :price-include-resources="item.priceIncludeResources"
+                        :price-resources="item.priceResources"
+                        :price-bonus-breakdown="priceBonusBreakdown"
+                        :update-url="route('entities.items.update', { item: item.id })"
+                        :recalculate-url="route('entities.items.recalculatePrice', { item: item.id })"
+                    />
                 </EntityEditContainer>
             </template>
         </EntityEditForm>

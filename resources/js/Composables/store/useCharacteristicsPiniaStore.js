@@ -42,12 +42,26 @@ export const useCharacteristicsPiniaStore = defineStore("characteristics", {
 
     actions: {
         /**
+         * Indique si le catalogue imbriqué contient au moins une meta créature.
+         *
+         * @param {unknown} catalog
+         * @returns {boolean}
+         */
+        isCatalogPopulated(catalog) {
+            const byDb = catalog?.creature?.byDbColumn;
+            return Boolean(byDb && typeof byDb === "object" && Object.keys(byDb).length > 0);
+        },
+
+        /**
          * Charge les métadonnées une fois par session (idempotent).
          *
+         * @param {{ force?: boolean }} [opts]
          * @returns {Promise<Record<string, object>>}
          */
-        async fetchOnce() {
-            if (this.fetched && this.data) {
+        async fetchOnce(opts = {}) {
+            const force = Boolean(opts?.force);
+
+            if (!force && this.fetched && this.data && this.isCatalogPopulated(this.data)) {
                 return this.data;
             }
 
@@ -62,17 +76,19 @@ export const useCharacteristicsPiniaStore = defineStore("characteristics", {
                 });
             }
 
-            try {
-                const page = usePage();
-                const legacy = page?.props?.characteristics;
-                if (legacy && typeof legacy === "object" && Object.keys(legacy).length > 0) {
-                    this.data = legacy;
-                    this.fetched = true;
+            if (!force) {
+                try {
+                    const page = usePage();
+                    const legacy = page?.props?.characteristics;
+                    if (legacy && typeof legacy === "object" && this.isCatalogPopulated(legacy)) {
+                        this.data = legacy;
+                        this.fetched = true;
 
-                    return legacy;
+                        return legacy;
+                    }
+                } catch {
+                    // hors contexte Inertia
                 }
-            } catch {
-                // hors contexte Inertia
             }
 
             this.loading = true;

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models\Concerns;
 
+use App\Support\Entity\ItemPriceFormula;
 use App\Support\KamasAmount;
 
 /**
- * Prix kamas : part calculée + ajustement manuel, colonne `price` synchronisée.
+ * Prix kamas : part calculée + ajustement / formule, colonne `price` synchronisée.
  *
  * @property int|null $price_calculated
  * @property int|null $price_custom
@@ -74,28 +75,41 @@ trait HasKamasPrice
     }
 
     /**
-     * Total kamas (entier, plancher à 0) : formule (`price_formula`) ou calculé + custom.
+     * Total kamas (entier, plancher à 0) : formule (`price_formula`) ou base + custom.
      */
     public function totalPriceKamas(): int
     {
-        $calc = $this->price_calculated !== null ? (int) $this->price_calculated : 0;
+        $bonus = $this->price_calculated !== null ? (int) $this->price_calculated : 0;
+        $resources = method_exists($this, 'resourcesPriceKamas')
+            ? (int) $this->resourcesPriceKamas()
+            : 0;
+        $includeBonus = property_exists($this, 'price_include_bonus') || isset($this->attributes['price_include_bonus'])
+            ? (bool) ($this->price_include_bonus ?? true)
+            : true;
+        $includeResources = property_exists($this, 'price_include_resources') || isset($this->attributes['price_include_resources'])
+            ? (bool) ($this->price_include_resources ?? false)
+            : false;
         $formula = property_exists($this, 'price_formula') || isset($this->attributes['price_formula'])
             ? ($this->price_formula ?? null)
             : null;
         $forced = (bool) ($this->price_total_forced ?? false);
 
         if (is_string($formula) && trim($formula) !== '') {
-            return app(\App\Support\Entity\ItemPriceFormula::class)->evaluate(
-                $calc,
+            return app(ItemPriceFormula::class)->evaluate(
+                $bonus,
+                $resources,
+                $includeBonus,
+                $includeResources,
                 $formula,
                 $forced,
                 $this->price_custom !== null ? (int) $this->price_custom : null,
             );
         }
 
+        $base = ($includeBonus ? $bonus : 0) + ($includeResources ? $resources : 0);
         $custom = $this->price_custom !== null ? (int) $this->price_custom : 0;
 
-        return max(0, (int) round($calc + $custom));
+        return max(0, (int) round($base + $custom));
     }
 
     /**

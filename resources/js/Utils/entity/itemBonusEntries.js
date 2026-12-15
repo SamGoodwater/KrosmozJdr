@@ -4,6 +4,8 @@
  * @module Utils/entity/itemBonusEntries
  */
 
+import { resolveCharacteristicMetaFromCatalog } from '@/Utils/characteristic/collectCharacteristicOptions.js';
+
 export const ITEM_BONUS_ENTRY_TYPES = Object.freeze([
     'characteristic',
     'trait',
@@ -144,7 +146,7 @@ export function bonusEntryLabel(entry, characteristics = {}) {
     if (!entry) return '';
     switch (entry.type) {
         case 'characteristic': {
-            const meta = characteristics[entry.characteristic_key] || {};
+            const meta = resolveCharacteristicMetaFromCatalog(characteristics, entry.characteristic_key) || {};
             const name = meta.short_name || meta.name || entry.characteristic_key;
             return `${name} ${entry.value ?? ''}`.trim();
         }

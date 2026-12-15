@@ -68,6 +68,8 @@ class UpdateItemRequest extends FormRequest
             'price_custom' => ['nullable', 'integer'],
             'price_formula' => ['nullable', 'string', 'max:512'],
             'price_total_forced' => ['nullable', 'boolean'],
+            'price_include_bonus' => ['nullable', 'boolean'],
+            'price_include_resources' => ['nullable', 'boolean'],
             'rarity' => $this->characteristicRules('rarity', 'item') ?: ['nullable', 'integer', 'min:0'],
             'dofus_version' => ['nullable', 'string', 'max:255'],
             'state' => ['nullable', 'string', EntityState::rule()],

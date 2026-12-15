@@ -102,6 +102,23 @@ export class Item extends BaseModel {
         return Boolean(this._data.price_total_forced);
     }
 
+    get priceIncludeBonus() {
+        return this._data.price_include_bonus !== false;
+    }
+
+    get priceIncludeResources() {
+        return Boolean(this._data.price_include_resources);
+    }
+
+    get priceResources() {
+        const v = this._data.price_resources;
+        if (v === null || v === undefined) {
+            return null;
+        }
+        const n = Math.round(Number(v));
+        return Number.isFinite(n) ? n : null;
+    }
+
     /**
      * Total kamas (pour prévisualisation édition) : max(0, calculé + personnalisé).
      */
@@ -527,6 +544,8 @@ export class Item extends BaseModel {
             price_custom: this.priceCustom,
             price_formula: this.priceFormula,
             price_total_forced: this.priceTotalForced,
+            price_include_bonus: this.priceIncludeBonus,
+            price_include_resources: this.priceIncludeResources,
             rarity: this.rarity,
             dofus_version: this.dofusVersion,
             state: this.state,
