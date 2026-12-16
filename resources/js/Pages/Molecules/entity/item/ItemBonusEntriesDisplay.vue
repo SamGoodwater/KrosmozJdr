@@ -298,60 +298,62 @@ onMounted(async () => {
                 class="flex flex-wrap gap-2"
             >
                 <!-- Caractéristiques : box + hover fiche CharacteristicInfoPanel -->
-                <Tooltip
+                <!-- Tooltip = inline-flex : condition/commentaire hors du trigger. -->
+                <div
                     v-for="(entry, index) in characteristicEntries"
                     :key="entry.id || `char-${index}`"
-                    placement="top"
-                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
+                    class="flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
-                    <template #content>
-                        <CharacteristicInfoPanel
-                            v-if="characteristicView(entry).key"
-                            :model="characteristicInfoModel(entry)"
-                            tone="dark"
-                        />
-                    </template>
-                    <div class="flex min-w-0 items-center gap-2">
-                        <Icon
-                            v-if="characteristicIcon(entry)"
-                            :source="characteristicIcon(entry)"
-                            :alt="characteristicView(entry).name"
-                            size="sm"
-                            class="shrink-0"
-                            :style="characteristicColorStyle(entry)"
-                        />
-                        <span
-                            class="min-w-0 truncate text-sm font-medium"
-                            :style="characteristicColorStyle(entry)"
-                        >
-                            {{ characteristicView(entry).name }}
-                        </span>
-                        <span
-                            v-if="characteristicView(entry).value"
-                            class="shrink-0 text-base font-semibold tabular-nums text-base-content"
-                        >
-                            {{ characteristicView(entry).value }}
-                        </span>
-                    </div>
+                    <Tooltip placement="top" class="min-w-0 max-w-full">
+                        <template #content>
+                            <CharacteristicInfoPanel
+                                v-if="characteristicView(entry).key"
+                                :model="characteristicInfoModel(entry)"
+                                tone="dark"
+                            />
+                        </template>
+                        <div class="flex min-w-0 items-center gap-2">
+                            <Icon
+                                v-if="characteristicIcon(entry)"
+                                :source="characteristicIcon(entry)"
+                                :alt="characteristicView(entry).name"
+                                size="sm"
+                                class="shrink-0"
+                                :style="characteristicColorStyle(entry)"
+                            />
+                            <span
+                                class="min-w-0 truncate text-sm font-medium"
+                                :style="characteristicColorStyle(entry)"
+                            >
+                                {{ characteristicView(entry).name }}
+                            </span>
+                            <span
+                                v-if="characteristicView(entry).value"
+                                class="shrink-0 text-base font-semibold tabular-nums text-base-content"
+                            >
+                                {{ characteristicView(entry).value }}
+                            </span>
+                        </div>
+                    </Tooltip>
                     <p
                         v-if="entry.condition"
-                        class="w-full text-xs font-medium leading-snug text-warning"
+                        class="block w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="w-full text-xs italic leading-snug text-base-content/55"
+                        class="block w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>
-                </Tooltip>
+                </div>
 
                 <!-- Trait / capacité / sort : EntityViewTextLink → vue minimale (hover sort / clic sinon) -->
                 <div
                     v-for="(entry, index) in otherEntries.filter((e) => linkMeta(e.type))"
                     :key="entry.id || `link-${index}`"
-                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
+                    class="flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
                     <div class="flex min-w-0 items-center gap-2">
                         <EntityViewTextLink
@@ -375,13 +377,13 @@ onMounted(async () => {
                     </div>
                     <p
                         v-if="entry.condition"
-                        class="w-full text-xs font-medium leading-snug text-warning"
+                        class="block w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="w-full text-xs italic leading-snug text-base-content/55"
+                        class="block w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>
@@ -391,20 +393,20 @@ onMounted(async () => {
                 <div
                     v-for="(entry, index) in otherEntries.filter((e) => e.type === 'text')"
                     :key="entry.id || `text-${index}`"
-                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
+                    class="flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
-                    <p class="w-full text-sm text-base-content/90 whitespace-pre-wrap">
+                    <p class="block w-full text-sm text-base-content/90 whitespace-pre-wrap">
                         {{ entry.text }}
                     </p>
                     <p
                         v-if="entry.condition"
-                        class="w-full text-xs font-medium leading-snug text-warning"
+                        class="block w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="w-full text-xs italic leading-snug text-base-content/55"
+                        class="block w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>
