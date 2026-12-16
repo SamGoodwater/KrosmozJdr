@@ -237,6 +237,7 @@ const rarityConfig = computed(() => {
                 :item="entity"
                 density="compact"
                 label-mode="icon-only"
+                :show-entity-type-labels="true"
             />
         </div>
     </div>

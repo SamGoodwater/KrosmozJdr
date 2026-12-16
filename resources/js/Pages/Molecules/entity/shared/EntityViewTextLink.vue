@@ -77,6 +77,11 @@ const props = defineProps({
    * À écrire en toutes lettres (Tailwind).
    */
   nameMaxWidthClass: { type: String, default: "" },
+  /**
+   * Désactive le chrome « sort » (teinte élément / classe spell) pour un rendu neutre
+   * (ex. pastilles bonus équipement unifiées trait / capacité / sort).
+   */
+  neutralChrome: { type: Boolean, default: false },
 });
 
 const isInlineAppearance = computed(() => props.appearance === "inline" || props.compact);
@@ -90,15 +95,20 @@ const imageSrc = computed(() => {
 });
 
 /** Filtre CSS d’icône (sorts devenus basiques, etc.). */
-const imageFilterStyle = computed(() => spellImageFilterStyle(props.entity));
+const imageFilterStyle = computed(() =>
+  props.neutralChrome ? undefined : spellImageFilterStyle(props.entity),
+);
 
-const isSpellLink = computed(
+const isSpellEntity = computed(
     () => props.entityProp === "spell" || props.hydrateType === "spells",
 );
 
+/** Chrome visuel sort (sauf `neutralChrome`). */
+const isSpellLink = computed(() => isSpellEntity.value && !props.neutralChrome);
+
 const overlayTrigger = computed(() => {
   if (props.trigger === "hover" || props.trigger === "click") return props.trigger;
-  return isSpellLink.value ? "hover" : "click";
+  return isSpellEntity.value ? "hover" : "click";
 });
 
 const spellChipStyle = computed(() => {

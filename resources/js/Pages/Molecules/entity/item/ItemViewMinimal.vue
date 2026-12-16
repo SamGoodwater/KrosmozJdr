@@ -227,6 +227,7 @@ const handleAction = async (actionKey) => {
                         :item="entity"
                         density="compact"
                         label-mode="icon-only"
+                        :show-entity-type-labels="false"
                     />
                 </div>
             </div>
@@ -327,6 +328,7 @@ const handleAction = async (actionKey) => {
                         :item="entity"
                         density="compact"
                         label-mode="icon-only"
+                        :show-entity-type-labels="true"
                     />
                 </div>
                 <ResourceIngredientsList

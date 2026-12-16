@@ -424,6 +424,7 @@ const handleAction = async (actionKey) => {
                     :spell-degrees="spellDegreesPayload"
                     density="full"
                     label-mode="full"
+                    :show-entity-type-labels="true"
                 />
             </div>
         </div>

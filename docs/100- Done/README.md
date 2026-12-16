@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Bonus équipement : traits, capacités, sorts unifiés
+
+Sur une fiche équipement, traits / capacités / sorts ont la même pastille
+(vignette + nom). En vue minimale compressée, seuls les noms ; en étendu
+(et en line / full), un petit libellé « Trait », « Capacité » ou « Sort »
+apparaît à côté. Les images sont chargées en lot.
+
 ## Décembre 2026 — Clic sur un trait dans les bonus d’équipement
 
 Sur une fiche équipement (vue minimale), cliquer un trait ajouté en bonus

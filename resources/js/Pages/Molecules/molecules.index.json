@@ -2370,7 +2370,7 @@
   },
   {
     "name": "ItemBonusEntriesDisplay",
-    "description": "Affichage lecture des bonus_entries (chips carac, liens texte, degrés, condition/commentaire). Repli sur les chips bonus/effect plats si aucune entrée structurée.",
+    "description": "Affichage lecture des bonus_entries (chips carac, pastilles unifiées trait/capacité/sort avec vignette, degrés, condition/commentaire). showEntityTypeLabels pour le sous-libellé de type. Repli chips bonus/effect plats si aucune entrée structurée.",
     "props": [],
     "slots": [],
     "file": "entity/item/ItemBonusEntriesDisplay.vue"
