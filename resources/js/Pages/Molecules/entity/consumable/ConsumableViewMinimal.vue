@@ -354,6 +354,8 @@ const handleAction = async (actionKey) => {
                 <ResourceIngredientsList
                     v-if="ingredients.length > 0"
                     :ingredients="ingredients"
+                    density="compact"
+                    collapsible
                     class="w-full pt-1.5 mt-1 border-t border-base-300"
                 />
             </div>

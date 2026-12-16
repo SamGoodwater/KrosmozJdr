@@ -333,6 +333,8 @@ const handleAction = async (actionKey) => {
                     v-if="ingredients.length > 0"
                     :ingredients="ingredients"
                     :table-meta="tableMeta"
+                    density="compact"
+                    collapsible
                     class="w-full pt-1.5 mt-1 border-t border-base-300"
                 />
             </div>

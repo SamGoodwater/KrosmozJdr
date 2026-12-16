@@ -70,9 +70,16 @@ const props = defineProps({
     default: "chip",
     validator: (v) => ["chip", "inline"].includes(v),
   },
+  /** Icône et texte plus petits (listes denses, vue minimale). */
+  compact: { type: Boolean, default: false },
+  /**
+   * Classe de largeur max sur le nom (ex. `max-w-[7.5rem]`) pour tronquer.
+   * À écrire en toutes lettres (Tailwind).
+   */
+  nameMaxWidthClass: { type: String, default: "" },
 });
 
-const isInlineAppearance = computed(() => props.appearance === "inline");
+const isInlineAppearance = computed(() => props.appearance === "inline" || props.compact);
 
 const entityName = computed(() => props.entity?.name || props.entity?.title || "");
 const imageSrc = computed(() => {
@@ -209,11 +216,12 @@ const overlayContent = computed(() => {
     :focus-trap="false"
   >
     <div
-      class="entity-view-text-link inline-flex min-w-0 max-w-full items-center gap-1 rounded-sm transition-[background-color,border-color]"
+      class="entity-view-text-link inline-flex min-w-0 max-w-full items-center rounded-sm transition-[background-color,border-color]"
       :class="{
         'entity-view-text-link--spell': isSpellLink,
         'entity-view-text-link--chip border gap-1.5 px-1.5 py-0.5': !isInlineAppearance,
-        'entity-view-text-link--inline border border-transparent px-1 py-0.5': isInlineAppearance,
+        'entity-view-text-link--inline border border-transparent gap-1 px-0.5 py-0': isInlineAppearance && !compact,
+        'entity-view-text-link--inline entity-view-text-link--compact border-0 gap-0.5 p-0': compact,
       }"
       :style="spellChipStyle"
       tabindex="0"
@@ -222,7 +230,8 @@ const overlayContent = computed(() => {
     >
       <span
         v-if="imageSrc"
-        class="pointer-events-none inline-flex h-4 w-4 shrink-0 overflow-hidden rounded-sm"
+        class="pointer-events-none inline-flex shrink-0 overflow-hidden rounded-sm"
+        :class="compact ? 'h-3 w-3' : 'h-4 w-4'"
         :style="imageFilterStyle"
       >
         <Image
@@ -230,18 +239,26 @@ const overlayContent = computed(() => {
           :alt="entityName || 'Image'"
           fit="cover"
           rounded="sm"
-          class="h-4 w-4"
+          :class="compact ? 'h-3 w-3' : 'h-4 w-4'"
         />
       </span>
       <Icon
         v-else
         :source="fallbackIcon"
         :alt="entityName"
-        size="sm"
-        class="pointer-events-none h-4 w-4 shrink-0 opacity-80"
+        :size="compact ? 'xs' : 'sm'"
+        class="pointer-events-none shrink-0 opacity-80"
+        :class="compact ? 'h-3 w-3' : 'h-4 w-4'"
       />
 
-      <span class="relative z-0 inline-block min-w-0 cursor-pointer">
+      <span
+        class="relative z-0 inline-block min-w-0 cursor-pointer"
+        :class="[
+          compact ? 'text-[0.65rem] leading-tight' : '',
+          nameMaxWidthClass || (compact ? 'max-w-[7.5rem]' : ''),
+          (nameMaxWidthClass || compact) ? 'truncate' : '',
+        ]"
+      >
         <CellRenderer :cell="nameCell" :ui-color="isSpellLink ? 'neutral' : uiColor" />
       </span>
     </div>
@@ -269,5 +286,16 @@ const overlayContent = computed(() => {
 }
 .entity-view-text-link--inline:hover {
   background-color: color-mix(in oklch, hsl(var(--p)) 12%, transparent);
+}
+.entity-view-text-link--compact :deep(a),
+.entity-view-text-link--compact :deep(.link),
+.entity-view-text-link--compact :deep(.text-sm),
+.entity-view-text-link--compact :deep(.text-xs) {
+  font-size: inherit;
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 </style>

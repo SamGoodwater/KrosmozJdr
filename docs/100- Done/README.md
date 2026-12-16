@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Recette compacte en vue minimale
+
+Sur les fiches minimales (équipement, conso, ressource), la recette est en
+petites pastilles sans contour, noms tronqués, avec un lien texte
+« Recette (n) » / « Masquer la recette ».
+
 ## Décembre 2026 — Vue minimale équipements : bonus et fond
 
 Sur la fiche minimale d’un équipement, les bonus montrent enfin les bonnes

@@ -2272,6 +2272,27 @@
     "file": "entity/item/ItemViewFull.vue"
   },
   {
+    "name": "ItemRecipeResourcesEditor",
+    "description": "Recette d’équipement : une ressource par ligne (quantité, prix, retirer) + ajout searchable.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemRecipeResourcesEditor.vue"
+  },
+  {
+    "name": "ItemRecipeResourceCard",
+    "description": "Carte ressource de recette : vue texte, quantité, prix, retirer.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemRecipeResourceCard.vue"
+  },
+  {
+    "name": "ItemRecipeResourceAddCard",
+    "description": "Carte d’ajout de ressource : picker, quantité, aperçu prix, bouton Ajouter.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemRecipeResourceAddCard.vue"
+  },
+  {
     "name": "ItemPriceEditSection",
     "description": "Bloc prix (édition équipement) : calculé, formule ajouter/multiplier ou total forcé.",
     "props": [
@@ -2320,6 +2341,13 @@
     "file": "entity/item/ItemPriceEditSection.vue"
   },
   {
+    "name": "ItemPriceComposePanel",
+    "description": "Bandeau bas : toggles bonus/ressources + ajustement + total.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemPriceComposePanel.vue"
+  },
+  {
     "name": "ItemPanoplyMark",
     "description": "Marque de panoplie sur une fiche équipement.",
     "props": [],
@@ -2332,6 +2360,13 @@
     "props": [],
     "slots": [],
     "file": "entity/item/ItemLineRow.vue"
+  },
+  {
+    "name": "ItemBonusPriceCard",
+    "description": "Carte « Prix des bonus » : total + détail formule niveau / rareté / caractéristiques.",
+    "props": [],
+    "slots": [],
+    "file": "entity/item/ItemBonusPriceCard.vue"
   },
   {
     "name": "ItemBonusEntriesDisplay",
@@ -3041,20 +3076,19 @@
     "file": "data-input/CheckboxField.vue"
   },
   {
+    "name": "CharacteristicSearchField",
+    "description": "Sélecteur de caractéristique réutilisable : selects Groupe / Nature / Statut + un seul champ de recherche (syntaxe inline `nature:…&group:…=texte`).",
+    "props": [],
+    "slots": [],
+    "file": "data-input/CharacteristicSearchField.vue"
+  },
+  {
     "name": "CharacteristicFormulaField",
     "description": "Champ de saisie pour un total explicite ou un bonus contextuel (nombre ou formule `{...}`).",
     "props": [],
     "slots": [],
     "file": "data-input/CharacteristicFormulaField.vue"
   },
-  {
-    "name": "CharacteristicSearchField",
-    "description": "Sélecteur de caractéristique : selects Groupe/Nature/Statut + un input (DSL `nature:…&group:…=texte`).",
-    "props": [],
-    "slots": [],
-    "file": "data-input/CharacteristicSearchField.vue"
-  },
-
   {
     "name": "AreaNotationField",
     "description": "Champ de zone avec aperçu, validation et rappel de la notation Krosmoz.",
@@ -3085,12 +3119,22 @@
   },
   {
     "name": "ResourceIngredientsList",
-    "description": "ResourceIngredientsList — Ingrédients (ressources) en vue texte + aperçu au clic.",
+    "description": "Ingrédients ressources en vue texte ; mode compact (sans contour, noms tronqués) + bascule Recette pour la vue minimale.",
     "props": [
       {
         "name": "ingredients",
         "type": "Array",
         "desc": "- Liste {id, name, image?, pivot?: {quantity}}"
+      },
+      {
+        "name": "density",
+        "type": "String",
+        "desc": "default | compact"
+      },
+      {
+        "name": "collapsible",
+        "type": "Boolean",
+        "desc": "Bouton texte afficher / masquer"
       }
     ],
     "slots": [],
