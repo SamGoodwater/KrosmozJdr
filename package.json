@@ -79,7 +79,7 @@
         "@tailwindcss/postcss": "^4.3.5",
         "@tanstack/table-core": "^9.3.1",
         "@tanstack/vue-table": "^9.3.1",
-        "@tanstack/vue-virtual": "^3.14.0",
+        "@tanstack/vue-virtual": "^3.14.1",
         "@tiptap/core": "^3.35.2",
         "@tiptap/extension-color": "^3.35.2",
         "@tiptap/extension-highlight": "^3.35.2",

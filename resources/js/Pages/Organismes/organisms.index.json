@@ -678,6 +678,13 @@
     "file": "entity/LifeDiceCalculatorModal.vue"
   },
   {
+    "name": "ItemRecipeAndPriceSection",
+    "description": "Section Recette et prix : colonnes bonus + cartes ressources + bandeau composition.",
+    "props": [],
+    "slots": [],
+    "file": "entity/ItemRecipeAndPriceSection.vue"
+  },
+  {
     "name": "ItemBonusEffectsEditor",
     "description": "Bloc « Bonus et effets » : lignes ordonnées (carac / trait / capacité / sort / texte / degré).",
     "props": [],

@@ -943,6 +943,8 @@ erDiagram
     price_custom : bigint(20)
     price_formula : varchar(512)
     price_total_forced : tinyint(1)
+    price_include_bonus : tinyint(1)
+    price_include_resources : tinyint(1)
     price : varchar(255)
     rarity : int(11)
     dofus_version : varchar(255)

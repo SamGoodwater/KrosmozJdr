@@ -105,6 +105,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item whereBonusEntries($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceFormula($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceTotalForced($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceIncludeBonus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceIncludeResources($value)
  * @mixin \Eloquent
  */
 class Item extends Model implements HasMedia

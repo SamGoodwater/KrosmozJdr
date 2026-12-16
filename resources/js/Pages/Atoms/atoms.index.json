@@ -1911,6 +1911,13 @@
     "file": "data-display/Kbd.vue"
   },
   {
+    "name": "KamasAmount",
+    "description": "Montant kamas avec icône officielle (évite le suffixe « k » ambigu).",
+    "props": [],
+    "slots": [],
+    "file": "data-display/KamasAmount.vue"
+  },
+  {
     "name": "Image",
     "description": "Image Atom (Atomic Design, Tailwind, DaisyUI)",
     "props": [],
