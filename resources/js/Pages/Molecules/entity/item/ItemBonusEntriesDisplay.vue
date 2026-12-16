@@ -302,7 +302,7 @@ onMounted(async () => {
                     v-for="(entry, index) in characteristicEntries"
                     :key="entry.id || `char-${index}`"
                     placement="top"
-                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
                     <template #content>
                         <CharacteristicInfoPanel
@@ -311,7 +311,7 @@ onMounted(async () => {
                             tone="dark"
                         />
                     </template>
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex min-w-0 items-center gap-2">
                         <Icon
                             v-if="characteristicIcon(entry)"
                             :source="characteristicIcon(entry)"
@@ -335,13 +335,13 @@ onMounted(async () => {
                     </div>
                     <p
                         v-if="entry.condition"
-                        class="pl-7 text-xs font-medium text-warning"
+                        class="w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="pl-7 text-xs italic text-base-content/55"
+                        class="w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>
@@ -351,9 +351,9 @@ onMounted(async () => {
                 <div
                     v-for="(entry, index) in otherEntries.filter((e) => linkMeta(e.type))"
                     :key="entry.id || `link-${index}`"
-                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
-                    <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex min-w-0 items-center gap-2">
                         <EntityViewTextLink
                             :entity="resolveEntity(entry)"
                             :entity-prop="linkMeta(entry.type).entityProp"
@@ -375,13 +375,13 @@ onMounted(async () => {
                     </div>
                     <p
                         v-if="entry.condition"
-                        class="text-xs font-medium text-warning"
+                        class="w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="text-xs italic text-base-content/55"
+                        class="w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>
@@ -391,20 +391,20 @@ onMounted(async () => {
                 <div
                     v-for="(entry, index) in otherEntries.filter((e) => e.type === 'text')"
                     :key="entry.id || `text-${index}`"
-                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                    class="inline-flex max-w-full min-w-0 flex-col gap-0.5 rounded-lg bg-base-100/35 px-2.5 py-1.5"
                 >
-                    <p class="text-sm text-base-content/90 whitespace-pre-wrap">
+                    <p class="w-full text-sm text-base-content/90 whitespace-pre-wrap">
                         {{ entry.text }}
                     </p>
                     <p
                         v-if="entry.condition"
-                        class="text-xs font-medium text-warning"
+                        class="w-full text-xs font-medium leading-snug text-warning"
                     >
                         {{ entry.condition }}
                     </p>
                     <p
                         v-if="entry.comment"
-                        class="text-xs italic text-base-content/55"
+                        class="w-full text-xs italic leading-snug text-base-content/55"
                     >
                         {{ entry.comment }}
                     </p>

@@ -112,7 +112,7 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
             class="min-w-0"
             :class="
                 isComfortable
-                    ? 'inline-flex flex-col rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5'
+                    ? 'inline-flex flex-col rounded-lg bg-base-100/35 px-2.5 py-1.5'
                     : 'inline-flex items-center gap-1.5'
             "
         >

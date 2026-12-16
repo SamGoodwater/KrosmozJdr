@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Vues texte sans contour
+
+Les liens texte d’entité (ressources, sorts, etc.) n’ont plus de cadre
+bordé : icône + nom, comme les krefs. Sur les bonus d’équipement, la
+condition est sur la ligne sous le nom, le commentaire encore en dessous.
+
 ## Décembre 2026 — Bonus équipement en boxes (vue full)
 
 Sur la fiche complète d’un équipement, les bonus (caractéristiques, traits,

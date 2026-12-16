@@ -62,12 +62,12 @@ const props = defineProps({
     validator: (v) => v === "" || ["hover", "click"].includes(v),
   },
   /**
-   * `chip` = bordure (listes / tableaux) ; `inline` = puce type kref (texte CMS).
+   * `inline` = sans contour (charte) ; `chip` conservé pour compat (également sans bordure).
    * @type {'chip'|'inline'}
    */
   appearance: {
     type: String,
-    default: "chip",
+    default: "inline",
     validator: (v) => ["chip", "inline"].includes(v),
   },
   /** Icône et texte plus petits (listes denses, vue minimale). */
@@ -229,8 +229,8 @@ const overlayContent = computed(() => {
       class="entity-view-text-link inline-flex min-w-0 max-w-full items-center rounded-sm transition-[background-color,border-color]"
       :class="{
         'entity-view-text-link--spell': isSpellLink,
-        'entity-view-text-link--chip border gap-1.5 px-1.5 py-0.5': !isInlineAppearance,
-        'entity-view-text-link--inline border border-transparent gap-1 px-0.5 py-0': isInlineAppearance && !compact,
+        'entity-view-text-link--chip border-0 gap-1.5 px-0.5 py-0': !isInlineAppearance,
+        'entity-view-text-link--inline border-0 gap-1 px-0.5 py-0': isInlineAppearance && !compact,
         'entity-view-text-link--inline entity-view-text-link--compact border-0 gap-0.5 p-0': compact,
       }"
       :style="spellChipStyle"

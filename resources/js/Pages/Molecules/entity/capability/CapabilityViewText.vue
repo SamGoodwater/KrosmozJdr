@@ -16,7 +16,7 @@ defineProps({
   /** @type {'chip'|'inline'} */
   appearance: {
     type: String,
-    default: "chip",
+    default: "inline",
     validator: (v) => ["chip", "inline"].includes(v),
   },
   /** @type {''|'hover'|'click'} */

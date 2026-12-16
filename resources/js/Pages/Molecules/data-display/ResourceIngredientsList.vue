@@ -5,8 +5,9 @@
  * @description
  * Même présentation que les sorts d’un monstre : icône + nom ; clic → `ResourceViewMinimal`.
  * Quantité affichée à côté du nom si &gt; 1.
- * Mode `compact` : plus petit, sans contour, noms tronqués ; option `collapsible`
+ * Mode `compact` : plus petit, noms tronqués ; option `collapsible`
  * pour afficher / masquer la liste (vue minimale équipement).
+ * Toujours sans contour (`EntityViewTextLink` inline — charte).
  *
  * @example
  * <ResourceIngredientsList :ingredients="item.resources" />
@@ -23,7 +24,7 @@ const props = defineProps({
         default: () => [],
     },
     tableMeta: { type: Object, default: () => ({}) },
-    /** `default` = chips bordées ; `compact` = inline dense pour vue minimale. */
+    /** `default` = taille normale ; `compact` = dense pour vue minimale. */
     density: {
         type: String,
         default: "default",
@@ -105,7 +106,7 @@ function toggleOpen() {
                     hydrate-type="resources"
                     hover-width-class="w-[min(92vw,22rem)] max-w-[22rem]"
                     :table-meta="tableMeta"
-                    :appearance="isCompact ? 'inline' : 'chip'"
+                    appearance="inline"
                     :compact="isCompact"
                     :name-max-width-class="isCompact ? 'max-w-[7.5rem]' : ''"
                 />
