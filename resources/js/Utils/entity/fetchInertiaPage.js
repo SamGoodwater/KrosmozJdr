@@ -7,6 +7,38 @@
  */
 import axios from "axios";
 
+/**
+ * Props partagées Inertia (layout) — ne pas les v-bind sur une page Edit fragment.
+ * @type {ReadonlySet<string>}
+ */
+const INERTIA_SHARED_EMBED_PROP_KEYS = Object.freeze(
+    new Set([
+        "errors",
+        "auth",
+        "flash",
+        "ziggy",
+        "ziggy_location",
+        "menu_revision",
+        "permissions",
+        "oauth_enabled_providers",
+        "loadingTips",
+        "pending_erasure",
+    ]),
+);
+
+/**
+ * @param {Record<string, unknown>|null|undefined} props
+ * @returns {Record<string, unknown>}
+ */
+export function pagePropsForEntityEmbed(props) {
+    if (!props || typeof props !== "object") {
+        return {};
+    }
+    return Object.fromEntries(
+        Object.entries(props).filter(([key]) => !INERTIA_SHARED_EMBED_PROP_KEYS.has(key)),
+    );
+}
+
 export async function fetchInertiaPage(url, inertiaVersion = null) {
     if (!url) {
         throw new Error("URL Inertia manquante.");
@@ -35,5 +67,8 @@ export async function fetchInertiaPage(url, inertiaVersion = null) {
         throw new Error("Réponse Inertia invalide (composant manquant).");
     }
 
-    return data;
+    return {
+        ...data,
+        props: pagePropsForEntityEmbed(data.props),
+    };
 }

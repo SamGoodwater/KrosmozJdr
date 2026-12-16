@@ -42,7 +42,9 @@
 - Modal globale : `EntitySurfaceHost` + `useEntitySurfaceStore` (affichage / édition,
   pile, remplacement affichage→édition). Embed : `EntityEditEmbedBridge` (provide
   dans le Teleport) + `useEntityEditEmbed` → `redirect_after_update=stay` ; PATCH
-  via `EntityUpdateRedirect` (`stay` → `back()`, sans navigation vers show/edit).
+  axios via `patchEntityStay` + `EntityUpdateRedirect` (`stay` sans `X-Inertia` →
+  JSON `{ok:true}`, pas de `back()` vers la page CMS). Props Edit embarquées :
+  `pagePropsForEntityEmbed` retire auth/flash/ziggy… (évite warn fragment Vue).
 - État : le select (header page/modal, barre du formulaire) enregistre tout de suite
   (`PATCH /api/entities/{type}/{id}/state` via `persistState`). La fiche ne passe
   pas en « modifié » pour ce seul changement ; Annuler ne le revient pas.

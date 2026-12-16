@@ -78,6 +78,8 @@ class UpdateItemRequest extends FormRequest
             'image' => ['nullable', 'string', 'max:255'],
             'auto_update' => ['nullable', 'boolean'],
             'item_type_id' => ['nullable', 'integer', 'exists:item_types,id'],
+            /** Modal EntitySurfaceHost : stay → JSON sans en-tête Inertia. */
+            'redirect_after_update' => ['nullable', 'string', 'in:stay,index,show,edit'],
         ];
     }
 

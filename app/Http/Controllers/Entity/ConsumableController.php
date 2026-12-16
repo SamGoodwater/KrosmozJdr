@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Services\Characteristic\Pricing\EntityPriceRecalculator;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Entity\ObjectEffectEditOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -194,11 +195,21 @@ class ConsumableController extends Controller
     {
         $this->authorize('update', $consumable);
 
-        $consumable->update($request->validated());
+        $data = $request->validated();
+        unset($data['redirect_after_update']);
+
+        $consumable->update($data);
 
         $consumable->load(['createdBy', 'consumableType']);
 
-        return back()->with('success', 'Consommable mis à jour avec succès.');
+        return EntityUpdateRedirect::respond(
+            $request,
+            'Consommable mis à jour avec succès.',
+            fn () => back(),
+            editRedirect: fn () => redirect()->route('entities.consumables.edit', $consumable),
+            indexRedirect: fn () => redirect()->route('entities.consumables.index'),
+            showRedirect: fn () => redirect()->route('entities.consumables.show', $consumable),
+        );
     }
 
     /**

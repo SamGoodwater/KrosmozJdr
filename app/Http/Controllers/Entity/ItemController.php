@@ -17,6 +17,7 @@ use App\Services\Effect\EffectGroupEditorDataService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
 use App\Services\Spell\SpellDegreesSerializer;
+use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Entity\ItemBonusEntries;
 use App\Support\Entity\ItemPanoplyPayload;
 use Illuminate\Http\JsonResponse;
@@ -151,6 +152,8 @@ class ItemController extends Controller
         $this->authorize('update', $item);
 
         $data = $request->validated();
+        unset($data['redirect_after_update']);
+
         if (array_key_exists('bonus_entries', $data)) {
             $entries = ItemBonusEntries::normalize($data['bonus_entries']);
             $data['bonus_entries'] = $entries;
@@ -162,7 +165,14 @@ class ItemController extends Controller
         $item->update($data);
         $item->load(['itemType', 'createdBy']);
 
-        return back()->with('success', 'Item mis à jour avec succès.');
+        return EntityUpdateRedirect::respond(
+            $request,
+            'Item mis à jour avec succès.',
+            fn () => back(),
+            editRedirect: fn () => redirect()->route('entities.items.edit', $item),
+            indexRedirect: fn () => redirect()->route('entities.items.index'),
+            showRedirect: fn () => redirect()->route('entities.items.show', $item),
+        );
     }
 
     /**

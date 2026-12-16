@@ -60,6 +60,30 @@ class ItemControllerTest extends TestCase
     }
 
     /**
+     * Modal bibliothèque : stay sans X-Inertia → JSON (évite PATCH suivi vers la page CMS).
+     */
+    public function test_stay_update_returns_json_without_leaving_the_editor(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create([
+            'name' => 'Item Stay',
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.items.update', $item), [
+                'name' => 'Item Stay Modifié',
+                'redirect_after_update' => 'stay',
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
+
+        $this->assertDatabaseHas('items', [
+            'id' => $item->id,
+            'name' => 'Item Stay Modifié',
+        ]);
+    }
+
+    /**
      * Test : Un admin peut ajouter des ressources à un item avec quantités
      */
     public function test_admin_can_add_resources_to_item_with_quantities(): void

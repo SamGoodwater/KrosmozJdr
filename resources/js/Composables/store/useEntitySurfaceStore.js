@@ -11,6 +11,7 @@ import { defineStore } from "pinia";
 import { router } from "@inertiajs/vue3";
 import { normalizeEntityType } from "@/Entities/entity-registry";
 import { resolveEntityEditHref } from "@/Utils/entity/resolveEntityEditHref";
+import { pagePropsForEntityEmbed } from "@/Utils/entity/fetchInertiaPage";
 
 let surfaceSeq = 0;
 
@@ -177,7 +178,8 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
                 return;
             }
             entry.editComponent = page.component;
-            entry.editProps = page.props || {};
+            // Déjà filtré par fetchInertiaPage ; re-filtre si props brutes.
+            entry.editProps = pagePropsForEntityEmbed(page.props);
             entry.editLoading = false;
             entry.editError = "";
             if (!entry.entity && page.props) {

@@ -58,6 +58,8 @@ class UpdateConsumableRequest extends FormRequest
             'official_id' => ['nullable', 'string', 'max:255'],
             'dofusdb_id' => ['nullable', 'string', 'max:255'],
             'consumable_type_id' => ['nullable', 'integer', 'exists:consumable_types,id'],
+            /** Modal EntitySurfaceHost : stay → JSON sans en-tête Inertia. */
+            'redirect_after_update' => ['nullable', 'string', 'in:stay,index,show,edit'],
         ];
     }
 

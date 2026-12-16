@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Enregistrement équipement depuis la bibliothèque
+
+Modifier un équipement dans la fenêtre de la bibliothèque n’envoie plus un
+PATCH fantôme vers la page CMS (404). La sauvegarde répond en JSON et le
+modal reste ouvert. Le warning Vue sur les props partagées Inertia est aussi
+corrigé.
+
 ## Décembre 2026 — Bonus équipement : traits, capacités, sorts unifiés
 
 Sur une fiche équipement, traits / capacités / sorts ont la même pastille
