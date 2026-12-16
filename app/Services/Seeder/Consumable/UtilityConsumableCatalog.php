@@ -105,10 +105,47 @@ final class UtilityConsumableCatalog
                 'effect' => (string) ($row['effect'] ?? ''),
                 'bonus' => $this->encodeBonus($row['bonus'] ?? null),
                 'description' => $this->nullableString($row['description'] ?? null),
+                'po_min' => $this->nullableString($row['po_min'] ?? null) ?? '0',
+                'po_max' => $this->nullableString($row['po_max'] ?? null) ?? '0',
+                'area' => $this->nullableString($row['area'] ?? null) ?? 'point',
+                'duration' => $this->nullableString($row['duration'] ?? null)
+                    ?? $this->inferDuration((string) ($row['effect'] ?? ''), $row['bonus'] ?? null),
+                'casting_time' => $this->nullableString($row['casting_time'] ?? null)
+                    ?? $this->inferCastingTime((string) ($row['effect'] ?? '')),
             ];
         }
 
         return $entries;
+    }
+
+    /**
+     * @param  mixed  $bonus
+     */
+    private function inferDuration(string $effect, mixed $bonus): ?string
+    {
+        $lower = mb_strtolower($effect);
+        if (str_contains($lower, 'repos long') || str_contains($lower, '8 h')) {
+            return 'Jusqu’au prochain repos long (8 h max)';
+        }
+        if (is_array($bonus)) {
+            foreach (['temporary_life_points', 'shield_points', 'deception', 'investigation'] as $key) {
+                if (array_key_exists($key, $bonus)) {
+                    return 'Jusqu’au prochain repos long (8 h max)';
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function inferCastingTime(string $effect): ?string
+    {
+        $lower = mb_strtolower($effect);
+        if (str_contains($lower, 'usage unique') || str_contains($lower, 'repos long')) {
+            return 'Instantané';
+        }
+
+        return null;
     }
 
     /**

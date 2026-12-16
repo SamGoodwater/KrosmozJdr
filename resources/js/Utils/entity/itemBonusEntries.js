@@ -136,6 +136,36 @@ export function serializeBonusEntriesForSubmit(entries) {
 }
 
 /**
+ * Formate une valeur de bonus : `+2` / `−3` si numérique, sinon tel quel.
+ *
+ * @param {unknown} raw
+ * @returns {{ text: string, kind: 'bonus'|'malus'|'plain', numeric: number|null }}
+ *
+ * @example
+ * formatSignedBonusValue(2); // { text: '+2', kind: 'bonus', numeric: 2 }
+ */
+export function formatSignedBonusValue(raw) {
+    if (raw == null || String(raw).trim() === '') {
+        return { text: '', kind: 'plain', numeric: null };
+    }
+    const original = String(raw).trim();
+    if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(original)) {
+        return { text: original, kind: 'plain', numeric: null };
+    }
+    const numeric = Number(original.replace(',', '.'));
+    if (!Number.isFinite(numeric)) {
+        return { text: original, kind: 'plain', numeric: null };
+    }
+    if (numeric > 0) {
+        return { text: `+${String(numeric)}`, kind: 'bonus', numeric };
+    }
+    if (numeric < 0) {
+        return { text: `−${String(Math.abs(numeric))}`, kind: 'malus', numeric };
+    }
+    return { text: '0', kind: 'plain', numeric: 0 };
+}
+
+/**
  * Meta d’affichage pour une entrée caractéristique (libellé, icône, couleur).
  *
  * @param {Record<string, unknown>} entry
@@ -144,23 +174,27 @@ export function serializeBonusEntriesForSubmit(entries) {
  *   label: string,
  *   name: string,
  *   value: string,
+ *   signed: ReturnType<typeof formatSignedBonusValue>,
  *   icon: string|null,
  *   color: string|null,
  *   key: string,
  * }}
  */
 export function bonusCharacteristicDisplay(entry, characteristics = {}) {
-    const key = String(entry?.characteristic_key || entry?.key || '').trim();
-    const meta = resolveCharacteristicMetaFromCatalog(characteristics, key) || {};
-    const name = String(meta.short_name || meta.name || key || '').trim();
+    const rawKey = String(entry?.characteristic_key || entry?.key || '').trim();
+    const meta = resolveCharacteristicMetaFromCatalog(characteristics, rawKey) || {};
+    const resolvedKey = String(meta.key || rawKey || '').trim();
+    const name = String(meta.short_name || meta.name || rawKey || '').trim();
     const value = entry?.value != null && String(entry.value).trim() !== ''
         ? String(entry.value).trim()
         : '';
+    const signed = formatSignedBonusValue(value);
     return {
-        key,
+        key: resolvedKey,
         name,
         value,
-        label: `${name} ${value}`.trim(),
+        signed,
+        label: `${name} ${signed.text || value}`.trim(),
         icon: meta.icon != null && String(meta.icon).trim() !== '' ? String(meta.icon) : null,
         color: meta.color != null && String(meta.color).trim() !== '' ? String(meta.color) : null,
     };

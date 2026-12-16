@@ -14,9 +14,12 @@ use App\Models\Entity\Resource;
 use App\Models\Type\ConsumableType;
 use App\Models\User;
 use App\Services\Characteristic\Pricing\EntityPriceRecalculator;
+use App\Services\Effect\EffectGroupEditorDataService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\Entity\EntityUpdateRedirect;
+use App\Support\Entity\ItemBonusEntries;
 use App\Support\Entity\ObjectEffectEditOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -138,6 +141,7 @@ class ConsumableController extends Controller
             'consumableType',
             'createdBy',
             'resources' => fn ($q) => $q->visibleToUser($viewer),
+            'degrees.effects.subEffect',
             'effectUsages.effectDegree.effect',
             'objectEffects',
         ]);
@@ -150,11 +154,21 @@ class ConsumableController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Consumable $consumable)
-    {
+    public function edit(
+        Consumable $consumable,
+        SpellDegreesSerializer $degreesSerializer,
+        EffectGroupEditorDataService $editorData,
+    ) {
         $this->authorize('update', $consumable);
 
-        $consumable->load(['createdBy', 'consumableType', 'resources', 'effectUsages.effectDegree.effect', 'objectEffects']);
+        $consumable->load([
+            'createdBy',
+            'consumableType',
+            'resources',
+            'degrees.effects.subEffect',
+            'effectUsages.effectDegree.effect',
+            'objectEffects',
+        ]);
 
         $availableConsumableTypes = ConsumableType::query()
             ->orderBy('name')
@@ -182,6 +196,8 @@ class ConsumableController extends Controller
             'consumable' => new ConsumableResource($consumable),
             'availableConsumableTypes' => $availableConsumableTypes,
             'availableResources' => [],
+            'spellDegrees' => $degreesSerializer->serializeConsumable($consumable),
+            'effectFormOptions' => $editorData->formOptions(),
             'effectUsages' => $effectUsages,
             'availableEffects' => $availableEffects,
             'effectEntityType' => 'consumable',
@@ -197,6 +213,14 @@ class ConsumableController extends Controller
 
         $data = $request->validated();
         unset($data['redirect_after_update']);
+
+        if (array_key_exists('bonus_entries', $data)) {
+            $entries = ItemBonusEntries::normalize($data['bonus_entries']);
+            $data['bonus_entries'] = $entries;
+            $flat = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
+            $data['bonus'] = $flat;
+            $data['effect'] = $flat;
+        }
 
         $consumable->update($data);
 

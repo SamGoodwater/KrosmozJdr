@@ -191,7 +191,7 @@ export function serializeEffectRowForApi(row, index) {
 /**
  * @param {object} options
  * @param {import('vue').MaybeRefOrGetter<number>} [options.spellId]
- * @param {'spell'|'item'} [options.ownerType='spell']
+ * @param {'spell'|'item'|'consumable'} [options.ownerType='spell']
  * @param {import('vue').MaybeRefOrGetter<number>} [options.ownerId]
  * @param {import('vue').MaybeRefOrGetter<object>} options.spellDegrees
  * @param {import('vue').MaybeRefOrGetter<object|null|undefined>} [options.spell]
@@ -206,20 +206,29 @@ export function useSpellDegreesDraft(options) {
 
     const ownerType = computed(() => {
         const raw = unrefMaybe(options.ownerType) || 'spell';
-        return raw === 'item' ? 'item' : 'spell';
+        if (raw === 'item') return 'item';
+        if (raw === 'consumable') return 'consumable';
+        return 'spell';
     });
+    const usesItemLikeDegrees = computed(
+        () => ownerType.value === 'item' || ownerType.value === 'consumable',
+    );
     const ownerId = computed(() => {
-        if (ownerType.value === 'item') {
+        if (usesItemLikeDegrees.value) {
             return Number(unrefMaybe(options.ownerId) ?? unrefMaybe(options.spellId));
         }
         return Number(unrefMaybe(options.spellId) ?? unrefMaybe(options.ownerId));
     });
     const spellId = ownerId;
-    const degreesBaseUrl = computed(() =>
-        ownerType.value === 'item'
-            ? `/api/items/${ownerId.value}/degrees`
-            : `/api/spells/${ownerId.value}/degrees`,
-    );
+    const degreesBaseUrl = computed(() => {
+        if (ownerType.value === 'item') {
+            return `/api/items/${ownerId.value}/degrees`;
+        }
+        if (ownerType.value === 'consumable') {
+            return `/api/consumables/${ownerId.value}/degrees`;
+        }
+        return `/api/spells/${ownerId.value}/degrees`;
+    });
     const spellProps = computed(() => spellFallbackProperties(unrefMaybe(options.spell)));
 
     watch(
@@ -317,7 +326,7 @@ export function useSpellDegreesDraft(options) {
             const prev = degrees.value[degrees.value.length - 1];
             const nextLevel = prev?.required_level != null ? Number(prev.required_level) + 1 : 1;
             const body = { required_level: nextLevel };
-            if (ownerType.value === 'item') {
+            if (usesItemLikeDegrees.value) {
                 body.pa_from_wakfu_reserve = true;
             }
             const { data } = await axios.post(degreesBaseUrl.value, body);
@@ -377,7 +386,7 @@ export function useSpellDegreesDraft(options) {
     async function materializeEffects() {
         const deg = active.value;
         if (!deg?.id) return;
-        if (ownerType.value === 'item') {
+        if (usesItemLikeDegrees.value) {
             return;
         }
         saving.value = true;

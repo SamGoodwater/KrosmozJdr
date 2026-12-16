@@ -42,6 +42,10 @@ export class Consumable extends BaseModel {
         return this._data.bonus || null;
     }
 
+    get bonusEntries() {
+        return Array.isArray(this._data.bonus_entries) ? this._data.bonus_entries : [];
+    }
+
     get level() {
         const v = this._data.level;
         if (v === null || v === undefined || v === '') {
@@ -49,6 +53,27 @@ export class Consumable extends BaseModel {
         }
         const n = Number(v);
         return Number.isFinite(n) ? n : null;
+    }
+
+    /** Portée min (cases) — accès / usage du consommable. */
+    get poMin() {
+        return this._data.po_min ?? null;
+    }
+
+    get poMax() {
+        return this._data.po_max ?? null;
+    }
+
+    get area() {
+        return this._data.area ?? null;
+    }
+
+    get duration() {
+        return this._data.duration ?? null;
+    }
+
+    get castingTime() {
+        return this._data.casting_time ?? null;
     }
 
     get recipe() {
@@ -516,7 +541,13 @@ export class Consumable extends BaseModel {
             description: this.description,
             effect: this.effect,
             bonus: this.bonus,
+            bonus_entries: this.bonusEntries,
             level: this.level,
+            po_min: this.poMin ?? '0',
+            po_max: this.poMax ?? '0',
+            area: this.area || 'point',
+            duration: this.duration ?? '',
+            casting_time: this.castingTime ?? '',
             recipe: this.recipe,
             price: this.price,
             rarity: this.rarity,

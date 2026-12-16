@@ -11,9 +11,11 @@ import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
-import CharacteristicEffectsGrid from "@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
-import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
+import ItemBonusEntriesDisplay from "@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue";
+import ConsumableAccessFacts from "@/Pages/Molecules/entity/consumable/ConsumableAccessFacts.vue";
+import { hydrateBonusEntries } from "@/Utils/entity/itemBonusEntries.js";
+import { buildConsumableAccessFacts } from "@/Utils/Entity/consumableAccessFacts.js";
 import { getRarityConfig } from "@/Utils/Entity/SharedConstants";
 import EntityMinimalCard from "@/Pages/Molecules/entity/shared/EntityMinimalCard.vue";
 import EntityMinimalTitle from "@/Pages/Molecules/entity/shared/EntityMinimalTitle.vue";
@@ -104,27 +106,12 @@ const descriptionFull = computed(
     () => entity.value?.description ?? entity.value?._data?.description ?? ""
 );
 
-const effectItems = computed(() => {
-    const bonus = entity.value?.bonus ?? entity.value?._data?.bonus ?? null;
-    const effect = entity.value?.effect ?? entity.value?._data?.effect ?? null;
-    const cell = buildCharacteristicEffectCell({
-        rawValues: [bonus, effect],
-        options: {},
-        sourceGroups: ["consumable", "item"],
-        size: "sm",
-    });
-    return cell?.type === "chips" ? cell.params?.items || [] : [];
+const hasBonusDisplay = computed(() => {
+    const data = entity.value?._data || entity.value || {};
+    return hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect).length > 0;
 });
 
-const effectText = computed(() => {
-    const raw = entity.value?.effect ?? entity.value?._data?.effect ?? null;
-    if (raw == null) return "";
-    const s = typeof raw === "string" ? raw.trim() : String(raw).trim();
-    if (!s || s === "{}" || s === "[]" || s.startsWith("{")) return "";
-    return s;
-});
-
-const hasEffects = computed(() => effectItems.value.length > 0 || Boolean(effectText.value));
+const hasAccessDisplay = computed(() => buildConsumableAccessFacts(entity.value).hasAny);
 
 const rarityConfig = computed(() => {
     const v = entity.value?.rarity ?? entity.value?._data?.rarity;
@@ -238,17 +225,23 @@ const handleAction = async (actionKey) => {
                         />
                     </div>
                 </div>
+                <ConsumableAccessFacts
+                    v-if="hasAccessDisplay"
+                    :consumable="entity"
+                    density="compact"
+                    :show-title="false"
+                    class="w-full pt-1.5 mt-1 border-t border-base-300"
+                />
                 <div
-                    v-if="hasEffects"
-                    class="w-full pt-1.5 mt-1 border-t border-base-300 space-y-1"
+                    v-if="hasBonusDisplay"
+                    class="w-full pt-1.5 mt-1 border-t border-base-300"
                 >
-                    <CharacteristicEffectsGrid v-if="effectItems.length > 0" :items="effectItems" label-mode="icon-only" />
-                    <p
-                        v-if="effectText"
-                        class="text-[0.7rem] leading-snug text-primary-200/90 whitespace-pre-wrap break-words"
-                    >
-                        {{ effectText }}
-                    </p>
+                    <ItemBonusEntriesDisplay
+                        :item="entity"
+                        density="compact"
+                        label-mode="icon-only"
+                        :show-entity-type-labels="false"
+                    />
                 </div>
             </div>
         </template>
@@ -339,17 +332,23 @@ const handleAction = async (actionKey) => {
                         <EntityRuleNotes :notes="ruleNotes" />
                     </div>
                 </div>
+                <ConsumableAccessFacts
+                    v-if="hasAccessDisplay"
+                    :consumable="entity"
+                    density="compact"
+                    :show-title="false"
+                    class="w-full pt-1.5 mt-1 border-t border-base-300"
+                />
                 <div
-                    v-if="hasEffects"
-                    class="w-full pt-1.5 mt-1 border-t border-base-300 space-y-1"
+                    v-if="hasBonusDisplay"
+                    class="w-full pt-1.5 mt-1 border-t border-base-300"
                 >
-                    <CharacteristicEffectsGrid v-if="effectItems.length > 0" :items="effectItems" label-mode="icon-only" />
-                    <p
-                        v-if="effectText"
-                        class="text-[0.7rem] leading-snug text-primary-200/90 whitespace-pre-wrap break-words"
-                    >
-                        {{ effectText }}
-                    </p>
+                    <ItemBonusEntriesDisplay
+                        :item="entity"
+                        density="compact"
+                        label-mode="icon-only"
+                        :show-entity-type-labels="true"
+                    />
                 </div>
                 <ResourceIngredientsList
                     v-if="ingredients.length > 0"

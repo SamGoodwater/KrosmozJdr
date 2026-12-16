@@ -11,14 +11,48 @@ import {
 } from '@/Utils/characteristic/characteristicSearchQuery.js';
 
 /**
- * Résout une meta dans le catalogue plat ou imbriqué (API `/api/characteristics`).
+ * Clés legacy (bonus plats seed / scrap) → clés catalogue.
+ * Ex. `temporary_life_points` → `pv_temporaires_consumable`.
  *
- * @param {Record<string, unknown>|null|undefined} catalog
+ * @type {Readonly<Record<string, string>>}
+ */
+export const BONUS_CHARACTERISTIC_KEY_ALIASES = Object.freeze({
+    temporary_life_points: 'pv_temporaires_consumable',
+    shield_points: 'bouclier_consumable',
+    life_points_restore: 'soin_consumable',
+    wakfu_recharge: 'wakfu_reserve_consumable',
+});
+
+/**
+ * Candidats de lookup pour une clé de bonus (alias + suffixes de groupe).
+ *
+ * @param {string} key
+ * @returns {string[]}
+ *
+ * @example
+ * characteristicKeyLookupCandidates('temporary_life_points')
+ * // ['temporary_life_points', 'pv_temporaires_consumable', …]
+ */
+export function characteristicKeyLookupCandidates(key) {
+    const k = String(key || '').trim();
+    if (!k) return [];
+    const out = [k];
+    const alias = BONUS_CHARACTERISTIC_KEY_ALIASES[k];
+    if (alias) out.push(alias);
+    for (const suffix of ['_consumable', '_object', '_creature', '_spell']) {
+        if (!k.endsWith(suffix)) {
+            out.push(`${k}${suffix}`);
+        }
+    }
+    return [...new Set(out)];
+}
+
+/**
+ * @param {Record<string, unknown>} catalog
  * @param {string} key
  * @returns {Record<string, unknown>|null}
  */
-export function resolveCharacteristicMetaFromCatalog(catalog, key) {
-    if (!key || !catalog || typeof catalog !== 'object') return null;
+function resolveCharacteristicMetaExact(catalog, key) {
     const direct = catalog[key];
     if (direct && typeof direct === 'object' && (direct.name || direct.short_name || direct.key)) {
         return direct;
@@ -35,6 +69,23 @@ export function resolveCharacteristicMetaFromCatalog(catalog, key) {
                 }
             }
         }
+    }
+    return null;
+}
+
+/**
+ * Résout une meta dans le catalogue plat ou imbriqué (API `/api/characteristics`).
+ * Accepte les clés legacy de bonus plats (consommables seed).
+ *
+ * @param {Record<string, unknown>|null|undefined} catalog
+ * @param {string} key
+ * @returns {Record<string, unknown>|null}
+ */
+export function resolveCharacteristicMetaFromCatalog(catalog, key) {
+    if (!key || !catalog || typeof catalog !== 'object') return null;
+    for (const candidate of characteristicKeyLookupCandidates(key)) {
+        const hit = resolveCharacteristicMetaExact(catalog, candidate);
+        if (hit) return hit;
     }
     return null;
 }

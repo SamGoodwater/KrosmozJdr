@@ -146,6 +146,7 @@ import {
     getByCharacteristicKeyMap,
     getByDofusdbIdMap,
 } from "@/Composables/store/useCharacteristicsStore";
+import { characteristicKeyLookupCandidates } from "@/Utils/characteristic/collectCharacteristicOptions.js";
 
 /**
  * Collecte byDbColumn depuis le store (Inertia share).
@@ -237,15 +238,21 @@ export function buildCharacteristicEffectCell({
             const { key, value } = entry;
             const pieceCount = Number(entry.pieceCount);
             const hasPiece = Number.isFinite(pieceCount) && pieceCount > 0;
-            const def =
-                byDb?.[key] ||
-                byDb?.[key.replace(/_object$/, "")] ||
-                byDb?.[key.replace(/_creature$/, "")] ||
-                byCharacteristicKey?.[key] ||
-                byCharacteristicKey?.[key.replace(/_object$/, "") + "_object"] ||
-                byCharacteristicKey?.[key.replace(/_creature$/, "") + "_creature"] ||
-                byDofusdbId?.[key] ||
-                (key && /^\d+$/.test(String(key)) ? byDofusdbId?.[String(Number(key))] : null);
+            let def = null;
+            for (const candidate of characteristicKeyLookupCandidates(key)) {
+                def =
+                    byDb?.[candidate] ||
+                    byDb?.[candidate.replace(/_object$/, "")] ||
+                    byDb?.[candidate.replace(/_creature$/, "")] ||
+                    byCharacteristicKey?.[candidate] ||
+                    byCharacteristicKey?.[candidate.replace(/_object$/, "") + "_object"] ||
+                    byCharacteristicKey?.[candidate.replace(/_creature$/, "") + "_creature"] ||
+                    byDofusdbId?.[candidate] ||
+                    (candidate && /^\d+$/.test(String(candidate))
+                        ? byDofusdbId?.[String(Number(candidate))]
+                        : null);
+                if (def) break;
+            }
             const canonicalKey = `${hasPiece ? `${pieceCount}:` : ""}${def?.db_column || def?.key || key}`;
             if (seenCanonicalKeys.has(canonicalKey)) continue;
             seenCanonicalKeys.add(canonicalKey);

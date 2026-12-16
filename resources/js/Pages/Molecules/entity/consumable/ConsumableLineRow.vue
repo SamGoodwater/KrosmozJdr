@@ -11,11 +11,13 @@ import { Link } from "@inertiajs/vue3";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
-import CharacteristicEffectsGrid from "@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue";
 import ResourceIngredientsList from "@/Pages/Molecules/data-display/ResourceIngredientsList.vue";
 import EntityLineRowActions from "@/Pages/Molecules/entity/shared/EntityLineRowActions.vue";
 import CheckboxCore from "@/Pages/Atoms/data-input/CheckboxCore.vue";
-import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
+import ItemBonusEntriesDisplay from "@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue";
+import ConsumableAccessFacts from "@/Pages/Molecules/entity/consumable/ConsumableAccessFacts.vue";
+import { hydrateBonusEntries } from "@/Utils/entity/itemBonusEntries.js";
+import { buildConsumableAccessFacts } from "@/Utils/Entity/consumableAccessFacts.js";
 import { emitLineRowClick, emitLineRowDblClick } from "@/Composables/table/useEntityTableRowPointer";
 import { getRarityConfig } from "@/Utils/Entity/SharedConstants";
 import { getRowEntity } from "@/Utils/Entity/rowEntity";
@@ -90,33 +92,12 @@ const typeCell = computed(() => getCell("consumable_type"));
 const descriptionFull = computed(() => entity.value?.description ?? entity.value?._data?.description ?? "");
 const ruleNotes = computed(() => consumableRuleNotes(entity.value));
 
-const bonusRaw = computed(() => entity.value?.bonus ?? entity.value?._data?.bonus ?? null);
-const effectRaw = computed(() => entity.value?.effect ?? entity.value?._data?.effect ?? null);
-
-const effectItems = computed(() => {
-    const cell = buildCharacteristicEffectCell({
-        rawValues: [bonusRaw.value, effectRaw.value],
-        options: {},
-        sourceGroups: ["consumable", "item"],
-        size: "md",
-    });
-    return cell?.type === "chips" ? cell.params?.items || [] : [];
+const hasBonusDisplay = computed(() => {
+    const data = entity.value?._data || entity.value || {};
+    return hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect).length > 0;
 });
 
-/**
- * Texte d'effet (règles) quand ce n'est pas un payload de caractéristiques.
- * @returns {string}
- */
-const effectText = computed(() => {
-    if (effectItems.value.length > 0 && !effectRaw.value) return "";
-    const raw = effectRaw.value;
-    if (raw == null) return "";
-    const s = typeof raw === "string" ? raw.trim() : String(raw).trim();
-    if (!s || s === "{}" || s === "[]" || s.startsWith("{")) return "";
-    return s;
-});
-
-const hasEffects = computed(() => effectItems.value.length > 0 || Boolean(effectText.value));
+const hasAccessDisplay = computed(() => buildConsumableAccessFacts(entity.value).hasAny);
 
 const rarityConfig = computed(() => {
     const v = entity.value?.rarity ?? entity.value?._data?.rarity;
@@ -239,18 +220,24 @@ const ingredients = computed(
             <EntityRuleNotes :notes="ruleNotes" />
         </div>
         </div>
-        <!-- Effets : chips bonus + texte de règles -->
+        <ConsumableAccessFacts
+            v-if="hasAccessDisplay"
+            :consumable="entity"
+            density="compact"
+            :show-title="false"
+            class="w-full pt-2 mt-1 border-t border-base-300"
+        />
+        <!-- Bonus : icônes / entrées structurées -->
         <div
-            v-if="hasEffects"
-            class="w-full pt-2 mt-1 border-t border-base-300 space-y-1"
+            v-if="hasBonusDisplay"
+            class="w-full pt-2 mt-1 border-t border-base-300"
         >
-            <CharacteristicEffectsGrid v-if="effectItems.length > 0" :items="effectItems" />
-            <p
-                v-if="effectText"
-                class="text-xs text-primary-200/90 whitespace-pre-wrap break-words"
-            >
-                {{ effectText }}
-            </p>
+            <ItemBonusEntriesDisplay
+                :item="entity"
+                density="compact"
+                label-mode="icon-only"
+                :show-entity-type-labels="true"
+            />
         </div>
         <p
             v-if="descriptionFull"

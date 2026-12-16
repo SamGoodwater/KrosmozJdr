@@ -168,6 +168,12 @@ class ConsumableTableController extends Controller
                     : [];
 
                 return $c->toArray() + [
+                    'bonus_entries' => is_array($c->bonus_entries) ? $c->bonus_entries : [],
+                    'po_min' => $c->po_min,
+                    'po_max' => $c->po_max,
+                    'area' => $c->area,
+                    'duration' => $c->duration,
+                    'casting_time' => $c->casting_time,
                     'resources' => $resources,
                     'consumableType' => $c->consumableType ? [
                         'id' => $c->consumableType->id,
@@ -311,6 +317,12 @@ class ConsumableTableController extends Controller
                 ],
                 'rowParams' => [
                     'entity' => $c->toArray() + [
+                        'bonus_entries' => is_array($c->bonus_entries) ? $c->bonus_entries : [],
+                        'po_min' => $c->po_min,
+                        'po_max' => $c->po_max,
+                        'area' => $c->area,
+                        'duration' => $c->duration,
+                        'casting_time' => $c->casting_time,
                         'consumableType' => $c->consumableType ? [
                             'id' => $c->consumableType->id,
                             'name' => $c->consumableType->name,

@@ -3,7 +3,10 @@
  * Consumable Edit Page
  *
  * @description
- * Édition sheet (header compact + grille 2 colonnes) + sous-éditeurs en containers.
+ * Édition sheet alignée équipements : généralités (+ accès) → caractéristiques →
+ * bonus / recette → métadonnées.
+ * Accès (portée, zone, durée, délai) = colonnes du consommable, distinct des timings
+ * d’un effet / d’une capacité liés.
  */
 import { computed, ref } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
@@ -11,14 +14,17 @@ import { usePageTitle } from '@/Composables/layout/usePageTitle';
 import { useEntityEditEmbed } from '@/Composables/entity/useEntityEditEmbed';
 import { usePermissions } from '@/Composables/permissions/usePermissions';
 import { Consumable } from '@/Models/Entity/Consumable';
+import { hydrateBonusEntries } from '@/Utils/entity/itemBonusEntries.js';
 import EntityEditForm from '@/Pages/Organismes/entity/EntityEditForm.vue';
-import EntityRelationsManager from '@/Pages/Organismes/entity/EntityRelationsManager.vue';
+import ItemBonusEffectsEditor from '@/Pages/Organismes/entity/ItemBonusEffectsEditor.vue';
 import EffectUsagesManager from '@/Pages/Organismes/entity/EffectUsagesManager.vue';
 import ObjectEffectsManager from '@/Pages/Organismes/entity/ObjectEffectsManager.vue';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
 import ItemPriceEditSection from '@/Pages/Molecules/entity/item/ItemPriceEditSection.vue';
+import ItemRecipeResourcesEditor from '@/Pages/Molecules/entity/item/ItemRecipeResourcesEditor.vue';
+import ConsumableUsageFields from '@/Pages/Molecules/entity/consumable/ConsumableUsageFields.vue';
 import {
     buildConsumableFormFieldsConfig,
     CONSUMABLE_FORM_FIELD_SECTIONS_EDIT,
@@ -41,6 +47,8 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    spellDegrees: { type: Object, default: () => ({ degrees: [], default_degree_id: null }) },
+    effectFormOptions: { type: Object, default: () => ({}) },
     effectUsages: { type: Array, default: () => [] },
     availableEffects: { type: Array, default: () => [] },
     effectEntityType: { type: String, default: 'consumable' },
@@ -55,11 +63,32 @@ const props = defineProps({
 });
 const { isEmbeddedInModal, resolvedRedirectAfterUpdate } = useEntityEditEmbed(props);
 
-
 const consumable = computed(() => {
     const data = props.consumable || page.props.consumable || {};
     return new Consumable(data);
 });
+
+function usageFromConsumable(entity) {
+    const data = entity?._data || entity || {};
+    return {
+        po_min: data.po_min != null && String(data.po_min).trim() !== '' ? String(data.po_min) : '0',
+        po_max: data.po_max != null && String(data.po_max).trim() !== '' ? String(data.po_max) : '0',
+        area: data.area != null && String(data.area).trim() !== '' ? String(data.area) : 'point',
+        duration: data.duration != null ? String(data.duration) : '',
+        casting_time: data.casting_time != null ? String(data.casting_time) : '',
+    };
+}
+
+const bonusEntries = ref(
+    hydrateBonusEntries(
+        consumable.value.bonusEntries,
+        consumable.value.bonus,
+        consumable.value.effect,
+    ),
+);
+const usageProperties = ref(usageFromConsumable(consumable.value));
+const entityEditFormRef = ref(null);
+const bonusEditorRef = ref(null);
 
 const fieldsConfig = computed(() =>
     buildConsumableFormFieldsConfig({
@@ -70,10 +99,37 @@ const fieldsConfig = computed(() =>
 
 const fieldSections = CONSUMABLE_FORM_FIELD_SECTIONS_EDIT;
 const fixedFooterInsetClass = 'left-0 right-0';
-const entityEditFormRef = ref(null);
 const canDelete = computed(() => canDeleteAny('consumables') || isAdmin.value);
 
 setPageTitle(`Modifier le consommable : ${consumable.value.name || 'Sans nom'}`);
+
+async function beforeSubmitAsync() {
+    const editor = bonusEditorRef.value;
+    if (editor?.flushDegrees) {
+        const ok = await editor.flushDegrees();
+        if (ok === false) {
+            throw new Error(
+                editor?.errorMessage?.value ||
+                    editor?.errorMessage ||
+                    'Enregistrement des degrés impossible.',
+            );
+        }
+    }
+    return true;
+}
+
+function getExtraSubmitData() {
+    const fromEditor = bonusEditorRef.value?.getEntriesForSubmit?.();
+    const usage = usageProperties.value || {};
+    return {
+        bonus_entries: Array.isArray(fromEditor) ? fromEditor : bonusEntries.value,
+        po_min: usage.po_min ?? '0',
+        po_max: usage.po_max ?? '0',
+        area: usage.area || 'point',
+        duration: usage.duration ?? '',
+        casting_time: usage.casting_time ?? '',
+    };
+}
 </script>
 
 <template>
@@ -109,31 +165,66 @@ setPageTitle(`Modifier le consommable : ${consumable.value.name || 'Sans nom'}`)
             :compact-access-levels="true"
             :embedded-in-modal="isEmbeddedInModal"
             :redirect-after-update="resolvedRedirectAfterUpdate"
+            :before-submit-async="beforeSubmitAsync"
+            :get-extra-submit-data="getExtraSubmitData"
         >
+            <template #section-append-general>
+                <ConsumableUsageFields v-model="usageProperties" />
+            </template>
+
             <template #after-sections>
                 <EntityEditContainer
                     v-if="consumable.id"
-                    title="Prix"
-                    subtitle="Prix calculé et éventuel prix personnalisé."
-                    icon="fa-solid fa-coins"
+                    title="Bonus et effets"
+                    subtitle="Caractéristiques, traits, capacités, sorts, textes et effets complexes (leurs propres timings)."
+                    icon="fa-solid fa-sparkles"
                     :span="2"
                     collapsible
                     :default-open="true"
                     root-class="mt-3 lg:col-span-2"
                 >
-                    <ItemPriceEditSection
-                        :update-url="route('entities.consumables.update', { consumable: consumable.id })"
-                        :recalculate-url="route('entities.consumables.recalculatePrice', { consumable: consumable.id })"
-                        :price-calculated="consumable.priceCalculated"
-                        :price-custom="consumable.priceCustom"
-                        :allow-recalculate="(consumable.state ?? consumable._data?.state) !== 'playable'"
-                        formula-hint="Somme des prix des ressources de la recette. Sans recette, le total vient du prix personnalisé (barème JDR)."
+                    <ItemBonusEffectsEditor
+                        ref="bonusEditorRef"
+                        v-model="bonusEntries"
+                        :bonus="consumable.bonus"
+                        :effect="consumable.effect"
+                        :item-id="consumable.id"
+                        owner-type="consumable"
+                        :spell-degrees="spellDegrees"
+                        :effect-form-options="effectFormOptions"
                     />
                 </EntityEditContainer>
 
                 <EntityEditContainer
+                    v-if="consumable.id"
+                    title="Recette et prix"
+                    subtitle="Ressources de craft (prix = somme de la recette) et éventuel prix personnalisé."
+                    icon="fa-solid fa-hammer"
+                    :span="2"
+                    collapsible
+                    :default-open="true"
+                    root-class="lg:col-span-2"
+                >
+                    <div class="space-y-4">
+                        <ItemRecipeResourcesEditor
+                            :item-id="consumable.id"
+                            :resources="consumable.resources || []"
+                            update-route-name="entities.consumables.updateResources"
+                        />
+                        <ItemPriceEditSection
+                            :update-url="route('entities.consumables.update', { consumable: consumable.id })"
+                            :recalculate-url="route('entities.consumables.recalculatePrice', { consumable: consumable.id })"
+                            :price-calculated="consumable.priceCalculated"
+                            :price-custom="consumable.priceCustom"
+                            :allow-recalculate="(consumable.state ?? consumable._data?.state) !== 'playable'"
+                            formula-hint="Somme des prix des ressources de la recette. Sans recette, le total vient du prix personnalisé (barème JDR)."
+                        />
+                    </div>
+                </EntityEditContainer>
+
+                <EntityEditContainer
                     title="Effets & usages"
-                    subtitle="Usages d’effets et effets d’objet."
+                    subtitle="Usages d’effets et effets d’objet (legacy)."
                     icon="fa-solid fa-wand-magic-sparkles"
                     :span="2"
                     collapsible
@@ -155,32 +246,6 @@ setPageTitle(`Modifier le consommable : ${consumable.value.name || 'Sans nom'}`)
                             :entity-id="consumable.id"
                         />
                     </div>
-                </EntityEditContainer>
-
-                <EntityEditContainer
-                    title="Recette de craft"
-                    subtitle="Ressources nécessaires."
-                    icon="fa-solid fa-hammer"
-                    :span="2"
-                    collapsible
-                    :default-open="false"
-                    root-class="lg:col-span-2"
-                >
-                    <EntityRelationsManager
-                        :relations="consumable.resources || []"
-                        :available-items="availableResources"
-                        :entity-id="consumable.id"
-                        entity-type="consumables"
-                        relation-type="resources"
-                        relation-name="Ressources nécessaires (recette de craft)"
-                        :config="{
-                            displayFields: ['name', 'description', 'level'],
-                            searchFields: ['name', 'description'],
-                            pivotFields: ['quantity'],
-                            itemLabel: 'ressource',
-                            itemLabelPlural: 'ressources',
-                        }"
-                    />
                 </EntityEditContainer>
             </template>
         </EntityEditForm>

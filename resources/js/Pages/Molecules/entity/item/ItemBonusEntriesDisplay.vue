@@ -81,9 +81,8 @@ const entries = computed(() =>
     hydrateBonusEntries(raw.value.bonus_entries, raw.value.bonus, raw.value.effect),
 );
 
-const hasStructured = computed(
-    () => Array.isArray(raw.value.bonus_entries) && raw.value.bonus_entries.length > 0,
-);
+/** Entrées hydratées (bonus_entries ou repli plat) → même UI boxes / pastilles. */
+const hasStructured = computed(() => entries.value.length > 0);
 
 function chipsFromRawValues(rawValues, size = 'sm') {
     const cell = buildCharacteristicEffectCell({
@@ -328,10 +327,15 @@ onMounted(async () => {
                                 {{ characteristicView(entry).name }}
                             </span>
                             <span
-                                v-if="characteristicView(entry).value"
-                                class="shrink-0 text-base font-semibold tabular-nums text-base-content"
+                                v-if="characteristicView(entry).signed?.text || characteristicView(entry).value"
+                                class="shrink-0 text-base font-semibold tabular-nums"
+                                :class="
+                                    characteristicView(entry).signed?.kind === 'malus'
+                                        ? 'text-error'
+                                        : 'text-base-content'
+                                "
                             >
-                                {{ characteristicView(entry).value }}
+                                {{ characteristicView(entry).signed?.text || characteristicView(entry).value }}
                             </span>
                         </div>
                     </Tooltip>

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\Entity\ConsumableDegreeController;
 use App\Http\Controllers\Api\Entity\ItemDegreeController;
 use App\Http\Controllers\Api\Spell\SpellDegreeController;
 use Illuminate\Support\Facades\Route;
@@ -53,5 +54,28 @@ Route::prefix('items')->group(function () {
             ->name('items.degrees.update');
         Route::delete('{item}/degrees/{degree}', [ItemDegreeController::class, 'destroy'])
             ->name('items.degrees.destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| API Consumable degrees — même moteur, porteur consommable
+|--------------------------------------------------------------------------
+*/
+Route::prefix('consumables')->group(function () {
+    Route::middleware('web')->group(function () {
+        Route::get('{consumable}/degrees', [ConsumableDegreeController::class, 'index'])
+            ->name('consumables.degrees.index');
+    });
+
+    Route::middleware(['web', 'auth'])->group(function () {
+        Route::post('{consumable}/degrees', [ConsumableDegreeController::class, 'store'])
+            ->name('consumables.degrees.store');
+        Route::put('{consumable}/degrees', [ConsumableDegreeController::class, 'syncBulk'])
+            ->name('consumables.degrees.sync-bulk');
+        Route::match(['put', 'patch'], '{consumable}/degrees/{degree}', [ConsumableDegreeController::class, 'update'])
+            ->name('consumables.degrees.update');
+        Route::delete('{consumable}/degrees/{degree}', [ConsumableDegreeController::class, 'destroy'])
+            ->name('consumables.degrees.destroy');
     });
 });

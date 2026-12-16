@@ -35,6 +35,9 @@ import EntityRuleNotes from '@/Pages/Molecules/entity/shared/EntityRuleNotes.vue
 import { consumableRuleNotes } from '@/Utils/Entity/consumableRuleNotes';
 import ResourceIngredientsList from '@/Pages/Molecules/data-display/ResourceIngredientsList.vue';
 import RichTextReadonlyView from '@/Pages/Molecules/data-display/RichTextReadonlyView.vue';
+import ItemBonusEntriesDisplay from '@/Pages/Molecules/entity/item/ItemBonusEntriesDisplay.vue';
+import ConsumableAccessFacts from '@/Pages/Molecules/entity/consumable/ConsumableAccessFacts.vue';
+import { hydrateBonusEntries } from '@/Utils/entity/itemBonusEntries.js';
 
 const props = defineProps({
     consumable: { type: Object, required: true },
@@ -62,6 +65,16 @@ const effectHtml = computed(() => {
     if (raw == null || String(raw).trim() === '') return '';
     const s = String(raw);
     return s.includes('<') ? s : '';
+});
+
+const hasBonusDisplay = computed(() => {
+    const data = props.consumable?._data || props.consumable || {};
+    return hydrateBonusEntries(data.bonus_entries, data.bonus, data.effect).length > 0;
+});
+
+const spellDegreesPayload = computed(() => {
+    const data = props.consumable?._data || props.consumable || {};
+    return data.spellDegrees || data.spell_degrees || null;
 });
 
 const { copyToClipboard } = useCopyToClipboard();
@@ -372,16 +385,33 @@ const handleAction = async (actionKey) => {
             </template>
         </EntityViewHeader>
 
-        <!-- Effet -->
-        <div v-if="canShowField('effect') && (consumable.effect || consumable._data?.effect)" class="space-y-2">
+        <ConsumableAccessFacts :consumable="consumable" density="full" />
+
+        <!-- Bonus et effets -->
+        <div v-if="(canShowField('bonus') || canShowField('effect')) && hasBonusDisplay" class="space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Bonus et effets</h3>
+            <div class="text-primary-200 p-3 rounded-lg bg-base-200/50 entity-radius-box">
+                <ItemBonusEntriesDisplay
+                    :item="consumable"
+                    :spell-degrees="spellDegreesPayload"
+                    density="full"
+                    label-mode="full"
+                    :show-entity-type-labels="true"
+                />
+            </div>
+        </div>
+
+        <!-- Effet texte riche legacy (hors bonus_entries) -->
+        <div
+            v-else-if="canShowField('effect') && effectHtml"
+            class="space-y-2"
+        >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Effet</h3>
             <div class="text-primary-200 p-3 rounded-lg bg-base-200/50 entity-radius-box">
                 <RichTextReadonlyView
-                    v-if="effectHtml"
                     :html="effectHtml"
                     :enable-rich-references="true"
                 />
-                <CellRenderer v-else :cell="getCell('effect')" ui-color="primary" />
             </div>
         </div>
 

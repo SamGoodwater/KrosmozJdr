@@ -18,6 +18,7 @@ import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import CharacteristicInfoPanel from "@/Pages/Molecules/data-display/CharacteristicInfoPanel.vue";
 import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
 import { normalizeCharacteristicIcon } from "@/Utils/Entity/characteristicTooltipLabels";
+import { formatSignedBonusValue } from "@/Utils/entity/itemBonusEntries.js";
 
 const props = defineProps({
     items: {
@@ -72,11 +73,24 @@ const displayLabel = (item) => {
     return "";
 };
 
+/** Valeur signée (+/−) + unité si disponible. */
+const signedValue = (item) => formatSignedBonusValue(item?.value);
+
 /** Valeur avec unité si disponible */
 const displayValueWithUnit = (item) => {
-    const v = item?.value ?? "";
+    const signed = signedValue(item);
+    const v = signed.text || item?.value || "";
     const unit = item?.unit;
     return unit ? `${v} ${unit}` : v;
+};
+
+const valueClass = (item) => {
+    if (!isComfortable.value) {
+        return "text-xs font-medium";
+    }
+    return signedValue(item).kind === "malus"
+        ? "text-base font-semibold text-error"
+        : "text-base font-semibold text-base-content";
 };
 
 /**
@@ -152,12 +166,8 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
                 </template>
                 <span
                     class="min-w-0 shrink-0 tabular-nums"
-                    :class="
-                        isComfortable
-                            ? 'text-base font-semibold text-base-content'
-                            : 'text-xs font-medium'
-                    "
-                    :style="isComfortable ? undefined : getColorStyle(item)"
+                    :class="valueClass(item)"
+                    :style="isComfortable || signedValue(item).kind === 'malus' ? undefined : getColorStyle(item)"
                 >
                     {{ displayValueWithUnit(item) }}
                 </span>

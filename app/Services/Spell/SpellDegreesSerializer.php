@@ -12,6 +12,7 @@ use App\Models\Entity\Spell;
 use App\Models\SpellDegree;
 use App\Models\SpellDegreeEffect;
 use App\Support\DofusHyperlinkText;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
 /**
@@ -110,8 +111,27 @@ final class SpellDegreesSerializer
      */
     public function serializeItem(Item $item): array
     {
-        $item->loadMissing(['degrees.effects.subEffect']);
-        $degrees = $item->degrees->sortBy('position')->values();
+        return $this->serializeMorphOwner($item);
+    }
+
+    /**
+     * Sérialisation des degrés d’un consommable (même forme que l’équipement).
+     *
+     * @return array{degrees: list<array<string, mixed>>, default_degree_id: int|null}
+     */
+    public function serializeConsumable(\App\Models\Entity\Consumable $consumable): array
+    {
+        return $this->serializeMorphOwner($consumable);
+    }
+
+    /**
+     * @param  Item|\App\Models\Entity\Consumable  $owner
+     * @return array{degrees: list<array<string, mixed>>, default_degree_id: int|null}
+     */
+    public function serializeMorphOwner(Model $owner): array
+    {
+        $owner->loadMissing(['degrees.effects.subEffect']);
+        $degrees = $owner->degrees->sortBy('position')->values();
         if ($degrees->isEmpty()) {
             return [
                 'degrees' => [],

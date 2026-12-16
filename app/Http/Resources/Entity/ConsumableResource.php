@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Services\Spell\SpellDegreesSerializer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,7 +27,14 @@ class ConsumableResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'effect' => $this->effect,
+            'bonus' => $this->bonus,
+            'bonus_entries' => is_array($this->bonus_entries) ? $this->bonus_entries : [],
             'level' => $this->level,
+            'po_min' => $this->po_min,
+            'po_max' => $this->po_max,
+            'area' => $this->area,
+            'duration' => $this->duration,
+            'casting_time' => $this->casting_time,
             'recipe' => $this->recipe,
             'price' => $this->displayPriceKamas(),
             'price_calculated' => $this->price_calculated !== null ? (int) $this->price_calculated : null,
@@ -48,6 +56,10 @@ class ConsumableResource extends JsonResource
             'createdBy' => $this->whenLoaded('createdBy'),
             'consumableType' => $this->whenLoaded('consumableType'),
             'resources' => $this->whenLoaded('resources'),
+            'spellDegrees' => $this->when(
+                $this->relationLoaded('degrees'),
+                fn () => app(SpellDegreesSerializer::class)->serializeConsumable($this->resource)
+            ),
             'creatures' => $this->whenLoaded('creatures'),
             'scenarios' => $this->whenLoaded('scenarios'),
             'campaigns' => $this->whenLoaded('campaigns'),

@@ -29,7 +29,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $description
  * @property string|null $effect
  * @property string|null $bonus
+ * @property array<array-key, mixed>|null $bonus_entries
  * @property string|null $level
+ * @property string|null $po_min Portée min (cases) — accès / usage du consommable
+ * @property string|null $po_max Portée max (cases)
+ * @property string|null $area Zone d’usage (notation sorts ; défaut unique/`point`)
+ * @property string|null $duration Durée d’accès / d’effet du consommable (texte libre)
+ * @property string|null $casting_time Délai avant application (texte libre)
  * @property string|null $recipe
  * @property int|null $price_calculated
  * @property int|null $price_custom
@@ -129,7 +135,13 @@ class Consumable extends Model implements HasMedia
         'description',
         'effect',
         'bonus',
+        'bonus_entries',
         'level',
+        'po_min',
+        'po_max',
+        'area',
+        'duration',
+        'casting_time',
         'recipe',
         'price_calculated',
         'price_custom',
@@ -150,6 +162,7 @@ class Consumable extends Model implements HasMedia
      * @var array<string, string>
      */
     protected $casts = [
+        'bonus_entries' => 'array',
         'price_calculated' => 'integer',
         'price_custom' => 'integer',
         'rarity' => 'integer',
@@ -212,6 +225,16 @@ class Consumable extends Model implements HasMedia
     public function shops()
     {
         return $this->belongsToMany(Shop::class, 'consumable_shop')->withPivot('quantity', 'price', 'comment');
+    }
+
+    /**
+     * Degrés d’effet natifs (durée, portée, zone — même table que sorts / équipements).
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\SpellDegree, $this>
+     */
+    public function degrees()
+    {
+        return $this->morphMany(\App\Models\SpellDegree::class, 'degreeable')->orderBy('position');
     }
 
     /**

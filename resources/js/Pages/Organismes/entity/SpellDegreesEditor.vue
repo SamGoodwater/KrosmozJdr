@@ -27,24 +27,35 @@ const props = defineProps({
     profile: {
         type: String,
         default: 'spell',
-        validator: (v) => ['spell', 'item'].includes(v),
+        validator: (v) => ['spell', 'item', 'consumable'].includes(v),
     },
-    /** Porteur API (`spell` par défaut, `item` pour les équipements). */
+    /** Porteur API (`spell` par défaut, `item` / `consumable` pour le profil objet). */
     ownerType: {
         type: String,
         default: 'spell',
-        validator: (v) => ['spell', 'item'].includes(v),
+        validator: (v) => ['spell', 'item', 'consumable'].includes(v),
     },
 });
 
 const emit = defineEmits(['changed', 'dirty-change', 'degree-added', 'degree-removed']);
 
-const isItemProfile = computed(() => props.profile === 'item' || props.ownerType === 'item');
+const isItemProfile = computed(
+    () =>
+        props.profile === 'item'
+        || props.profile === 'consumable'
+        || props.ownerType === 'item'
+        || props.ownerType === 'consumable',
+);
 
 const draft = useSpellDegreesDraft({
     spellId: () => props.spellId,
     ownerId: () => props.spellId,
-    ownerType: () => (isItemProfile.value ? 'item' : props.ownerType),
+    ownerType: () => {
+        if (props.ownerType === 'consumable' || props.profile === 'consumable') {
+            return 'consumable';
+        }
+        return isItemProfile.value ? 'item' : props.ownerType;
+    },
     spellDegrees: () => props.spellDegrees,
     spell: () => props.spell,
 });
@@ -259,7 +270,8 @@ defineExpose({
         <p class="text-sm text-base-content/70 max-w-2xl">
             <template v-if="isItemProfile">
                 Un onglet = un degré (niveau requis). Zone, durée, délai, PA (réserve de Wakfu) et
-                sous-effets. « + Degré » copie le précédent.
+                sous-effets — timings de l’effet complexe, distincts de l’accès général du
+                consommable / équipement. « + Degré » copie le précédent.
             </template>
             <template v-else>
                 Un onglet = un degré (niveau). Propriétés de lancement + sous-effets par degré.

@@ -111,16 +111,35 @@ final class SpellDegreeService
      */
     public function createDegreeForItem(Item $item, array $overrides = []): SpellDegree
     {
-        return DB::transaction(function () use ($item, $overrides): SpellDegree {
-            $item->loadMissing('degrees');
-            $ordered = $item->degrees->sortBy('position');
+        return $this->createDegreeForMorphOwner($item, $overrides);
+    }
+
+    /**
+     * Crée un degré rattaché à un consommable (même profil UI que l’équipement).
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public function createDegreeForConsumable(\App\Models\Entity\Consumable $consumable, array $overrides = []): SpellDegree
+    {
+        return $this->createDegreeForMorphOwner($consumable, $overrides);
+    }
+
+    /**
+     * @param  Item|\App\Models\Entity\Consumable  $owner
+     * @param  array<string, mixed>  $overrides
+     */
+    public function createDegreeForMorphOwner(Model $owner, array $overrides = []): SpellDegree
+    {
+        return DB::transaction(function () use ($owner, $overrides): SpellDegree {
+            $owner->loadMissing('degrees');
+            $ordered = $owner->degrees->sortBy('position');
             $previous = $ordered->isEmpty() ? null : $ordered->last();
             $position = (int) ($previous !== null ? $previous->position : 0) + 1;
 
             $payload = [
                 'spell_id' => null,
-                'degreeable_type' => $item::class,
-                'degreeable_id' => $item->id,
+                'degreeable_type' => $owner::class,
+                'degreeable_id' => $owner->id,
                 'position' => $position,
                 'required_level' => $overrides['required_level']
                     ?? (($previous !== null ? ($previous->required_level ?? 0) : 0) + 1),

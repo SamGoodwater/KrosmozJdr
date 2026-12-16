@@ -23,6 +23,12 @@ const props = defineProps({
     bonus: { type: [String, Object, null], default: null },
     effect: { type: [String, Object, null], default: null },
     itemId: { type: Number, required: true },
+    /** Porteur des degrés API : `item` ou `consumable`. */
+    ownerType: {
+        type: String,
+        default: 'item',
+        validator: (v) => ['item', 'consumable'].includes(v),
+    },
     spellDegrees: { type: Object, default: () => ({ degrees: [], default_degree_id: null }) },
     effectFormOptions: { type: Object, default: () => ({}) },
 });
@@ -217,7 +223,8 @@ async function addDegreeEntry() {
         return;
     }
     const { default: axios } = await import('axios');
-    const { data } = await axios.post(`/api/items/${props.itemId}/degrees`, {
+    const ownerSegment = props.ownerType === 'consumable' ? 'consumables' : 'items';
+    const { data } = await axios.post(`/api/${ownerSegment}/${props.itemId}/degrees`, {
         required_level: 1,
         pa_from_wakfu_reserve: true,
     });
@@ -557,8 +564,8 @@ defineExpose({
             <SpellDegreesEditor
                 ref="degreesEditorRef"
                 :spell-id="itemId"
-                owner-type="item"
-                profile="item"
+                :owner-type="ownerType"
+                :profile="ownerType === 'consumable' ? 'consumable' : 'item'"
                 :spell-degrees="localDegrees"
                 :effect-form-options="effectFormOptions"
                 @changed="onDegreesChanged"

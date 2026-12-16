@@ -1,5 +1,28 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Accès consommable vs timings d’effet
+
+Sur un consommable, portée / zone / durée / délai décrivent l’**accès**
+(ex. pouvoir utiliser Invisible pendant 2 jours, à portée X). Une capacité ou
+un effet complexe liés gardent leurs propres timings : les deux ne se
+contredisent pas. Ces champs d’accès sont en Généralités, pas sur le degré
+d’effet.
+
+## Décembre 2026 — Édition consommable alignée équipements
+
+L’édition d’un consommable suit le même ordre que les équipements
+(caractéristiques avec le type, puis bonus et recette, métadonnées en bas).
+Portée, zone, durée et temps d’effet (accès) se règlent en Généralités
+(portée en cases avec conversion en mètres ; zone unique masquée en lecture).
+
+## Décembre 2026 — Signes de bonus et parity consommables
+
+Sur les bonus d’équipement (boxes full et grille comfortable), une valeur
+positive affiche un `+`, une valeur négative reste en rouge avec son signe ;
+les formules non numériques restent en blanc. Les consommables reprennent le
+même système que les équipements : bonus structurés, degrés (durée, portée,
+zone), éditeur de recette par ressources, et affichage lecture unifié.
+
 ## Décembre 2026 — Vues texte sans contour
 
 Les liens texte d’entité (ressources, sorts, etc.) n’ont plus de cadre

@@ -67,32 +67,21 @@ export function buildConsumableFormFieldsConfig(options = {}) {
             showInCompact: true,
             options: getRarityOptions().map(({ value, label }) => ({ value, label })),
         },
-        consumable_type_id: {
-            type: 'select',
-            label: 'Type de consommable',
-            required: false,
-            showInCompact: true,
-            options: typeOptions,
-            searchable: true,
-        },
-        effect: {
-            type: 'textarea',
-            label: 'Effet (règles / durée)',
-            required: false,
-            help: 'Texte libre : hors combat, durée, usage unique, etc.',
-        },
-        bonus: {
-            type: 'textarea',
-            label: 'Bonus (JSON)',
-            required: false,
-            help: 'Objet plat clé → entier, ex. {"life_points_restore":5,"shield_points":10}',
-        },
-        recipe: {
-            type: 'textarea',
-            label: 'Recette (texte)',
-            required: false,
-            help: 'Notes libres. La recette structurée est gérée sous le formulaire.',
-        },
+        consumable_type_id: typeOptions.length
+            ? {
+                  type: 'select',
+                  label: 'Type de consommable',
+                  required: false,
+                  showInCompact: true,
+                  options: typeOptions,
+                  searchable: true,
+              }
+            : {
+                  type: 'number',
+                  label: 'Type (ID)',
+                  required: false,
+                  help: 'Identifiant du type de consommable.',
+              },
         official_id: {
             type: 'text',
             label: 'ID officiel',
@@ -137,38 +126,23 @@ export function buildConsumableFormFieldsConfig(options = {}) {
     };
 }
 
-/** Sections formulaire — édition (grille sheet 2 cols ; liens pleine largeur). */
+/**
+ * Sections formulaire — édition (aligné équipements : stats → bonus/recette → métadonnées).
+ * Slot `#section-append-general` : accès / usage du consommable (portée, zone, durée, délai).
+ * Distinct des timings d’une capacité ou d’un effet complexe liés en bonus.
+ */
 export const CONSUMABLE_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'general',
         title: 'Généralités',
-        subtitle: 'Nom, description et visuel.',
+        subtitle: 'Nom, description, visuel et conditions d’accès.',
         fieldKeys: ['name', 'description', 'image'],
     },
     {
         id: 'stats',
         title: 'Caractéristiques',
-        subtitle: 'Niveau et rareté.',
-        fieldKeys: ['level', 'rarity'],
-    },
-    {
-        id: 'links',
-        title: 'Type de consommable',
-        subtitle: 'Lien vers le type.',
-        span: 2,
-        columns: 1,
-        fieldKeys: ['consumable_type_id'],
-    },
-    {
-        id: 'advanced',
-        title: 'Effet, bonus & recette',
-        subtitle: 'Texte d’effet, bonus structurés et notes de craft.',
-        span: 2,
-        columns: 1,
-        collapsedByDefault: true,
-        collapsedActionLabel: 'Afficher',
-        expandedActionLabel: 'Masquer',
-        fieldKeys: ['effect', 'bonus', 'recipe'],
+        subtitle: 'Niveau, rareté et type de consommable.',
+        fieldKeys: ['level', 'rarity', 'consumable_type_id'],
     },
     {
         id: 'admin',
@@ -177,6 +151,7 @@ export const CONSUMABLE_FORM_FIELD_SECTIONS_EDIT = [
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',
+        afterSlot: true,
         fieldKeys: [
             'official_id',
             'dofusdb_id',
