@@ -107,7 +107,10 @@ function stubEntity(entry) {
                 class="space-y-0.5"
             >
                 <div v-if="entry.type === 'trait'" class="flex flex-wrap items-center gap-2">
-                    <CreatureTraitViewText :creature-trait="stubEntity(entry)" />
+                    <CreatureTraitViewText
+                        :creature-trait="stubEntity(entry)"
+                        hydrate-type="creature-traits"
+                    />
                 </div>
                 <div v-else-if="entry.type === 'capability'" class="flex flex-wrap items-center gap-2">
                     <CapabilityViewText

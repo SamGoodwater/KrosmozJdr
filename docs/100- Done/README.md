@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Clic sur un trait dans les bonus d’équipement
+
+Sur une fiche équipement (vue minimale), cliquer un trait ajouté en bonus
+ouvre bien son aperçu. Avant, un stub `{ id, name }` plantait faute de modèle
+complet ; la fiche est maintenant hydratée comme pour les capacités / sorts.
+
 ## Décembre 2026 — Degrés d’effet équipement (plus de boucle Vue)
 
 Ajouter un degré d’effet sur un équipement ne plante plus la page

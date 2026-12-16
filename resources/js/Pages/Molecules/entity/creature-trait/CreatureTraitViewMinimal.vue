@@ -13,6 +13,7 @@ import EntityMinimalCard from "@/Pages/Molecules/entity/shared/EntityMinimalCard
 import EntityMinimalTitle from "@/Pages/Molecules/entity/shared/EntityMinimalTitle.vue";
 import CreatureTraitMarks from "@/Pages/Molecules/entity/creature-trait/CreatureTraitMarks.vue";
 import { useEntityMinimalShell } from "@/Composables/entity/useEntityMinimalShell";
+import { CreatureTrait } from "@/Models/Entity/CreatureTrait";
 
 const props = defineProps({
     creatureTrait: { type: Object, required: true },
@@ -36,7 +37,14 @@ const emit = defineEmits([
     "action",
 ]);
 
-const entity = computed(() => props.creatureTrait);
+/** Stub `{ id, name }` (bonus équipement) → modèle avec `toCell`. */
+const entity = computed(() => {
+    const raw = props.creatureTrait;
+    if (!raw) return null;
+    if (raw instanceof CreatureTrait) return raw;
+    if (typeof raw.toCell === "function") return raw;
+    return new CreatureTrait(raw._data ?? raw);
+});
 
 const {
     minimalActionsContext,
@@ -57,14 +65,16 @@ const handleAction = async (actionKey) => {
 };
 
 const imageUrl = computed(() => {
-    const u = props.creatureTrait?.image ?? props.creatureTrait?._data?.image;
+    const u = entity.value?.image ?? entity.value?._data?.image;
     return u && String(u).trim() ? String(u) : null;
 });
 
-const displayName = computed(() => props.creatureTrait?.name || "Trait");
+const displayName = computed(() => entity.value?.name || "Trait");
 
-const getCell = (fieldKey) =>
-    props.creatureTrait.toCell(fieldKey, { size: "sm", context: "minimal" });
+const getCell = (fieldKey) => {
+    if (!entity.value || typeof entity.value.toCell !== "function") return null;
+    return entity.value.toCell(fieldKey, { size: "sm", context: "minimal" });
+};
 
 const descriptionCell = computed(() => getCell("description"));
 const hasDescription = computed(() => {
