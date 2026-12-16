@@ -31,10 +31,25 @@ const emit = defineEmits(['update:modelValue', 'dirty-change']);
 
 const characteristicsStore = useCharacteristicsPiniaStore();
 const degreesEditorRef = ref(null);
-const localDegrees = ref(props.spellDegrees || { degrees: [], default_degree_id: null });
+/** Snapshot serveur — jamais égal à degreesPayload du draft (sinon boucle changed ↔ prop). */
+const localDegrees = ref(cloneSpellDegrees(props.spellDegrees));
 const draftType = ref(null);
 const editingIndex = ref(null);
 const degreesDirty = ref(false);
+
+/**
+ * @param {unknown} value
+ * @returns {{ degrees: Array<Record<string, unknown>>, default_degree_id: number|null }}
+ */
+function cloneSpellDegrees(value) {
+    const src = value && typeof value === 'object' ? value : {};
+    return {
+        degrees: Array.isArray(src.degrees)
+            ? src.degrees.map((d) => (d && typeof d === 'object' ? { ...d } : d))
+            : [],
+        default_degree_id: src.default_degree_id ?? null,
+    };
+}
 
 const draft = reactive({
     characteristic_key: '',
@@ -81,7 +96,18 @@ function characteristicColorStyle(entry) {
 watch(
     () => props.spellDegrees,
     (v) => {
-        localDegrees.value = v || { degrees: [], default_degree_id: null };
+        const next = cloneSpellDegrees(v);
+        // N’écrase le draft que si les ids serveur changent (pas à chaque emit local).
+        const prevSig = degreeIdsSignature(
+            (localDegrees.value?.degrees || []).map((d) => ({ type: 'degree', degree_id: d.id })),
+        );
+        const nextSig = degreeIdsSignature(
+            (next.degrees || []).map((d) => ({ type: 'degree', degree_id: d.id })),
+        );
+        if (prevSig === nextSig && localDegrees.value?.default_degree_id === next.default_degree_id) {
+            return;
+        }
+        localDegrees.value = next;
     },
     { deep: true },
 );
@@ -195,11 +221,62 @@ async function addDegreeEntry() {
         required_level: 1,
         pa_from_wakfu_reserve: true,
     });
-    localDegrees.value = data?.data || localDegrees.value;
+    if (data?.data) {
+        localDegrees.value = cloneSpellDegrees(data.data);
+    }
     const degreeId = data?.degree_id || localDegrees.value?.degrees?.slice(-1)?.[0]?.id;
     if (degreeId) {
         onDegreeAdded(degreeId);
     }
+}
+
+/**
+ * Ensemble ordonné des degree_id présents dans les bonus_entries.
+ *
+ * @param {Array<Record<string, unknown>>} list
+ * @returns {string}
+ */
+function degreeIdsSignature(list) {
+    return (Array.isArray(list) ? list : [])
+        .filter((e) => e?.type === 'degree')
+        .map((e) => Number(e.degree_id))
+        .filter((id) => Number.isFinite(id) && id > 0)
+        .sort((a, b) => a - b)
+        .join(',');
+}
+
+/**
+ * Aligne les lignes `type: degree` sur les degrés connus, sans toucher à localDegrees
+ * (sinon : changed → localDegrees → prop spellDegrees → draft → changed → boucle).
+ *
+ * @param {Array<{ id?: number }>} degrees
+ */
+function syncDegreeEntriesFromDegrees(degrees) {
+    const ids = new Set(
+        (Array.isArray(degrees) ? degrees : [])
+            .map((d) => Number(d?.id))
+            .filter((id) => Number.isFinite(id) && id > 0),
+    );
+    const nonDegree = entries.value.filter((e) => e?.type !== 'degree');
+    const keptDegrees = entries.value.filter(
+        (e) => e?.type === 'degree' && ids.has(Number(e.degree_id)),
+    );
+    const present = new Set(keptDegrees.map((e) => Number(e.degree_id)));
+    for (const id of ids) {
+        if (present.has(id)) continue;
+        keptDegrees.push({
+            id: createBonusEntryId(),
+            type: 'degree',
+            degree_id: id,
+            condition: null,
+            comment: null,
+        });
+    }
+    const next = [...nonDegree, ...keptDegrees];
+    if (degreeIdsSignature(next) === degreeIdsSignature(entries.value)) {
+        return;
+    }
+    entries.value = next;
 }
 
 function onDegreeAdded(degreeId) {
@@ -226,25 +303,8 @@ function onDegreeRemoved(degreeId) {
 }
 
 function onDegreesChanged(payload) {
-    localDegrees.value = payload || localDegrees.value;
-    const ids = new Set((localDegrees.value?.degrees || []).map((d) => Number(d.id)));
-    const kept = entries.value.filter(
-        (e) => e.type !== 'degree' || ids.has(Number(e.degree_id)),
-    );
-    for (const deg of localDegrees.value?.degrees || []) {
-        if (!kept.some((e) => e.type === 'degree' && Number(e.degree_id) === Number(deg.id))) {
-            kept.push({
-                id: createBonusEntryId(),
-                type: 'degree',
-                degree_id: Number(deg.id),
-                condition: null,
-                comment: null,
-            });
-        }
-    }
-    if (JSON.stringify(kept) !== JSON.stringify(entries.value)) {
-        entries.value = kept;
-    }
+    if (!payload || typeof payload !== 'object') return;
+    syncDegreeEntriesFromDegrees(payload.degrees);
 }
 
 function removeEntry(index) {
@@ -490,7 +550,7 @@ defineExpose({
         <p v-else class="text-sm text-base-content/60">Aucun bonus pour l’instant.</p>
 
         <div
-            v-show="hasDegreeEntries || localDegrees?.degrees?.length"
+            v-show="hasDegreeEntries || (localDegrees?.degrees?.length ?? 0) > 0"
             class="rounded-box border border-base-300 p-3"
         >
             <h4 class="text-sm font-semibold mb-2">Degrés d’effet</h4>

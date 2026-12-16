@@ -69,10 +69,15 @@ const {
 } = draft;
 
 watch(dirty, (v) => emit('dirty-change', v));
+// Emit structurel (ids) seulement — un deep watch renvoyait le payload au parent qui
+// réinjectait :spell-degrees et provoquait « Maximum recursive updates ».
 watch(
-    () => draft.degreesPayload.value,
-    (v) => emit('changed', v),
-    { deep: true },
+    () =>
+        (draft.degreesPayload.value?.degrees || [])
+            .map((d) => Number(d?.id) || 0)
+            .filter((id) => id > 0)
+            .join(','),
+    () => emit('changed', draft.degreesPayload.value),
 );
 
 const subEffectOptions = computed(() => props.effectFormOptions?.sub_effects ?? []);
@@ -131,9 +136,9 @@ function propertySummary(deg) {
 function ensureItemDefaults(deg) {
     if (!deg || !isItemProfile.value) return;
     const propsLocal = ensureProperties(deg);
-    if (propsLocal.pa_from_wakfu_reserve !== true) {
-        propsLocal.pa_from_wakfu_reserve = true;
-    }
+    // Mutation conditionnelle uniquement : éviter un deep-watch → emit('changed') en boucle.
+    if (propsLocal.pa_from_wakfu_reserve === true) return;
+    propsLocal.pa_from_wakfu_reserve = true;
 }
 
 function onPropertiesSource(value) {

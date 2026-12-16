@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Degrés d’effet équipement (plus de boucle Vue)
+
+Ajouter un degré d’effet sur un équipement ne plante plus la page
+(« Maximum recursive updates »). Les lignes bonus se synchronisent sur les
+degrés sans réécrire le brouillon de l’éditeur à chaque frappe.
+
 ## Décembre 2026 — Recette compacte en vue minimale
 
 Sur les fiches minimales (équipement, conso, ressource), la recette est en
