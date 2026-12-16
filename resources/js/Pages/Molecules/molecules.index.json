@@ -2370,7 +2370,7 @@
   },
   {
     "name": "ItemBonusEntriesDisplay",
-    "description": "Affichage lecture des bonus_entries (chips carac, pastilles unifiées trait/capacité/sort avec vignette, degrés, condition/commentaire). showEntityTypeLabels pour le sous-libellé de type. Repli chips bonus/effect plats si aucune entrée structurée.",
+    "description": "Affichage lecture des bonus_entries. Full = boxes densifiées (icône, nom coloré, valeur blanche, condition/commentaire). Compact = pastilles unifiées. showEntityTypeLabels pour le sous-libellé de type.",
     "props": [],
     "slots": [],
     "file": "entity/item/ItemBonusEntriesDisplay.vue"
@@ -3313,7 +3313,7 @@
   },
   {
     "name": "CharacteristicEffectsGrid",
-    "description": "CharacteristicEffectsGrid — Grille d'effets/caractéristiques responsive.",
+    "description": "Grille d'effets/caractéristiques. density=comfortable = boxes serrées (full), compact = pastilles.",
     "props": [
       {
         "name": "items",

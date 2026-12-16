@@ -5,10 +5,12 @@
  * @description
  * Affiche une liste d'items (icône + nom + valeur + unité) en grille responsive.
  * Chaque ligne ouvre la fiche joueur unifiée (CharacteristicInfoPanel).
+ * `density=comfortable` (full) : boxes serrées, nom coloré, valeur blanche plus grande.
  *
  * @props {Array} items - [{ key, icon, color, name, shortLabel, value, unit, tooltip }]
  * @props {String} labelMode - 'full' | 'short' | 'icon-only'
  * @props {String} [group] - Groupe API pour la fiche (object, consumable…)
+ * @props {String} [density] - 'compact' | 'comfortable'
  */
 import { computed } from "vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
@@ -31,17 +33,28 @@ const props = defineProps({
         type: String,
         default: "",
     },
+    density: {
+        type: String,
+        default: "compact",
+        validator: (v) => ["compact", "comfortable"].includes(v),
+    },
 });
+
+const isComfortable = computed(() => props.density === "comfortable");
 
 const chipItems = computed(() =>
     (props.items || []).filter((item) => item && item.value != null && item.value !== ""),
 );
 
-const gridClass = computed(() =>
-    props.labelMode === "icon-only"
-        ? "flex flex-wrap items-center gap-x-2.5 gap-y-1"
-        : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-1.5 items-center",
-);
+const gridClass = computed(() => {
+    if (props.labelMode === "icon-only") {
+        return "flex flex-wrap items-center gap-x-2 gap-y-1";
+    }
+    if (isComfortable.value) {
+        return "flex flex-wrap items-stretch gap-2";
+    }
+    return "flex flex-wrap items-center gap-x-3 gap-y-1.5";
+});
 
 const getColorStyle = (item) => getCharacteristicColorStyle(item?.color);
 
@@ -96,7 +109,12 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
             v-for="(item, idx) in chipItems"
             :key="idx"
             placement="top"
-            class="inline-flex items-center gap-1.5 min-w-0"
+            class="min-w-0"
+            :class="
+                isComfortable
+                    ? 'inline-flex flex-col rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5'
+                    : 'inline-flex items-center gap-1.5'
+            "
         >
             <template #content>
                 <CharacteristicInfoPanel
@@ -109,30 +127,46 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
                     {{ item.tooltip || `${item.name || item.label || ""}: ${displayValueWithUnit(item)}` }}
                 </span>
             </template>
-            <Icon
-                v-if="iconSource(item)"
-                :source="iconSource(item)"
-                :alt="item.name || item.label || ''"
-                size="xs"
-                class="shrink-0 opacity-80"
-                :style="getColorStyle(item)"
-            />
-            <template v-if="showLabel">
-                <span
-                    v-if="displayLabel(item)"
-                    class="min-w-0 shrink wrap-break-word text-xs whitespace-normal"
-                    :style="getColorStyle(item)"
-                >
-                    {{ displayLabel(item) }}:
-                </span>
-            </template>
             <span
-                class="min-w-0 wrap-break-word text-xs font-medium whitespace-normal"
-                :style="getColorStyle(item)"
+                class="inline-flex min-w-0 items-center"
+                :class="isComfortable ? 'gap-2' : 'gap-1.5'"
             >
-                {{ displayValueWithUnit(item) }}
+                <Icon
+                    v-if="iconSource(item)"
+                    :source="iconSource(item)"
+                    :alt="item.name || item.label || ''"
+                    :size="isComfortable ? 'sm' : 'xs'"
+                    class="shrink-0 self-center"
+                    :class="isComfortable ? '' : 'opacity-80'"
+                    :style="getColorStyle(item)"
+                />
+                <template v-if="showLabel">
+                    <span
+                        v-if="displayLabel(item)"
+                        class="min-w-0 truncate"
+                        :class="isComfortable ? 'text-sm font-medium' : 'text-xs'"
+                        :style="getColorStyle(item)"
+                    >
+                        {{ displayLabel(item) }}
+                    </span>
+                </template>
+                <span
+                    class="min-w-0 shrink-0 tabular-nums"
+                    :class="
+                        isComfortable
+                            ? 'text-base font-semibold text-base-content'
+                            : 'text-xs font-medium'
+                    "
+                    :style="isComfortable ? undefined : getColorStyle(item)"
+                >
+                    {{ displayValueWithUnit(item) }}
+                </span>
             </span>
         </Tooltip>
-        <span v-if="!chipItems.length" class="text-base-content/40 text-xs col-span-full">—</span>
+        <span
+            v-if="!chipItems.length"
+            class="text-base-content/40 col-span-full"
+            :class="isComfortable ? 'text-sm' : 'text-xs'"
+        >—</span>
     </div>
 </template>

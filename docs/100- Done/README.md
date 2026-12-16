@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Bonus équipement en boxes (vue full)
+
+Sur la fiche complète d’un équipement, les bonus (caractéristiques, traits,
+capacités, sorts, textes) sont en petites boxes serrées : icône alignée, nom
+coloré, valeur en blanc plus grande, condition et commentaire dedans. Plus
+d’énormes écarts entre les caractéristiques. Le warning « userCanEdit » sur
+la fiche est corrigé.
+
 ## Décembre 2026 — Enregistrement équipement depuis la bibliothèque
 
 Modifier un équipement dans la fenêtre de la bibliothèque n’envoie plus un

@@ -77,6 +77,11 @@ const ctx = computed(() => ({
     meta: { capabilities: {} },
 }));
 
+/** Bloc Administration : visible si droit d’écriture catalogue. */
+const userCanEdit = computed(
+    () => permissions.can('resources', 'updateAny') || permissions.can('resources', 'manageAny'),
+);
+
 const descriptors = computed(() => getResourceFieldDescriptors(ctx.value));
 const autoUpdateValue = computed(() => {
     const v = props.resource?.auto_update ?? props.resource?._data?.auto_update;

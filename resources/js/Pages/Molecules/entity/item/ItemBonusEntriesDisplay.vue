@@ -1,19 +1,24 @@
 <script setup>
 /**
  * Affichage lecture des bonus_entries (chips carac, liens texte, degrés, condition/commentaire).
- * Traits / capacités / sorts : pastille unifiée (vignette + nom) ; libellé de type optionnel.
+ * Full : boxes densifiées (icône + nom coloré + valeur blanche, meta intégrée).
+ * Compact : pastilles unifiées (vignette + nom) ; libellé de type optionnel.
  * Repli sur les chips bonus/effect plats si aucune entrée structurée.
  */
 import { computed, markRaw, onMounted, ref, watch } from 'vue';
 import CharacteristicEffectsGrid from '@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue';
 import { buildCharacteristicEffectCell } from '@/Composables/entity/useCharacteristicEffectFormatter';
-import { hydrateBonusEntries } from '@/Utils/entity/itemBonusEntries.js';
+import { getCharacteristicColorStyle } from '@/Composables/entity/useCharacteristicDisplay.js';
+import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
+import { hydrateBonusEntries, bonusCharacteristicDisplay } from '@/Utils/entity/itemBonusEntries.js';
+import { normalizeCharacteristicIcon } from '@/Utils/Entity/characteristicTooltipLabels.js';
 import { fetchEntityModelsByIds } from '@/Composables/entity/useEntityTableFetch';
 import EntityViewTextLink from '@/Pages/Molecules/entity/shared/EntityViewTextLink.vue';
 import CreatureTraitViewMinimal from '@/Pages/Molecules/entity/creature-trait/CreatureTraitViewMinimal.vue';
 import CapabilityViewMinimal from '@/Pages/Molecules/entity/capability/CapabilityViewMinimal.vue';
 import SpellViewMinimal from '@/Pages/Molecules/entity/spell/SpellViewMinimal.vue';
 import SpellEffectsJournal from '@/Pages/Molecules/entity/spell/SpellEffectsJournal.vue';
+import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 
 const props = defineProps({
     item: { type: Object, required: true },
@@ -64,6 +69,9 @@ const ENTITY_LINK_META = Object.freeze({
     },
 });
 
+const isFull = computed(() => props.density === 'full');
+const characteristicsStore = useCharacteristicsPiniaStore();
+
 const raw = computed(() => props.item?._data || props.item || {});
 
 const entries = computed(() =>
@@ -78,7 +86,6 @@ function chipsFromRawValues(rawValues, size = 'sm') {
     const cell = buildCharacteristicEffectCell({
         rawValues,
         options: {},
-        // Les bonus_entries peuvent pointer des clés creature (intrinsèques) ou object.
         sourceGroups: ['creature', 'item', 'panoply', 'consumable', 'spell'],
         size,
     });
@@ -86,7 +93,7 @@ function chipsFromRawValues(rawValues, size = 'sm') {
 }
 
 const flatChipItems = computed(() =>
-    chipsFromRawValues([raw.value.bonus, raw.value.effect], props.density === 'full' ? 'lg' : 'sm'),
+    chipsFromRawValues([raw.value.bonus, raw.value.effect], isFull.value ? 'lg' : 'sm'),
 );
 
 const characteristicEntries = computed(() =>
@@ -100,12 +107,15 @@ const characteristicChips = computed(() => {
         if (!key) continue;
         map[key] = row.value;
     }
-    return chipsFromRawValues([map], props.density === 'full' ? 'lg' : 'sm');
+    return chipsFromRawValues([map], isFull.value ? 'lg' : 'sm');
 });
 
+/** Entrées hors degré, ordre catalogue (full boxes + compact). */
 const otherEntries = computed(() =>
-    entries.value.filter((e) => e.type !== 'characteristic'),
+    entries.value.filter((e) => e.type !== 'characteristic' && e.type !== 'degree'),
 );
+
+const degreeEntries = computed(() => entries.value.filter((e) => e.type === 'degree'));
 
 const degreesPayload = computed(() => {
     if (props.spellDegrees?.degrees?.length) return props.spellDegrees;
@@ -153,6 +163,29 @@ function resolveEntity(entry) {
  */
 function linkMeta(entryType) {
     return ENTITY_LINK_META[entryType] || null;
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ */
+function characteristicView(entry) {
+    return bonusCharacteristicDisplay(entry, characteristicsStore.characteristics);
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ * @returns {string}
+ */
+function characteristicIcon(entry) {
+    return normalizeCharacteristicIcon(characteristicView(entry).icon || '');
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ * @returns {Record<string, string>}
+ */
+function characteristicColorStyle(entry) {
+    return getCharacteristicColorStyle(characteristicView(entry).color) || {};
 }
 
 /**
@@ -217,28 +250,178 @@ watch(
     },
 );
 
-onMounted(() => {
+onMounted(async () => {
+    try {
+        await characteristicsStore.fetchOnce();
+    } catch {
+        // catalogue optionnel
+    }
     void hydrateLinkedEntities();
 });
 </script>
 
 <template>
-    <div class="item-bonus-entries-display space-y-2">
-        <template v-if="hasStructured">
+    <div class="item-bonus-entries-display" :class="isFull ? 'space-y-3' : 'space-y-2'">
+        <!-- Full : boxes densifiées -->
+        <template v-if="hasStructured && isFull">
+            <div
+                v-if="characteristicEntries.length || otherEntries.length"
+                class="flex flex-wrap gap-2"
+            >
+                <!-- Caractéristiques -->
+                <div
+                    v-for="(entry, index) in characteristicEntries"
+                    :key="entry.id || `char-${index}`"
+                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                >
+                    <div class="flex items-center gap-2 min-w-0">
+                        <Icon
+                            v-if="characteristicIcon(entry)"
+                            :source="characteristicIcon(entry)"
+                            :alt="characteristicView(entry).name"
+                            size="sm"
+                            class="shrink-0"
+                            :style="characteristicColorStyle(entry)"
+                        />
+                        <span
+                            class="min-w-0 truncate text-sm font-medium"
+                            :style="characteristicColorStyle(entry)"
+                        >
+                            {{ characteristicView(entry).name }}
+                        </span>
+                        <span
+                            v-if="characteristicView(entry).value"
+                            class="shrink-0 text-base font-semibold tabular-nums text-base-content"
+                        >
+                            {{ characteristicView(entry).value }}
+                        </span>
+                    </div>
+                    <p
+                        v-if="entry.condition"
+                        class="pl-7 text-xs font-medium text-warning"
+                    >
+                        {{ entry.condition }}
+                    </p>
+                    <p
+                        v-if="entry.comment"
+                        class="pl-7 text-xs italic text-base-content/55"
+                    >
+                        {{ entry.comment }}
+                    </p>
+                </div>
+
+                <!-- Trait / capacité / sort -->
+                <div
+                    v-for="(entry, index) in otherEntries.filter((e) => linkMeta(e.type))"
+                    :key="entry.id || `link-${index}`"
+                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                >
+                    <div class="flex items-center gap-2 min-w-0">
+                        <EntityViewTextLink
+                            :entity="resolveEntity(entry)"
+                            :entity-prop="linkMeta(entry.type).entityProp"
+                            :minimal-component="linkMeta(entry.type).minimalComponent"
+                            :fallback-icon="linkMeta(entry.type).fallbackIcon"
+                            :hydrate-type="linkMeta(entry.type).hydrateType"
+                            appearance="inline"
+                            trigger="click"
+                            neutral-chrome
+                            :show-actions-on-hover="true"
+                            hover-width-class="w-[min(92vw,22rem)] max-w-[22rem]"
+                            name-max-width-class="max-w-[12rem]"
+                        />
+                        <span
+                            v-if="showEntityTypeLabels"
+                            class="shrink-0 text-[0.7rem] uppercase tracking-wide text-base-content/50"
+                        >
+                            {{ linkMeta(entry.type).typeLabel }}
+                        </span>
+                    </div>
+                    <p
+                        v-if="entry.condition"
+                        class="text-xs font-medium text-warning"
+                    >
+                        {{ entry.condition }}
+                    </p>
+                    <p
+                        v-if="entry.comment"
+                        class="text-xs italic text-base-content/55"
+                    >
+                        {{ entry.comment }}
+                    </p>
+                </div>
+
+                <!-- Texte libre -->
+                <div
+                    v-for="(entry, index) in otherEntries.filter((e) => e.type === 'text')"
+                    :key="entry.id || `text-${index}`"
+                    class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
+                >
+                    <p class="text-sm text-base-content/90 whitespace-pre-wrap">
+                        {{ entry.text }}
+                    </p>
+                    <p
+                        v-if="entry.condition"
+                        class="text-xs font-medium text-warning"
+                    >
+                        {{ entry.condition }}
+                    </p>
+                    <p
+                        v-if="entry.comment"
+                        class="text-xs italic text-base-content/55"
+                    >
+                        {{ entry.comment }}
+                    </p>
+                </div>
+            </div>
+
+            <div
+                v-for="(entry, index) in degreeEntries"
+                :key="entry.id || `deg-${index}`"
+                class="space-y-1"
+            >
+                <SpellEffectsJournal
+                    v-if="degreePayloadFor(entry)"
+                    :spell-degrees="degreePayloadFor(entry)"
+                    sub-effect-layout="compact"
+                    hide-tabs
+                    flush
+                />
+                <p v-else class="text-sm text-base-content/60">
+                    Degré d’effet #{{ entry.degree_id }}
+                </p>
+                <p
+                    v-if="entry.condition"
+                    class="text-xs font-medium text-warning"
+                >
+                    {{ entry.condition }}
+                </p>
+                <p
+                    v-if="entry.comment"
+                    class="text-xs italic text-base-content/55"
+                >
+                    {{ entry.comment }}
+                </p>
+            </div>
+        </template>
+
+        <!-- Compact / line : pastilles légères -->
+        <template v-else-if="hasStructured">
             <CharacteristicEffectsGrid
                 v-if="characteristicChips.length"
                 :items="characteristicChips"
                 :label-mode="labelMode"
+                density="compact"
             />
 
             <div
-                v-for="(entry, index) in otherEntries"
+                v-for="(entry, index) in [...otherEntries, ...degreeEntries]"
                 :key="entry.id || index"
                 class="space-y-0.5"
             >
                 <div
                     v-if="linkMeta(entry.type)"
-                    class="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0"
+                    class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0"
                 >
                     <EntityViewTextLink
                         :entity="resolveEntity(entry)"
@@ -271,7 +454,7 @@ onMounted(() => {
                     <SpellEffectsJournal
                         v-if="degreePayloadFor(entry)"
                         :spell-degrees="degreePayloadFor(entry)"
-                        :sub-effect-layout="density === 'full' ? 'compact' : 'minimal'"
+                        sub-effect-layout="minimal"
                         hide-tabs
                         flush
                     />
@@ -299,6 +482,7 @@ onMounted(() => {
             v-else-if="flatChipItems.length"
             :items="flatChipItems"
             :label-mode="labelMode"
+            :density="isFull ? 'comfortable' : 'compact'"
         />
     </div>
 </template>
