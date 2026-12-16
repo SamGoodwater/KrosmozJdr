@@ -15,6 +15,7 @@ import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import CharacteristicInfoPanel from "@/Pages/Molecules/data-display/CharacteristicInfoPanel.vue";
 import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
+import { normalizeCharacteristicIcon } from "@/Utils/Entity/characteristicTooltipLabels";
 
 const props = defineProps({
     items: {
@@ -36,12 +37,21 @@ const chipItems = computed(() =>
     (props.items || []).filter((item) => item && item.value != null && item.value !== ""),
 );
 
-const gridClass = computed(
-    () =>
-        "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-1.5 items-center",
+const gridClass = computed(() =>
+    props.labelMode === "icon-only"
+        ? "flex flex-wrap items-center gap-x-2.5 gap-y-1"
+        : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-1.5 items-center",
 );
 
 const getColorStyle = (item) => getCharacteristicColorStyle(item?.color);
+
+/**
+ * @param {object} item
+ * @returns {string}
+ */
+function iconSource(item) {
+    return normalizeCharacteristicIcon(item?.icon || "") || String(item?.icon || "");
+}
 
 const displayLabel = (item) => {
     if (props.labelMode === "full") return item?.name ?? item?.label ?? "";
@@ -100,8 +110,8 @@ const showLabel = computed(() => props.labelMode !== "icon-only");
                 </span>
             </template>
             <Icon
-                v-if="item.icon"
-                :source="item.icon"
+                v-if="iconSource(item)"
+                :source="iconSource(item)"
                 :alt="item.name || item.label || ''"
                 size="xs"
                 class="shrink-0 opacity-80"

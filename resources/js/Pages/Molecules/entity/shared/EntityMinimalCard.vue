@@ -267,6 +267,8 @@ onUnmounted(() => {
     width: 100%;
     max-width: 100%;
     z-index: 1;
+    /* Sous-couche opaque : le glass seul laissait voir les cellules voisines du tableau. */
+    background-color: var(--color-base-100, #0f172a);
 }
 
 /* Actions masquées par défaut, visibles au survol / focus de la carte */

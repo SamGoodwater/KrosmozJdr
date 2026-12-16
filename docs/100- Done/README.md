@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Vue minimale équipements : bonus et fond
+
+Sur la fiche minimale d’un équipement, les bonus montrent enfin les bonnes
+icônes/couleurs (y compris les caractéristiques créature). Le panneau étendu
+au survol a un fond opaque pour ne plus laisser voir le tableau derrière.
+
 ## Décembre 2026 — Icônes sur les bonus ajoutés
 
 Dans l’édition d’équipement, chaque caractéristique déjà ajoutée affiche son

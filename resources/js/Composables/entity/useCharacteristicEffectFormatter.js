@@ -240,8 +240,10 @@ export function buildCharacteristicEffectCell({
             const def =
                 byDb?.[key] ||
                 byDb?.[key.replace(/_object$/, "")] ||
+                byDb?.[key.replace(/_creature$/, "")] ||
                 byCharacteristicKey?.[key] ||
                 byCharacteristicKey?.[key.replace(/_object$/, "") + "_object"] ||
+                byCharacteristicKey?.[key.replace(/_creature$/, "") + "_creature"] ||
                 byDofusdbId?.[key] ||
                 (key && /^\d+$/.test(String(key)) ? byDofusdbId?.[String(Number(key))] : null);
             const canonicalKey = `${hasPiece ? `${pieceCount}:` : ""}${def?.db_column || def?.key || key}`;
@@ -254,8 +256,10 @@ export function buildCharacteristicEffectCell({
             const unit = def?.unit ?? null;
             const valueWithUnit = unit ? `${renderedValue} ${unit}` : renderedValue;
             const pieceLabel = hasPiece ? `${pieceCount} pièce${pieceCount > 1 ? "s" : ""}` : "";
+            const iconRaw = def?.icon != null ? String(def.icon).trim() : "";
             items.push({
-                icon: def?.icon || "fa-solid fa-circle-info",
+                key: def?.key || key,
+                icon: iconRaw || "fa-solid fa-circle-info",
                 color: def?.color || null,
                 value: renderedValue,
                 unit,

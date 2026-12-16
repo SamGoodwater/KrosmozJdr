@@ -42,7 +42,8 @@ function chipsFromRawValues(rawValues, size = 'sm') {
     const cell = buildCharacteristicEffectCell({
         rawValues,
         options: {},
-        sourceGroups: ['item', 'panoply'],
+        // Les bonus_entries peuvent pointer des clés creature (intrinsèques) ou object.
+        sourceGroups: ['creature', 'item', 'panoply', 'consumable', 'spell'],
         size,
     });
     return cell?.type === 'chips' ? cell.params?.items || [] : [];
