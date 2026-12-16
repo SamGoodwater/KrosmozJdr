@@ -5,8 +5,9 @@
 Sur la fiche complète d’un équipement, les bonus (caractéristiques, traits,
 capacités, sorts, textes) sont en petites boxes serrées : icône alignée, nom
 coloré, valeur en blanc plus grande, condition et commentaire dedans. Plus
-d’énormes écarts entre les caractéristiques. Le warning « userCanEdit » sur
-la fiche est corrigé.
+d’énormes écarts entre les caractéristiques. Survol d’une caractéristique =
+fiche détail ; trait / capacité / sort = aperçu minimal (comme avant). Le
+warning « userCanEdit » sur la fiche est corrigé.
 
 ## Décembre 2026 — Enregistrement équipement depuis la bibliothèque
 

@@ -7,10 +7,12 @@
  */
 import { computed, markRaw, onMounted, ref, watch } from 'vue';
 import CharacteristicEffectsGrid from '@/Pages/Molecules/data-display/CharacteristicEffectsGrid.vue';
+import CharacteristicInfoPanel from '@/Pages/Molecules/data-display/CharacteristicInfoPanel.vue';
 import { buildCharacteristicEffectCell } from '@/Composables/entity/useCharacteristicEffectFormatter';
 import { getCharacteristicColorStyle } from '@/Composables/entity/useCharacteristicDisplay.js';
 import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
 import { hydrateBonusEntries, bonusCharacteristicDisplay } from '@/Utils/entity/itemBonusEntries.js';
+import { resolveCharacteristicMetaFromCatalog } from '@/Utils/characteristic/collectCharacteristicOptions.js';
 import { normalizeCharacteristicIcon } from '@/Utils/Entity/characteristicTooltipLabels.js';
 import { fetchEntityModelsByIds } from '@/Composables/entity/useEntityTableFetch';
 import EntityViewTextLink from '@/Pages/Molecules/entity/shared/EntityViewTextLink.vue';
@@ -18,6 +20,7 @@ import CreatureTraitViewMinimal from '@/Pages/Molecules/entity/creature-trait/Cr
 import CapabilityViewMinimal from '@/Pages/Molecules/entity/capability/CapabilityViewMinimal.vue';
 import SpellViewMinimal from '@/Pages/Molecules/entity/spell/SpellViewMinimal.vue';
 import SpellEffectsJournal from '@/Pages/Molecules/entity/spell/SpellEffectsJournal.vue';
+import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 
 const props = defineProps({
@@ -189,6 +192,32 @@ function characteristicColorStyle(entry) {
 }
 
 /**
+ * Modèle pour {@link CharacteristicInfoPanel} (hover fiche caractéristique).
+ *
+ * @param {Record<string, unknown>} entry
+ * @returns {Record<string, unknown>}
+ */
+function characteristicInfoModel(entry) {
+    const view = characteristicView(entry);
+    const meta =
+        resolveCharacteristicMetaFromCatalog(characteristicsStore.characteristics, view.key) || {};
+    return {
+        key: view.key,
+        name: view.name || meta.name || '',
+        shortName: meta.short_name || view.name || '',
+        icon: view.icon || meta.icon || '',
+        color: view.color || meta.color || '',
+        helper: meta.helper || '',
+        descriptions: meta.descriptions || meta.description || '',
+        displayValue: view.value,
+        formulaDisplay: meta.formula_display || meta.formulaDisplay || '',
+        limitMin: meta.limit_min ?? meta.limitMin ?? null,
+        limitMax: meta.limit_max ?? meta.limitMax ?? null,
+        defaultValue: meta.default_value ?? meta.defaultValue ?? null,
+    };
+}
+
+/**
  * Précharge image + nom pour les stubs trait / capacité / sort.
  *
  * @returns {Promise<void>}
@@ -268,12 +297,20 @@ onMounted(async () => {
                 v-if="characteristicEntries.length || otherEntries.length"
                 class="flex flex-wrap gap-2"
             >
-                <!-- Caractéristiques -->
-                <div
+                <!-- Caractéristiques : box + hover fiche CharacteristicInfoPanel -->
+                <Tooltip
                     v-for="(entry, index) in characteristicEntries"
                     :key="entry.id || `char-${index}`"
+                    placement="top"
                     class="inline-flex max-w-full flex-col gap-0.5 rounded-lg border border-base-300/80 bg-base-100/40 px-2.5 py-1.5"
                 >
+                    <template #content>
+                        <CharacteristicInfoPanel
+                            v-if="characteristicView(entry).key"
+                            :model="characteristicInfoModel(entry)"
+                            tone="dark"
+                        />
+                    </template>
                     <div class="flex items-center gap-2 min-w-0">
                         <Icon
                             v-if="characteristicIcon(entry)"
@@ -308,9 +345,9 @@ onMounted(async () => {
                     >
                         {{ entry.comment }}
                     </p>
-                </div>
+                </Tooltip>
 
-                <!-- Trait / capacité / sort -->
+                <!-- Trait / capacité / sort : EntityViewTextLink → vue minimale (hover sort / clic sinon) -->
                 <div
                     v-for="(entry, index) in otherEntries.filter((e) => linkMeta(e.type))"
                     :key="entry.id || `link-${index}`"
@@ -324,7 +361,6 @@ onMounted(async () => {
                             :fallback-icon="linkMeta(entry.type).fallbackIcon"
                             :hydrate-type="linkMeta(entry.type).hydrateType"
                             appearance="inline"
-                            trigger="click"
                             neutral-chrome
                             :show-actions-on-hover="true"
                             hover-width-class="w-[min(92vw,22rem)] max-w-[22rem]"
