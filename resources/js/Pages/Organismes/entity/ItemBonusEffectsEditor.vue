@@ -4,15 +4,19 @@
  */
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
+    bonusCharacteristicDisplay,
     bonusEntryLabel,
     createBonusEntryId,
     hydrateBonusEntries,
     serializeBonusEntriesForSubmit,
 } from '@/Utils/entity/itemBonusEntries.js';
 import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
+import { getCharacteristicColorStyle } from '@/Composables/entity/useCharacteristicDisplay.js';
+import { normalizeCharacteristicIcon } from '@/Utils/Entity/characteristicTooltipLabels.js';
 import EntityPickerCore from '@/Pages/Organismes/entity/EntityPickerCore.vue';
 import SpellDegreesEditor from '@/Pages/Organismes/entity/SpellDegreesEditor.vue';
 import CharacteristicSearchField from '@/Pages/Molecules/data-input/CharacteristicSearchField.vue';
+import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 
 const props = defineProps({
     modelValue: { type: Array, default: () => [] },
@@ -50,6 +54,29 @@ const entries = computed({
 const hasDegreeEntries = computed(() =>
     entries.value.some((e) => e?.type === 'degree' && Number(e.degree_id) > 0),
 );
+
+/**
+ * @param {Record<string, unknown>} entry
+ */
+function characteristicDisplay(entry) {
+    return bonusCharacteristicDisplay(entry, characteristicsStore.characteristics);
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ * @returns {string}
+ */
+function characteristicIcon(entry) {
+    return normalizeCharacteristicIcon(characteristicDisplay(entry).icon || '');
+}
+
+/**
+ * @param {Record<string, unknown>} entry
+ * @returns {Record<string, string>}
+ */
+function characteristicColorStyle(entry) {
+    return getCharacteristicColorStyle(characteristicDisplay(entry).color) || {};
+}
 
 watch(
     () => props.spellDegrees,
@@ -392,7 +419,29 @@ defineExpose({
                         <div class="text-xs uppercase tracking-wide text-base-content/60">
                             {{ entryTypeLabel(entry.type) }}
                         </div>
-                        <div class="text-sm font-medium">
+                        <div
+                            v-if="entry.type === 'characteristic'"
+                            class="flex items-center gap-2 text-sm font-medium min-w-0"
+                        >
+                            <Icon
+                                v-if="characteristicIcon(entry)"
+                                :source="characteristicIcon(entry)"
+                                :alt="characteristicDisplay(entry).name"
+                                size="sm"
+                                class="shrink-0"
+                            />
+                            <span class="truncate" :style="characteristicColorStyle(entry)">
+                                {{ characteristicDisplay(entry).name }}
+                            </span>
+                            <span
+                                v-if="characteristicDisplay(entry).value"
+                                class="tabular-nums shrink-0"
+                                :style="characteristicColorStyle(entry)"
+                            >
+                                {{ characteristicDisplay(entry).value }}
+                            </span>
+                        </div>
+                        <div v-else class="text-sm font-medium">
                             {{ bonusEntryLabel(entry, characteristicsStore.characteristics) }}
                         </div>
                         <p v-if="entry.condition" class="text-xs text-warning">

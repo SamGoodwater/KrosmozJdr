@@ -136,6 +136,37 @@ export function serializeBonusEntriesForSubmit(entries) {
 }
 
 /**
+ * Meta d’affichage pour une entrée caractéristique (libellé, icône, couleur).
+ *
+ * @param {Record<string, unknown>} entry
+ * @param {Record<string, unknown>} [characteristics]
+ * @returns {{
+ *   label: string,
+ *   name: string,
+ *   value: string,
+ *   icon: string|null,
+ *   color: string|null,
+ *   key: string,
+ * }}
+ */
+export function bonusCharacteristicDisplay(entry, characteristics = {}) {
+    const key = String(entry?.characteristic_key || entry?.key || '').trim();
+    const meta = resolveCharacteristicMetaFromCatalog(characteristics, key) || {};
+    const name = String(meta.short_name || meta.name || key || '').trim();
+    const value = entry?.value != null && String(entry.value).trim() !== ''
+        ? String(entry.value).trim()
+        : '';
+    return {
+        key,
+        name,
+        value,
+        label: `${name} ${value}`.trim(),
+        icon: meta.icon != null && String(meta.icon).trim() !== '' ? String(meta.icon) : null,
+        color: meta.color != null && String(meta.color).trim() !== '' ? String(meta.color) : null,
+    };
+}
+
+/**
  * Libellé court pour une carte d’entrée.
  *
  * @param {Record<string, unknown>} entry
@@ -146,9 +177,7 @@ export function bonusEntryLabel(entry, characteristics = {}) {
     if (!entry) return '';
     switch (entry.type) {
         case 'characteristic': {
-            const meta = resolveCharacteristicMetaFromCatalog(characteristics, entry.characteristic_key) || {};
-            const name = meta.short_name || meta.name || entry.characteristic_key;
-            return `${name} ${entry.value ?? ''}`.trim();
+            return bonusCharacteristicDisplay(entry, characteristics).label;
         }
         case 'trait':
         case 'capability':

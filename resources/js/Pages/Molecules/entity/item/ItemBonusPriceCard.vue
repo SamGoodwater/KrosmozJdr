@@ -7,6 +7,8 @@ import { router } from '@inertiajs/vue3';
 import { useNotificationStore } from '@/Composables/store/useNotificationStore';
 import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
 import { resolveCharacteristicMetaFromCatalog } from '@/Utils/characteristic/collectCharacteristicOptions.js';
+import { getCharacteristicColorStyle } from '@/Composables/entity/useCharacteristicDisplay.js';
+import { normalizeCharacteristicIcon } from '@/Utils/Entity/characteristicTooltipLabels.js';
 import KamasAmount from '@/Pages/Atoms/data-display/KamasAmount.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
@@ -45,9 +47,21 @@ const formulaTitle = computed(
         `Bonus de caractéristiques + ${props.breakdown?.kamas_per_level ?? 150} × niveau + ${props.breakdown?.kamas_per_rarity ?? 200} × rareté`,
 );
 
+function characteristicMeta(key) {
+    return resolveCharacteristicMetaFromCatalog(characteristicsStore.characteristics, key) || {};
+}
+
 function characteristicLabel(key) {
-    const meta = resolveCharacteristicMetaFromCatalog(characteristicsStore.characteristics, key);
-    return meta?.short_name || meta?.name || key;
+    const meta = characteristicMeta(key);
+    return meta.short_name || meta.name || key;
+}
+
+function characteristicIcon(key) {
+    return normalizeCharacteristicIcon(characteristicMeta(key).icon || '');
+}
+
+function characteristicColorStyle(key) {
+    return getCharacteristicColorStyle(characteristicMeta(key).color) || {};
 }
 
 function recalculate() {
@@ -100,7 +114,18 @@ function recalculate() {
                 :key="line.key"
                 class="flex justify-between gap-2 pl-2 text-base-content/55"
             >
-                <span class="truncate">{{ characteristicLabel(line.key) }} × {{ line.value }}</span>
+                <span class="flex min-w-0 items-center gap-1.5 truncate">
+                    <Icon
+                        v-if="characteristicIcon(line.key)"
+                        :source="characteristicIcon(line.key)"
+                        :alt="characteristicLabel(line.key)"
+                        size="xs"
+                        class="shrink-0"
+                    />
+                    <span class="truncate" :style="characteristicColorStyle(line.key)">
+                        {{ characteristicLabel(line.key) }} × {{ line.value }}
+                    </span>
+                </span>
                 <KamasAmount :value="line.subtotal" size="xs" />
             </li>
             <li class="flex justify-between gap-2">

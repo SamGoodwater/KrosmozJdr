@@ -1,5 +1,10 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Icônes sur les bonus ajoutés
+
+Dans l’édition d’équipement, chaque caractéristique déjà ajoutée affiche son
+icône et sa couleur, comme dans le sélecteur.
+
 ## Décembre 2026 — Recherche de caractéristiques filtrable
 
 L’ajout d’une caractéristique (bonus d’équipement) propose enfin la vraie liste,
