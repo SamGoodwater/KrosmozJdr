@@ -1466,6 +1466,29 @@
     "file": "entity/shared/EntityViewHeader.vue"
   },
   {
+    "name": "DescriptorLineRow",
+    "description": "DescriptorLineRow — ligne dense générique (repli vue line sans *LineRow métier).",
+    "props": [
+      {
+        "name": "row",
+        "type": "Object",
+        "desc": "- Ligne TanStack (entité via getRowEntity)"
+      },
+      {
+        "name": "showActions",
+        "type": "Boolean",
+        "desc": "- Afficher EntityLineRowActions"
+      },
+      {
+        "name": "entityType",
+        "type": "String",
+        "desc": "- Type d'entité pour les actions"
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/DescriptorLineRow.vue"
+  },
+  {
     "name": "EntityViewFullWrapper",
     "description": "EntityViewFullWrapper — Wrapper pour les vues Full affichées en page",
     "props": [
@@ -2370,7 +2393,7 @@
   },
   {
     "name": "ItemBonusEntriesDisplay",
-    "description": "Affichage lecture des bonus_entries. Full = boxes densifiées (icône, nom coloré, valeur blanche, condition/commentaire). Compact = pastilles unifiées. showEntityTypeLabels pour le sous-libellé de type.",
+    "description": "Affichage lecture des bonus_entries (chips carac, liens texte, degrés, condition/commentaire). Full : boxes densifiées (icône + nom coloré + valeur blanche, meta intégrée). Compact : pastilles unifiées (vignette + nom) ; libellé de type optionnel. Repli sur les chips bonus/effect plats si aucune entrée structurée.",
     "props": [],
     "slots": [],
     "file": "entity/item/ItemBonusEntriesDisplay.vue"
@@ -2466,11 +2489,25 @@
     "file": "entity/consumable/ConsumableViewFull.vue"
   },
   {
+    "name": "ConsumableUsageFields",
+    "description": "Accès / usage général du consommable (portée, zone, durée d’accès, délai). Indépendant des timings d’une capacité / d’un effet complexe ajoutés en bonus.",
+    "props": [],
+    "slots": [],
+    "file": "entity/consumable/ConsumableUsageFields.vue"
+  },
+  {
     "name": "ConsumableLineRow",
     "description": "ConsumableLineRow — Une ligne de la vue Line pour Consumable",
     "props": [],
     "slots": [],
     "file": "entity/consumable/ConsumableLineRow.vue"
+  },
+  {
+    "name": "ConsumableAccessFacts",
+    "description": "Affichage lecture de l’accès général d’un consommable (portée, zone, durée, délai).",
+    "props": [],
+    "slots": [],
+    "file": "entity/consumable/ConsumableAccessFacts.vue"
   },
   {
     "name": "ConditionViewText",
@@ -3119,24 +3156,8 @@
   },
   {
     "name": "ResourceIngredientsList",
-    "description": "Ingrédients ressources en vue texte ; mode compact (sans contour, noms tronqués) + bascule Recette pour la vue minimale.",
-    "props": [
-      {
-        "name": "ingredients",
-        "type": "Array",
-        "desc": "- Liste {id, name, image?, pivot?: {quantity}}"
-      },
-      {
-        "name": "density",
-        "type": "String",
-        "desc": "default | compact"
-      },
-      {
-        "name": "collapsible",
-        "type": "Boolean",
-        "desc": "Bouton texte afficher / masquer"
-      }
-    ],
+    "description": "ResourceIngredientsList — Ingrédients (ressources) en vue texte + aperçu au clic.",
+    "props": [],
     "slots": [],
     "file": "data-display/ResourceIngredientsList.vue"
   },
@@ -3313,7 +3334,7 @@
   },
   {
     "name": "CharacteristicEffectsGrid",
-    "description": "Grille d'effets/caractéristiques. density=comfortable = boxes serrées (full), compact = pastilles.",
+    "description": "CharacteristicEffectsGrid — Grille d'effets/caractéristiques responsive.",
     "props": [
       {
         "name": "items",
@@ -3329,6 +3350,11 @@
         "name": "group",
         "type": "String",
         "desc": "- Groupe API pour la fiche (object, consumable…)"
+      },
+      {
+        "name": "density",
+        "type": "String",
+        "desc": "- 'compact' | 'comfortable'"
       }
     ],
     "slots": [],

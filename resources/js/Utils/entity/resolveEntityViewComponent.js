@@ -84,6 +84,25 @@ function resolveNames(entityType, view = 'full') {
  * @param {string} view - Vue demandée ('full', 'minimal', 'text', …)
  * @returns {Promise<Component|null>}
  */
+/**
+ * Charge DescriptorLineRow (repli vue line sans *LineRow métier).
+ *
+ * @returns {Promise<Component|null>}
+ */
+async function loadDescriptorLineRowFallback() {
+  for (const [path, importFn] of Object.entries(lineRowGlobs)) {
+    if (!path.includes('/shared/DescriptorLineRow.vue')) continue;
+    try {
+      const module = await importFn();
+      return module.default || module.DescriptorLineRow || module;
+    } catch (error) {
+      console.error(`[resolveEntityViewComponent] Erreur chargement DescriptorLineRow:`, error);
+      return null;
+    }
+  }
+  return null;
+}
+
 export async function resolveEntityViewComponent(entityType, view = 'full') {
   const names = resolveNames(entityType, view);
   if (!names) {
@@ -104,6 +123,11 @@ export async function resolveEntityViewComponent(entityType, view = 'full') {
         return null;
       }
     }
+  }
+
+  if (view === 'line') {
+    const fallback = await loadDescriptorLineRowFallback();
+    if (fallback) return fallback;
   }
 
   console.warn(`[resolveEntityViewComponent] Composant non trouvé: ${folderName}/${componentName}`);

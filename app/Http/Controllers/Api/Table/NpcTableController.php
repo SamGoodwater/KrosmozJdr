@@ -15,6 +15,7 @@ use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Support\Creature\CreatureMasteryColumns;
 use App\Support\Creature\CreatureSize;
 use App\Support\Npc\NpcRole;
+use App\Support\Table\CreatureCatalogSort;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,21 +73,24 @@ class NpcTableController extends Controller
                 'languages',
                 'breed' => fn ($q) => $q->visibleToUser($request->user()),
                 'specialization' => fn ($q) => $q->visibleToUser($request->user()),
+                'spells' => fn ($sq) => $sq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name')
+                    ->with([
+                        'spellTypes',
+                        'effects.degrees.effectSubEffects.subEffect',
+                    ]),
                 'creature' => fn ($q) => $q->with([
                     'creatureTraits' => fn ($tq) => $tq
                         ->visibleToUser($request->user())
                         ->orderBy('name'),
-                    'spells' => fn ($sq) => $sq
-                        ->visibleToUser($request->user())
-                        ->orderBy('name')
-                        ->with([
-                            'spellTypes',
-                            'effects.degrees.effectSubEffects.subEffect',
-                        ]),
                     'items' => fn ($iq) => $iq
                         ->visibleToUser($request->user())
                         ->orderBy('name')
                         ->with(['itemType:id,name']),
+                    'consumables' => fn ($cq) => $cq
+                        ->visibleToUser($request->user())
+                        ->orderBy('name'),
                 ]),
             ])
             ->withCount([
@@ -111,7 +115,7 @@ class NpcTableController extends Controller
 
         $this->applyEntityTableIdList($query, $request);
 
-        $this->applyNpcTableSort($query, $request, $sort, $order);
+        $this->applyNpcTableSort($query, $request);
 
         $pageResult = $this->paginateEntityTable($query, $request);
         $rows = $pageResult['rows'];
@@ -242,8 +246,8 @@ class NpcTableController extends Controller
                         'res_air' => $c->res_air,
                         'res_eau' => $c->res_eau,
                         ...CreatureMasteryColumns::extractFrom($c),
-                        'spells' => $c->relationLoaded('spells')
-                            ? $c->spells
+                        'spells' => $n->relationLoaded('spells')
+                            ? $n->spells
                                 ->map(fn (Spell $s) => $this->spellNestedPreviewSerializer->serialize($s))
                                 ->values()
                                 ->all()
@@ -266,6 +270,18 @@ class NpcTableController extends Controller
                                     : null,
                                 'pivot' => [
                                     'quantity' => $item->pivot->quantity ?? 1,
+                                ],
+                            ])->values()->all()
+                            : [],
+                        'consumables' => $c->relationLoaded('consumables')
+                            ? $c->consumables->map(fn ($consumable) => [
+                                'id' => $consumable->id,
+                                'name' => $consumable->name,
+                                'description' => $consumable->description,
+                                'level' => $consumable->level,
+                                'image' => $consumable->image ?? null,
+                                'pivot' => [
+                                    'quantity' => $consumable->pivot->quantity ?? 1,
                                 ],
                             ])->values()->all()
                             : [],
@@ -488,71 +504,20 @@ class NpcTableController extends Controller
     }
 
     /**
-     * Tri PNJ : colonnes SQL + sous-requête créature (nom, niveau, stats).
-     *
-     * Un JOIN `creatures` rend `state`/`id` ambigus avec `visibleToUser()`.
+     * Tri PNJ : {@see CreatureCatalogSort} (état → niveau → nom par défaut).
      *
      * @param  Builder<Npc>  $query
      */
-    private function applyNpcTableSort(Builder $query, Request $request, string $sort, string $order): void
+    private function applyNpcTableSort(Builder $query, Request $request): void
     {
-        $sortsPayload = $request->input('sorts');
-        if (is_array($sortsPayload) && isset($sortsPayload[0]) && is_array($sortsPayload[0])) {
-            $sort = (string) ($sortsPayload[0]['field'] ?? $sortsPayload[0]['column'] ?? $sort);
-            $order = strtolower((string) ($sortsPayload[0]['dir'] ?? $sortsPayload[0]['order'] ?? $order));
-        }
-        if (! in_array($order, ['asc', 'desc'], true)) {
-            $order = 'desc';
-        }
-
-        $creatureSort = [
-            'name' => 'name',
-            'creature_name' => 'name',
-            'creature_level' => 'level',
-            'creature_life' => 'life',
-            'creature_pa' => 'pa',
-            'creature_pm' => 'pm',
-            'creature_po' => 'po',
-            'creature_ini' => 'ini',
-            'creature_ca' => 'ca',
-            'creature_hostility' => 'hostility',
-            'creature_state' => 'state',
-            'creature_location' => 'location',
-            'creature_strong' => 'strong',
-            'creature_intel' => 'intel',
-            'creature_agi' => 'agi',
-            'creature_chance' => 'chance',
-            'creature_vitality' => 'vitality',
-            'creature_critical_hit' => 'critical_hit',
-            'creature_heal_bonus' => 'heal_bonus',
-        ];
-
-        $allowedOwn = ['id', 'size', 'npc_role', 'breed_id', 'specialization_id', 'created_at', 'updated_at'];
-        $aliases = [
-            'breed' => 'breed_id',
-            'specialization' => 'specialization_id',
-        ];
-        $ownField = $aliases[$sort] ?? $sort;
-
-        if (array_key_exists($sort, $creatureSort)) {
-            $column = $creatureSort[$sort];
-            $query->orderBy(
-                Creature::query()
-                    ->select($column)
-                    ->whereColumn('creatures.id', $query->qualifyColumn('creature_id'))
-                    ->limit(1),
-                $order
-            );
-
-            return;
-        }
-
-        if (in_array($ownField, $allowedOwn, true)) {
-            $query->orderBy($ownField, $order);
-
-            return;
-        }
-
-        $query->latest();
+        CreatureCatalogSort::apply(
+            $query,
+            $request,
+            ['id', 'size', 'npc_role', 'breed_id', 'specialization_id', 'created_at', 'updated_at'],
+            [
+                'breed' => 'breed_id',
+                'specialization' => 'specialization_id',
+            ],
+        );
     }
 }

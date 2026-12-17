@@ -17,6 +17,7 @@ import { router } from '@inertiajs/vue3';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { getEntityRouteConfig, resolveEntityRouteUrl } from '@/Composables/entity/entityRouteRegistry';
 import { usePermissions } from "@/Composables/permissions/usePermissions";
@@ -53,6 +54,7 @@ const actionsContext = computed(() =>
         : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' },
 );
 
+const headerMode = computed(() => (props.inModal ? 'compact' : 'full'));
 
 const emit = defineEmits([
     'edit',
@@ -174,31 +176,34 @@ const getCell = (fieldKey) => {
 
 <template>
     <div class="space-y-4">
-        <!-- En-tête avec nom et actions -->
-        <div class="flex flex-col md:flex-row gap-4 items-start">
-            <!-- Informations principales -->
-            <div class="flex-1 w-full">
-                <div class="flex w-full min-w-0 items-start gap-4">
-                    <div class="min-w-0">
-                        <h2 class="text-2xl font-bold text-primary-100 break-words">{{ resourceType.name }}</h2>
-                    </div>
-                    
-                    <!-- Actions en haut à droite -->
-                    <div v-if="showActions" class="ml-auto flex min-w-8 flex-1 justify-end">
-                        <EntityActions
-                            entity-type="resource-type"
-                            :entity="resourceType"
-                            format="buttons"
-                            display="icon-only"
-                            size="sm"
-                            color="primary"
-                            :context="actionsContext"
-                            @action="handleAction"
-                        />
-                    </div>
+        <EntityViewHeader :mode="headerMode">
+            <template #media>
+                <div class="flex size-24 items-center justify-center bg-base-200 entity-radius-box sm:size-28 md:size-32">
+                    <Icon source="fa-solid fa-cubes" :alt="resourceType.name || 'Type de ressource'" size="lg" />
                 </div>
-            </div>
-        </div>
+            </template>
+
+            <template #title>
+                <component :is="titleTag" class="text-2xl font-bold text-primary-100 break-words">
+                    {{ resourceType.name }}
+                </component>
+            </template>
+
+            <template #actions>
+                <div v-if="showActions">
+                    <EntityActions
+                        entity-type="resource-type"
+                        :entity="resourceType"
+                        format="buttons"
+                        display="icon-only"
+                        size="sm"
+                        color="primary"
+                        :context="actionsContext"
+                        @action="handleAction"
+                    />
+                </div>
+            </template>
+        </EntityViewHeader>
 
         <!-- Informations principales -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

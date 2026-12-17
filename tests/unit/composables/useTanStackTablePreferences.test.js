@@ -40,7 +40,7 @@ describe("useTanStackTablePreferences", () => {
         expect(prefs.visibleColumns.value).toEqual({ name: true });
 
         const stored = JSON.parse(localStorage.getItem(KEY));
-        expect(stored.version).toBe(4);
+        expect(stored.version).toBe(5);
         expect(stored.displayMode).toBe("minimal");
     });
 

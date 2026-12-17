@@ -20,8 +20,14 @@ import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCrea
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
-import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
-import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
+import CreatureSpellsList from "@/Pages/Molecules/entity/shared/CreatureSpellsList.vue";
+import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
+import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
@@ -104,8 +110,16 @@ const creatureIdForStats = computed(
 
 const { runtime: fetchedRuntime } = useCreatureResolvedStats(creatureIdForStats, "npc");
 
-const effectiveRuntime = computed(
-    () => props.characteristicRuntime ?? fetchedRuntime.value ?? null,
+const levelSelection = useCreatureLevelSelection({
+    levelRaw: () => creatureData.value?.level ?? null,
+    creatureId: creatureIdForStats,
+    baseRuntime: () => props.characteristicRuntime ?? fetchedRuntime.value ?? null,
+});
+provideCreatureLevelSelection(levelSelection);
+const effectiveRuntime = levelSelection.runtime;
+const levelEffective = levelSelection.levelEffective;
+const hasVariableLevel = computed(
+    () => levelSelection.options.value.length > 1 || levelSelection.isFormula.value,
 );
 
 provideCharacteristicRuntime(effectiveRuntime);
@@ -114,6 +128,7 @@ const summaryCharacteristicGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         mode: "summary",
         runtime: effectiveRuntime.value,
+        levelEffective: levelEffective.value,
     }),
 );
 
@@ -121,6 +136,7 @@ const fullCharacteristicGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         mode: "full",
         runtime: effectiveRuntime.value,
+        levelEffective: levelEffective.value,
     }),
 );
 
@@ -136,10 +152,8 @@ const cardEntityForCompetences = computed(() =>
 );
 
 const levelValue = computed(() => {
-    const lv = creatureData.value?.level;
-    if (lv == null || lv === "") return null;
-    const n = Number(lv);
-    return Number.isFinite(n) ? n : null;
+    const n = Number(levelEffective.value);
+    return levelEffective.value != null && Number.isFinite(n) ? n : null;
 });
 
 const imageUrl = computed(() => {
@@ -320,8 +334,15 @@ const handleAction = async (actionKey) => {
                     <EntityThumb size="compact" :src="imageUrl || ''" :label="displayName" />
                     <div class="flex min-w-0 flex-1 flex-col gap-1 pl-0.5">
                         <div class="flex w-full min-w-0 items-center gap-1.5">
+                            <CreatureLevelSelect
+                                v-if="hasVariableLevel || levelSelection.showBrutOption.value"
+                                size="xs"
+                                hide-label
+                                class="shrink-0"
+                                @click.stop
+                            />
                             <LevelBadge
-                                v-if="levelValue != null"
+                                v-else-if="levelValue != null"
                                 :level="levelValue"
                                 size="xs"
                                 class="shrink-0"
@@ -450,18 +471,27 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
 
-                <MonsterCreatureSpellsList
+                <CreatureSpellsList
                     v-if="creatureData"
                     :creature="creatureData"
                     :table-meta="tableMeta"
-                    :characteristic-runtime="characteristicRuntime"
+                    :characteristic-runtime="effectiveRuntime"
+                    :level-effective="levelEffective"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
-                <MonsterCreatureItemsList
+                <CreatureItemsList
                     v-if="creatureData"
                     :creature="creatureData"
                     :table-meta="tableMeta"
-                    :characteristic-runtime="characteristicRuntime"
+                    :characteristic-runtime="effectiveRuntime"
+                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                />
+                <CreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="consumables"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="effectiveRuntime"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
             </div>

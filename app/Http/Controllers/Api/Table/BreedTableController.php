@@ -71,7 +71,7 @@ class BreedTableController extends Controller
             $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
-        $allowedSort = ['id', 'name', 'life_dice', 'dofusdb_id', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'life_dice', 'state', 'dofusdb_id', 'created_at', 'updated_at'];
         $this->applyEntityTableSort($query, $request, $allowedSort, 'id', 'desc');
 
         $pageResult = $this->paginateEntityTable($query, $request);

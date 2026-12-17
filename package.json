@@ -79,7 +79,7 @@
         "@tailwindcss/postcss": "^4.3.5",
         "@tanstack/table-core": "^9.3.1",
         "@tanstack/vue-table": "^9.3.1",
-        "@tanstack/vue-virtual": "^3.14.1",
+        "@tanstack/vue-virtual": "^3.14.3",
         "@tiptap/core": "^3.35.2",
         "@tiptap/extension-color": "^3.35.2",
         "@tiptap/extension-highlight": "^3.35.2",
@@ -106,7 +106,7 @@
         "marked": "^18.4.2",
         "mysql2": "^3.27.0",
         "photoswipe": "^5.4.4",
-        "pinia": "^4.1.0",
+        "pinia": "^4.1.1",
         "playwright": "^1.66.0"
     },
     "optionalDependencies": {

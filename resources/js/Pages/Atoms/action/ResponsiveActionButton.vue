@@ -6,7 +6,7 @@
  * Bouton d’action responsive :
  * - En lg+ : bouton "classique" (texte à gauche, icône à droite)
  * - En &lt;lg : bouton icône seule ; le label s’étend en overlay uniquement
- *   sur pointeur fin + hover (pas sur tactile) — accessibilité via aria-label / title.
+ *   au survol de ce bouton (pointeur fin), pas d’un ancêtre — accessibilité via aria-label / title.
  *
  * Contraintes:
  * - Un seul style (glass) via l’Atom `Btn`
@@ -78,7 +78,9 @@ function onClick(event) {
 </script>
 
 <template>
-    <span class="group relative inline-flex items-center">
+    <span
+        class="relative inline-flex items-center [@media(hover:hover)_and_(pointer:fine)]:[&:hover>.action-expand]:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:[&:hover>.action-expand]:translate-x-0 [@media(hover:hover)_and_(pointer:fine)]:[&:hover>.action-expand]:scale-100 [@media(hover:hover)_and_(pointer:fine)]:[&:hover>.action-expand]:opacity-100 focus-within:[&>.action-expand]:pointer-events-auto focus-within:[&>.action-expand]:translate-x-0 focus-within:[&>.action-expand]:scale-100 focus-within:[&>.action-expand]:opacity-100"
+    >
         <!-- Bouton principal :
              - <lg : icône seule
              - lg+ : texte + icône
@@ -118,7 +120,7 @@ function onClick(event) {
         <!-- Overlay (&lt;lg, hover fin uniquement) : texte + icône, sans reflow ; désactivé sur tactile -->
         <span
             v-if="hasLabel && !disabled"
-            class="pointer-events-none absolute right-0 top-1/2 z-50 origin-right -translate-y-1/2 translate-x-1 scale-90 opacity-0 transition-[opacity,transform] duration-200 ease-out lg:hidden [@media(hover:hover)_and_(pointer:fine)]:group-hover:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:scale-100 group-focus-within:opacity-100"
+            class="action-expand pointer-events-none absolute right-0 top-1/2 z-50 origin-right -translate-y-1/2 translate-x-1 scale-90 opacity-0 transition-[opacity,transform] duration-200 ease-out lg:hidden"
         >
             <Btn
                 :id="id ? `${id}--overlay` : ''"

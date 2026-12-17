@@ -11,10 +11,11 @@
  */
 import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import Image from '@/Pages/Atoms/data-display/Image.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { getEntityRouteConfig, resolveEntityRouteUrl } from '@/Composables/entity/entityRouteRegistry';
@@ -52,6 +53,7 @@ const actionsContext = computed(() =>
         : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' },
 );
 
+const headerMode = computed(() => (props.inModal ? 'compact' : 'full'));
 
 const emit = defineEmits(['edit', 'copy-link', 'download-pdf', 'refresh', 'view', 'quick-view', 'delete', 'action']);
 
@@ -158,42 +160,55 @@ const handleAction = async (actionKey) => {
 
 <template>
     <div class="space-y-4">
-        <!-- En-tête : mobile titre puis image ; md+ image | titre -->
-        <div class="flex w-full min-w-0 items-start gap-4">
-            <div class="min-w-0 flex-1">
-                <div class="flex flex-col gap-3 md:flex-row md:items-center">
-                    <Image
+        <EntityViewHeader :mode="headerMode">
+            <template #media>
+                <div class="group relative w-36 h-36 md:w-48 md:h-48 lg:w-56 lg:h-56">
+                    <ImageViewer
                         v-if="shop.image"
                         :src="shop.image"
                         :alt="shop.name || 'Shop'"
-                        class="order-2 mx-auto h-16 w-16 shrink-0 entity-radius-box object-cover md:order-1 md:mx-0"
+                        :caption="shop.name || ''"
+                        preload="hover"
+                        :image-props="{
+                            size: 'xl',
+                            rounded: 'lg',
+                            fit: 'cover',
+                            class: 'w-full h-full',
+                        }"
                     />
-                    <h2 class="order-1 text-2xl font-bold text-primary-100 break-words md:order-2">
-                        <CellRenderer
-                            :cell="getCell('name')"
-                            ui-color="primary"
-                        />
-                    </h2>
+                    <div v-else class="w-full h-full flex items-center justify-center bg-base-200 entity-radius-box">
+                        <Icon source="fa-solid fa-store" :alt="shop.name || 'Shop'" size="xl" />
+                    </div>
                 </div>
-                <p v-if="shop.description" class="text-primary-300 mt-2 break-words">
+            </template>
+
+            <template #title>
+                <component :is="titleTag" class="text-2xl font-bold text-primary-100 break-words">
+                    <CellRenderer :cell="getCell('name')" ui-color="primary" />
+                </component>
+            </template>
+
+            <template v-if="shop.description" #subtitle>
+                <p class="text-primary-300 mt-2 break-words">
                     {{ shop.description }}
                 </p>
-            </div>
-            
-            <!-- Actions en haut à droite -->
-            <div v-if="showActions" class="ml-auto flex min-w-8 flex-1 justify-end">
-                <EntityActions
-                    entity-type="shops"
-                    :entity="shop"
-                    format="buttons"
-                    display="icon-only"
-                    size="sm"
-                    color="primary"
-                    :context="actionsContext"
-                    @action="handleAction"
-                />
-            </div>
-        </div>
+            </template>
+
+            <template #actions>
+                <div v-if="showActions">
+                    <EntityActions
+                        entity-type="shops"
+                        :entity="shop"
+                        format="buttons"
+                        display="icon-only"
+                        size="sm"
+                        color="primary"
+                        :context="actionsContext"
+                        @action="handleAction"
+                    />
+                </div>
+            </template>
+        </EntityViewHeader>
 
         <!-- Informations principales -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

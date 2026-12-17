@@ -3,13 +3,15 @@
  * Section Recette et prix : colonnes bonus + cartes ressources + bandeau composition.
  */
 import { computed, onMounted, ref, watch } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { router, useForm } from '@inertiajs/vue3';
 import { useNotificationStore } from '@/Composables/store/useNotificationStore';
 import { useCharacteristicsPiniaStore } from '@/Composables/store/useCharacteristicsPiniaStore.js';
+import Btn from '@/Pages/Atoms/action/Btn.vue';
 import ItemBonusPriceCard from '@/Pages/Molecules/entity/item/ItemBonusPriceCard.vue';
 import ItemRecipeResourceCard from '@/Pages/Molecules/entity/item/ItemRecipeResourceCard.vue';
 import ItemRecipeResourceAddCard from '@/Pages/Molecules/entity/item/ItemRecipeResourceAddCard.vue';
 import ItemPriceComposePanel from '@/Pages/Molecules/entity/item/ItemPriceComposePanel.vue';
+import KamasAmount from '@/Pages/Atoms/data-display/KamasAmount.vue';
 
 const props = defineProps({
     itemId: { type: Number, required: true },
@@ -28,6 +30,14 @@ const props = defineProps({
         type: String,
         default: 'entities.items.updateResources',
     },
+    /** Clé Ziggy du paramètre route (item | consumable). */
+    updateResourcesRouteParam: {
+        type: String,
+        default: 'item',
+    },
+    /** Carte « Prix des bonus » (masquée pour les consommables = recette seule). */
+    showBonusCard: { type: Boolean, default: true },
+    allowRecalculate: { type: Boolean, default: true },
 });
 
 const notifications = useNotificationStore();
@@ -88,11 +98,26 @@ const resourcesPrice = computed(() => {
 });
 
 const bonusPrice = computed(() => {
+    if (!props.showBonusCard) {
+        return 0;
+    }
     if (props.priceBonusBreakdown?.total != null) {
         return Number(props.priceBonusBreakdown.total) || 0;
     }
     return props.priceCalculated != null ? Number(props.priceCalculated) || 0 : 0;
 });
+
+function recalculateRecipePrice() {
+    if (!props.recalculateUrl || !props.allowRecalculate) return;
+    router.post(
+        props.recalculateUrl,
+        {},
+        {
+            preserveScroll: true,
+            onSuccess: () => notifications.success('Prix recalculé depuis la recette.'),
+        },
+    );
+}
 
 const resourcesForm = useForm({
     resources: {},
@@ -104,10 +129,15 @@ function persistResources() {
         payload[row.id] = { quantity: Math.max(1, Math.floor(Number(row.quantity) || 1)) };
     }
     resourcesForm.resources = payload;
-    resourcesForm.patch(route(props.updateResourcesRouteName, { item: props.itemId }), {
-        preserveScroll: true,
-        onError: () => notifications.error('Impossible d’enregistrer la recette.'),
-    });
+    resourcesForm.patch(
+        route(props.updateResourcesRouteName, {
+            [props.updateResourcesRouteParam]: props.itemId,
+        }),
+        {
+            preserveScroll: true,
+            onError: () => notifications.error('Impossible d’enregistrer la recette.'),
+        },
+    );
 }
 
 /**
@@ -146,15 +176,35 @@ function onQuantityChange(id, quantity) {
 <template>
     <div class="item-recipe-and-price-section space-y-4" data-cy="item-recipe-and-price-section">
         <div class="grid gap-4 lg:grid-cols-12 items-start">
-            <div class="lg:col-span-4">
+            <div v-if="showBonusCard" class="lg:col-span-4">
                 <ItemBonusPriceCard
                     :breakdown="priceBonusBreakdown"
                     :price-calculated="priceCalculated"
                     :recalculate-url="recalculateUrl"
+                    :allow-recalculate="allowRecalculate"
                 />
             </div>
 
-            <div class="lg:col-span-8">
+            <div :class="showBonusCard ? 'lg:col-span-8' : 'lg:col-span-12'">
+                <div
+                    v-if="!showBonusCard"
+                    class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-100 px-3 py-2"
+                >
+                    <span class="text-sm text-base-content/80">
+                        Prix de la recette
+                        <KamasAmount :value="resourcesPrice" size="xs" class="ml-1" />
+                    </span>
+                    <Btn
+                        v-if="allowRecalculate && recalculateUrl"
+                        size="xs"
+                        variant="outline"
+                        color="primary"
+                        type="button"
+                        @click="recalculateRecipePrice"
+                    >
+                        Recalculer
+                    </Btn>
+                </div>
                 <div
                     class="grid gap-3"
                     style="grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr))"

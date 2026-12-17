@@ -77,7 +77,7 @@ class ResourceTypeTableController extends Controller
             $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
-        $allowedSort = ['id', 'name', 'dofusdb_type_id', 'decision', 'seen_count', 'last_seen_at', 'resources_count', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'state', 'dofusdb_type_id', 'decision', 'seen_count', 'last_seen_at', 'resources_count', 'created_at', 'updated_at'];
         $this->applyEntityTableSort($query, $request, $allowedSort, 'id', 'desc');
 
         $pageResult = $this->paginateEntityTable($query, $request);

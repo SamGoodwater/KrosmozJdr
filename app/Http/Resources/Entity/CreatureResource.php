@@ -36,6 +36,7 @@ class CreatureResource extends JsonResource
             'hostility' => $this->hostility,
             'location' => $this->location,
             'level' => $this->level,
+            'intimidation_ability' => $this->intimidation_ability,
             'image' => $this->image,
             'life_dice_total' => $this->life_dice_total,
             ...$composable,

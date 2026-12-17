@@ -12,6 +12,7 @@ use App\Models\Entity\Spell;
 use App\Models\Type\MonsterRace;
 use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Support\Creature\CreatureMasteryColumns;
+use App\Support\Table\CreatureCatalogSort;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,69 +100,18 @@ class MonsterTableController extends Controller
     }
 
     /**
-     * Tri monstres : colonnes SQL + sous-requête créature (nom, niveau, stats).
-     *
-     * Un JOIN `creatures` rend `state`/`id` ambigus avec `visibleToUser()`.
+     * Tri monstres : {@see CreatureCatalogSort} (état → niveau → nom par défaut).
      *
      * @param  Builder<Monster>  $query
      */
-    private function applyMonsterTableSort(Builder $query, Request $request, string $sort, string $order): void
+    private function applyMonsterTableSort(Builder $query, Request $request): void
     {
-        $sortsPayload = $request->input('sorts');
-        if (is_array($sortsPayload) && isset($sortsPayload[0]) && is_array($sortsPayload[0])) {
-            $sort = (string) ($sortsPayload[0]['field'] ?? $sortsPayload[0]['column'] ?? $sort);
-            $order = strtolower((string) ($sortsPayload[0]['dir'] ?? $sortsPayload[0]['order'] ?? $order));
-        }
-        if (! in_array($order, ['asc', 'desc'], true)) {
-            $order = 'desc';
-        }
-
-        $creatureSort = [
-            'name' => 'name',
-            'creature_name' => 'name',
-            'creature_level' => 'level',
-            'creature_life' => 'life',
-            'creature_pa' => 'pa',
-            'creature_pm' => 'pm',
-            'creature_po' => 'po',
-            'creature_ini' => 'ini',
-            'creature_ca' => 'ca',
-            'creature_hostility' => 'hostility',
-            'creature_state' => 'state',
-            'creature_location' => 'location',
-            'creature_strong' => 'strong',
-            'creature_intel' => 'intel',
-            'creature_agi' => 'agi',
-            'creature_chance' => 'chance',
-            'creature_vitality' => 'vitality',
-            'creature_critical_hit' => 'critical_hit',
-            'creature_heal_bonus' => 'heal_bonus',
-        ];
-
-        $allowedOwn = ['id', 'size', 'is_boss', 'boss_pa', 'dofusdb_id', 'monster_race_id', 'created_at', 'updated_at'];
-        $aliases = ['monster_race' => 'monster_race_id'];
-        $ownField = $aliases[$sort] ?? $sort;
-
-        if (array_key_exists($sort, $creatureSort)) {
-            $column = $creatureSort[$sort];
-            $query->orderBy(
-                Creature::query()
-                    ->select($column)
-                    ->whereColumn('creatures.id', $query->qualifyColumn('creature_id'))
-                    ->limit(1),
-                $order
-            );
-
-            return;
-        }
-
-        if (in_array($ownField, $allowedOwn, true)) {
-            $query->orderBy($ownField, $order);
-
-            return;
-        }
-
-        $query->latest();
+        CreatureCatalogSort::apply(
+            $query,
+            $request,
+            ['id', 'size', 'is_boss', 'boss_pa', 'dofusdb_id', 'monster_race_id', 'created_at', 'updated_at'],
+            ['monster_race' => 'monster_race_id'],
+        );
     }
 
     public function index(Request $request): JsonResponse
@@ -239,7 +189,7 @@ class MonsterTableController extends Controller
         }
 
         $this->applyMonsterTableFilters($query, $filters);
-        $this->applyMonsterTableSort($query, $request, $sort, $order);
+        $this->applyMonsterTableSort($query, $request);
         $this->applyEntityTableIdList($query, $request);
 
         $pageResult = $this->paginateEntityTable($query, $request);

@@ -7,12 +7,15 @@ use App\Models\Concerns\HasKamasPrice;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\EffectUsage;
 use App\Models\ObjectEffect;
+use App\Models\SpellDegree;
 use App\Models\Type\ConsumableType;
 use App\Models\User;
+use App\Services\Characteristic\Pricing\EntityPriceRecalculator;
 use Database\Factories\ConsumableFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -39,6 +42,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $recipe
  * @property int|null $price_calculated
  * @property int|null $price_custom
+ * @property string|null $price_formula
+ * @property bool $price_total_forced
+ * @property bool $price_include_bonus
+ * @property bool $price_include_resources
  * @property string|null $price Total kamas affiché (entier, synchronisé depuis calculé + personnalisé)
  * @property int $rarity
  * @property string $state
@@ -62,6 +69,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $scenarios_count
  * @property-read Collection<int, Shop> $shops
  * @property-read int|null $shops_count
+ *
  * @method static \Database\Factories\Entity\ConsumableFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable newQuery()
@@ -90,16 +98,29 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereWriteLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable withoutTrashed()
+ *
  * @property-read Collection<int, EffectUsage> $effectUsages
  * @property-read int|null $effect_usages_count
  * @property-read MediaCollection<int, Media> $media
  * @property-read int|null $media_count
  * @property-read Collection<int, ObjectEffect> $objectEffects
  * @property-read int|null $object_effects_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePriceCalculated($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePriceCustom($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereBonus($value)
+ *
+ * @property-read Collection<int, SpellDegree> $degrees
+ * @property-read int|null $degrees_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereArea($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereBonusEntries($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereCastingTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereDuration($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePoMax($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePoMin($value)
+ *
  * @mixin \Eloquent
  */
 class Consumable extends Model implements HasMedia
@@ -145,6 +166,10 @@ class Consumable extends Model implements HasMedia
         'recipe',
         'price_calculated',
         'price_custom',
+        'price_formula',
+        'price_total_forced',
+        'price_include_bonus',
+        'price_include_resources',
         'rarity',
         'state',
         'read_level',
@@ -157,6 +182,14 @@ class Consumable extends Model implements HasMedia
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'price_include_bonus' => false,
+        'price_include_resources' => true,
+    ];
+
+    /**
      * The attributes that should be cast.
      *
      * @var array<string, string>
@@ -165,6 +198,9 @@ class Consumable extends Model implements HasMedia
         'bonus_entries' => 'array',
         'price_calculated' => 'integer',
         'price_custom' => 'integer',
+        'price_total_forced' => 'boolean',
+        'price_include_bonus' => 'boolean',
+        'price_include_resources' => 'boolean',
         'rarity' => 'integer',
         'read_level' => 'integer',
         'write_level' => 'integer',
@@ -193,6 +229,15 @@ class Consumable extends Model implements HasMedia
     public function resources()
     {
         return $this->belongsToMany(Resource::class, 'consumable_resource')->withPivot('quantity');
+    }
+
+    /**
+     * Somme qty × prix unitaire des ressources de craft (live).
+     */
+    public function resourcesPriceKamas(): int
+    {
+        return app(EntityPriceRecalculator::class)
+            ->computeConsumable($this);
     }
 
     /**
@@ -230,11 +275,11 @@ class Consumable extends Model implements HasMedia
     /**
      * Degrés d’effet natifs (durée, portée, zone — même table que sorts / équipements).
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\SpellDegree, $this>
+     * @return MorphMany<SpellDegree, $this>
      */
     public function degrees()
     {
-        return $this->morphMany(\App\Models\SpellDegree::class, 'degreeable')->orderBy('position');
+        return $this->morphMany(SpellDegree::class, 'degreeable')->orderBy('position');
     }
 
     /**

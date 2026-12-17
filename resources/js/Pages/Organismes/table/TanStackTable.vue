@@ -50,6 +50,7 @@ import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import TanStackTableShortcutsModal from "@/Pages/Molecules/table/TanStackTableShortcutsModal.vue";
 import { matchTableEnterIntent, matchTablePageIntent, isTableTypingTarget, shouldIgnoreTableRowIntent } from "@/Composables/table/useTanStackTableKeyboard.js";
 import { resolveFilterDefaultValue } from "@/Utils/table/resolveFilterDefaultValue.js";
+import { shouldDeriveTableFilterOptionsFromRows } from "@/Utils/table/shouldDeriveTableFilterOptions.js";
 import { tableInitialSortingState } from "@/Utils/table/tableInitialSort.js";
 import {
     isTableRangeActive,
@@ -872,23 +873,16 @@ const filterOptions = computed(() => {
 });
 
 /**
- * Options de filtre résolues:
- * - options serveur (`props.filterOptions` / `config.filterOptions`) uniquement (pas de `col.filter.options`)
- * - si demandé (`col.filter.ui.optionsMode === 'rows'`) et pas d’options serveur : génération depuis les lignes
+ * Options de filtre résolues, par priorité :
+ * - options serveur (`props.filterOptions` / `config.filterOptions`)
+ * - options statiques du descriptor (`col.filter.options`), libellés inclus
+ * - lignes chargées, si `optionsMode === "rows"` ou s’il n’existe aucune liste
  */
 const resolvedFilterOptions = computed(() => {
     const base = (filterOptions.value && typeof filterOptions.value === "object") ? filterOptions.value : {};
     const out = { ...base };
 
-    const shouldDerive = (col) => {
-        const f = col?.filter;
-        if (!f?.id || !f?.type) return false;
-        if (f.type !== "multi" && f.type !== "select") return false;
-        const mode = String(f?.ui?.optionsMode || "");
-        if (mode === "rows") return true;
-        const hasServer = Array.isArray(base?.[f.id]) && base[f.id].length > 0;
-        return !hasServer;
-    };
+    const shouldDerive = (col) => shouldDeriveTableFilterOptionsFromRows(col?.filter, base?.[col?.filter?.id]);
 
     const rows = Array.isArray(props.rows) ? props.rows : [];
     for (const col of columnsWithoutActions.value || []) {
@@ -2291,18 +2285,8 @@ const handleExport = () => {
                             aria-hidden="true"
                         >●</span>
                     </Btn>
-                    <Btn
-                        v-if="hasActiveFilters"
-                        size="xs"
-                        variant="ghost"
-                        :color="uiColor"
-                        title="Réinitialiser les filtres"
-                        @click="resetFilters"
-                    >
-                        Réinit
-                    </Btn>
                 </div>
-                <div class="ml-auto flex items-center gap-2">
+                <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
                     <span class="hidden text-xs text-base-content/70 @md/table:inline">Vue</span>
                     <Btn
                         size="xs"
@@ -2338,6 +2322,23 @@ const handleExport = () => {
                         <span class="hidden @md/table:inline">Colonne</span>
                     </Btn>
                     <Btn
+                        v-if="presetsEnabled"
+                        size="xs"
+                        :variant="showPresetPanel ? 'glass' : 'ghost'"
+                        :color="uiColor"
+                        class="relative gap-1"
+                        :title="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
+                        :aria-label="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
+                        :aria-pressed="showPresetPanel"
+                        @click="togglePresetPanel"
+                    >
+                        <Icon source="fa-solid fa-bookmark" size="sm" alt="" />
+                        <span
+                            v-if="isActivePresetDirty"
+                            class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-warning ring-1 ring-base-100"
+                        />
+                    </Btn>
+                    <Btn
                         size="xs"
                         variant="ghost"
                         :color="uiColor"
@@ -2347,6 +2348,30 @@ const handleExport = () => {
                         @click="shortcutsModalOpen = true"
                     >
                         <Icon source="fa-solid fa-keyboard" size="sm" alt="" />
+                    </Btn>
+                    <Btn
+                        v-if="filtersEnabled && hasFilterableColumns"
+                        size="xs"
+                        variant="outline"
+                        :color="uiColor"
+                        title="Appliquer les filtres"
+                        aria-label="Appliquer les filtres"
+                        @click="applyFilters"
+                    >
+                        <Icon source="fa-solid fa-check" size="sm" alt="" />
+                        <span class="hidden @md/table:inline">Appliquer</span>
+                    </Btn>
+                    <Btn
+                        v-if="filtersEnabled && hasFilterableColumns"
+                        size="xs"
+                        variant="ghost"
+                        :color="uiColor"
+                        title="Réinitialiser les filtres"
+                        aria-label="Réinitialiser les filtres"
+                        @click="resetFilters"
+                    >
+                        <Icon source="fa-solid fa-rotate-left" size="sm" alt="" />
+                        <span class="hidden @md/table:inline">Réinitialiser</span>
                     </Btn>
                 </div>
             </div>
@@ -2502,13 +2527,8 @@ const handleExport = () => {
                 :filter-options="resolvedFilterOptions"
                 :ui-color="uiColor"
                 :entity-type="entityType"
-                :presets-enabled="presetsEnabled"
-                :show-preset-panel="showPresetPanel"
-                :is-active-preset-dirty="isActivePresetDirty"
                 @update:filters="setFilters"
-                @apply="applyFilters"
                 @reset="resetFilters"
-                @toggle-presets="togglePresetPanel"
             />
         </div>
 
@@ -2526,15 +2546,34 @@ const handleExport = () => {
                 <div class="flex h-full min-h-0 w-full max-w-sm flex-col bg-base-100">
                     <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2">
                         <h2 class="text-sm font-semibold">Filtres</h2>
-                        <Btn
-                            size="xs"
-                            variant="ghost"
-                            square
-                            aria-label="Fermer les filtres"
-                            @click="filtersDrawerOpen = false"
-                        >
-                            <Icon source="fa-solid fa-xmark" size="sm" alt="" />
-                        </Btn>
+                        <div class="flex items-center gap-1">
+                            <Btn
+                                v-if="presetsEnabled"
+                                size="xs"
+                                :variant="showPresetPanel ? 'glass' : 'ghost'"
+                                :color="uiColor"
+                                class="relative"
+                                :title="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
+                                :aria-label="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
+                                :aria-pressed="showPresetPanel"
+                                @click="togglePresetPanel"
+                            >
+                                <Icon source="fa-solid fa-bookmark" size="sm" alt="" />
+                                <span
+                                    v-if="isActivePresetDirty"
+                                    class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-warning ring-1 ring-base-100"
+                                />
+                            </Btn>
+                            <Btn
+                                size="xs"
+                                variant="ghost"
+                                square
+                                aria-label="Fermer les filtres"
+                                @click="filtersDrawerOpen = false"
+                            >
+                                <Icon source="fa-solid fa-xmark" size="sm" alt="" />
+                            </Btn>
+                        </div>
                     </div>
                     <div class="min-h-0 flex-1 overflow-y-auto px-3 py-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
                         <div v-if="presetsEnabled && showPresetPanel" class="mb-3 space-y-2">
@@ -2573,13 +2612,8 @@ const handleExport = () => {
                             :filter-options="resolvedFilterOptions"
                             :ui-color="uiColor"
                             :entity-type="entityType"
-                            :presets-enabled="presetsEnabled"
-                            :show-preset-panel="showPresetPanel"
-                            :is-active-preset-dirty="isActivePresetDirty"
                             @update:filters="setFilters"
-                            @apply="applyFilters"
                             @reset="resetFilters"
-                            @toggle-presets="togglePresetPanel"
                         />
                     </div>
                     <div class="flex shrink-0 gap-2 border-t border-base-300 px-3 py-2">

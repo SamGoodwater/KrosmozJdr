@@ -6,6 +6,7 @@ namespace Tests\Feature\Entity;
 
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
+use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
@@ -85,12 +86,27 @@ class NpcControllerCompleteTest extends TestCase
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $author->id,
         ]);
-        $creature->spells()->attach([$playableSpell->id, $draftSpell->id]);
+        $breed = \App\Models\Entity\Breed::factory()->create(['state' => \App\Models\Entity\Breed::STATE_PLAYABLE]);
+        $playableSpell->breeds()->attach($breed->id, [
+            'character_level' => 1,
+            'slot_index' => 1,
+            'choice_order' => 0,
+        ]);
+        $draftSpell->breeds()->attach($breed->id, [
+            'character_level' => 1,
+            'slot_index' => 2,
+            'choice_order' => 0,
+        ]);
         $npc = Npc::factory()->create([
             'creature_id' => $creature->id,
+            'breed_id' => $breed->id,
             'state' => Npc::STATE_PLAYABLE,
             'read_level' => User::ROLE_GUEST,
             'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+        $npc->spells()->attach([
+            $playableSpell->id => ['character_level' => 1, 'slot_index' => 1],
+            $draftSpell->id => ['character_level' => 1, 'slot_index' => 2],
         ]);
 
         $response = $this->get(route('entities.npcs.show', $npc));
@@ -243,12 +259,14 @@ class NpcControllerCompleteTest extends TestCase
                 'name' => 'Nouveau nom',
                 'location' => 'Bonta',
                 'npc_role' => NpcRole::MERCHANT,
+                'intimidation_ability' => 'chance',
             ])
             ->assertRedirect(route('entities.npcs.edit', $npc));
 
         $npc->refresh();
         $this->assertSame('Nouveau nom', $npc->creature->name);
         $this->assertSame('Bonta', $npc->creature->location);
+        $this->assertSame('chance', $npc->creature->intimidation_ability);
         $this->assertSame(NpcRole::MERCHANT, $npc->npc_role);
     }
 
@@ -311,6 +329,66 @@ class NpcControllerCompleteTest extends TestCase
             ->assertSessionHasErrors('items');
     }
 
+    public function test_update_consumables_syncs_pivot_quantity(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create();
+        $consumable = Consumable::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.updateConsumables', $npc), [
+                'consumables' => [
+                    $consumable->id => ['quantity' => 4],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($npc->creature->consumables()->whereKey($consumable->id)->exists());
+        $this->assertSame(
+            4,
+            (int) $npc->creature->consumables()->whereKey($consumable->id)->first()->pivot->quantity
+        );
+    }
+
+    public function test_update_spells_syncs_class_grimoire_slots(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $breed = Breed::factory()->create();
+        $spell = Spell::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+        $breed->spells()->attach($spell->id, [
+            'character_level' => 1,
+            'slot_index' => 1,
+            'choice_order' => 0,
+        ]);
+        $npc = Npc::factory()->create(['breed_id' => $breed->id, 'state' => Npc::STATE_DRAFT]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.updateSpells', $npc), [
+                'slots' => [
+                    [
+                        'spell_id' => $spell->id,
+                        'character_level' => 1,
+                        'slot_index' => 1,
+                    ],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertTrue($npc->spells()->whereKey($spell->id)->exists());
+        $pivot = $npc->spells()->whereKey($spell->id)->first()?->pivot;
+        $this->assertSame(1, (int) $pivot?->character_level);
+        $this->assertSame(1, (int) $pivot?->slot_index);
+        $this->assertSame(
+            0,
+            (int) \Illuminate\Support\Facades\DB::table('creature_spell')
+                ->where('creature_id', $npc->creature_id)
+                ->count()
+        );
+    }
+
     public function test_deleting_breed_nulls_npc_breed_id(): void
     {
         $breed = Breed::factory()->create();
@@ -334,23 +412,20 @@ class NpcControllerCompleteTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_index_passes_breeds_for_create_modal(): void
+    public function test_admin_index_is_thin_shell_with_filters_only(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        Breed::factory()->create([
-            'name' => 'Iop',
-            'state' => Breed::STATE_PLAYABLE,
-            'read_level' => User::ROLE_GUEST,
-        ]);
 
         $this->actingAs($admin)
-            ->get(route('entities.npcs.index'))
+            ->get(route('entities.npcs.index', ['search' => 'gany', 'state' => 'draft']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Pages/entity/npc/Index')
-                ->has('breeds')
                 ->has('filters')
-                ->where('breeds.0.name', 'Iop'));
+                ->where('filters.search', 'gany')
+                ->where('filters.state', 'draft')
+                ->missing('npcs')
+                ->missing('breeds'));
     }
 
     public function test_show_hides_foreign_draft_breed_and_specialization_from_guest(): void

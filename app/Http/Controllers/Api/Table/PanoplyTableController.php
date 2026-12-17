@@ -10,6 +10,7 @@ use App\Models\Type\ItemType;
 use App\Models\User;
 use App\Support\Entity\ItemPanoplyPayload;
 use App\Support\Entity\ObjectBonusFilterCatalog;
+use App\Support\Table\CatalogTableOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -346,49 +347,42 @@ class PanoplyTableController extends Controller
     {
         $user = $viewer instanceof User ? $viewer : null;
         $allowedSql = ['id', 'name', 'items_count', 'state', 'dofusdb_id', 'created_at', 'updated_at'];
-        $sorts = $request->input('sorts');
+        $items = CatalogTableOrder::sortItemsFromRequest($request);
 
-        if (is_array($sorts) && $sorts !== []) {
-            $applied = false;
-            foreach ($sorts as $item) {
-                if (! is_array($item)) {
-                    continue;
-                }
-                $field = (string) ($item['field'] ?? $item['column'] ?? '');
-                $dir = strtolower((string) ($item['dir'] ?? $item['order'] ?? 'asc'));
-                if (! in_array($dir, ['asc', 'desc'], true)) {
-                    $dir = 'asc';
-                }
-                if ($field === 'level') {
-                    Panoply::orderByComputedLevel($query, $dir, $user);
-                    $applied = true;
-
-                    continue;
-                }
-                $resolved = $this->resolveEntityTableSortField($field, $allowedSql);
-                if ($resolved === null) {
-                    continue;
-                }
-                $query->orderBy($resolved, $dir);
-                $applied = true;
-            }
-            if ($applied) {
-                return;
-            }
-        }
-
-        $sort = (string) $request->get('sort', 'level');
-        $order = (string) $request->get('order', 'asc');
-        if (! in_array($order, ['asc', 'desc'], true)) {
-            $order = 'asc';
-        }
-        if ($sort === 'level') {
-            Panoply::orderByComputedLevel($query, $order, $user);
+        if ($items === []) {
+            CatalogTableOrder::orderByState($query, 'state');
+            Panoply::orderByComputedLevel($query, 'asc', $user);
+            $query->orderBy('name', 'asc');
 
             return;
         }
 
-        $this->applyEntityTableSort($query, $request, $allowedSql, 'level', 'asc');
+        $applied = false;
+        foreach ($items as $item) {
+            $field = $item['field'];
+            $dir = $item['dir'];
+            if ($field === 'level') {
+                Panoply::orderByComputedLevel($query, $dir, $user);
+                $applied = true;
+
+                continue;
+            }
+            if ($field === 'state') {
+                CatalogTableOrder::orderByState($query, 'state', $dir);
+                $applied = true;
+
+                continue;
+            }
+            $resolved = $this->resolveEntityTableSortField($field, $allowedSql);
+            if ($resolved === null) {
+                continue;
+            }
+            $query->orderBy($resolved, $dir);
+            $applied = true;
+        }
+        if (! $applied) {
+            $query->latest();
+        }
     }
 
     /**

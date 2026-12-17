@@ -733,7 +733,7 @@ export function getSpellFieldDescriptors(ctx = {}) {
       table: {
         order: 153,
         sortable: true,
-        filterable: { id: "element", type: "multi", defaultVisible: false },
+        filterable: { id: "element", type: "multi", defaultVisible: true },
         defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
         cell: { sizes: { xs: { mode: "badge" }, sm: { mode: "badge" }, md: { mode: "badge" }, lg: { mode: "badge" }, xl: { mode: "badge" } } },
       },
@@ -762,7 +762,7 @@ export function getSpellFieldDescriptors(ctx = {}) {
       icon: "fa-solid fa-tag",
       table: {
         sortable: true,
-        filterable: { id: "category", type: "multi", defaultVisible: false },
+        filterable: { id: "category", type: "multi", defaultVisible: true },
         defaultVisible: { xs: false, sm: false, md: true, lg: true, xl: true },
         cell: { sizes: { xs: { mode: "badge" }, sm: { mode: "badge" }, md: { mode: "badge" }, lg: { mode: "badge" }, xl: { mode: "badge" } } },
       },

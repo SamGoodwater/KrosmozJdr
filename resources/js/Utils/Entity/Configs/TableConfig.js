@@ -17,6 +17,8 @@
  *   .build();
  */
 
+import { catalogDefaultSortFromColumns } from "@/Utils/table/catalogDefaultSort.js";
+import { applyCatalogFilterVisibility } from "@/Utils/table/primaryTableFilters.js";
 import { TableColumnConfig } from "./TableColumnConfig.js";
 import { getCurrentScreenSize } from "../Helpers.js";
 import { getEntityFieldTooltip } from "../entity-view-ui.js";
@@ -244,7 +246,7 @@ function createColumnFromDescriptor(fieldKey, descriptor, ctx = {}) {
       f.ui = ui;
     }
 
-    column.withFilter(f);
+    column.withFilter(applyCatalogFilterVisibility(f));
   }
   // Visibilité par défaut depuis table.defaultVisible
   if (tableConfigDesc.defaultVisible) {
@@ -541,6 +543,14 @@ export class TableConfig {
       } catch (error) {
         console.warn(`[TableConfig.fromDescriptors] Erreur lors de la création de la colonne ${key}:`, error);
       }
+    }
+
+    const initial = catalogDefaultSortFromColumns(config.columns);
+    if (initial.length > 0) {
+      config.features.sort = {
+        ...(config.features.sort || {}),
+        initial,
+      };
     }
 
     return config;

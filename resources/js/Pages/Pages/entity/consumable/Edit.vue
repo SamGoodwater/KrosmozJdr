@@ -22,8 +22,7 @@ import ObjectEffectsManager from '@/Pages/Organismes/entity/ObjectEffectsManager
 import Container from '@/Pages/Atoms/data-display/Container.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
-import ItemPriceEditSection from '@/Pages/Molecules/entity/item/ItemPriceEditSection.vue';
-import ItemRecipeResourcesEditor from '@/Pages/Molecules/entity/item/ItemRecipeResourcesEditor.vue';
+import ItemRecipeAndPriceSection from '@/Pages/Organismes/entity/ItemRecipeAndPriceSection.vue';
 import ConsumableUsageFields from '@/Pages/Molecules/entity/consumable/ConsumableUsageFields.vue';
 import {
     buildConsumableFormFieldsConfig,
@@ -198,28 +197,30 @@ function getExtraSubmitData() {
                 <EntityEditContainer
                     v-if="consumable.id"
                     title="Recette et prix"
-                    subtitle="Ressources de craft (prix = somme de la recette) et éventuel prix personnalisé."
+                    subtitle="Ressources de craft et composition du prix (somme de la recette par défaut)."
                     icon="fa-solid fa-hammer"
                     :span="2"
                     collapsible
                     :default-open="true"
                     root-class="lg:col-span-2"
                 >
-                    <div class="space-y-4">
-                        <ItemRecipeResourcesEditor
-                            :item-id="consumable.id"
-                            :resources="consumable.resources || []"
-                            update-route-name="entities.consumables.updateResources"
-                        />
-                        <ItemPriceEditSection
-                            :update-url="route('entities.consumables.update', { consumable: consumable.id })"
-                            :recalculate-url="route('entities.consumables.recalculatePrice', { consumable: consumable.id })"
-                            :price-calculated="consumable.priceCalculated"
-                            :price-custom="consumable.priceCustom"
-                            :allow-recalculate="(consumable.state ?? consumable._data?.state) !== 'playable'"
-                            formula-hint="Somme des prix des ressources de la recette. Sans recette, le total vient du prix personnalisé (barème JDR)."
-                        />
-                    </div>
+                    <ItemRecipeAndPriceSection
+                        :item-id="consumable.id"
+                        :resources="consumable.resources || []"
+                        :price-calculated="consumable.priceCalculated"
+                        :price-custom="consumable.priceCustom"
+                        :price-formula="consumable.priceFormula"
+                        :price-total-forced="consumable.priceTotalForced"
+                        :price-include-bonus="consumable.priceIncludeBonus"
+                        :price-include-resources="consumable.priceIncludeResources"
+                        :price-resources="consumable.priceResources ?? consumable.priceCalculated"
+                        :show-bonus-card="false"
+                        :allow-recalculate="(consumable.state ?? consumable._data?.state) !== 'playable'"
+                        :update-url="route('entities.consumables.update', { consumable: consumable.id })"
+                        :recalculate-url="route('entities.consumables.recalculatePrice', { consumable: consumable.id })"
+                        update-resources-route-name="entities.consumables.updateResources"
+                        update-resources-route-param="consumable"
+                    />
                 </EntityEditContainer>
 
                 <EntityEditContainer

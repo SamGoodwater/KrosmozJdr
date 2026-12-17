@@ -311,8 +311,25 @@ class NpcTableControllerTest extends TestCase
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $author->id,
         ]);
-        $creature->spells()->attach([$playableSpell->id, $draftSpell->id]);
-        Npc::factory()->create($this->playableAttrs(['creature_id' => $creature->id]));
+        $breed = \App\Models\Entity\Breed::factory()->create(['state' => \App\Models\Entity\Breed::STATE_PLAYABLE]);
+        $playableSpell->breeds()->attach($breed->id, [
+            'character_level' => 1,
+            'slot_index' => 1,
+            'choice_order' => 0,
+        ]);
+        $draftSpell->breeds()->attach($breed->id, [
+            'character_level' => 1,
+            'slot_index' => 2,
+            'choice_order' => 0,
+        ]);
+        $npc = Npc::factory()->create($this->playableAttrs([
+            'creature_id' => $creature->id,
+            'breed_id' => $breed->id,
+        ]));
+        $npc->spells()->attach([
+            $playableSpell->id => ['character_level' => 1, 'slot_index' => 1],
+            $draftSpell->id => ['character_level' => 1, 'slot_index' => 2],
+        ]);
 
         $response = $this->actingAs($player)
             ->getJson('/api/tables/npcs?format=entities&limit=10');

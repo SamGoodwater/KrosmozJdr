@@ -14,6 +14,7 @@ use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\AreaConstants;
 use App\Support\AreaNotation;
 use App\Support\ElementBitmask;
+use App\Support\Table\CatalogTableOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -187,41 +188,26 @@ class SpellTableController extends Controller
             'state', 'auto_update', 'read_level', 'write_level', 'dofusdb_id', 'created_at', 'updated_at',
         ];
 
-        $sorts = $request->input('sorts');
-        if (is_array($sorts) && $sorts !== []) {
-            $applied = false;
-            foreach ($sorts as $item) {
-                if (! is_array($item)) {
-                    continue;
-                }
-                $field = (string) ($item['field'] ?? $item['column'] ?? '');
-                $dir = strtolower((string) ($item['dir'] ?? $item['order'] ?? 'asc'));
-                if ($field === '' || ! in_array($field, $allowedSort, true)) {
-                    continue;
-                }
-                if (! in_array($dir, ['asc', 'desc'], true)) {
-                    $dir = 'asc';
-                }
-                $this->applyOneSpellSortColumn($query, $field, $dir);
-                $applied = true;
-            }
-            if ($applied) {
-                return;
-            }
-        }
-
-        $sort = (string) $request->get('sort', 'id');
-        $order = strtolower((string) $request->get('order', 'desc'));
-        if (! in_array($order, ['asc', 'desc'], true)) {
-            $order = 'desc';
-        }
-        if (in_array($sort, $allowedSort, true)) {
-            $this->applyOneSpellSortColumn($query, $sort, $order);
+        $items = CatalogTableOrder::sortItemsFromRequest($request);
+        if ($items === []) {
+            $this->applyOneSpellSortColumn($query, 'state', 'asc');
+            $this->applyOneSpellSortColumn($query, 'level', 'asc');
+            $this->applyOneSpellSortColumn($query, 'name', 'asc');
 
             return;
         }
 
-        $query->latest();
+        $applied = false;
+        foreach ($items as $item) {
+            if (! in_array($item['field'], $allowedSort, true)) {
+                continue;
+            }
+            $this->applyOneSpellSortColumn($query, $item['field'], $item['dir']);
+            $applied = true;
+        }
+        if (! $applied) {
+            $query->latest();
+        }
     }
 
     /**
@@ -244,6 +230,18 @@ class SpellTableController extends Controller
                     ORDER BY ed.degree ASC
                     LIMIT 1) '.$dir
             );
+
+            return;
+        }
+
+        if ($field === 'state') {
+            CatalogTableOrder::orderByState($query, 'state', $dir);
+
+            return;
+        }
+
+        if ($field === 'level') {
+            CatalogTableOrder::orderByNumeric($query, 'level', $dir);
 
             return;
         }

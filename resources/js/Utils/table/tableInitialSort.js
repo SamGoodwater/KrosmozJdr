@@ -1,5 +1,6 @@
 /**
  * Tri initial déclaré dans `_tableConfig.features.sort.initial`.
+ * Un objet `{ field, dir }` ou une liste (état, niveau, nom).
  *
  * @example
  * tableInitialSortingState({ features: { sort: { initial: { field: "level", dir: "asc" } } } })
@@ -8,24 +9,33 @@
 
 /**
  * @param {unknown} config
+ * @returns {{ id: string, field: string, dir: "asc"|"desc" }[]}
+ */
+function normalizeInitialSortItems(config) {
+    const initial = config?.features?.sort?.initial;
+    const items = Array.isArray(initial) ? initial : (initial && typeof initial === "object" ? [initial] : []);
+
+    return items
+        .map((item) => {
+            const id = String(item?.id || item?.field || "").trim();
+            const field = String(item?.field || item?.id || "").trim();
+            if (!id || !field) return null;
+            const dir = String(item?.dir || item?.order || "asc").toLowerCase() === "desc" ? "desc" : "asc";
+
+            return { id, field, dir };
+        })
+        .filter((item) => item !== null);
+}
+
+/**
+ * @param {unknown} config
  * @param {Set<string>|null} [allowedIds]
  * @returns {{ id: string, desc: boolean }[]}
  */
 export function tableInitialSortingState(config, allowedIds = null) {
-    const initial = config?.features?.sort?.initial;
-    if (!initial || typeof initial !== "object") {
-        return [];
-    }
-    const id = String(initial.field || initial.id || "").trim();
-    if (!id) {
-        return [];
-    }
-    if (allowedIds instanceof Set && !allowedIds.has(id)) {
-        return [];
-    }
-    const dir = String(initial.dir || initial.order || "asc").toLowerCase();
-
-    return [{ id, desc: dir === "desc" }];
+    return normalizeInitialSortItems(config)
+        .filter((item) => !(allowedIds instanceof Set) || allowedIds.has(item.id))
+        .map((item) => ({ id: item.id, desc: item.dir === "desc" }));
 }
 
 /**
@@ -39,16 +49,14 @@ export function tableInitialSortingState(config, allowedIds = null) {
  * // { sort: "level", order: "asc", sorts: [{ field: "level", dir: "asc" }] }
  */
 export function tableInitialServerSort(config) {
-    const state = tableInitialSortingState(config);
-    if (!state.length) {
+    const items = normalizeInitialSortItems(config);
+    if (!items.length) {
         return {};
     }
-    const { id, desc } = state[0];
-    const dir = desc ? "desc" : "asc";
 
     return {
-        sort: id,
-        order: dir,
-        sorts: [{ field: id, dir }],
+        sort: items[0].field,
+        order: items[0].dir,
+        sorts: items.map((item) => ({ field: item.field, dir: item.dir })),
     };
 }

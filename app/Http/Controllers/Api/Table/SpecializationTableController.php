@@ -96,7 +96,7 @@ class SpecializationTableController extends Controller
             });
         }
 
-        $allowedSort = ['id', 'name', 'capabilities_count', 'spells_count', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'capabilities_count', 'spells_count', 'state', 'created_at', 'updated_at'];
         $this->applyEntityTableSort($query, $request, $allowedSort, 'id', 'desc');
 
         $pageResult = $this->paginateEntityTable($query, $request);

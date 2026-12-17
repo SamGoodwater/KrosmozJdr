@@ -1,5 +1,13 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Refonte PNJ (comme monstre)
+
+L’édition PNJ est une page mince avec un corps dédié : identité créature
+branchée correctement, intimidation persistée, consommables dans le kit,
+sélecteur de niveau sur les fiches, listes créature partagées avec les
+monstres. Le grimoire est celui de la classe (une variante par emplacement),
+pas le kit bestiaire. Catalogue mince, aide CMS et guide IA « création PNJ ».
+
 ## Décembre 2026 — Accès consommable vs timings d’effet
 
 Sur un consommable, portée / zone / durée / délai décrivent l’**accès**

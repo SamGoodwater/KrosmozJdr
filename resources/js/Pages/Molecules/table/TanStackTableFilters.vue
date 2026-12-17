@@ -47,12 +47,9 @@ const props = defineProps({
      * Type d’entité du tableau (`spell`, `monster`…) pour icônes / couleurs de caractéristiques.
      */
     entityType: { type: String, default: "" },
-    presetsEnabled: { type: Boolean, default: false },
-    showPresetPanel: { type: Boolean, default: false },
-    isActivePresetDirty: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["update:filters", "reset", "apply", "toggle-presets"]);
+const emit = defineEmits(["update:filters", "reset"]);
 
 const isStateFilterColumn = (col) => String(col?.filter?.id || "") === "state";
 
@@ -1319,95 +1316,58 @@ const clearAllActiveFilters = () => {
             </template>
         </div>
 
-        <!-- Barre d'actions : + filtres + presets à gauche, Appliquer + Réinitialiser à droite -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <Dropdown
-                    v-if="extraFilterColumns().length"
-                    ref="extraPickerDropdown"
-                    placement="bottom-start"
-                    :close-on-content-click="false"
-                >
-                    <template #trigger>
-                        <Btn
-                            size="xs"
-                            variant="ghost"
-                            type="button"
-                            title="Ajouter un filtre"
-                        >
-                            <Icon source="fa-solid fa-plus" alt="" size="xs" />
-                            <span>Ajouter un filtre</span>
-                        </Btn>
-                    </template>
-                    <template #content>
-                        <div class="p-3 w-72 space-y-2">
-                            <InputCore
-                                type="search"
-                                variant="glass"
-                                :color="uiColor"
-                                size="sm"
-                                class="w-full"
-                                placeholder="Rechercher un filtre…"
-                                :model-value="extraPickerSearch"
-                                @update:model-value="(v) => (extraPickerSearch = String(v ?? ''))"
-                            />
-                            <div class="max-h-64 overflow-y-auto pr-1 space-y-1">
-                                <button
-                                    v-for="col in addableExtraFilterColumns()"
-                                    :key="col.filter.id"
-                                    type="button"
-                                    class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-base-content/10"
-                                    @click="pickExtraFilter(col)"
-                                >
-                                    <Icon
-                                        v-if="filterCharMeta(col)?.icon"
-                                        :source="filterCharMeta(col).icon"
-                                        :alt="getFilterLabel(col)"
-                                        size="xs"
-                                    />
-                                    <span class="truncate">{{ getFilterLabel(col) }}</span>
-                                </button>
-                                <p v-if="addableExtraFilterColumns().length === 0" class="text-xs opacity-60 px-1">
-                                    Tous les filtres sont affichés
-                                </p>
-                            </div>
+        <div v-if="extraFilterColumns().length" class="flex flex-wrap items-center gap-2">
+            <Dropdown
+                ref="extraPickerDropdown"
+                placement="bottom-start"
+                :close-on-content-click="false"
+            >
+                <template #trigger>
+                    <Btn
+                        size="xs"
+                        variant="ghost"
+                        type="button"
+                        title="Ajouter un filtre"
+                    >
+                        <Icon source="fa-solid fa-plus" alt="" size="xs" />
+                        <span>Ajouter un filtre</span>
+                    </Btn>
+                </template>
+                <template #content>
+                    <div class="p-3 w-72 space-y-2">
+                        <InputCore
+                            type="search"
+                            variant="glass"
+                            :color="uiColor"
+                            size="sm"
+                            class="w-full"
+                            placeholder="Rechercher un filtre…"
+                            :model-value="extraPickerSearch"
+                            @update:model-value="(v) => (extraPickerSearch = String(v ?? ''))"
+                        />
+                        <div class="max-h-64 overflow-y-auto pr-1 space-y-1">
+                            <button
+                                v-for="col in addableExtraFilterColumns()"
+                                :key="col.filter.id"
+                                type="button"
+                                class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-sm hover:bg-base-content/10"
+                                @click="pickExtraFilter(col)"
+                            >
+                                <Icon
+                                    v-if="filterCharMeta(col)?.icon"
+                                    :source="filterCharMeta(col).icon"
+                                    :alt="getFilterLabel(col)"
+                                    size="xs"
+                                />
+                                <span class="truncate">{{ getFilterLabel(col) }}</span>
+                            </button>
+                            <p v-if="addableExtraFilterColumns().length === 0" class="text-xs opacity-60 px-1">
+                                Tous les filtres sont affichés
+                            </p>
                         </div>
-                    </template>
-                </Dropdown>
-                <Btn
-                    v-if="presetsEnabled"
-                    size="xs"
-                    variant="ghost"
-                    :color="uiColor"
-                    :title="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
-                    :aria-label="showPresetPanel ? 'Masquer les presets' : 'Afficher les presets'"
-                    class="relative"
-                    @click="emit('toggle-presets')"
-                >
-                    <i class="fa-solid fa-bookmark"></i>
-                    <span
-                        v-if="isActivePresetDirty"
-                        class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-warning ring-1 ring-base-100"
-                    ></span>
-                </Btn>
-            </div>
-            <div class="flex items-center gap-2">
-                <Btn
-                    size="xs"
-                    variant="outline"
-                    :color="uiColor"
-                    opacity="lg"
-                    type="button"
-                    title="Appliquer les filtres"
-                    @click="emit('apply')"
-                >
-                    <Icon source="fa-solid fa-check" alt="Appliquer" size="sm" />
-                    <span class="hidden md:inline">Appliquer</span>
-                </Btn>
-                <Btn size="xs" variant="ghost" type="button" @click="emit('reset')">
-                    Réinitialiser
-                </Btn>
-            </div>
+                    </div>
+                </template>
+            </Dropdown>
         </div>
 
         <!-- Filtres actifs (chips / badges) -->

@@ -45,7 +45,7 @@ final class NpcSeederImporterTest extends TestCase
 
         $milicien = Npc::query()->where('official_id', 'jdr:npc:incarnam:milicien')->with([
             'creature.items',
-            'creature.spells',
+            'spells',
             'breed',
             'specialization',
         ])->first();
@@ -56,7 +56,8 @@ final class NpcSeederImporterTest extends TestCase
         $this->assertSame('Milicien·ne', $milicien->specialization?->name);
         $this->assertSame('guard', $milicien->npc_role);
         $this->assertGreaterThanOrEqual(1, $milicien->creature?->items->count());
-        $this->assertTrue($milicien->creature?->spells->contains('name', 'Pression'));
+        $this->assertTrue($milicien->spells->contains('name', 'Pression'));
+        $this->assertSame(0, $milicien->creature?->spells()->count());
         $expectedLife = app(NpcStatGabarit::class)->forLevelAndRole(5, 'guard')['life'];
         $this->assertSame($expectedLife, (string) $milicien->creature?->life);
 
@@ -112,22 +113,26 @@ final class NpcSeederImporterTest extends TestCase
                     'bonus' => null,
                 ]);
             }
+            $slotIndex = 1;
             foreach ($entry['spells'] as $spellName) {
-                if (Spell::query()->where('name', $spellName)->exists()) {
-                    continue;
-                }
-                $spell = Spell::factory()->create([
-                    'name' => $spellName,
-                    'state' => Spell::STATE_PLAYABLE,
-                    'element' => ElementBitmask::fromSlug('earth'),
-                    'pa' => '3',
-                ]);
                 $breedId = Breed::query()->where('name', $entry['breed'])->value('id');
-                $spell->breeds()->attach($breedId, [
-                    'character_level' => 1,
-                    'slot_index' => 1,
-                    'choice_order' => 0,
-                ]);
+                $spell = Spell::query()->where('name', $spellName)->first();
+                if ($spell === null) {
+                    $spell = Spell::factory()->create([
+                        'name' => $spellName,
+                        'state' => Spell::STATE_PLAYABLE,
+                        'element' => ElementBitmask::fromSlug('earth'),
+                        'pa' => '3',
+                    ]);
+                }
+                if ($breedId && ! $spell->breeds()->where('breeds.id', $breedId)->wherePivot('slot_index', $slotIndex)->exists()) {
+                    $spell->breeds()->attach($breedId, [
+                        'character_level' => 1,
+                        'slot_index' => $slotIndex,
+                        'choice_order' => 0,
+                    ]);
+                }
+                $slotIndex++;
             }
             foreach ($entry['panoplies'] as $panoplyName) {
                 if (Panoply::query()->where('name', $panoplyName)->exists()) {

@@ -12,8 +12,8 @@
 import { ref, watch } from "vue";
 
 const STORAGE_PREFIX = "tanstack_table_prefs_";
-/** v4 : défaut d’affichage `minimal` (les prefs v3 en `line` sont migrées). */
-const PREFS_VERSION = 4;
+/** v4 : défaut d’affichage `minimal`. v5 : le tri enregistré est oublié une fois (nouveau défaut catalogue). */
+const PREFS_VERSION = 5;
 
 function safeParse(json) {
     try {
@@ -50,7 +50,12 @@ export function useTanStackTablePreferences(tableId, defaults = {}) {
      * Tri multi (TanStack) persisté : [{ id: string, desc: boolean }, ...]
      * Ignoré si colonnes inconnues au chargement (filtré côté TanStackTable).
      */
-    const sorting = ref(Array.isArray(saved?.sorting) ? saved.sorting : (defaults.sorting || []));
+    const dropSavedSorting = Boolean(saved) && Number.isFinite(savedVer) && savedVer < 5;
+    const sorting = ref(
+        dropSavedSorting
+            ? (defaults.sorting || [])
+            : (Array.isArray(saved?.sorting) ? saved.sorting : (defaults.sorting || [])),
+    );
 
     const persist = () => {
         if (typeof window === "undefined") return;
@@ -74,7 +79,7 @@ export function useTanStackTablePreferences(tableId, defaults = {}) {
     watch(displayMode, persist);
     watch(sorting, persist, { deep: true });
 
-    if (migrateLineToMinimal) {
+    if (migrateLineToMinimal || dropSavedSorting) {
         persist();
     }
 

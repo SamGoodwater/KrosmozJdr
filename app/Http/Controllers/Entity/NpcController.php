@@ -11,8 +11,10 @@ use App\Http\Requests\Entity\UpdateNpcRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\NpcResource;
+use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
+use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
@@ -29,6 +31,7 @@ use App\Services\Npc\NpcEquipmentSlotValidator;
 use App\Services\PdfService;
 use App\Support\Creature\CreatureSize;
 use App\Support\Entity\EntityUpdateRedirect;
+use App\Support\Npc\NpcClassGrimoire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,53 +50,9 @@ class NpcController extends Controller
     {
         $this->authorize('viewAny', Npc::class);
 
-        $viewer = request()->user();
-        $query = Npc::query()
-            ->visibleToUser($viewer)
-            ->with([
-                'creature',
-                'breed' => fn ($q) => $q->visibleToUser($viewer),
-                'specialization' => fn ($q) => $q->visibleToUser($viewer),
-            ]);
-
-        if (request()->has('search') && request()->search) {
-            $search = request()->search;
-            $query->whereHas('creature', function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
-            });
-        }
-
-        if (request()->has('breed_id') && request()->breed_id !== '') {
-            $query->where('breed_id', request()->breed_id);
-        }
-
-        if (request()->has('specialization_id') && request()->specialization_id !== '') {
-            $query->where('specialization_id', request()->specialization_id);
-        }
-
-        $sortColumn = request()->get('sort', 'id');
-        $sortOrder = request()->get('order', 'desc');
-
-        if (in_array($sortColumn, ['id', 'created_at'])) {
-            $query->orderBy($sortColumn, $sortOrder);
-        } else {
-            $query->latest();
-        }
-
-        $npcs = $query->paginate(20)->withQueryString();
-
-        $breeds = Breed::query()
-            ->visibleToUser(request()->user())
-            ->select('id', 'name')
-            ->orderBy('name')
-            ->limit(200)
-            ->get();
-
+        // Liste chargée par EntityTanStackTable (api.tables.npcs) — pas de collection Inertia.
         return Inertia::render('Pages/entity/npc/Index', [
-            'npcs' => NpcResource::collection($npcs),
-            'filters' => request()->only(['search', 'breed_id', 'specialization_id', 'npc_role', 'size']),
-            'breeds' => $breeds,
+            'filters' => request()->only(['search', 'breed_id', 'specialization_id', 'npc_role', 'size', 'state']),
         ]);
     }
 
@@ -171,16 +130,31 @@ class NpcController extends Controller
 
         $npc->load([
             'creature.creatureTraits',
-            'breed',
+            'breed.spells' => function ($q): void {
+                $q->orderByPivot('character_level')
+                    ->orderByPivot('slot_index')
+                    ->orderByPivot('choice_order')
+                    ->orderBy('name');
+            },
             'specialization',
             'panoplies',
             'scenarios',
             'campaigns',
             'languages',
             'shop',
-            'creature.spells',
+            'spells',
             'creature.items.itemType',
+            'creature.consumables',
         ]);
+
+        if ($npc->relationLoaded('breed') && $npc->breed?->relationLoaded('spells')) {
+            $serializer = app(SpellNestedPreviewSerializer::class);
+            foreach ($npc->breed->spells as $spell) {
+                if ($spell instanceof Spell) {
+                    $serializer->decorate($spell);
+                }
+            }
+        }
 
         $viewer = $request->user();
 
@@ -222,6 +196,13 @@ class NpcController extends Controller
             ->limit(100)
             ->get();
 
+        $availableConsumables = Consumable::query()
+            ->visibleToUser($viewer)
+            ->select('id', 'name', 'description', 'level')
+            ->orderBy('name')
+            ->limit(100)
+            ->get();
+
         $availableLanguages = LanguageResource::collection(
             Language::query()->orderBy('name')->limit(500)->get()
         )->toArray($request);
@@ -255,6 +236,7 @@ class NpcController extends Controller
             'availableCampaigns' => $availableCampaigns,
             'availableSpells' => $availableSpells,
             'availableItems' => $availableItems,
+            'availableConsumables' => $availableConsumables,
             'availableLanguages' => $availableLanguages,
             'availableCreatureTraits' => $availableCreatureTraits,
             'availableBreeds' => $availableBreeds,
@@ -286,7 +268,7 @@ class NpcController extends Controller
         $creature = $npc->creature;
         if ($creature) {
             $creaturePayload = [];
-            foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'hostility', 'image'] as $key) {
+            foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'hostility', 'intimidation_ability', 'image'] as $key) {
                 if (! array_key_exists($key, $data)) {
                     continue;
                 }
@@ -342,24 +324,41 @@ class NpcController extends Controller
             ->with('success', 'Traits du PNJ mis à jour.');
     }
 
+    /**
+     * Grimoire de classe : variantes choisies (npc_spell), jamais creature_spell.
+     */
     public function updateSpells(Request $request, Npc $npc): RedirectResponse
     {
         $this->authorize('update', $npc);
-        $creature = $npc->creature;
-        if (! $creature) {
-            return redirect()->back()
-                ->withErrors(['spells' => 'Ce PNJ n’a pas de créature associée.']);
-        }
 
-        $request->validate([
+        $validated = $request->validate([
             'spells' => 'array',
-            'spells.*' => 'exists:spells,id',
+            'spells.*' => 'integer|exists:spells,id',
+            'slots' => 'array',
+            'slots.*.spell_id' => 'required_with:slots|integer|exists:spells,id',
+            'slots.*.character_level' => 'required_with:slots|integer|min:1',
+            'slots.*.slot_index' => 'required_with:slots|integer|min:1',
         ]);
 
-        $creature->spells()->sync($request->spells ?? []);
+        if (isset($validated['slots']) && is_array($validated['slots'])) {
+            /** @var list<array{spell_id: int, character_level: int, slot_index: int}> $attachments */
+            $attachments = array_map(
+                static fn (array $row): array => [
+                    'spell_id' => (int) $row['spell_id'],
+                    'character_level' => (int) $row['character_level'],
+                    'slot_index' => (int) $row['slot_index'],
+                ],
+                $validated['slots'],
+            );
+            NpcClassGrimoire::sync($npc, $attachments);
+        } else {
+            $ids = array_map('intval', $validated['spells'] ?? []);
+            $attachments = NpcClassGrimoire::resolveFromSpellIds($npc, $ids);
+            NpcClassGrimoire::sync($npc, $attachments);
+        }
 
         return redirect()->back()
-            ->with('success', 'Sorts du PNJ mis à jour.');
+            ->with('success', 'Grimoire du PNJ mis à jour.');
     }
 
     public function updateItems(Request $request, Npc $npc, NpcEquipmentSlotValidator $slotValidator): RedirectResponse
@@ -392,6 +391,52 @@ class NpcController extends Controller
 
         return redirect()->back()
             ->with('success', 'Équipement du PNJ mis à jour.');
+    }
+
+    /**
+     * Synchronise les consommables de la créature du PNJ (quantité pivot).
+     */
+    public function updateConsumables(Request $request, Npc $npc): RedirectResponse
+    {
+        $this->authorize('update', $npc);
+        $creature = $npc->creature;
+        if (! $creature) {
+            return redirect()->back()
+                ->withErrors(['consumables' => 'Ce PNJ n’a pas de créature associée.']);
+        }
+
+        $request->validate([
+            'consumables' => ['nullable', 'array', 'max:50'],
+            'consumables.*' => ['array'],
+            'consumables.*.quantity' => ['nullable', 'integer', 'min:1', 'max:9999'],
+        ]);
+
+        $sync = [];
+        foreach ($request->input('consumables', []) as $consumableId => $pivotData) {
+            $consumableId = (int) $consumableId;
+            if ($consumableId < 1 || ! is_array($pivotData)) {
+                continue;
+            }
+            $quantity = (int) ($pivotData['quantity'] ?? 1);
+            if ($quantity < 1) {
+                continue;
+            }
+            $sync[$consumableId] = ['quantity' => $quantity];
+        }
+
+        if ($sync !== []) {
+            $existing = Consumable::query()->whereIn('id', array_keys($sync))->pluck('id')->all();
+            $invalid = array_diff(array_keys($sync), $existing);
+            if ($invalid !== []) {
+                return redirect()->back()
+                    ->withErrors(['consumables' => 'Certains consommables n’existent pas.']);
+            }
+        }
+
+        $creature->consumables()->sync($sync);
+
+        return redirect()->back()
+            ->with('success', 'Consommables du PNJ mis à jour.');
     }
 
     public function delete(Request $request, Npc $npc, EntityDeletionService $deletionService): RedirectResponse
@@ -498,18 +543,21 @@ class NpcController extends Controller
                 'creatureTraits' => fn ($tq) => $tq
                     ->visibleToUser($request->user())
                     ->orderBy('name'),
-                'spells' => fn ($sq) => $sq
-                    ->visibleToUser($request->user())
-                    ->orderBy('name')
-                    ->with([
-                        'spellTypes',
-                        'effects.degrees.effectSubEffects.subEffect',
-                    ]),
                 'items' => fn ($iq) => $iq
                     ->visibleToUser($request->user())
                     ->orderBy('name')
                     ->with(['itemType:id,name']),
+                'consumables' => fn ($cq) => $cq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name'),
             ]),
+            'spells' => fn ($sq) => $sq
+                ->visibleToUser($request->user())
+                ->orderBy('name')
+                ->with([
+                    'spellTypes',
+                    'effects.degrees.effectSubEffects.subEffect',
+                ]),
             'breed' => fn ($q) => $q->visibleToUser($request->user()),
             'specialization' => fn ($q) => $q->visibleToUser($request->user()),
             'languages',

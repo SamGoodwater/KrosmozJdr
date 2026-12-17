@@ -44,17 +44,37 @@ export function buildNpcFormFieldsConfig(options = {}) {
             required: false,
             accept: 'image/*',
             showInCompact: false,
+            // Valeur sur la créature liée (pas sur la coquille npcs).
             sourceKey: 'creature.image',
         },
-        name: { type: 'text', label: 'Nom', required: true, showInCompact: true },
-        location: { type: 'text', label: 'Lieu', required: false, showInCompact: true },
-        level: { type: 'text', label: 'Niveau', required: false, showInCompact: true },
+        name: {
+            type: 'text',
+            label: 'Nom',
+            required: true,
+            showInCompact: true,
+            sourceKey: 'creature.name',
+        },
+        location: {
+            type: 'text',
+            label: 'Lieu',
+            required: false,
+            showInCompact: true,
+            sourceKey: 'creature.location',
+        },
+        level: {
+            type: 'text',
+            label: 'Niveau',
+            required: false,
+            showInCompact: true,
+            sourceKey: 'creature.level',
+        },
         hostility: {
             type: 'select',
             label: 'Hostilité',
             required: false,
             showInCompact: true,
             options: HOSTILITY_OPTIONS,
+            sourceKey: 'creature.hostility',
         },
         intimidation_ability: {
             type: 'select',
@@ -65,6 +85,7 @@ export function buildNpcFormFieldsConfig(options = {}) {
                 { value: 'strength', label: 'Force' },
                 { value: 'chance', label: 'Chance' },
             ],
+            sourceKey: 'creature.intimidation_ability',
         },
         npc_role: {
             type: 'select',
@@ -103,7 +124,13 @@ export function buildNpcFormFieldsConfig(options = {}) {
         },
         story: { type: 'textarea', label: 'Histoire', required: false, showInCompact: false },
         historical: { type: 'textarea', label: 'Historique', required: false, showInCompact: false },
-        description: { type: 'textarea', label: 'Description', required: false, showInCompact: false },
+        description: {
+            type: 'textarea',
+            label: 'Description',
+            required: false,
+            showInCompact: false,
+            sourceKey: 'creature.description',
+        },
         state: {
             type: 'select',
             label: 'État',

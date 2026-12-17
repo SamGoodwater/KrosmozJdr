@@ -148,6 +148,10 @@ class PdfService
             $entity->load([
                 'breed' => fn ($q) => $q->visibleToUser($viewer),
                 'specialization' => fn ($q) => $q->visibleToUser($viewer),
+                'spells' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+                'languages',
+                'creature.items' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
+                'creature.consumables' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
             ]);
         }
 
@@ -190,7 +194,15 @@ class PdfService
             'item' => ['itemType', 'createdBy', 'resources', 'panoplies'],
             'spell' => ['spellType', 'createdBy', 'breeds'],
             'monster' => ['monsterRace', 'creature.createdBy', 'creature'],
-            'npc' => ['creature.createdBy', 'creature', 'breed', 'specialization', 'languages'],
+            'npc' => [
+                'creature.createdBy',
+                'creature.items',
+                'creature.consumables',
+                'breed',
+                'specialization',
+                'languages',
+                'spells',
+            ],
             'breed' => ['createdBy', 'npcs', 'spells'],
             'panoply' => ['createdBy', 'items'],
             'campaign' => ['createdBy', 'users', 'scenarios'],
@@ -260,9 +272,27 @@ class PdfService
                 'breed' => $entity->breed?->name ?? null,
                 'specialization' => $entity->specialization?->name ?? null,
                 'creature' => $entity->creature?->name ?? null,
+                'level' => $entity->creature?->level ?? null,
                 'location' => $entity->creature?->location ?? null,
+                'hostility' => $entity->creature?->hostility ?? null,
                 'npc_role' => $entity->npc_role,
                 'size' => $entity->size,
+                'languages' => $entity->relationLoaded('languages')
+                    ? $entity->languages->pluck('name')->filter()->values()->all()
+                    : [],
+                'spells' => $entity->relationLoaded('spells')
+                    ? $entity->spells->pluck('name')->filter()->values()->all()
+                    : [],
+                'items' => $entity->creature?->relationLoaded('items')
+                    ? $entity->creature->items->pluck('name')->filter()->values()->all()
+                    : [],
+                'consumables' => $entity->creature?->relationLoaded('consumables')
+                    ? $entity->creature->consumables->map(function ($c) {
+                        $qty = (int) ($c->pivot?->quantity ?? 1);
+
+                        return $qty > 1 ? ($c->name.' ×'.$qty) : $c->name;
+                    })->filter()->values()->all()
+                    : [],
             ],
             'breed' => [
                 'life_dice' => $entity->life_dice,

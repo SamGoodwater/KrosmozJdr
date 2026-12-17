@@ -39,6 +39,13 @@ class ConsumableResource extends JsonResource
             'price' => $this->displayPriceKamas(),
             'price_calculated' => $this->price_calculated !== null ? (int) $this->price_calculated : null,
             'price_custom' => $this->price_custom !== null ? (int) $this->price_custom : null,
+            'price_formula' => $this->price_formula,
+            'price_total_forced' => (bool) ($this->price_total_forced ?? false),
+            'price_include_bonus' => (bool) ($this->price_include_bonus ?? false),
+            'price_include_resources' => (bool) ($this->price_include_resources ?? true),
+            'price_resources' => $this->relationLoaded('resources')
+                ? $this->resourcesPriceKamas()
+                : null,
             'rarity' => $this->rarity,
             'state' => $this->state,
             'read_level' => (int) ($this->read_level ?? 0),

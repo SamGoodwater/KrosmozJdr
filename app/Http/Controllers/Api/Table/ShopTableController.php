@@ -75,7 +75,7 @@ class ShopTableController extends Controller
             $this->applyEqualityFilter($query, 'state', $filters['state']);
         }
 
-        $allowedSort = ['id', 'name', 'items_count', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'items_count', 'state', 'created_at', 'updated_at'];
         $this->applyEntityTableSort($query, $request, $allowedSort, 'id', 'desc');
 
         $pageResult = $this->paginateEntityTable($query, $request);

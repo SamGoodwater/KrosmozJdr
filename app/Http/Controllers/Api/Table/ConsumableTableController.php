@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Table;
 
+use App\Enums\EntityState;
 use App\Http\Controllers\Controller;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Resource;
@@ -99,7 +100,7 @@ class ConsumableTableController extends Controller
 
         $this->applyEntityTableIdList($query, $request);
 
-        $allowedSort = ['id', 'name', 'level', 'rarity', 'consumable_type_id', 'dofusdb_id', 'created_at', 'updated_at'];
+        $allowedSort = ['id', 'name', 'level', 'rarity', 'consumable_type_id', 'state', 'dofusdb_id', 'created_at', 'updated_at'];
         $this->applyEntityTableSort($query, $request, $allowedSort, 'id', 'desc');
 
         $pageResult = $this->paginateEntityTable($query, $request);
@@ -140,6 +141,7 @@ class ConsumableTableController extends Controller
             ->all();
 
         $filterOptions = [
+            'state' => EntityState::options(),
             'rarity' => collect(Resource::RARITY)->map(fn ($label, $value) => [
                 'value' => (string) $value,
                 'label' => (string) $label,

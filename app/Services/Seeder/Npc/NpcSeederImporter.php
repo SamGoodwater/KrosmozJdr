@@ -16,6 +16,7 @@ use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Services\Npc\NpcEquipmentSlotValidator;
+use App\Support\Npc\NpcClassGrimoire;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -77,7 +78,7 @@ final class NpcSeederImporter
             $this->syncLanguages($npc, $entry['languages'], $entry['name'], $skipped);
             $this->syncPanoplies($npc, $entry['panoplies'], $entry['name'], $skipped);
             $this->syncItems($creature, $entry['items'], $entry['name'], $skipped);
-            $this->syncSpells($creature, $entry['spells'], $entry['name'], $skipped);
+            $this->syncSpells($npc, $entry['spells'], $entry['name'], $skipped);
 
             $wasNew ? $created[] = $entry['name'] : $updated[] = $entry['name'];
         }
@@ -246,10 +247,12 @@ final class NpcSeederImporter
     }
 
     /**
+     * Grimoire classe (npc_spell), pas creature_spell.
+     *
      * @param  list<string>  $names
      * @param  list<string>  $skipped
      */
-    private function syncSpells(Creature $creature, array $names, string $npcName, array &$skipped): void
+    private function syncSpells(Npc $npc, array $names, string $npcName, array &$skipped): void
     {
         $ids = [];
         foreach ($names as $name) {
@@ -264,7 +267,37 @@ final class NpcSeederImporter
             }
             $ids[] = (int) $id;
         }
-        $creature->spells()->sync($ids);
+
+        if ($npc->breed_id === null) {
+            if ($ids !== []) {
+                $skipped[] = $npcName.' : sorts ignorés (pas de classe)';
+            }
+            NpcClassGrimoire::sync($npc, []);
+
+            return;
+        }
+
+        try {
+            $attachments = NpcClassGrimoire::resolveFromSpellIds($npc, $ids);
+            NpcClassGrimoire::sync($npc, $attachments);
+        } catch (ValidationException $e) {
+            foreach ($e->errors() as $messages) {
+                foreach ($messages as $message) {
+                    $skipped[] = $npcName.' : '.$message;
+                }
+            }
+            // Conserve un grimoire partiel si certains ids sont valides.
+            $valid = [];
+            foreach ($ids as $spellId) {
+                try {
+                    $chunk = NpcClassGrimoire::resolveFromSpellIds($npc, [$spellId]);
+                    $valid = array_merge($valid, $chunk);
+                } catch (ValidationException) {
+                    // déjà noté dans skipped
+                }
+            }
+            NpcClassGrimoire::sync($npc, $valid);
+        }
     }
 
     /**

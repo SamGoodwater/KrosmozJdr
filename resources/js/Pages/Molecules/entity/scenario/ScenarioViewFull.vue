@@ -11,10 +11,11 @@
  */
 import { computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import Image from '@/Pages/Atoms/data-display/Image.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { getEntityRouteConfig, resolveEntityRouteUrl } from '@/Composables/entity/entityRouteRegistry';
@@ -52,6 +53,7 @@ const actionsContext = computed(() =>
         : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' },
 );
 
+const headerMode = computed(() => (props.inModal ? 'compact' : 'full'));
 
 const emit = defineEmits(['edit', 'copy-link', 'download-pdf', 'refresh', 'view', 'quick-view', 'delete', 'action']);
 
@@ -157,49 +159,55 @@ const handleAction = async (actionKey) => {
 
 <template>
     <div class="space-y-4">
-        <!-- En-tête : mobile titre puis image ; md+ image | titre -->
-        <div class="flex flex-col md:flex-row gap-4 items-start">
-            <!-- Image -->
-            <div v-if="scenario.image" class="order-2 mx-auto w-fit shrink-0 md:order-1 md:mx-0">
-                <Image
-                    :src="scenario.image"
-                    :alt="scenario.name || 'Scenario'"
-                    size="lg"
-                    class="entity-radius-box"
-                />
-            </div>
-            
-            <!-- Informations principales -->
-            <div class="order-1 flex-1 w-full min-w-0 md:order-2">
-                <div class="flex w-full min-w-0 items-start gap-4">
-                    <div class="min-w-0">
-                        <h2 class="text-2xl font-bold text-primary-100 break-words">
-                            <CellRenderer
-                                :cell="getCell('name')"
-                                ui-color="primary"
-                            />
-                        </h2>
-                        <p v-if="scenario.description" class="text-primary-300 mt-2 break-words">
-                            {{ scenario.description }}
-                        </p>
-                    </div>
-                    
-                    <!-- Actions en haut à droite -->
-                    <div v-if="showActions" class="ml-auto flex min-w-8 flex-1 justify-end">
-                        <EntityActions
-                            entity-type="scenario"
-                            :entity="scenario"
-                            format="buttons"
-                            display="icon-only"
-                            size="sm"
-                            color="primary"
-                            :context="actionsContext"
-                            @action="handleAction"
-                        />
+        <EntityViewHeader :mode="headerMode">
+            <template #media>
+                <div class="group relative w-36 h-36 md:w-48 md:h-48 lg:w-56 lg:h-56">
+                    <ImageViewer
+                        v-if="scenario.image"
+                        :src="scenario.image"
+                        :alt="scenario.name || 'Scenario'"
+                        :caption="scenario.name || ''"
+                        preload="hover"
+                        :image-props="{
+                            size: 'xl',
+                            rounded: 'lg',
+                            fit: 'cover',
+                            class: 'w-full h-full',
+                        }"
+                    />
+                    <div v-else class="w-full h-full flex items-center justify-center bg-base-200 entity-radius-box">
+                        <Icon source="fa-solid fa-scroll" :alt="scenario.name || 'Scenario'" size="xl" />
                     </div>
                 </div>
-            </div>
-        </div>
+            </template>
+
+            <template #title>
+                <component :is="titleTag" class="text-2xl font-bold text-primary-100 break-words">
+                    <CellRenderer :cell="getCell('name')" ui-color="primary" />
+                </component>
+            </template>
+
+            <template v-if="scenario.description" #subtitle>
+                <p class="text-primary-300 mt-2 break-words">
+                    {{ scenario.description }}
+                </p>
+            </template>
+
+            <template #actions>
+                <div v-if="showActions">
+                    <EntityActions
+                        entity-type="scenario"
+                        :entity="scenario"
+                        format="buttons"
+                        display="icon-only"
+                        size="sm"
+                        color="primary"
+                        :context="actionsContext"
+                        @action="handleAction"
+                    />
+                </div>
+            </template>
+        </EntityViewHeader>
 
         <!-- Informations principales -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

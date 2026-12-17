@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Table;
 
+use App\Support\Table\CatalogTableOrder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
@@ -56,40 +58,81 @@ trait InterpretsEntityTableSort
      */
     protected function applyEntityTableSort(Builder $query, Request $request, array $allowedSort, string $defaultSort = 'id', string $defaultOrder = 'desc'): void
     {
-        $sorts = $request->input('sorts');
-        if (is_array($sorts) && $sorts !== []) {
-            $applied = false;
-            foreach ($sorts as $item) {
-                if (! is_array($item)) {
-                    continue;
-                }
-                $field = (string) ($item['field'] ?? $item['column'] ?? '');
-                $resolved = $this->resolveEntityTableSortField($field, $allowedSort);
-                $dir = strtolower((string) ($item['dir'] ?? $item['order'] ?? 'asc'));
-                if ($resolved === null) {
-                    continue;
-                }
-                if (! in_array($dir, ['asc', 'desc'], true)) {
-                    $dir = 'asc';
-                }
-                $query->orderBy($resolved, $dir);
-                $applied = true;
-            }
-            if ($applied) {
-                return;
-            }
+        $items = CatalogTableOrder::sortItemsFromRequest($request);
+        if ($items === []) {
+            $this->applyCatalogDefaultOrder($query, $allowedSort);
+
+            return;
         }
 
-        $sort = (string) $request->get('sort', $defaultSort);
-        $order = (string) $request->get('order', $defaultOrder);
-        if (! in_array($order, ['asc', 'desc'], true)) {
-            $order = $defaultOrder;
+        $applied = false;
+        foreach ($items as $item) {
+            $resolved = $this->resolveEntityTableSortField($item['field'], $allowedSort);
+            if ($resolved === null) {
+                continue;
+            }
+            $this->applyResolvedEntitySort($query, $resolved, $item['dir']);
+            $applied = true;
         }
-        $resolved = $this->resolveEntityTableSortField($sort, $allowedSort);
+        if ($applied) {
+            return;
+        }
+
+        $resolved = $this->resolveEntityTableSortField($defaultSort, $allowedSort);
         if ($resolved !== null) {
-            $query->orderBy($resolved, $order);
-        } else {
-            $query->latest();
+            $this->applyResolvedEntitySort($query, $resolved, CatalogTableOrder::direction($defaultOrder));
+
+            return;
         }
+
+        $query->latest();
+    }
+
+    /**
+     * État (rang métier), niveau croissant, nom A–Z — seulement les colonnes autorisées.
+     *
+     * @param  Builder<Model>  $query
+     * @param  array<int, string>  $allowedSort
+     */
+    protected function applyCatalogDefaultOrder(Builder $query, array $allowedSort): void
+    {
+        $applied = false;
+        if (in_array('state', $allowedSort, true)) {
+            CatalogTableOrder::orderByState($query, 'state');
+            $applied = true;
+        }
+        if (in_array('level', $allowedSort, true)) {
+            CatalogTableOrder::orderByNumeric($query, 'level');
+            $applied = true;
+        }
+        if (in_array('name', $allowedSort, true)) {
+            $query->orderBy('name', 'asc');
+            $applied = true;
+        }
+        if (! $applied) {
+            $fallback = in_array('id', $allowedSort, true) ? 'id' : ($allowedSort[0] ?? 'id');
+            if (in_array($fallback, $allowedSort, true)) {
+                $query->orderBy($fallback, 'asc');
+            }
+        }
+    }
+
+    /**
+     * @param  Builder<Model>  $query
+     */
+    protected function applyResolvedEntitySort(Builder $query, string $column, string $direction): void
+    {
+        if ($column === 'state') {
+            CatalogTableOrder::orderByState($query, 'state', $direction);
+
+            return;
+        }
+        if ($column === 'level') {
+            CatalogTableOrder::orderByNumeric($query, 'level', $direction);
+
+            return;
+        }
+
+        $query->orderBy($column, CatalogTableOrder::direction($direction));
     }
 }

@@ -20,4 +20,28 @@ describe("tableInitialSort", () => {
         });
         expect(tableInitialServerSort({})).toEqual({});
     });
+
+    it("accepte une liste état, niveau, nom", () => {
+        const multi = {
+            features: {
+                sort: {
+                    initial: [
+                        { id: "state", field: "state", dir: "asc" },
+                        { id: "creature_level", field: "creature_level", dir: "asc" },
+                        { id: "creature_name", field: "creature_name", dir: "asc" },
+                    ],
+                },
+            },
+        };
+        expect(tableInitialSortingState(multi)).toEqual([
+            { id: "state", desc: false },
+            { id: "creature_level", desc: false },
+            { id: "creature_name", desc: false },
+        ]);
+        expect(tableInitialServerSort(multi).sorts).toEqual([
+            { field: "state", dir: "asc" },
+            { field: "creature_level", dir: "asc" },
+            { field: "creature_name", dir: "asc" },
+        ]);
+    });
 });

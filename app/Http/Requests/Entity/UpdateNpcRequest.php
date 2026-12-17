@@ -43,6 +43,7 @@ class UpdateNpcRequest extends FormRequest
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'location' => ['nullable', 'string', 'max:255'],
             'hostility' => ['nullable', 'integer', 'min:0', 'max:4'],
+            'intimidation_ability' => ['sometimes', 'nullable', 'string', 'in:strength,chance'],
             'story' => ['nullable', 'string'],
             'historical' => ['nullable', 'string'],
             'age' => ['nullable', 'string', 'max:255'],

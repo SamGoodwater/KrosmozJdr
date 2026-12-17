@@ -113,6 +113,36 @@ export class Consumable extends BaseModel {
         return Number.isFinite(n) ? n : null;
     }
 
+    get priceFormula() {
+        const v = this._data.price_formula;
+        return v != null && String(v).trim() !== '' ? String(v) : null;
+    }
+
+    get priceTotalForced() {
+        return Boolean(this._data.price_total_forced);
+    }
+
+    get priceIncludeBonus() {
+        return this._data.price_include_bonus == null
+            ? false
+            : Boolean(this._data.price_include_bonus);
+    }
+
+    get priceIncludeResources() {
+        return this._data.price_include_resources == null
+            ? true
+            : Boolean(this._data.price_include_resources);
+    }
+
+    get priceResources() {
+        const v = this._data.price_resources;
+        if (v === null || v === undefined) {
+            return null;
+        }
+        const n = Math.round(Number(v));
+        return Number.isFinite(n) ? n : null;
+    }
+
     get rarity() {
         const v = this._data.rarity;
         if (v === null || v === '') {

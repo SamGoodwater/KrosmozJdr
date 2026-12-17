@@ -6,11 +6,11 @@ L’assembleur lit ce pack (`CreationGuideCatalog`) comme couche « tâche par t
 
 ## Types couverts
 
-Sorts, monstres, équipements, consommables, capacités, traits, ressources.
+Sorts, monstres, PNJ, équipements, consommables, capacités, traits, ressources.
 
-Chaque guide a cinq blocs : **philosophie**, **points importants**, **limites et propriétés**, **conseils**, **exemples** (fiches `playable` : Pression, Piou Vert, Pain d’Incarnam, Fureur, etc.).
+Chaque guide a des blocs (philosophie, méthode / points, etc. ; fiches `playable` : Pression, Piou Vert, Pain d’Incarnam, Fureur, etc.).
 
-Classes, spés, PNJ, panoplies, états restent sur l’atelier CMS seulement (`database/seeders/data/creation-pages.php`) : pas encore dans ce pack de conversion.
+Classes, spés, panoplies, états restent sur l’atelier CMS seulement (`database/seeders/data/creation-pages.php`) : pas encore dans ce pack de conversion.
 
 ## Comment s’en servir
 

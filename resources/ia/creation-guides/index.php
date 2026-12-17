@@ -19,6 +19,7 @@ $load = static function (string $file) use ($k): array {
 return [
     'spell' => $load(__DIR__.'/spell.php'),
     'monster' => $load(__DIR__.'/monster.php'),
+    'npc' => $load(__DIR__.'/npc.php'),
     'item' => $load(__DIR__.'/item.php'),
     'consumable' => $load(__DIR__.'/consumable.php'),
     'capability' => $load(__DIR__.'/capability.php'),

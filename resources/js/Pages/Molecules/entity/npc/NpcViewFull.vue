@@ -7,6 +7,10 @@
  */
 import { computed } from "vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
 import { router } from "@inertiajs/vue3";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import Badge from "@/Pages/Atoms/data-display/Badge.vue";
@@ -30,8 +34,10 @@ import { getNpcFieldDescriptors } from "@/Entities/npc/npc-descriptors";
 import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
-import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
-import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
+import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
+import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
+import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
 import PanoplyViewText from "@/Pages/Molecules/entity/panoply/PanoplyViewText.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
 
@@ -106,8 +112,8 @@ const canShowField = (fieldKey) => {
     return true;
 };
 
-/** Niveau uniquement sur l’image (badge auto-scheme level). */
-const showLevelBadgeOnImage = computed(() => canShowField("creature_level"));
+/** Sélecteur de niveau (badge) à côté du titre — un seul emplacement. */
+const showLevelSelect = computed(() => canShowField("creature_level"));
 
 const headlineFields = computed(() =>
     ["breed", "npc_role", "size", "state"].filter(canShowField),
@@ -164,14 +170,21 @@ const getCell = (fieldKey) => {
 const creatureData = computed(() => props.npc?.creature ?? props.npc?._data?.creature ?? null);
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);
 const { runtime: creatureRuntimeStats } = useCreatureResolvedStats(creatureIdForStats, "npc");
-const effectiveRuntime = computed(
-    () => props.characteristicRuntime ?? creatureRuntimeStats.value ?? null,
-);
+
+const levelSelection = useCreatureLevelSelection({
+    levelRaw: () => creatureData.value?.level ?? null,
+    creatureId: creatureIdForStats,
+    baseRuntime: () => props.characteristicRuntime ?? creatureRuntimeStats.value ?? null,
+});
+provideCreatureLevelSelection(levelSelection);
+const effectiveRuntime = levelSelection.runtime;
+const levelEffective = levelSelection.levelEffective;
 provideCharacteristicRuntime(effectiveRuntime);
 
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         runtime: effectiveRuntime.value,
+        levelEffective: levelEffective.value,
     }),
 );
 const competenceGroups = computed(() =>
@@ -198,16 +211,25 @@ const linkedCreatureTraits = computed(() => {
 const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length > 0);
 
 const linkedSpells = computed(() => {
+    const fromNpc = props.npc?.spells ?? props.npc?._data?.spells;
+    if (Array.isArray(fromNpc) && fromNpc.length > 0) return fromNpc;
     const raw = creatureData.value?.spells;
     return Array.isArray(raw) ? raw : [];
 });
 const hasLinkedSpells = computed(() => linkedSpells.value.length > 0);
+const breedData = computed(() => props.npc?.breed ?? props.npc?._data?.breed ?? null);
 
 const linkedItems = computed(() => {
     const raw = creatureData.value?.items;
     return Array.isArray(raw) ? raw : [];
 });
 const hasLinkedItems = computed(() => linkedItems.value.length > 0);
+
+const linkedConsumables = computed(() => {
+    const raw = creatureData.value?.consumables;
+    return Array.isArray(raw) ? raw : [];
+});
+const hasLinkedConsumables = computed(() => linkedConsumables.value.length > 0);
 
 const linkedPanoplies = computed(() => {
     const raw = props.npc?._data?.panoplies ?? props.npc?.panoplies;
@@ -324,20 +346,6 @@ const handleAction = async (actionKey) => {
                     class="group relative size-24 shrink-0 sm:size-28 md:size-32"
                     data-cy="npc-full-media"
                 >
-                    <div
-                        v-if="showLevelBadgeOnImage"
-                        class="absolute top-1.5 left-1.5 z-20 transition-opacity duration-150 group-hover:opacity-0"
-                    >
-                        <Badge
-                            :color="getBadgeColor('creature_level')"
-                            :auto-label="getBadgeAutoParams('creature_level').autoLabel"
-                            :auto-scheme="getBadgeAutoParams('creature_level').autoScheme"
-                            :auto-tone="getBadgeAutoParams('creature_level').autoTone"
-                            size="sm"
-                        >
-                            <CellRenderer :cell="asTextCell(getCell('creature_level'))" ui-color="primary" />
-                        </Badge>
-                    </div>
                     <ImageViewer
                         v-if="npc.creature?.image"
                         :src="npc.creature.image"
@@ -361,9 +369,20 @@ const handleAction = async (actionKey) => {
             </template>
 
             <template #title>
-                <component :is="titleTag" class="min-w-0 flex-1 break-words text-xl font-bold text-primary-100 md:text-2xl">
-                    <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
-                </component>
+                <div class="flex w-full min-w-0 items-start gap-3">
+                    <component
+                        :is="titleTag"
+                        class="min-w-0 flex-1 break-words text-xl font-bold text-primary-100 md:text-2xl"
+                    >
+                        <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
+                    </component>
+                    <CreatureLevelSelect
+                        v-if="showLevelSelect"
+                        size="md"
+                        hide-label
+                        class="mt-1 shrink-0"
+                    />
+                </div>
             </template>
 
             <template #mainInfos>
@@ -494,13 +513,17 @@ const handleAction = async (actionKey) => {
             v-if="hasLinkedSpells"
             class="space-y-3 border-t border-base-300 pt-3"
             role="region"
-            aria-label="Sorts de la créature"
+            aria-label="Grimoire de classe"
         >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Sorts</h3>
-            <MonsterCreatureSpellsList
-                :creature="creatureData"
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
+                Grimoire de classe
+            </h3>
+            <NpcClassGrimoireRead
+                :spells="linkedSpells"
+                :breed="breedData"
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
+                :level-effective="levelEffective"
                 section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
         </section>
@@ -512,8 +535,24 @@ const handleAction = async (actionKey) => {
             aria-label="Équipements de la créature"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Équipements</h3>
-            <MonsterCreatureItemsList
+            <CreatureItemsList
                 :creature="creatureData"
+                :table-meta="tableMeta"
+                :characteristic-runtime="effectiveRuntime"
+                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
+            />
+        </section>
+
+        <section
+            v-if="hasLinkedConsumables"
+            class="space-y-3 border-t border-base-300 pt-3"
+            role="region"
+            aria-label="Consommables de la créature"
+        >
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Consommables</h3>
+            <CreatureKitList
+                :creature="creatureData"
+                kind="consumables"
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
                 section-class="rounded-box border border-base-300 bg-base-100/40 p-4"

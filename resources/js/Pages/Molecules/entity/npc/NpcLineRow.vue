@@ -17,9 +17,15 @@ import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCrea
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
+import {
+    provideCreatureLevelSelection,
+    useCreatureLevelSelection,
+} from "@/Composables/entity/creatureLevelSelection";
 import { getRowEntity } from "@/Utils/Entity/rowEntity";
-import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
-import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
+import CreatureSpellsList from "@/Pages/Molecules/entity/shared/CreatureSpellsList.vue";
+import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
+import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
+import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
@@ -45,8 +51,16 @@ const creature = computed(() => entity.value?.creature ?? entity.value?._data?.c
 const creatureIdForStats = computed(() => creature.value?.id ?? null);
 const { runtime: fetchedRuntime } = useCreatureResolvedStats(creatureIdForStats, "npc");
 
-const characteristicRuntime = computed(
-    () => props.tableMeta?.characteristicRuntime ?? fetchedRuntime.value ?? null,
+const levelSelection = useCreatureLevelSelection({
+    levelRaw: () => creature.value?.level ?? null,
+    creatureId: creatureIdForStats,
+    baseRuntime: () => props.tableMeta?.characteristicRuntime ?? fetchedRuntime.value ?? null,
+});
+provideCreatureLevelSelection(levelSelection);
+const characteristicRuntime = levelSelection.runtime;
+const levelEffective = levelSelection.levelEffective;
+const hasVariableLevel = computed(
+    () => levelSelection.options.value.length > 1 || levelSelection.isFormula.value,
 );
 
 const competenceGroups = computed(() =>
@@ -60,6 +74,7 @@ const summaryCharacteristicGroups = computed(() =>
     buildCreatureCharacteristicGroups(creature.value, {
         mode: "summary",
         runtime: characteristicRuntime.value,
+        levelEffective: levelEffective.value,
     }),
 );
 
@@ -85,10 +100,8 @@ const cellForKey = (fieldKey) => {
 };
 
 const levelValue = computed(() => {
-    const lv = creature.value?.level;
-    if (lv == null || lv === "") return null;
-    const n = Number(lv);
-    return Number.isFinite(n) ? n : null;
+    const n = Number(levelEffective.value);
+    return levelEffective.value != null && Number.isFinite(n) ? n : null;
 });
 
 const nameCell = computed(() => getCell("creature_name"));
@@ -172,7 +185,19 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                 />
                 <div class="flex min-w-0 flex-1 flex-col gap-1.5 pl-1">
                     <div class="flex min-w-0 items-center gap-2">
-                        <LevelBadge v-if="levelValue != null" :level="levelValue" size="sm" class="shrink-0" />
+                        <CreatureLevelSelect
+                            v-if="hasVariableLevel || levelSelection.showBrutOption.value"
+                            size="xs"
+                            hide-label
+                            class="shrink-0"
+                            @click.stop
+                        />
+                        <LevelBadge
+                            v-else-if="levelValue != null"
+                            :level="levelValue"
+                            size="sm"
+                            class="shrink-0"
+                        />
                         <div class="min-w-0 flex-1">
                             <span class="block truncate font-semibold">{{ nameCell?.value || creature?.name || "—" }}</span>
                         </div>
@@ -263,16 +288,25 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
             />
         </div>
 
-        <MonsterCreatureSpellsList
+        <CreatureSpellsList
+            v-if="creature"
+            :creature="creature"
+            :table-meta="tableMeta"
+            :characteristic-runtime="characteristicRuntime"
+            :level-effective="levelEffective"
+            section-class="mt-1.5 border-t border-base-300/50 pt-1.5"
+        />
+        <CreatureItemsList
             v-if="creature"
             :creature="creature"
             :table-meta="tableMeta"
             :characteristic-runtime="characteristicRuntime"
             section-class="mt-1.5 border-t border-base-300/50 pt-1.5"
         />
-        <MonsterCreatureItemsList
+        <CreatureKitList
             v-if="creature"
             :creature="creature"
+            kind="consumables"
             :table-meta="tableMeta"
             :characteristic-runtime="characteristicRuntime"
             section-class="mt-1.5 border-t border-base-300/50 pt-1.5"

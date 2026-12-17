@@ -471,6 +471,7 @@ class Creature extends Model implements HasMedia
         'escamotage_bonus',
         'athletisme_bonus',
         'intimidation_bonus',
+        'intimidation_ability',
         'arcane_bonus',
         'histoire_bonus',
         'investigation_bonus',

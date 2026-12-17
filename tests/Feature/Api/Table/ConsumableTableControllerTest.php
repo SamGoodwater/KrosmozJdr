@@ -95,4 +95,74 @@ final class ConsumableTableControllerTest extends TestCase
         $byOfficial->assertOk();
         $this->assertSame([$playable->id], collect($byOfficial->json('entities'))->pluck('id')->all());
     }
+
+    public function test_filter_options_include_translated_entity_states(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        Consumable::factory()->create($this->playableAttrs());
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/tables/consumables?format=entities&limit=1');
+
+        $response->assertOk();
+        $states = collect($response->json('meta.filterOptions.state'))
+            ->mapWithKeys(fn ($row) => [(string) $row['value'] => (string) $row['label']])
+            ->all();
+
+        $this->assertSame([
+            'raw' => 'Brut',
+            'draft' => 'Brouillon',
+            'auto' => 'Auto',
+            'playable' => 'Jouable',
+            'archived' => 'Archivé',
+        ], $states);
+    }
+
+    public function test_default_sort_is_state_rank_then_level_then_name(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $raw = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Aaa brut',
+            'state' => Consumable::STATE_RAW,
+            'level' => 1,
+        ]));
+        $draft = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Brouillon',
+            'state' => Consumable::STATE_DRAFT,
+            'level' => 1,
+        ]));
+        $archived = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Archive',
+            'state' => Consumable::STATE_ARCHIVED,
+            'level' => 1,
+        ]));
+        $auto = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Auto',
+            'state' => Consumable::STATE_AUTO,
+            'level' => 1,
+        ]));
+        $playableHigh = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Zzz',
+            'state' => Consumable::STATE_PLAYABLE,
+            'level' => 10,
+        ]));
+        $playableLow = Consumable::factory()->create($this->playableAttrs([
+            'name' => 'Mmm',
+            'state' => Consumable::STATE_PLAYABLE,
+            'level' => 2,
+        ]));
+
+        $response = $this->actingAs($user)
+            ->getJson('/api/tables/consumables?format=entities&limit=20');
+
+        $response->assertOk();
+        $this->assertSame([
+            $playableLow->id,
+            $playableHigh->id,
+            $auto->id,
+            $archived->id,
+            $draft->id,
+            $raw->id,
+        ], collect($response->json('entities'))->pluck('id')->all());
+    }
 }

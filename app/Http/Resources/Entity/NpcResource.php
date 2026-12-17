@@ -37,6 +37,10 @@ class NpcResource extends JsonResource
 
             'creature' => $this->whenLoaded('creature', function () {
                 $creature = $this->creature;
+                // Lecture : grimoire classe (npc_spell) exposé sur creature.spells pour les vues existantes.
+                if ($this->relationLoaded('spells') && $creature) {
+                    $creature->setRelation('spells', $this->spells);
+                }
                 if ($creature?->relationLoaded('spells')) {
                     $serializer = app(SpellNestedPreviewSerializer::class);
                     foreach ($creature->spells as $spell) {
@@ -48,7 +52,16 @@ class NpcResource extends JsonResource
 
                 return $creature;
             }),
-            'breed' => $this->whenLoaded('breed'),
+            'spells' => $this->whenLoaded(
+                'spells',
+                fn () => SpellResource::collection($this->spells)->resolve($request)
+            ),
+            'official_id' => $this->official_id,
+            'auto_update' => (bool) ($this->auto_update ?? false),
+            'breed' => $this->whenLoaded(
+                'breed',
+                fn () => (new BreedResource($this->breed))->resolve($request)
+            ),
             'specialization' => $this->whenLoaded('specialization'),
             'panoplies' => $this->whenLoaded('panoplies'),
             'scenarios' => $this->whenLoaded('scenarios'),

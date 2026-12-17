@@ -3,11 +3,13 @@
 namespace App\Models\Entity;
 
 use App\Models\Concerns\VisibleToViewer;
+use App\Models\Pivots\NpcSpellPivot;
 use App\Support\Creature\CreatureSize;
 use App\Support\Npc\NpcRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -38,6 +40,9 @@ use Illuminate\Support\Carbon;
  * @property-read int|null $scenarios_count
  * @property-read Shop|null $shop
  * @property-read Specialization|null $specialization
+ * @property-read Collection<int, Spell> $spells
+ * @property-read int|null $spells_count
+ *
  * @method static \Database\Factories\Entity\NpcFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc newQuery()
@@ -52,9 +57,11 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereSpecializationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereStory($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereUpdatedAt($value)
+ *
  * @property string $state
  * @property int $read_level
  * @property int $write_level
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereReadLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereState($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereWriteLevel($value)
@@ -63,11 +70,14 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc withoutTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereDeletedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc visibleToUser(?\App\Models\User $user)
+ *
  * @property int|null $created_by
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereCreatedBy($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereAutoUpdate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereNpcRole($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereOfficialId($value)
+ *
  * @mixin \Eloquent
  */
 class Npc extends Model
@@ -146,6 +156,18 @@ class Npc extends Model
     public function breed()
     {
         return $this->belongsTo(Breed::class, 'breed_id');
+    }
+
+    /**
+     * Grimoire de classe : une variante choisie par emplacement (niv. + slot).
+     *
+     * @return BelongsToMany<Spell, $this, NpcSpellPivot>
+     */
+    public function spells(): BelongsToMany
+    {
+        return $this->belongsToMany(Spell::class, 'npc_spell', 'npc_id', 'spell_id')
+            ->using(NpcSpellPivot::class)
+            ->withPivot(['character_level', 'slot_index']);
     }
 
     /**

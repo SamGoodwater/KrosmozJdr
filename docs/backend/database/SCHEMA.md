@@ -552,7 +552,13 @@ erDiagram
     description : text
     effect : varchar(255)
     bonus : text
+    bonus_entries : longtext
     level : varchar(255)
+    po_min : varchar(64)
+    po_max : varchar(64)
+    area : varchar(64)
+    duration : varchar(255)
+    casting_time : varchar(255)
     recipe : varchar(255)
     price_calculated : bigint(20)
     price_custom : bigint(20)

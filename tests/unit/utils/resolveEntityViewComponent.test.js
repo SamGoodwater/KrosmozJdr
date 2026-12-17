@@ -17,4 +17,13 @@ describe("resolveEntityViewComponent", () => {
         expect(component).toBeTruthy();
         expect(String(component?.__name || component?.name || "")).toMatch(/SpellViewFull|default/i);
     });
+
+    it("replie sur DescriptorLineRow quand aucun *LineRow métier (languages)", async () => {
+        const { resolveEntityViewComponent } = await import(
+            "@/Utils/entity/resolveEntityViewComponent"
+        );
+        const component = await resolveEntityViewComponent("languages", "line");
+        expect(component).toBeTruthy();
+        expect(String(component?.__name || component?.name || "")).toMatch(/DescriptorLineRow/i);
+    });
 });

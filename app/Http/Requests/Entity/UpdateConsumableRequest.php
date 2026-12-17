@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
 use App\Http\Requests\Concerns\HasCharacteristicValidation;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Consumable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,10 +18,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateConsumableRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
     use HasCharacteristicValidation;
+    use RestrictsAccessLevelMutation;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -65,6 +64,10 @@ class UpdateConsumableRequest extends FormRequest
             'casting_time' => ['nullable', 'string', 'max:255'],
             'recipe' => ['nullable', 'string'],
             'price_custom' => ['nullable', 'integer'],
+            'price_formula' => ['nullable', 'string', 'max:512'],
+            'price_total_forced' => ['nullable', 'boolean'],
+            'price_include_bonus' => ['nullable', 'boolean'],
+            'price_include_resources' => ['nullable', 'boolean'],
             'rarity' => $this->characteristicRules('rarity', 'consumable') ?: ['nullable', 'integer', 'min:0'],
             'state' => ['nullable', 'string', EntityState::rule()],
             'read_level' => ['nullable', 'integer', 'min:0', 'max:5'],

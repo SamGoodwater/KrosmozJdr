@@ -1,61 +1,44 @@
 <script setup>
 /**
- * Npc Index Page
+ * Page catalogue des PNJ — coquille mince (liste via api.tables.npcs).
  *
  * @description
- * Catalogue des PNJ : tableau server-side (même pattern que les monstres) et modal de fiche.
- *
- * @props {Object} npcs - Collection paginée des NPCs
+ * Même pattern que {@link Pages/entity/monster/Index} : pas de collection Inertia,
+ * filtres initiaux seulement ; le tableau charge le dataset en server-side.
  */
-import { Head, router } from "@inertiajs/vue3";
-import { ref, computed } from "vue";
-import { usePageTitle } from "@/Composables/layout/usePageTitle";
-import { usePermissions } from "@/Composables/permissions/usePermissions";
-import { Npc } from "@/Models/Entity/Npc";
-import { getEntityCreateAllowFieldKeys } from "@/Utils/entity/entity-create-config";
-import { useEntityIndexTableIntents } from "@/Composables/entity/useEntityIndexTableIntents";
-import { useEntityIndexSurface } from "@/Composables/entity/useEntityIndexSurface";
-import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
-import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
+import { Head } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+import { usePageTitle } from '@/Composables/layout/usePageTitle';
+import { usePermissions } from '@/Composables/permissions/usePermissions';
+import { Npc } from '@/Models/Entity/Npc';
+import { getEntityCreateAllowFieldKeys } from '@/Utils/entity/entity-create-config';
+import { useEntityIndexTableIntents } from '@/Composables/entity/useEntityIndexTableIntents';
+import { useEntityIndexSurface } from '@/Composables/entity/useEntityIndexSurface';
+import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
+import { getEntityRouteConfig, resolveEntityRouteUrl } from '@/Composables/entity/entityRouteRegistry';
 
-import Btn from "@/Pages/Atoms/action/Btn.vue";
-import EntityTanStackTable from "@/Pages/Organismes/table/EntityTanStackTable.vue";
-import CreateEntityModal from "@/Pages/Organismes/entity/CreateEntityModal.vue";
-import { TableConfig } from "@/Utils/Entity/Configs/TableConfig.js";
-import { getEntityResponseAdapter } from "@/Entities/entity-registry";
-import { getNpcFieldDescriptors } from "@/Entities/npc/npc-descriptors";
-import { createFieldsConfigFromDescriptors, createDefaultEntityFromDescriptors } from "@/Utils/entity/descriptor-form";
-import { normalizeIndexTableFilters } from "@/Composables/entity/useEntityIndexTableFilters";
+import Btn from '@/Pages/Atoms/action/Btn.vue';
+import EntityTanStackTable from '@/Pages/Organismes/table/EntityTanStackTable.vue';
+import CreateEntityModal from '@/Pages/Organismes/entity/CreateEntityModal.vue';
+import { TableConfig } from '@/Utils/Entity/Configs/TableConfig.js';
+import { getEntityResponseAdapter } from '@/Entities/entity-registry';
+import { getNpcFieldDescriptors } from '@/Entities/npc/npc-descriptors';
+import { createFieldsConfigFromDescriptors, createDefaultEntityFromDescriptors } from '@/Utils/entity/descriptor-form';
+import { normalizeIndexTableFilters } from '@/Composables/entity/useEntityIndexTableFilters';
 
 const props = defineProps({
-    npcs: {
-        type: Object,
-        required: true,
-    },
     filters: {
         type: Object,
         default: () => ({}),
     },
-    creatures: {
-        type: Array,
-        default: () => [],
-    },
-    breeds: {
-        type: Array,
-        default: () => [],
-    },
-    specializations: {
-        type: Array,
-        default: () => [],
-    },
 });
 
 const { setPageTitle } = usePageTitle();
-setPageTitle("Liste des PNJ");
+setPageTitle('Liste des PNJ');
 
 const { canCreate: canCreatePermission, canUpdateAny } = usePermissions();
-const canCreate = computed(() => canCreatePermission("npcs"));
-const canModify = computed(() => canUpdateAny("npcs"));
+const canCreate = computed(() => canCreatePermission('npcs'));
+const canModify = computed(() => canUpdateAny('npcs'));
 
 const { copyToClipboard } = useCopyToClipboard();
 
@@ -69,9 +52,6 @@ const descriptorCtx = computed(() => ({
         updateAny: canModify.value,
         createAny: canCreate.value,
     },
-    creatures: props.creatures || [],
-    breeds: props.breeds || [],
-    specializations: props.specializations || [],
 }));
 
 const tableConfig = computed(() => {
@@ -81,7 +61,7 @@ const tableConfig = computed(() => {
 });
 
 const indexTableFilters = computed(() => normalizeIndexTableFilters(props.filters));
-const serverBaseUrl = computed(() => route("api.tables.npcs"));
+const serverBaseUrl = computed(() => route('api.tables.npcs'));
 
 const npcDescriptors = computed(() => getNpcFieldDescriptors(descriptorCtx.value));
 const fieldsConfig = computed(() =>
@@ -91,15 +71,13 @@ const defaultEntity = computed(() => createDefaultEntityFromDescriptors(npcDescr
 
 const tableMeta = ref({});
 
-const { openFullModal, openEdit } = useEntityIndexSurface("npcs", {
+const { openFullModal, openEdit } = useEntityIndexSurface('npcs', {
     getTableMeta: () => tableMeta.value,
 });
 const handleTableLoaded = ({ rows, meta }) => {
     tableRows.value = Array.isArray(rows) ? rows : [];
     tableMeta.value = meta || {};
 };
-
-const openModal = (entity) => openFullModal(entity);
 
 const handleRowDoubleClick = (row) => {
     const raw = row?.rowParams?.entity;
@@ -122,11 +100,10 @@ const handleEntityCreated = () => {
     refreshToken.value++;
 };
 
-
 const { handleKeyboardIntent } = useEntityIndexTableIntents({
     ModelClass: Npc,
-    routeShowName: "entities.npcs.show",
-    routeShowParam: "npc",
+    routeShowName: 'entities.npcs.show',
+    routeShowParam: 'npc',
     canModify: () => canModify.value,
     openFullModal,
     openEdit,
@@ -152,26 +129,21 @@ const handleTableAction = async (actionKey, entity, row) => {
             openEdit(model);
             break;
 
-        case "copy-link": {
-            const cfg = getEntityRouteConfig("npc");
-            const url = resolveEntityRouteUrl("npc", "show", entityId, cfg);
+        case 'copy-link': {
+            const cfg = getEntityRouteConfig('npc');
+            const url = resolveEntityRouteUrl('npc', 'show', entityId, cfg);
             if (url) {
                 await copyToClipboard(url, "Lien de l'entité copié !");
             }
             break;
         }
 
-        case "download-pdf":
+        case 'download-pdf':
             break;
-        case "delete":
+        case 'delete':
             break;
     }
 };
-
-
-
-
-const handleModalDelete = () => {};
 </script>
 
 <template>

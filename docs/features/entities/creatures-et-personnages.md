@@ -52,5 +52,14 @@ Même logique que le PNJ (classe + spe + stuff + caracs). Le modèle dédié n�
 | Variantes d’emplacement | oui | non |
 | Budget | kit large (~30–32) | kit court (1–4) |
 | Catégorie | `0` classe | `1` créature |
+| Stockage | `npc_spell` (choix par emplacement `breed_spell`) | `creature_spell` |
+
+### Grimoire PNJ (`npc_spell`)
+
+- La grille des choix / variantes vit sur **`breed_spell`** (`character_level`, `slot_index`, `choice_order`).
+- Le PNJ enregistre **une variante choisie par emplacement** : table `npc_spell` (`npc_id`, `spell_id`, `character_level`, `slot_index`), unicité `(npc_id, character_level, slot_index)`.
+- Sync : `NpcClassGrimoire` (validation contre la classe) ; `PATCH entities.npcs.updateSpells` accepte `spells[]` (ids) ou `slots[]` (ids + emplacement).
+- **Pas de `creature_spell`** sur une créature portée par un PNJ (nettoyé au sync / migration).
+- Un aubergiste n’a souvent qu’un ou deux emplacements remplis : les autres restent vides.
 
 Détail création : atelier Création (Sorts, Monstres, PNJ) · `resources/ia/creation-guides/`.
