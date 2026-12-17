@@ -1,5 +1,12 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Save consommable : ne plus écraser l’effet texte
+
+Enregistrer une fiche consommable envoyait toujours `bonus_entries` (souvent
+vide si l’effet est du texte, pas du JSON). Le contrôleur recopiait ce plat
+numérique dans `effect` et effaçait des phrases comme « Téléporte vers un
+zaap… ». Le save met à jour `bonus` / `bonus_entries` et laisse `effect`.
+
 ## Décembre 2026 — Accès consommable vs timings d’effet
 
 Sur un consommable, portée / zone / durée / délai décrivent l’**accès**
