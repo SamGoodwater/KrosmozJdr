@@ -91,6 +91,13 @@ watch(
     { immediate: true, deep: true },
 );
 
+/**
+ * Bascule un id dans une ref de liste (le template Vue unwrap les refs :
+ * ne pas repasser le tableau déballé à une helper qui attend `.value`).
+ *
+ * @param {import('vue').Ref<number[]>} listRef
+ * @param {unknown} id
+ */
 function toggleId(listRef, id) {
     const n = Number(id);
     if (!Number.isFinite(n) || n <= 0) return;
@@ -100,8 +107,12 @@ function toggleId(listRef, id) {
     listRef.value = [...set];
 }
 
-function isSelected(listRef, id) {
-    return listRef.value.includes(Number(id));
+function toggleCapability(id) {
+    toggleId(selectedCapabilityIds, id);
+}
+
+function toggleAptitude(id) {
+    toggleId(selectedAptitudeIds, id);
 }
 
 /**
@@ -245,8 +256,8 @@ function reset() {
                             <input
                                 type="checkbox"
                                 class="checkbox checkbox-sm mt-1"
-                                :checked="isSelected(selectedCapabilityIds, cap.id)"
-                                @change="toggleId(selectedCapabilityIds, cap.id)"
+                                :checked="selectedCapabilityIds.includes(Number(cap.id))"
+                                @change="toggleCapability(cap.id)"
                             />
                             <span class="min-w-0 flex-1">
                                 <CapabilityViewText :capability="asCapability(cap)" />
@@ -272,8 +283,8 @@ function reset() {
                             <input
                                 type="checkbox"
                                 class="checkbox checkbox-sm mt-1"
-                                :checked="isSelected(selectedAptitudeIds, apt.id)"
-                                @change="toggleId(selectedAptitudeIds, apt.id)"
+                                :checked="selectedAptitudeIds.includes(Number(apt.id))"
+                                @change="toggleAptitude(apt.id)"
                             />
                             <span class="min-w-0 flex-1">
                                 <AptitudeViewText :aptitude="asAptitude(apt)" />
