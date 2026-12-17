@@ -132,4 +132,17 @@ final class NpcEquipmentSlotValidator
 
         return [];
     }
+
+    /**
+     * Emplacement de kit pour un objet (null si non portable PNJ).
+     */
+    public function slotForItem(Item $item): ?string
+    {
+        $typeId = $item->itemType?->dofusdb_type_id;
+        if ($typeId === null) {
+            return null;
+        }
+
+        return self::DOFUSDB_TYPE_TO_SLOT[(int) $typeId] ?? null;
+    }
 }

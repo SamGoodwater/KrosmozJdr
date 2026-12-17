@@ -13,6 +13,7 @@ Route::prefix('entities/npcs')->name('entities.npcs.')->middleware('auth')->grou
     Route::post('/', [NpcController::class, 'store'])->name('store');
     Route::get('/{npc}/edit', [NpcController::class, 'edit'])->name('edit');
     Route::patch('/{npc}/panoplies', [NpcController::class, 'updatePanoplies'])->name('updatePanoplies');
+    Route::post('/{npc}/panoplies/{panoply}/equip', [NpcController::class, 'equipPanoply'])->name('equipPanoply');
     Route::patch('/{npc}/scenarios', [NpcController::class, 'updateScenarios'])->name('updateScenarios');
     Route::patch('/{npc}/campaigns', [NpcController::class, 'updateCampaigns'])->name('updateCampaigns');
     Route::patch('/{npc}/languages', [NpcController::class, 'updateLanguages'])->name('updateLanguages');

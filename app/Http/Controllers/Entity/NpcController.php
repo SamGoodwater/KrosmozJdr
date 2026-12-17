@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcEquipmentSlotValidator;
+use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
 use App\Support\Creature\CreatureSize;
 use App\Support\Entity\EntityUpdateRedirect;
@@ -138,7 +139,7 @@ class NpcController extends Controller
             },
             'specialization.capabilities',
             'specialization.aptitudes',
-            'panoplies',
+            'panoplies.items.itemType',
             'scenarios',
             'campaigns',
             'languages',
@@ -466,6 +467,37 @@ class NpcController extends Controller
 
         return redirect()->back()
             ->with('success', 'Panoplies du PNJ mises à jour avec succès.');
+    }
+
+    /**
+     * Remplit le kit porté avec les pièces de la panoplie (emplacements couverts remplacés).
+     */
+    public function equipPanoply(
+        Request $request,
+        Npc $npc,
+        Panoply $panoply,
+        NpcPanoplyEquipper $equipper,
+    ): RedirectResponse {
+        $this->authorize('update', $npc);
+
+        $result = $equipper->equip($npc, $panoply);
+
+        $message = sprintf(
+            'Panoplie « %s » équipée (%d pièce%s).',
+            $panoply->name ?: '#'.$panoply->id,
+            $result['equipped_count'],
+            $result['equipped_count'] === 1 ? '' : 's'
+        );
+        if ($result['kept_count'] > 0) {
+            $message .= sprintf(
+                ' %d objet%s hors set conservé%s.',
+                $result['kept_count'],
+                $result['kept_count'] === 1 ? '' : 's',
+                $result['kept_count'] === 1 ? '' : 's'
+            );
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function updateScenarios(Request $request, Npc $npc): RedirectResponse

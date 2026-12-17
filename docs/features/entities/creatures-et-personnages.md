@@ -37,7 +37,7 @@ Personnage du récit. Structure proche d’un PJ :
 - **Classe** → passif, capacités de classe, grimoire avec **variantes** de sorts.
 - **Spécialisation** → langues, capacités, aptitudes, métiers / savoir-faire, compétences…
   - Choix persistés sur le PNJ : `specialization_style` (style dès niv. 3) + `specialization_picks` (`capability_ids` / `aptitude_ids`) via l’éditeur d’édition.
-- **Équipements** (1 objet / emplacement, 2 anneaux), panoplie liée éventuelle, ressources, consommables.
+- **Kit porté** (un seul bloc UI) : **panoplies** (ensembles liés) → **équipement** (1 objet / emplacement, 2 anneaux) → **consommables**. Associer une panoplie ne remplit pas les slots ; l’action **Équiper** (`POST …/panoplies/{panoply}/equip`, `NpcPanoplyEquipper`) pose les pièces portables et conserve les objets hors set sur les emplacements non couverts.
 - Niveau + caractéristiques (mêmes briques qu’un monstre).
 
 On ne remplit pas tout le grimoire pour un aubergiste : on pose la structure, on équipe ce que la scène demande. Les sorts restent des sorts de **classe**, jamais le kit bestiaire.

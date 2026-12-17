@@ -24,12 +24,11 @@ import {
     provideCreatureLevelSelection,
     useCreatureLevelSelection,
 } from "@/Composables/entity/creatureLevelSelection";
-import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
-import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
+import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
 import BreedViewMinimal from "@/Pages/Molecules/entity/breed/BreedViewMinimal.vue";
 import SpecializationViewMinimal from "@/Pages/Molecules/entity/specialization/SpecializationViewMinimal.vue";
@@ -537,19 +536,13 @@ const handleAction = async (actionKey) => {
                         :level-effective="levelEffective"
                     />
                 </div>
-                <CreatureItemsList
+                <NpcKitRead
                     v-if="creatureData"
                     :creature="creatureData"
+                    :panoplies="entity?.panoplies ?? entity?._data?.panoplies ?? []"
                     :table-meta="tableMeta"
                     :characteristic-runtime="effectiveRuntime"
-                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
-                />
-                <CreatureKitList
-                    v-if="creatureData"
-                    :creature="creatureData"
-                    kind="consumables"
-                    :table-meta="tableMeta"
-                    :characteristic-runtime="effectiveRuntime"
+                    :show-subheadings="false"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
             </div>

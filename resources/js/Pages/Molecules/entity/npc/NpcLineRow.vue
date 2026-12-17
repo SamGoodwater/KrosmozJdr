@@ -23,11 +23,10 @@ import {
 } from "@/Composables/entity/creatureLevelSelection";
 import { getRowEntity } from "@/Utils/Entity/rowEntity";
 import CreatureSpellsList from "@/Pages/Molecules/entity/shared/CreatureSpellsList.vue";
-import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
-import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
+import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
 
 const props = defineProps({
@@ -288,19 +287,13 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
             :level-effective="levelEffective"
             section-class="mt-1.5 border-t border-base-300/50 pt-1.5"
         />
-        <CreatureItemsList
+        <NpcKitRead
             v-if="creature"
             :creature="creature"
+            :panoplies="entity?.panoplies ?? entity?._data?.panoplies ?? []"
             :table-meta="tableMeta"
             :characteristic-runtime="characteristicRuntime"
-            section-class="mt-1.5 border-t border-base-300/50 pt-1.5"
-        />
-        <CreatureKitList
-            v-if="creature"
-            :creature="creature"
-            kind="consumables"
-            :table-meta="tableMeta"
-            :characteristic-runtime="characteristicRuntime"
+            :show-subheadings="false"
             section-class="mt-1.5 border-t border-base-300/50 pt-1.5"
         />
     </div>

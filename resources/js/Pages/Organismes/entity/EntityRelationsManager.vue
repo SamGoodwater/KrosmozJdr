@@ -518,6 +518,7 @@ const displayField = (item, field) => {
                     <span v-else class="text-sm font-medium">
                         {{ displayField(entry.item, config.displayFields[0] || 'name') }}
                     </span>
+                    <slot name="item-actions" :item="entry.item" :view-entity="entry.viewEntity" />
                     <Tooltip :content="`Retirer cet ${config.itemLabel}`" placement="top">
                         <Btn
                             variant="ghost"

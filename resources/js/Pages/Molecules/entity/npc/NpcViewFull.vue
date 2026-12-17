@@ -35,11 +35,9 @@ import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, 
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
-import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
-import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
+import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
-import PanoplyViewText from "@/Pages/Molecules/entity/panoply/PanoplyViewText.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 
@@ -234,23 +232,19 @@ const specializationSlug = computed(() =>
     specializationSlugFromName(specializationData.value?.name),
 );
 
-const linkedItems = computed(() => {
-    const raw = creatureData.value?.items;
-    return Array.isArray(raw) ? raw : [];
-});
-const hasLinkedItems = computed(() => linkedItems.value.length > 0);
-
-const linkedConsumables = computed(() => {
-    const raw = creatureData.value?.consumables;
-    return Array.isArray(raw) ? raw : [];
-});
-const hasLinkedConsumables = computed(() => linkedConsumables.value.length > 0);
-
 const linkedPanoplies = computed(() => {
     const raw = props.npc?._data?.panoplies ?? props.npc?.panoplies;
     return Array.isArray(raw) ? raw : [];
 });
-const hasLinkedPanoplies = computed(() => linkedPanoplies.value.length > 0);
+const hasLinkedKit = computed(() => {
+    const items = creatureData.value?.items;
+    const consumables = creatureData.value?.consumables;
+    return (
+        linkedPanoplies.value.length > 0
+        || (Array.isArray(items) && items.length > 0)
+        || (Array.isArray(consumables) && consumables.length > 0)
+    );
+});
 
 const linkedShop = computed(() => props.npc?._data?.shop ?? props.npc?.shop ?? null);
 
@@ -553,48 +547,19 @@ const handleAction = async (actionKey) => {
         </section>
 
         <section
-            v-if="hasLinkedItems"
+            v-if="hasLinkedKit"
             class="space-y-3 border-t border-base-300 pt-3"
             role="region"
-            aria-label="Équipements de la créature"
+            aria-label="Kit porté"
         >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Équipements</h3>
-            <CreatureItemsList
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Kit porté</h3>
+            <NpcKitRead
                 :creature="creatureData"
+                :panoplies="linkedPanoplies"
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
                 section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
-        </section>
-
-        <section
-            v-if="hasLinkedConsumables"
-            class="space-y-3 border-t border-base-300 pt-3"
-            role="region"
-            aria-label="Consommables de la créature"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Consommables</h3>
-            <CreatureKitList
-                :creature="creatureData"
-                kind="consumables"
-                :table-meta="tableMeta"
-                :characteristic-runtime="effectiveRuntime"
-                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
-            />
-        </section>
-
-        <section
-            v-if="hasLinkedPanoplies"
-            class="space-y-2 border-t border-base-300 pt-4"
-            role="region"
-            aria-label="Panoplies"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Panoplies</h3>
-            <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
-                <li v-for="panoply in linkedPanoplies" :key="panoply.id">
-                    <PanoplyViewText :panoply="panoply" />
-                </li>
-            </ul>
         </section>
 
         <section

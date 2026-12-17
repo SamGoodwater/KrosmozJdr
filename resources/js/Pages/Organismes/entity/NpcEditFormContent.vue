@@ -21,6 +21,7 @@ import CreatureTraitsEditor from '@/Pages/Organismes/entity/CreatureTraitsEditor
 import CreatureComposableCharacteristicsEditor from '@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue';
 import NpcClassGrimoireEditor from '@/Pages/Organismes/entity/NpcClassGrimoireEditor.vue';
 import NpcSpecializationPicksEditor from '@/Pages/Organismes/entity/NpcSpecializationPicksEditor.vue';
+import NpcKitEditor from '@/Pages/Organismes/entity/NpcKitEditor.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
 import CmsPageModal from '@/Pages/Organismes/section/CmsPageModal.vue';
@@ -292,77 +293,23 @@ function onDeleted() {
                 </EntityEditContainer>
 
                 <EntityEditContainer
-                    title="Équipements &amp; consommables"
+                    title="Kit porté"
+                    subtitle="Panoplies (ensembles) → équipement → consommables"
                     icon="fa-solid fa-shield-halved"
                     :span="2"
                     collapsible
                     :default-open="false"
                     root-class="lg:col-span-2"
                 >
-                    <div class="space-y-4">
-                        <EntityRelationsManager
-                            :relations="creatureItems"
-                            :available-items="availableItems"
-                            :entity-id="npcModel.id"
-                            entity-type="npcs"
-                            relation-type="items"
-                            relation-name="Équipement porté"
-                            :config="{
-                                displayFields: ['name', 'description', 'level'],
-                                searchFields: ['name', 'description'],
-                                routeName: 'entities.npcs.updateItems',
-                                itemLabel: 'objet',
-                                itemLabelPlural: 'objets',
-                                relatedEntityType: 'items',
-                                searchApiEntityType: 'items',
-                            }"
-                        />
-                        <p class="text-xs text-base-content/60">
-                            Un objet par emplacement (deux anneaux). Les types hors équipement sont refusés.
-                        </p>
-                        <EntityRelationsManager
-                            :relations="creatureConsumables"
-                            :available-items="availableConsumables"
-                            :entity-id="npcModel.id"
-                            entity-type="npcs"
-                            relation-type="consumables"
-                            relation-name="Consommables"
-                            :config="{
-                                displayFields: ['name', 'description', 'level'],
-                                searchFields: ['name', 'description'],
-                                routeName: 'entities.npcs.updateConsumables',
-                                itemLabel: 'consommable',
-                                itemLabelPlural: 'consommables',
-                                relatedEntityType: 'consumables',
-                                searchApiEntityType: 'consumables',
-                                pivotFields: ['quantity'],
-                            }"
-                        />
-                    </div>
-                </EntityEditContainer>
-
-                <EntityEditContainer
-                    title="Panoplies"
-                    icon="fa-solid fa-layer-group"
-                    :span="2"
-                    collapsible
-                    :default-open="false"
-                    root-class="lg:col-span-2"
-                >
-                    <EntityRelationsManager
-                        :relations="npcModel.panoplies || []"
-                        :available-items="availablePanoplies"
+                    <NpcKitEditor
+                        v-if="npcModel.id"
                         :entity-id="npcModel.id"
-                        entity-type="npcs"
-                        relation-type="panoplies"
-                        relation-name="Panoplies du PNJ"
-                        :config="{
-                            displayFields: ['name', 'description'],
-                            searchFields: ['name', 'description'],
-                            itemLabel: 'panoplie',
-                            itemLabelPlural: 'panoplies',
-                            searchApiEntityType: 'panoplies',
-                        }"
+                        :panoplies="npcModel.panoplies || []"
+                        :items="creatureItems"
+                        :consumables="creatureConsumables"
+                        :available-panoplies="availablePanoplies"
+                        :available-items="availableItems"
+                        :available-consumables="availableConsumables"
                     />
                 </EntityEditContainer>
 

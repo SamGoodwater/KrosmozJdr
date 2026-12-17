@@ -9,6 +9,7 @@ use App\Models\Entity\Breed;
 use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
 use App\Models\Entity\Npc;
+use App\Models\Entity\Panoply;
 use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
@@ -73,6 +74,10 @@ class NpcTableController extends Controller
                 'languages',
                 'breed' => fn ($q) => $q->visibleToUser($request->user()),
                 'specialization' => fn ($q) => $q->visibleToUser($request->user()),
+                'panoplies' => fn ($q) => $q
+                    ->visibleToUser($request->user())
+                    ->orderBy('name')
+                    ->select('panoplies.id', 'panoplies.name', 'panoplies.image'),
                 'spells' => fn ($sq) => $sq
                     ->visibleToUser($request->user())
                     ->orderBy('name')
@@ -327,6 +332,13 @@ class NpcTableController extends Controller
                         'image' => $n->specialization->image,
                     ] : null,
                     'languages' => LanguageResource::collection($n->languages)->resolve($request),
+                    'panoplies' => $n->relationLoaded('panoplies')
+                        ? $n->panoplies->map(fn (Panoply $p) => [
+                            'id' => $p->id,
+                            'name' => $p->name,
+                            'image' => $p->image,
+                        ])->values()->all()
+                        : [],
                     'panoplies_count' => (int) ($n->panoplies_count ?? 0),
                     'campaigns_count' => (int) ($n->campaigns_count ?? 0),
                     'scenarios_count' => (int) ($n->scenarios_count ?? 0),
