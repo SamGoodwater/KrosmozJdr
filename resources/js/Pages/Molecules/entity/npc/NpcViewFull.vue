@@ -38,8 +38,10 @@ import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSe
 import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
 import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
+import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import PanoplyViewText from "@/Pages/Molecules/entity/panoply/PanoplyViewText.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
+import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 
 const props = defineProps({
     npc: {
@@ -218,6 +220,19 @@ const linkedSpells = computed(() => {
 });
 const hasLinkedSpells = computed(() => linkedSpells.value.length > 0);
 const breedData = computed(() => props.npc?.breed ?? props.npc?._data?.breed ?? null);
+const specializationData = computed(
+    () => props.npc?.specialization ?? props.npc?._data?.specialization ?? null,
+);
+const specializationStyleKey = computed(() => {
+    const raw =
+        props.npc?.specializationStyle
+        ?? props.npc?._data?.specialization_style
+        ?? null;
+    return raw && String(raw).trim() ? String(raw).trim() : "";
+});
+const specializationSlug = computed(() =>
+    specializationSlugFromName(specializationData.value?.name),
+);
 
 const linkedItems = computed(() => {
     const raw = creatureData.value?.items;
@@ -405,11 +420,20 @@ const handleAction = async (actionKey) => {
                                         {{ getEntityFieldShortLabel(fieldKey, getFieldLabel(fieldKey)) }}
                                     </span>
                                 </div>
-                                <CellRenderer
-                                    :cell="getCell(fieldKey)"
-                                    ui-color="primary"
-                                    class="max-w-[18rem] whitespace-normal break-words [&_.inline-flex]:min-w-0"
-                                />
+                                <div class="flex max-w-[18rem] min-w-0 flex-wrap items-center justify-end gap-1.5">
+                                    <CellRenderer
+                                        :cell="getCell(fieldKey)"
+                                        ui-color="primary"
+                                        class="whitespace-normal break-words [&_.inline-flex]:min-w-0"
+                                    />
+                                    <SpecializationStyleChip
+                                        v-if="fieldKey === 'specialization' && specializationStyleKey"
+                                        :style-key="specializationStyleKey"
+                                        :specialization-slug="specializationSlug"
+                                        appearance="badge"
+                                        size="xs"
+                                    />
+                                </div>
                             </div>
                         </Tooltip>
                     </template>

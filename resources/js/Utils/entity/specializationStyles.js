@@ -123,6 +123,21 @@ const BY_SPECIALIZATION = {
 };
 
 /**
+ * Slug ASCII pour les tokens de style (ex. « Milicien·ne » → `milicien-ne`).
+ *
+ * @param {string|null|undefined} name
+ * @returns {string}
+ */
+export function specializationSlugFromName(name) {
+    const raw = String(name || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "");
+    return raw.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artiste";
+}
+
+/**
  * @param {string} styleKey
  * @param {string} [specializationSlug='artiste']
  * @returns {SpeStyleToken|null}

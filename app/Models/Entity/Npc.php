@@ -117,6 +117,8 @@ class Npc extends Model
         'npc_role',
         'breed_id',
         'specialization_id',
+        'specialization_style',
+        'specialization_picks',
         'state',
         'read_level',
         'write_level',
@@ -132,6 +134,7 @@ class Npc extends Model
         'auto_update' => 'boolean',
         'read_level' => 'integer',
         'write_level' => 'integer',
+        'specialization_picks' => 'array',
     ];
 
     /**

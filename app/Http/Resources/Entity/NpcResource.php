@@ -29,6 +29,8 @@ class NpcResource extends JsonResource
             'npc_role' => $this->npc_role,
             'breed_id' => $this->breed_id,
             'specialization_id' => $this->specialization_id,
+            'specialization_style' => $this->specialization_style,
+            'specialization_picks' => $this->specialization_picks,
             'state' => $this->state,
             'read_level' => $this->read_level,
             'write_level' => $this->write_level,
@@ -62,7 +64,10 @@ class NpcResource extends JsonResource
                 'breed',
                 fn () => (new BreedResource($this->breed))->resolve($request)
             ),
-            'specialization' => $this->whenLoaded('specialization'),
+            'specialization' => $this->whenLoaded(
+                'specialization',
+                fn () => (new SpecializationResource($this->specialization))->resolve($request)
+            ),
             'panoplies' => $this->whenLoaded('panoplies'),
             'scenarios' => $this->whenLoaded('scenarios'),
             'campaigns' => $this->whenLoaded('campaigns'),

@@ -26,7 +26,7 @@ import CreatureSpellsList from "@/Pages/Molecules/entity/shared/CreatureSpellsLi
 import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
 import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
-import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
+import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
 
@@ -244,19 +244,11 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                     >
                         {{ descriptionFull }}
                     </p>
-                    <div
+                    <EntityLanguagesInline
                         v-if="hasLinkedLanguages"
-                        class="flex flex-wrap gap-1"
-                        role="region"
-                        aria-label="Langues"
-                    >
-                        <LanguageViewMinimal
-                            v-for="lang in linkedLanguages"
-                            :key="lang.id"
-                            :language="lang"
-                            class="min-w-0 max-w-44"
-                        />
-                    </div>
+                        :languages="linkedLanguages"
+                        variant="minimal"
+                    />
                 </div>
             </div>
 

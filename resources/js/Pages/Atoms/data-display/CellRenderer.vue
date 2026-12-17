@@ -381,17 +381,25 @@ const chipsUseColumnFlow = computed(() => Boolean(chipsMaxRows.value));
         :label-mode="params.chipsLayout?.labelMode || 'full'"
     />
 
-    <!-- custom: sera géré plus tard (Phase 1: fallback text) -->
-    <span v-else>
+    <!-- text (+ vignette optionnelle via params.thumb) -->
+    <span v-else class="inline-flex max-w-full min-w-0 items-center gap-1.5">
+        <EntityThumb
+            v-if="params.thumb"
+            size="table"
+            :src="String(params.thumb)"
+            :label="String(params.thumbAlt || text)"
+            :alt="String(params.thumbAlt || text)"
+            class="shrink-0"
+        />
         <Tooltip
             v-if="params.tooltip || effectiveTruncateClass"
-            class="inline-block align-middle"
+            class="inline-block min-w-0 align-middle"
             :content="String(params.tooltip || text)"
             placement="top"
         >
             <span :class="effectiveTruncateClass">{{ text }}</span>
         </Tooltip>
-        <span v-else>{{ text }}</span>
+        <span v-else class="min-w-0 truncate">{{ text }}</span>
     </span>
 </template>
 

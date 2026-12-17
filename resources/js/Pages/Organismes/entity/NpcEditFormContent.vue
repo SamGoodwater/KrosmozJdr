@@ -20,6 +20,7 @@ import EntityLanguagesEditor from '@/Pages/Organismes/entity/EntityLanguagesEdit
 import CreatureTraitsEditor from '@/Pages/Organismes/entity/CreatureTraitsEditor.vue';
 import CreatureComposableCharacteristicsEditor from '@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue';
 import NpcClassGrimoireEditor from '@/Pages/Organismes/entity/NpcClassGrimoireEditor.vue';
+import NpcSpecializationPicksEditor from '@/Pages/Organismes/entity/NpcSpecializationPicksEditor.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
 import CmsPageModal from '@/Pages/Organismes/section/CmsPageModal.vue';
@@ -267,6 +268,26 @@ function onDeleted() {
                         :entity-id="npcModel.id"
                         :breed="npcModel.breed || npcModel._data?.breed || null"
                         :selected-spells="creatureSpells"
+                        :creature-level="npcModel.creature?.level ?? npcModel._data?.creature?.level ?? null"
+                    />
+                </EntityEditContainer>
+
+                <EntityEditContainer
+                    title="Spécialisation — choix"
+                    subtitle="Style (niv. ≥ 3) et options retenues parmi les capacités / aptitudes de la fiche."
+                    icon="fa-solid fa-graduation-cap"
+                    :span="2"
+                    collapsible
+                    :default-open="false"
+                    root-class="lg:col-span-2"
+                >
+                    <NpcSpecializationPicksEditor
+                        v-if="npcModel.id"
+                        :entity-id="npcModel.id"
+                        :specialization="npcModel.specialization || npcModel._data?.specialization || null"
+                        :creature-level="npcModel.creature?.level ?? npcModel._data?.creature?.level ?? null"
+                        :style="npcModel.specializationStyle || npcModel._data?.specialization_style || null"
+                        :picks="npcModel.specializationPicks || npcModel._data?.specialization_picks || null"
                     />
                 </EntityEditContainer>
 

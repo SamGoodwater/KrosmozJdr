@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Entity;
 
+use App\Models\Entity\Aptitude;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
+use App\Models\Entity\Capability;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
@@ -387,6 +389,36 @@ class NpcControllerCompleteTest extends TestCase
                 ->where('creature_id', $npc->creature_id)
                 ->count()
         );
+    }
+
+    public function test_update_persists_specialization_style_and_picks(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $specialization = Specialization::factory()->create(['state' => 'playable']);
+        $capability = Capability::factory()->create(['state' => 'playable']);
+        $aptitude = Aptitude::factory()->create(['state' => 'playable']);
+        $specialization->capabilities()->attach($capability->id, ['level' => 1]);
+        $specialization->aptitudes()->attach($aptitude->id, ['level' => 1]);
+        $npc = Npc::factory()->create([
+            'specialization_id' => $specialization->id,
+            'state' => Npc::STATE_DRAFT,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'specialization_style' => 'archiviste',
+                'specialization_picks' => [
+                    'capability_ids' => [$capability->id],
+                    'aptitude_ids' => [$aptitude->id],
+                ],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertSame('archiviste', $npc->specialization_style);
+        $this->assertSame([$capability->id], $npc->specialization_picks['capability_ids'] ?? null);
+        $this->assertSame([$aptitude->id], $npc->specialization_picks['aptitude_ids'] ?? null);
     }
 
     public function test_deleting_breed_nulls_npc_breed_id(): void

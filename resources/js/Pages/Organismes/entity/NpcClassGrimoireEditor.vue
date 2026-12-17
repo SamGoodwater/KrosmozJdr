@@ -26,15 +26,25 @@ const props = defineProps({
     breed: { type: Object, default: null },
     /** Sorts déjà choisis (`npc_spell`, pivot character_level + slot_index). */
     selectedSpells: { type: Array, default: () => [] },
+    /** Niveau créature : n’affiche que les emplacements ≤ ce niveau. */
+    creatureLevel: { type: [Number, String], default: null },
 });
 
 const notificationStore = useNotificationStore();
 
 const rawBreed = computed(() => props.breed?._data ?? props.breed ?? null);
 
+const levelNum = computed(() => {
+    const n = Number(props.creatureLevel);
+    return Number.isFinite(n) ? n : null;
+});
+
 const variantGroups = computed(() => {
     if (!rawBreed.value) return [];
-    return splitBreedSpellSlotGroups(rawBreed.value).variantGroups;
+    const groups = splitBreedSpellSlotGroups(rawBreed.value).variantGroups;
+    const max = levelNum.value;
+    if (max == null) return groups;
+    return groups.filter((g) => Number(g.character_level) <= max);
 });
 
 /**

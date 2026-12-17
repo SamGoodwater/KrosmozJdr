@@ -307,6 +307,8 @@ class NpcTableController extends Controller
                     'npc_role' => $n->npc_role,
                     'breed_id' => $n->breed_id,
                     'specialization_id' => $n->specialization_id,
+                    'specialization_style' => $n->specialization_style,
+                    'specialization_picks' => $n->specialization_picks,
                     'state' => $n->state,
                     'creature_level' => $n->creature?->level,
                     'creature_state' => $n->creature?->state,
@@ -314,10 +316,15 @@ class NpcTableController extends Controller
                     'breed' => $n->breed ? [
                         'id' => $n->breed->id,
                         'name' => $n->breed->name,
+                        'image' => $n->breed->image,
+                        'icon' => $n->breed->icon,
+                        'logo_male' => $n->breed->logo_male,
+                        'symbol_full' => $n->breed->symbol_full,
                     ] : null,
                     'specialization' => $n->specialization ? [
                         'id' => $n->specialization->id,
                         'name' => $n->specialization->name,
+                        'image' => $n->specialization->image,
                     ] : null,
                     'languages' => LanguageResource::collection($n->languages)->resolve($request),
                     'panoplies_count' => (int) ($n->panoplies_count ?? 0),
@@ -378,6 +385,11 @@ class NpcTableController extends Controller
                         'params' => [
                             'searchValue' => $breedName,
                             'sortValue' => $breedName,
+                            'thumb' => $n->breed?->logo_male
+                                ?: $n->breed?->symbol_full
+                                ?: $n->breed?->image
+                                ?: $n->breed?->icon,
+                            'thumbAlt' => $breedName,
                         ],
                     ],
                     'specialization' => [
@@ -386,6 +398,8 @@ class NpcTableController extends Controller
                         'params' => [
                             'searchValue' => $specName,
                             'sortValue' => $specName,
+                            'thumb' => $n->specialization?->image,
+                            'thumbAlt' => $specName,
                         ],
                     ],
                     'created_at' => [
@@ -415,6 +429,8 @@ class NpcTableController extends Controller
                         'size' => $n->size,
                         'breed_id' => $n->breed_id,
                         'specialization_id' => $n->specialization_id,
+                        'specialization_style' => $n->specialization_style,
+                        'specialization_picks' => $n->specialization_picks,
                         'creature' => $n->creature ? [
                             'id' => $n->creature->id,
                             'name' => $n->creature->name,
@@ -422,10 +438,15 @@ class NpcTableController extends Controller
                         'breed' => $n->breed ? [
                             'id' => $n->breed->id,
                             'name' => $n->breed->name,
+                            'image' => $n->breed->image,
+                            'icon' => $n->breed->icon,
+                            'logo_male' => $n->breed->logo_male,
+                            'symbol_full' => $n->breed->symbol_full,
                         ] : null,
                         'specialization' => $n->specialization ? [
                             'id' => $n->specialization->id,
                             'name' => $n->specialization->name,
+                            'image' => $n->specialization->image,
                         ] : null,
                         'panoplies_count' => (int) ($n->panoplies_count ?? 0),
                         'campaigns_count' => (int) ($n->campaigns_count ?? 0),

@@ -77,6 +77,14 @@ export class Npc extends BaseModel {
         return this._data.specialization_id || null;
     }
 
+    get specializationStyle() {
+        return this._data.specialization_style || null;
+    }
+
+    get specializationPicks() {
+        return this._data.specialization_picks || null;
+    }
+
     // ============================================
     // RELATIONS
     // ============================================
@@ -572,6 +580,12 @@ export class Npc extends BaseModel {
         }
 
         const breedName = breed.name || breed.label || '-';
+        const thumb =
+            breed.logo_male ||
+            breed.symbol_full ||
+            breed.image ||
+            breed.icon ||
+            null;
 
         return {
             type: 'text',
@@ -580,6 +594,7 @@ export class Npc extends BaseModel {
                 tooltip: breedName === '-' ? '' : breedName,
                 sortValue: breedName,
                 searchValue: breedName,
+                ...(thumb ? { thumb, thumbAlt: breedName } : {}),
             },
         };
     }
@@ -603,6 +618,7 @@ export class Npc extends BaseModel {
         }
 
         const specializationName = specialization.name || specialization.label || '-';
+        const thumb = specialization.image || null;
 
         return {
             type: 'text',
@@ -611,6 +627,7 @@ export class Npc extends BaseModel {
                 tooltip: specializationName === '-' ? '' : specializationName,
                 sortValue: specializationName,
                 searchValue: specializationName,
+                ...(thumb ? { thumb, thumbAlt: specializationName } : {}),
             },
         };
     }
@@ -779,6 +796,8 @@ export class Npc extends BaseModel {
             npc_role: this.npcRole,
             breed_id: this.breedId,
             specialization_id: this.specializationId,
+            specialization_style: this.specializationStyle,
+            specialization_picks: this.specializationPicks,
             image: this.creature?.image ?? this._data?.creature?.image ?? '',
             state: this._data.state ?? 'draft',
             read_level: this._data.read_level ?? 0,

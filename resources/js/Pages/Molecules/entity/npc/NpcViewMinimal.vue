@@ -24,13 +24,18 @@ import {
     provideCreatureLevelSelection,
     useCreatureLevelSelection,
 } from "@/Composables/entity/creatureLevelSelection";
-import CreatureSpellsList from "@/Pages/Molecules/entity/shared/CreatureSpellsList.vue";
 import CreatureItemsList from "@/Pages/Molecules/entity/shared/CreatureItemsList.vue";
 import CreatureKitList from "@/Pages/Molecules/entity/shared/CreatureKitList.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
-import LanguageViewMinimal from "@/Pages/Molecules/entity/language/LanguageViewMinimal.vue";
+import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
+import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
+import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
+import BreedViewMinimal from "@/Pages/Molecules/entity/breed/BreedViewMinimal.vue";
+import SpecializationViewMinimal from "@/Pages/Molecules/entity/specialization/SpecializationViewMinimal.vue";
+import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
+import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
@@ -179,20 +184,45 @@ function getCell(fieldKey) {
     return { type: "text", value: "—", params: {} };
 }
 
-const breedCell = computed(() => getCell("breed"));
-const specializationCell = computed(() => getCell("specialization"));
 const roleCell = computed(() => getCell("npc_role"));
 const locationCell = computed(() => getCell("creature_location"));
 const sizeCell = computed(() => getCell("size"));
 const hostilityCell = computed(() => getCell("creature_hostility"));
 
+const breedData = computed(
+    () => entity.value?.breed ?? entity.value?._data?.breed ?? null,
+);
+const specializationData = computed(
+    () =>
+        entity.value?.specialization ?? entity.value?._data?.specialization ?? null,
+);
+const specializationStyleKey = computed(() => {
+    const raw =
+        entity.value?.specializationStyle
+        ?? entity.value?._data?.specialization_style
+        ?? null;
+    return raw && String(raw).trim() ? String(raw).trim() : "";
+});
+const specializationSlug = computed(() =>
+    specializationSlugFromName(specializationData.value?.name),
+);
+const linkedSpells = computed(() => {
+    const raw =
+        entity.value?.spells
+        ?? entity.value?._data?.spells
+        ?? creatureData.value?.spells
+        ?? [];
+    return Array.isArray(raw) ? raw : [];
+});
+const hasLinkedSpells = computed(() => linkedSpells.value.length > 0);
+
 const showBreed = computed(
-    () => canShowField("breed") && cellHasRenderableContent(breedCell.value),
+    () => canShowField("breed") && Boolean(breedData.value?.id || breedData.value?.name),
 );
 const showSpecialization = computed(
     () =>
         canShowField("specialization") &&
-        cellHasRenderableContent(specializationCell.value),
+        Boolean(specializationData.value?.id || specializationData.value?.name),
 );
 const showRole = computed(
     () => canShowField("npc_role") && cellHasRenderableContent(roleCell.value),
@@ -257,10 +287,16 @@ const handleAction = async (actionKey) => {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                            <CellRenderer
+                            <EntityViewTextLink
                                 v-if="showBreed"
-                                :cell="breedCell"
-                                class="inline-flex text-[11px]"
+                                :entity="breedData"
+                                entity-prop="breed"
+                                :minimal-component="BreedViewMinimal"
+                                fallback-icon="fa-solid fa-user-tie"
+                                image-field="logo_male"
+                                image-fallback-field="symbol_full"
+                                compact
+                                name-max-width-class="max-w-[7.5rem]"
                             />
                             <CellRenderer
                                 v-if="showRole"
@@ -272,10 +308,21 @@ const handleAction = async (actionKey) => {
                                 :cell="locationCell"
                                 class="inline-flex text-[11px]"
                             />
-                            <CellRenderer
+                            <EntityViewTextLink
                                 v-if="showSpecialization"
-                                :cell="specializationCell"
-                                class="inline-flex text-[11px]"
+                                :entity="specializationData"
+                                entity-prop="specialization"
+                                :minimal-component="SpecializationViewMinimal"
+                                fallback-icon="fa-solid fa-graduation-cap"
+                                compact
+                                name-max-width-class="max-w-[7.5rem]"
+                            />
+                            <SpecializationStyleChip
+                                v-if="specializationStyleKey"
+                                :style-key="specializationStyleKey"
+                                :specialization-slug="specializationSlug"
+                                appearance="badge"
+                                size="xs"
                             />
                             <CellRenderer
                                 v-if="showSizeCell"
@@ -307,19 +354,11 @@ const handleAction = async (actionKey) => {
                         >
                             {{ descriptionFull }}
                         </p>
-                        <div
+                        <EntityLanguagesInline
                             v-if="hasLinkedLanguages"
-                            class="flex flex-wrap gap-1"
-                            role="region"
-                            aria-label="Langues"
-                        >
-                            <LanguageViewMinimal
-                                v-for="lang in linkedLanguages"
-                                :key="lang.id"
-                                :language="lang"
-                                class="min-w-0 max-w-[11rem]"
-                            />
-                        </div>
+                            :languages="linkedLanguages"
+                            variant="minimal"
+                        />
                     </div>
                 </div>
             </div>
@@ -369,10 +408,16 @@ const handleAction = async (actionKey) => {
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                            <CellRenderer
+                            <EntityViewTextLink
                                 v-if="showBreed"
-                                :cell="breedCell"
-                                class="inline-flex text-[11px]"
+                                :entity="breedData"
+                                entity-prop="breed"
+                                :minimal-component="BreedViewMinimal"
+                                fallback-icon="fa-solid fa-user-tie"
+                                image-field="logo_male"
+                                image-fallback-field="symbol_full"
+                                compact
+                                name-max-width-class="max-w-[7.5rem]"
                             />
                             <CellRenderer
                                 v-if="showRole"
@@ -384,10 +429,21 @@ const handleAction = async (actionKey) => {
                                 :cell="locationCell"
                                 class="inline-flex text-[11px]"
                             />
-                            <CellRenderer
+                            <EntityViewTextLink
                                 v-if="showSpecialization"
-                                :cell="specializationCell"
-                                class="inline-flex text-[11px]"
+                                :entity="specializationData"
+                                entity-prop="specialization"
+                                :minimal-component="SpecializationViewMinimal"
+                                fallback-icon="fa-solid fa-graduation-cap"
+                                compact
+                                name-max-width-class="max-w-[7.5rem]"
+                            />
+                            <SpecializationStyleChip
+                                v-if="specializationStyleKey"
+                                :style-key="specializationStyleKey"
+                                :specialization-slug="specializationSlug"
+                                appearance="badge"
+                                size="xs"
                             />
                             <CellRenderer
                                 v-if="showSizeCell"
@@ -429,17 +485,10 @@ const handleAction = async (actionKey) => {
                     role="region"
                     aria-label="Langues"
                 >
-                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
-                        Langues
-                    </p>
-                    <div class="flex flex-wrap gap-1">
-                        <LanguageViewMinimal
-                            v-for="lang in linkedLanguages"
-                            :key="lang.id"
-                            :language="lang"
-                            class="min-w-0 max-w-[11rem]"
-                        />
-                    </div>
+                    <EntityLanguagesInline
+                        :languages="linkedLanguages"
+                        variant="minimal"
+                    />
                 </div>
 
                 <div
@@ -471,14 +520,23 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
 
-                <CreatureSpellsList
-                    v-if="creatureData"
-                    :creature="creatureData"
-                    :table-meta="tableMeta"
-                    :characteristic-runtime="effectiveRuntime"
-                    :level-effective="levelEffective"
-                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
-                />
+                <div
+                    v-if="hasLinkedSpells"
+                    class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                    role="region"
+                    aria-label="Grimoire de classe"
+                >
+                    <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
+                        Grimoire
+                    </p>
+                    <NpcClassGrimoireRead
+                        :spells="linkedSpells"
+                        :breed="breedData"
+                        :table-meta="tableMeta"
+                        :characteristic-runtime="effectiveRuntime"
+                        :level-effective="levelEffective"
+                    />
+                </div>
                 <CreatureItemsList
                     v-if="creatureData"
                     :creature="creatureData"

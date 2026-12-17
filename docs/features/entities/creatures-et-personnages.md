@@ -36,6 +36,7 @@ Personnage du récit. Structure proche d’un PJ :
 
 - **Classe** → passif, capacités de classe, grimoire avec **variantes** de sorts.
 - **Spécialisation** → langues, capacités, aptitudes, métiers / savoir-faire, compétences…
+  - Choix persistés sur le PNJ : `specialization_style` (style dès niv. 3) + `specialization_picks` (`capability_ids` / `aptitude_ids`) via l’éditeur d’édition.
 - **Équipements** (1 objet / emplacement, 2 anneaux), panoplie liée éventuelle, ressources, consommables.
 - Niveau + caractéristiques (mêmes briques qu’un monstre).
 

@@ -136,7 +136,8 @@ class NpcController extends Controller
                     ->orderByPivot('choice_order')
                     ->orderBy('name');
             },
-            'specialization',
+            'specialization.capabilities',
+            'specialization.aptitudes',
             'panoplies',
             'scenarios',
             'campaigns',
@@ -255,7 +256,8 @@ class NpcController extends Controller
         $npcPayload = [];
         foreach ([
             'creature_id', 'story', 'historical', 'age', 'size', 'npc_role',
-            'breed_id', 'specialization_id', 'state', 'read_level', 'write_level',
+            'breed_id', 'specialization_id', 'specialization_style', 'specialization_picks',
+            'state', 'read_level', 'write_level',
         ] as $key) {
             if (array_key_exists($key, $data)) {
                 $npcPayload[$key] = $data[$key];
