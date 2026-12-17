@@ -217,9 +217,10 @@ class ConsumableController extends Controller
         if (array_key_exists('bonus_entries', $data)) {
             $entries = ItemBonusEntries::normalize($data['bonus_entries']);
             $data['bonus_entries'] = $entries;
-            $flat = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
-            $data['bonus'] = $flat;
-            $data['effect'] = $flat;
+            $data['bonus'] = ItemBonusEntries::encodeFlat(ItemBonusEntries::flatNumericMap($entries));
+            // Do not copy the numeric map onto `effect`: that column is free-text
+            // (Potion de Rappel, Antidote, …). The edit form always posts
+            // bonus_entries, including [] when the prose is not JSON.
         }
 
         $consumable->update($data);
