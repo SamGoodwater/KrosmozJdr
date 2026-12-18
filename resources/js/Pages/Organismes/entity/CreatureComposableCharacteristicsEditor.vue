@@ -76,6 +76,10 @@ const props = defineProps({
      */
     relocateLifeDiceTools: { type: Boolean, default: false },
     /**
+     * PNJ : les six scores viennent de la carrière, pas de cette grille.
+     */
+    lockAbilityScores: { type: Boolean, default: false },
+    /**
      * Paliers de maîtrise profil (monstre) : `acrobatics_mastery` → 0|1|2.
      * @type {Record<string, number|string>}
      */
@@ -88,8 +92,18 @@ const showSkillMasterySwitch = computed(
     () => props.characteristicEntity === "monster",
 );
 
+const LOCKED_ABILITY_SCORES = ["strong", "intel", "agi", "chance", "sagesse", "vitality"];
+
 const sections = computed(() => {
-    const built = buildCreatureComposableEditSections();
+    const built = buildCreatureComposableEditSections().map((section) => {
+        if (!props.lockAbilityScores) {
+            return section;
+        }
+        return {
+            ...section,
+            dbColumns: section.dbColumns.filter((column) => !LOCKED_ABILITY_SCORES.includes(column)),
+        };
+    }).filter((section) => section.dbColumns.length > 0);
     return [...built].sort((a, b) => {
         const ia = EDIT_SECTION_ORDER.indexOf(a.id);
         const ib = EDIT_SECTION_ORDER.indexOf(b.id);

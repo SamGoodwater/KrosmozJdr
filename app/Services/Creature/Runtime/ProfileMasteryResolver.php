@@ -7,13 +7,16 @@ namespace App\Services\Creature\Runtime;
 use App\Models\Entity\Creature;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Npc;
+use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerResolver;
 use App\Support\Profile\ProfileMasteryColumns;
 
 /**
  * Résout les variables `[X_mastery_profile]` pour les formules créature.
  *
  * Monstre : valeur de la fiche Monster.
- * PNJ : max(classe, spécialisation).
+ * PNJ : maîtrises de la carrière active, ou max(classe, spécialisation) si la carrière n’est pas encore posée.
  */
 final class ProfileMasteryResolver
 {
@@ -42,6 +45,21 @@ final class ProfileMasteryResolver
             ? $creature->npc
             : $creature->npc()->first();
         if (! $npc instanceof Npc) {
+            return $out;
+        }
+
+        if (is_array($npc->career)) {
+            $resolver = app(NpcCareerResolver::class);
+            $presented = $resolver->present(
+                NpcCareer::fromArray($npc->career),
+                app(NpcCareerApplier::class)->context($npc),
+            );
+            $level = (int) ($creature->level ?? 1);
+            $active = $resolver->active($presented, $level > 0 ? $level : 1);
+            foreach ($active['mastery_profile'] as $column => $tier) {
+                $out[$column.'_profile'] = $this->clamp((string) $column, (int) $tier);
+            }
+
             return $out;
         }
 

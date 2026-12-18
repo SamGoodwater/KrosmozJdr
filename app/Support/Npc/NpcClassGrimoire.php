@@ -11,10 +11,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Grimoire PNJ = variantes choisies sur la grille breed_spell de la classe.
+ * Grimoire de classe : une variante par emplacement breed_spell.
  *
- * Une ligne npc_spell = un emplacement (character_level, slot_index) → un spell_id.
- * Pas de creature_spell (kit monstre).
+ * Les sorts de créature du sac vivent dans creature_spell et ne sont pas effacés ici.
  *
  * @example
  * $rows = NpcClassGrimoire::resolveFromSpellIds($npc, [12, 34]);
@@ -145,11 +144,6 @@ final class NpcClassGrimoire
 
         DB::transaction(function () use ($npc, $payload): void {
             $npc->spells()->sync($payload);
-
-            // Garantit qu’aucun kit bestiaire ne reste sur la créature du PNJ.
-            if ($npc->creature_id) {
-                DB::table('creature_spell')->where('creature_id', $npc->creature_id)->delete();
-            }
         });
     }
 }

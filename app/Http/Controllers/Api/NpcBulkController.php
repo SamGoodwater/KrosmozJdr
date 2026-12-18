@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Entity\Npc;
 use App\Support\Entity\EntityStateGate;
+use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerApplier;
 use App\Support\Npc\NpcRole;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -88,10 +90,23 @@ class NpcBulkController extends Controller
                 try {
                     $this->authorize('update', $model);
                     EntityStateGate::authorizeHttpTransition($request->user(), $model, $patch['state'] ?? null);
+                    $career = is_array($model->career) ? NpcCareer::fromArray($model->career) : null;
+                    if ($career !== null && array_key_exists('breed_id', $patch) && (int) $patch['breed_id'] !== (int) $model->breed_id) {
+                        $career = $career->withoutClassChoices();
+                    }
+                    if ($career !== null && array_key_exists('specialization_id', $patch) && (int) $patch['specialization_id'] !== (int) $model->specialization_id) {
+                        $career = $career->withoutSpecializationChoices();
+                    }
                     foreach ($patch as $k => $v) {
                         $model->{$k} = $v;
                     }
+                    if ($career !== null) {
+                        $model->career = $career->toArray();
+                    }
                     $model->save();
+                    if (is_array($model->career)) {
+                        app(NpcCareerApplier::class)->apply($model);
+                    }
                     $updated++;
                 } catch (\Throwable $e) {
                     $errors[] = ['id' => $id, 'error' => $e->getMessage()];

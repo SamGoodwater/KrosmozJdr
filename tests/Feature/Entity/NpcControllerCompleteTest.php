@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Entity;
 
-use App\Models\Entity\Aptitude;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Capability;
@@ -24,6 +23,7 @@ use App\Models\User;
 use App\Support\Creature\CreatureSize;
 use App\Support\Npc\NpcRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -88,7 +88,7 @@ class NpcControllerCompleteTest extends TestCase
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $author->id,
         ]);
-        $breed = \App\Models\Entity\Breed::factory()->create(['state' => \App\Models\Entity\Breed::STATE_PLAYABLE]);
+        $breed = Breed::factory()->create(['state' => Breed::STATE_PLAYABLE]);
         $playableSpell->breeds()->attach($breed->id, [
             'character_level' => 1,
             'slot_index' => 1,
@@ -385,40 +385,40 @@ class NpcControllerCompleteTest extends TestCase
         $this->assertSame(1, (int) $pivot?->slot_index);
         $this->assertSame(
             0,
-            (int) \Illuminate\Support\Facades\DB::table('creature_spell')
+            (int) DB::table('creature_spell')
                 ->where('creature_id', $npc->creature_id)
                 ->count()
         );
     }
 
-    public function test_update_persists_specialization_style_and_picks(): void
+    public function test_update_persists_career_addition_and_projects_it(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $specialization = Specialization::factory()->create(['state' => 'playable']);
         $capability = Capability::factory()->create(['state' => 'playable']);
-        $aptitude = Aptitude::factory()->create(['state' => 'playable']);
-        $specialization->capabilities()->attach($capability->id, ['level' => 1]);
-        $specialization->aptitudes()->attach($aptitude->id, ['level' => 1]);
-        $npc = Npc::factory()->create([
-            'specialization_id' => $specialization->id,
-            'state' => Npc::STATE_DRAFT,
-        ]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['level' => 5]);
 
         $this->actingAs($admin)
             ->patch(route('entities.npcs.update', $npc), [
-                'specialization_style' => 'archiviste',
-                'specialization_picks' => [
-                    'capability_ids' => [$capability->id],
-                    'aptitude_ids' => [$aptitude->id],
+                'career' => [
+                    'levels' => [
+                        '4' => [
+                            'additions' => [
+                                ['type' => 'capability', 'id' => $capability->id],
+                            ],
+                        ],
+                    ],
                 ],
             ])
             ->assertRedirect()
             ->assertSessionHasNoErrors();
 
         $npc->refresh();
-        $this->assertSame('archiviste', $npc->specialization_style);
-        $this->assertSame([$capability->id], $npc->specialization_picks['capability_ids'] ?? null);
-        $this->assertSame([$aptitude->id], $npc->specialization_picks['aptitude_ids'] ?? null);
+        $this->assertTrue($npc->careerStyle() === null);
+        $this->assertSame($capability->id, $npc->career['levels']['4']['additions'][0]['id'] ?? null);
+        $this->assertTrue(
+            collect($npc->career['levels'] ?? [])->isNotEmpty()
+        );
     }
 
     public function test_deleting_breed_nulls_npc_breed_id(): void

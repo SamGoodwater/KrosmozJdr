@@ -36,7 +36,7 @@ Personnage du récit. Structure proche d’un PJ :
 
 - **Classe** → passif, capacités de classe, grimoire avec **variantes** de sorts.
 - **Spécialisation** → langues, capacités, aptitudes, métiers / savoir-faire, compétences…
-  - Choix persistés sur le PNJ : `specialization_style` (style dès niv. 3) + `specialization_picks` (`capability_ids` / `aptitude_ids`) via l’éditeur d’édition.
+  - La carrière (`npcs.career`) garde les décisions des niveaux 1 à 20 : style au niveau 3, choix de palier, points de caractéristique, et les ajustements (ajouts, retraits, bonus ou total forcé). Le niveau de la créature n’allume que ce qui est atteint.
 - **Kit porté** (un seul bloc UI) : **panoplies** (ensembles liés) → **équipement** (1 objet / emplacement, 2 anneaux) → **consommables**. Associer une panoplie ne remplit pas les slots ; l’action **Équiper** (`POST …/panoplies/{panoply}/equip`, `NpcPanoplyEquipper`) pose les pièces portables et conserve les objets hors set sur les emplacements non couverts.
 - Niveau + caractéristiques (mêmes briques qu’un monstre).
 
@@ -58,9 +58,9 @@ Même logique que le PNJ (classe + spe + stuff + caracs). Le modèle dédié n�
 ### Grimoire PNJ (`npc_spell`)
 
 - La grille des choix / variantes vit sur **`breed_spell`** (`character_level`, `slot_index`, `choice_order`).
-- Le PNJ enregistre **une variante choisie par emplacement** : table `npc_spell` (`npc_id`, `spell_id`, `character_level`, `slot_index`), unicité `(npc_id, character_level, slot_index)`.
-- Sync : `NpcClassGrimoire` (validation contre la classe) ; `PATCH entities.npcs.updateSpells` accepte `spells[]` (ids) ou `slots[]` (ids + emplacement).
-- **Pas de `creature_spell`** sur une créature portée par un PNJ (nettoyé au sync / migration).
+- Le PNJ enregistre **une variante choisie par emplacement** dans la carrière. La projection active réécrit `npc_spell` (`npc_id`, `spell_id`, `character_level`, `slot_index`), unicité `(npc_id, character_level, slot_index)`.
+- Sync : `NpcCareerApplier` ; `PATCH entities.npcs.updateSpells` accepte encore `spells[]` ou `slots[]` et les range dans la carrière.
+- Un sort de créature ajouté dans le sac du niveau est projeté dans `creature_spell`. Il ne prend pas un emplacement du grimoire.
 - Un aubergiste n’a souvent qu’un ou deux emplacements remplis : les autres restent vides.
 
 Détail création : atelier Création (Sorts, Monstres, PNJ) · `resources/ia/creation-guides/`.

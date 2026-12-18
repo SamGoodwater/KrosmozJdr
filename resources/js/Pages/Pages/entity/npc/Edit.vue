@@ -64,6 +64,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    careerProgression: {
+        type: Object,
+        default: null,
+    },
     /** True quand la page est chargée dans EntitySurfaceHost (modal). */
     embeddedInModal: {
         type: Boolean,
@@ -101,6 +105,7 @@ setPageTitle(`Modifier le PNJ : ${npcName.value}`);
             :available-creature-traits="availableCreatureTraits"
             :available-breeds="availableBreeds"
             :available-specializations="availableSpecializations"
+            :career-progression="careerProgression"
             :embedded-in-modal="isEmbeddedInModal"
             :redirect-after-update="resolvedRedirectAfterUpdate"
         />

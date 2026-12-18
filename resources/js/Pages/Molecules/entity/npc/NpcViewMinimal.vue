@@ -27,6 +27,7 @@ import {
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
+import NpcCareerSlice from "@/Pages/Molecules/entity/npc/NpcCareerSlice.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
@@ -528,6 +529,11 @@ const handleAction = async (actionKey) => {
                     <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
                         Grimoire
                     </p>
+                    <NpcCareerSlice
+                        class="mb-2"
+                        :sheet="entity?.career_sheet || entity?._data?.career_sheet || null"
+                        :level="levelEffective"
+                    />
                     <NpcClassGrimoireRead
                         :spells="linkedSpells"
                         :breed="breedData"

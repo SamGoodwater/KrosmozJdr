@@ -16,6 +16,7 @@ use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Services\Npc\NpcEquipmentSlotValidator;
+use App\Support\Npc\Career\NpcCareerMigrator;
 use App\Support\Npc\NpcClassGrimoire;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -79,6 +80,11 @@ final class NpcSeederImporter
             $this->syncPanoplies($npc, $entry['panoplies'], $entry['name'], $skipped);
             $this->syncItems($creature, $entry['items'], $entry['name'], $skipped);
             $this->syncSpells($npc, $entry['spells'], $entry['name'], $skipped);
+            $npc->unsetRelation('spells');
+            $npc->unsetRelation('languages');
+            $npc->setRelation('creature', $creature->fresh() ?? $creature);
+            $npc->career = app(NpcCareerMigrator::class)->fromNpc($npc)->toArray();
+            $npc->save();
 
             $wasNew ? $created[] = $entry['name'] : $updated[] = $entry['name'];
         }

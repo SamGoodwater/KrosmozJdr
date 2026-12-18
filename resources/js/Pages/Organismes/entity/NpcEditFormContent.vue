@@ -16,11 +16,8 @@ import { usePermissions } from '@/Composables/permissions/usePermissions';
 import { useEntityEditEmbed } from '@/Composables/entity/useEntityEditEmbed';
 import EntityEditForm from '@/Pages/Organismes/entity/EntityEditForm.vue';
 import EntityRelationsManager from '@/Pages/Organismes/entity/EntityRelationsManager.vue';
-import EntityLanguagesEditor from '@/Pages/Organismes/entity/EntityLanguagesEditor.vue';
-import CreatureTraitsEditor from '@/Pages/Organismes/entity/CreatureTraitsEditor.vue';
 import CreatureComposableCharacteristicsEditor from '@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue';
-import NpcClassGrimoireEditor from '@/Pages/Organismes/entity/NpcClassGrimoireEditor.vue';
-import NpcSpecializationPicksEditor from '@/Pages/Organismes/entity/NpcSpecializationPicksEditor.vue';
+import NpcCareerEditor from '@/Pages/Organismes/entity/NpcCareerEditor.vue';
 import NpcKitEditor from '@/Pages/Organismes/entity/NpcKitEditor.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
@@ -42,6 +39,7 @@ const props = defineProps({
     availableCreatureTraits: { type: Array, default: () => [] },
     availableBreeds: { type: Array, default: () => [] },
     availableSpecializations: { type: Array, default: () => [] },
+    careerProgression: { type: Object, default: null },
     embeddedInModal: { type: Boolean, default: false },
     /**
      * @type {"stay"|"index"|"show"|"edit"|null}
@@ -75,11 +73,17 @@ const fixedFooterInsetClass = 'left-0 right-0';
 
 const entityEditFormRef = ref(null);
 const characteristicsEditorRef = ref(null);
+const careerEditorRef = ref(null);
 const creationGuideOpen = ref(false);
 
 /** Fusionne uniquement les caracs modifiées dans le PATCH du header Enregistrer. */
 function getExtraSubmitData() {
-    return characteristicsEditorRef.value?.getSubmitPayload?.({ onlyChanged: true }) ?? null;
+    const characteristics = characteristicsEditorRef.value?.getSubmitPayload?.({ onlyChanged: true }) ?? {};
+    const career = careerEditorRef.value?.payload?.();
+    return {
+        ...(characteristics || {}),
+        ...(career ? { career } : {}),
+    };
 }
 
 const npcModel = computed(() =>
@@ -90,14 +94,6 @@ const npcName = computed(
     () => npcModel.value.creature?.name || npcModel.value.name || 'Nouveau PNJ',
 );
 
-const creatureSpells = computed(
-    () =>
-        npcModel.value.spells
-        ?? npcModel.value._data?.spells
-        ?? npcModel.value.creature?.spells
-        ?? npcModel.value._data?.creature?.spells
-        ?? [],
-);
 const creatureItems = computed(
     () => npcModel.value.creature?.items ?? npcModel.value._data?.creature?.items ?? [],
 );
@@ -219,76 +215,29 @@ function onDeleted() {
                         update-route-param-name="npc"
                         characteristic-entity="npc"
                         life-dice-source="class"
+                        lock-ability-scores
                         :class-life-dice="classLifeDice"
                         :vitality-modifier="vitalityModifier"
                     />
                 </EntityEditContainer>
 
                 <EntityEditContainer
-                    title="Langues & traits"
-                    icon="fa-solid fa-comments"
+                    title="Carrière"
+                    subtitle="Choix de classe et de spécialisation, niveau par niveau. Le sac du niveau couvre le hors-menu."
+                    icon="fa-solid fa-stairs"
                     :span="2"
-                    collapsible
-                    :default-open="false"
-                    :root-class="
-                        npcModel.creature && npcModel.id ? 'lg:col-span-2' : 'mt-3 lg:col-span-2'
-                    "
-                >
-                    <div class="space-y-4">
-                        <EntityLanguagesEditor
-                            v-if="npcModel.id"
-                            entity-type="npc"
-                            :relations="npcModel.languages || []"
-                            :available-items="availableLanguages"
-                            :entity-id="npcModel.id"
-                        />
-                        <CreatureTraitsEditor
-                            v-if="npcModel.id"
-                            :relations="npcModel.creature?.creatureTraits || []"
-                            :available-items="availableCreatureTraits"
-                            :entity-id="npcModel.id"
-                            route-name="entities.npcs.updateCreatureTraits"
-                            route-param-name="npc"
-                            title="Traits du PNJ"
-                            help="Traits innés du PNJ, attachés à sa créature."
-                        />
-                    </div>
-                </EntityEditContainer>
-
-                <EntityEditContainer
-                    title="Grimoire de classe"
-                    subtitle="Une variante choisie par emplacement (npc_spell), jamais le kit bestiaire."
-                    icon="fa-solid fa-wand-sparkles"
-                    :span="2"
-                    collapsible
-                    :default-open="false"
+                    :default-open="true"
                     root-class="lg:col-span-2"
                 >
-                    <NpcClassGrimoireEditor
+                    <NpcCareerEditor
                         v-if="npcModel.id"
-                        :entity-id="npcModel.id"
-                        :breed="npcModel.breed || npcModel._data?.breed || null"
-                        :selected-spells="creatureSpells"
-                        :creature-level="npcModel.creature?.level ?? npcModel._data?.creature?.level ?? null"
-                    />
-                </EntityEditContainer>
-
-                <EntityEditContainer
-                    title="Spécialisation — choix"
-                    subtitle="Style (niv. ≥ 3) et options retenues parmi les capacités / aptitudes de la fiche."
-                    icon="fa-solid fa-graduation-cap"
-                    :span="2"
-                    collapsible
-                    :default-open="false"
-                    root-class="lg:col-span-2"
-                >
-                    <NpcSpecializationPicksEditor
-                        v-if="npcModel.id"
-                        :entity-id="npcModel.id"
-                        :specialization="npcModel.specialization || npcModel._data?.specialization || null"
-                        :creature-level="npcModel.creature?.level ?? npcModel._data?.creature?.level ?? null"
-                        :style="npcModel.specializationStyle || npcModel._data?.specialization_style || null"
-                        :picks="npcModel.specializationPicks || npcModel._data?.specialization_picks || null"
+                        ref="careerEditorRef"
+                        :career="npcModel._data?.career || null"
+                        :progression="careerProgression"
+                        :creature-level="npcModel.creature?.level ?? npcModel._data?.creature?.level ?? 1"
+                        :languages="availableLanguages"
+                        :traits="availableCreatureTraits"
+                        :spells="availableSpells"
                     />
                 </EntityEditContainer>
 

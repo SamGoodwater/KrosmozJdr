@@ -2,8 +2,13 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Models\Entity\Npc;
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
+use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerNames;
+use App\Support\Npc\Career\NpcCareerResolver;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,8 +34,9 @@ class NpcResource extends JsonResource
             'npc_role' => $this->npc_role,
             'breed_id' => $this->breed_id,
             'specialization_id' => $this->specialization_id,
-            'specialization_style' => $this->specialization_style,
-            'specialization_picks' => $this->specialization_picks,
+            'career' => $this->career,
+            'specialization_style' => $this->resource instanceof Npc ? $this->resource->careerStyle() : null,
+            'career_sheet' => $this->careerSheet(),
             'state' => $this->state,
             'read_level' => $this->read_level,
             'write_level' => $this->write_level,
@@ -80,6 +86,30 @@ class NpcResource extends JsonResource
                 'delete' => $user ? $user->can('delete', $this->resource) : false,
                 'view' => $user ? $user->can('view', $this->resource) : false,
             ],
+        ];
+    }
+
+    /**
+     * Fiche calculée (frise complète + tranche du niveau actuel).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function careerSheet(): ?array
+    {
+        if (! $this->resource instanceof Npc || ! is_array($this->career)) {
+            return null;
+        }
+
+        $resolver = app(NpcCareerResolver::class);
+        $presented = app(NpcCareerNames::class)->apply($resolver->present(
+            NpcCareer::fromArray($this->career),
+            app(NpcCareerApplier::class)->context($this->resource),
+        ));
+        $level = (int) ($this->creature?->level ?? 1);
+
+        return [
+            'presented' => $presented,
+            'active' => $resolver->active($presented, $level > 0 ? $level : 1),
         ];
     }
 }

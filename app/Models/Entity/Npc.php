@@ -5,6 +5,7 @@ namespace App\Models\Entity;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Pivots\NpcSpellPivot;
 use App\Support\Creature\CreatureSize;
+use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\NpcRole;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -117,8 +118,7 @@ class Npc extends Model
         'npc_role',
         'breed_id',
         'specialization_id',
-        'specialization_style',
-        'specialization_picks',
+        'career',
         'state',
         'read_level',
         'write_level',
@@ -134,8 +134,16 @@ class Npc extends Model
         'auto_update' => 'boolean',
         'read_level' => 'integer',
         'write_level' => 'integer',
-        'specialization_picks' => 'array',
+        'career' => 'array',
     ];
+
+    /**
+     * Style choisi au niveau 3, ou null tant qu’il n’est pas posé.
+     */
+    public function careerStyle(): ?string
+    {
+        return NpcCareer::fromArray(is_array($this->career) ? $this->career : null)->style();
+    }
 
     /**
      * Get the creature associated with the NPC.

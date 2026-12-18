@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
-use App\Http\Requests\Concerns\ValidatesCreatureComposableCharacteristics;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
+use App\Http\Requests\Concerns\ValidatesCreatureComposableCharacteristics;
 use App\Models\Entity\Npc;
 use App\Support\Creature\CreatureSize;
 use App\Support\Npc\NpcRole;
@@ -18,9 +18,8 @@ use Illuminate\Validation\Validator;
  */
 class UpdateNpcRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
     use ValidatesCreatureComposableCharacteristics;
 
     public function authorize(): bool
@@ -51,12 +50,7 @@ class UpdateNpcRequest extends FormRequest
             'npc_role' => ['nullable', 'string', NpcRole::rule()],
             'breed_id' => ['nullable', 'integer', 'exists:breeds,id'],
             'specialization_id' => ['nullable', 'integer', 'exists:specializations,id'],
-            'specialization_style' => ['nullable', 'string', 'max:64'],
-            'specialization_picks' => ['nullable', 'array'],
-            'specialization_picks.capability_ids' => ['sometimes', 'array'],
-            'specialization_picks.capability_ids.*' => ['integer', 'exists:capabilities,id'],
-            'specialization_picks.aptitude_ids' => ['sometimes', 'array'],
-            'specialization_picks.aptitude_ids.*' => ['integer', 'exists:aptitudes,id'],
+            'career' => ['sometimes', 'array'],
             'state' => ['nullable', 'string', EntityState::rule()],
             'read_level' => ['nullable', 'integer', 'min:0', 'max:4'],
             'write_level' => ['nullable', 'integer', 'min:0', 'max:4'],

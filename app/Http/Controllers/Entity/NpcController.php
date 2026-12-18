@@ -11,7 +11,6 @@ use App\Http\Requests\Entity\UpdateNpcRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\NpcResource;
-use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Consumable;
@@ -26,12 +25,18 @@ use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
+use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcEquipmentSlotValidator;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
 use App\Support\Creature\CreatureSize;
 use App\Support\Entity\EntityUpdateRedirect;
+use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerValidator;
+use App\Support\Npc\Career\NpcProgressionPresenter;
+use App\Support\Npc\Career\SpecializationProgressionCatalog;
 use App\Support\Npc\NpcClassGrimoire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -137,6 +142,7 @@ class NpcController extends Controller
                     ->orderByPivot('choice_order')
                     ->orderBy('name');
             },
+            'breed.capabilities',
             'specialization.capabilities',
             'specialization.aptitudes',
             'panoplies.items.itemType',
@@ -233,6 +239,7 @@ class NpcController extends Controller
 
         return Inertia::render('Pages/entity/npc/Edit', [
             'npc' => new NpcResource($npc),
+            'careerProgression' => app(NpcProgressionPresenter::class)->forNpc($npc),
             'availablePanoplies' => $availablePanoplies,
             'availableScenarios' => $availableScenarios,
             'availableCampaigns' => $availableCampaigns,
@@ -257,13 +264,19 @@ class NpcController extends Controller
         $npcPayload = [];
         foreach ([
             'creature_id', 'story', 'historical', 'age', 'size', 'npc_role',
-            'breed_id', 'specialization_id', 'specialization_style', 'specialization_picks',
+            'breed_id', 'specialization_id',
             'state', 'read_level', 'write_level',
         ] as $key) {
             if (array_key_exists($key, $data)) {
                 $npcPayload[$key] = $data[$key];
             }
         }
+
+        $career = $this->preparedCareer($npc, $data);
+        if ($career !== null) {
+            $npcPayload['career'] = $career->toArray();
+        }
+
         if ($npcPayload !== []) {
             $npc->update($npcPayload);
         }
@@ -289,6 +302,9 @@ class NpcController extends Controller
                 $creature->update($creaturePayload);
             }
         }
+
+        $npc->refresh();
+        app(NpcCareerApplier::class)->apply($npc);
 
         return EntityUpdateRedirect::respond(
             $request,
@@ -328,7 +344,7 @@ class NpcController extends Controller
     }
 
     /**
-     * Grimoire de classe : variantes choisies (npc_spell), jamais creature_spell.
+     * Variantes de classe : elles entrent dans la carrière, puis la projection réécrit npc_spell.
      */
     public function updateSpells(Request $request, Npc $npc): RedirectResponse
     {
@@ -353,12 +369,18 @@ class NpcController extends Controller
                 ],
                 $validated['slots'],
             );
-            NpcClassGrimoire::sync($npc, $attachments);
         } else {
             $ids = array_map('intval', $validated['spells'] ?? []);
             $attachments = NpcClassGrimoire::resolveFromSpellIds($npc, $ids);
-            NpcClassGrimoire::sync($npc, $attachments);
         }
+
+        $career = NpcCareer::fromArray(is_array($npc->career) ? $npc->career : null)
+            ->withClassSpellSlots($attachments);
+        $progression = app(SpecializationProgressionCatalog::class)->forSpecialization($npc->specialization);
+        NpcCareerValidator::validate($career, $npc->breed_id !== null ? (int) $npc->breed_id : null, $progression);
+        $npc->career = $career->toArray();
+        $npc->save();
+        app(NpcCareerApplier::class)->apply($npc);
 
         return redirect()->back()
             ->with('success', 'Grimoire du PNJ mis à jour.');
@@ -570,6 +592,49 @@ class NpcController extends Controller
      *
      * @return array<string, mixed>
      */
+    /**
+     * Normalise la carrière quand elle est envoyée, ou quand la classe / la spécialisation change.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function preparedCareer(Npc $npc, array $data): ?NpcCareer
+    {
+        $incoming = array_key_exists('career', $data);
+        $breedChanged = array_key_exists('breed_id', $data) && (int) $data['breed_id'] !== (int) $npc->breed_id;
+        $specChanged = array_key_exists('specialization_id', $data) && (int) $data['specialization_id'] !== (int) $npc->specialization_id;
+        if (! $incoming && ! $breedChanged && ! $specChanged) {
+            return null;
+        }
+        if (! $incoming && ! is_array($npc->career)) {
+            return null;
+        }
+
+        $career = NpcCareer::fromArray($incoming ? $data['career'] : $npc->career);
+        if ($breedChanged) {
+            $career = $career->withoutClassChoices();
+        }
+        if ($specChanged) {
+            $career = $career->withoutSpecializationChoices();
+        }
+
+        $specId = array_key_exists('specialization_id', $data) ? $data['specialization_id'] : $npc->specialization_id;
+        $breedId = array_key_exists('breed_id', $data) ? $data['breed_id'] : $npc->breed_id;
+        $specialization = $specId
+            ? Specialization::query()->with(['capabilities', 'aptitudes'])->find($specId)
+            : null;
+        $progression = app(SpecializationProgressionCatalog::class)->forSpecialization(
+            $specialization instanceof Specialization ? $specialization : null,
+        );
+        $career = $career->pruneStyle($progression);
+        NpcCareerValidator::validate(
+            $career,
+            $breedId ? (int) $breedId : null,
+            $progression,
+        );
+
+        return $career;
+    }
+
     private function npcShowRelations(Request $request): array
     {
         return [
