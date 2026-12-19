@@ -3,9 +3,11 @@
 ## Décembre 2026 — Carrière PNJ
 
 Un PNJ se construit niveau par niveau, de 1 à 20. La fiche lue ne montre que
-ce qui est déjà atteint, y compris depuis le catalogue. Classe et spécialisation
-restent facultatives : changer l’une d’elles recharge les menus. Un écart
-(ajout, retrait, bonus) marque la carrière comme ajustée.
+ce qui est déjà atteint, y compris depuis le catalogue, et seulement les noms
+que le lecteur a le droit de voir. Classe et spécialisation restent facultatives :
+changer l’une d’elles recharge les menus, y compris en mise à jour groupée.
+Un écart (ajout, retrait, bonus) marque la carrière comme ajustée. Les filtres
+du catalogue ne proposent que les classes et spécialisations visibles.
 
 ## Décembre 2026 — Fiche d’édition PNJ
 

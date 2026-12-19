@@ -5,11 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Entity\Npc;
 use App\Support\Entity\EntityStateGate;
-use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerPreparer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * API Bulk update pour les NPCs.
@@ -91,13 +92,7 @@ class NpcBulkController extends Controller
                 try {
                     $this->authorize('update', $model);
                     EntityStateGate::authorizeHttpTransition($request->user(), $model, $patch['state'] ?? null);
-                    $career = is_array($model->career) ? NpcCareer::fromArray($model->career) : null;
-                    if ($career !== null && array_key_exists('breed_id', $patch) && (int) $patch['breed_id'] !== (int) $model->breed_id) {
-                        $career = $career->withoutClassChoices();
-                    }
-                    if ($career !== null && array_key_exists('specialization_id', $patch) && (int) $patch['specialization_id'] !== (int) $model->specialization_id) {
-                        $career = $career->withoutSpecializationChoices();
-                    }
+                    $career = app(NpcCareerPreparer::class)->prepare($model, $patch);
                     foreach ($patch as $k => $v) {
                         $model->{$k} = $v;
                     }
@@ -109,6 +104,8 @@ class NpcBulkController extends Controller
                         app(NpcCareerApplier::class)->apply($model);
                     }
                     $updated++;
+                } catch (ValidationException $e) {
+                    $errors[] = ['id' => $id, 'error' => collect($e->errors())->flatten()->first() ?? $e->getMessage()];
                 } catch (\Throwable $e) {
                     $errors[] = ['id' => $id, 'error' => $e->getMessage()];
                 }

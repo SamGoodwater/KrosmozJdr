@@ -26,14 +26,14 @@ final class NpcCareerNames
      * @param  array<string, mixed>  $presented
      * @return array<string, mixed>
      */
-    public function apply(array $presented, ?User $viewer = null): array
+    public function apply(array $presented, ?User $viewer = null, bool $revealHidden = false): array
     {
-        $presented['capabilities'] = $this->nameRows($presented['capabilities'] ?? [], Capability::class, $viewer);
-        $presented['aptitudes'] = $this->nameRows($presented['aptitudes'] ?? [], Aptitude::class, $viewer);
-        $presented['languages'] = $this->nameRows($presented['languages'] ?? [], Language::class, $viewer);
-        $presented['traits'] = $this->nameRows($presented['traits'] ?? [], CreatureTrait::class, $viewer);
-        $presented['class_spells'] = $this->nameSpellRows($presented['class_spells'] ?? [], $viewer);
-        $presented['creature_spells'] = $this->nameSpellRows($presented['creature_spells'] ?? [], $viewer);
+        $presented['capabilities'] = $this->nameRows($presented['capabilities'] ?? [], Capability::class, $viewer, $revealHidden);
+        $presented['aptitudes'] = $this->nameRows($presented['aptitudes'] ?? [], Aptitude::class, $viewer, $revealHidden);
+        $presented['languages'] = $this->nameRows($presented['languages'] ?? [], Language::class, $viewer, $revealHidden);
+        $presented['traits'] = $this->nameRows($presented['traits'] ?? [], CreatureTrait::class, $viewer, $revealHidden);
+        $presented['class_spells'] = $this->nameSpellRows($presented['class_spells'] ?? [], $viewer, $revealHidden);
+        $presented['creature_spells'] = $this->nameSpellRows($presented['creature_spells'] ?? [], $viewer, $revealHidden);
         $labels = array_flip(NpcCareerRules::SKILL_LABELS);
         foreach ($presented['skills'] ?? [] as $index => $skill) {
             $presented['skills'][$index]['name'] = $labels[$skill['column']] ?? $skill['column'];
@@ -51,7 +51,7 @@ final class NpcCareerNames
      * @param  class-string<Model>  $model
      * @return list<array<string, mixed>>
      */
-    private function nameRows(array $rows, string $model, ?User $viewer): array
+    private function nameRows(array $rows, string $model, ?User $viewer, bool $revealHidden): array
     {
         $ids = array_values(array_unique(array_map(static fn (array $row): int => (int) ($row['id'] ?? 0), $rows)));
         $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
@@ -59,7 +59,7 @@ final class NpcCareerNames
             return $rows;
         }
         $query = $model::query()->whereIn('id', $ids);
-        if ($viewer !== null && in_array(VisibleToViewer::class, class_uses_recursive($model), true)) {
+        if (! $revealHidden && in_array(VisibleToViewer::class, class_uses_recursive($model), true)) {
             $query->visibleToUser($viewer);
         }
         $names = $query->pluck('name', 'id');
@@ -80,7 +80,7 @@ final class NpcCareerNames
      * @param  list<array<string, mixed>>  $rows
      * @return list<array<string, mixed>>
      */
-    private function nameSpellRows(array $rows, ?User $viewer): array
+    private function nameSpellRows(array $rows, ?User $viewer, bool $revealHidden): array
     {
         $ids = array_values(array_unique(array_map(static fn (array $row): int => (int) ($row['spell_id'] ?? 0), $rows)));
         $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
@@ -88,7 +88,7 @@ final class NpcCareerNames
             return $rows;
         }
         $query = Spell::query()->whereIn('id', $ids);
-        if ($viewer !== null) {
+        if (! $revealHidden) {
             $query->visibleToUser($viewer);
         }
         $names = $query->pluck('name', 'id');

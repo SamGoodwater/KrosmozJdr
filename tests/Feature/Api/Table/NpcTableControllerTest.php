@@ -410,4 +410,36 @@ class NpcTableControllerTest extends TestCase
         $this->assertSame($draftSpec->id, $authorEntity['specialization']['id']);
         $this->assertSame('Spé Catalogue Secrète', $authorEntity['specialization']['name']);
     }
+
+    public function test_filter_options_hide_foreign_draft_breed_and_specialization_from_guest(): void
+    {
+        $author = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        Breed::factory()->create([
+            'name' => 'Classe Filtre Secrète',
+            'state' => Breed::STATE_DRAFT,
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $author->id,
+        ]);
+        Specialization::factory()->create([
+            'name' => 'Spé Filtre Secrète',
+            'state' => Specialization::STATE_DRAFT,
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $author->id,
+        ]);
+
+        $guestLabels = collect($this->getJson('/api/tables/npcs?format=entities&limit=1')->json('meta.filterOptions.breed_id'))
+            ->pluck('label');
+        $this->assertFalse($guestLabels->contains('Classe Filtre Secrète'));
+
+        $specLabels = collect($this->getJson('/api/tables/npcs?format=entities&limit=1')->json('meta.filterOptions.specialization_id'))
+            ->pluck('label');
+        $this->assertFalse($specLabels->contains('Spé Filtre Secrète'));
+
+        $authorLabels = collect(
+            $this->actingAs($author)->getJson('/api/tables/npcs?format=entities&limit=1')->json('meta.filterOptions.breed_id')
+        )->pluck('label');
+        $this->assertTrue($authorLabels->contains('Classe Filtre Secrète'));
+    }
 }

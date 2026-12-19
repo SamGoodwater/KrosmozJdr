@@ -34,7 +34,8 @@ final class NpcCareerSheet
                 NpcCareer::fromArray($npc->career),
                 $this->applier->context($npc),
             ),
-            $revealHidden ? null : $viewer,
+            $viewer,
+            $revealHidden,
         );
         $level = (int) ($npc->creature?->level ?? 1);
 

@@ -211,4 +211,37 @@ class NpcBulkControllerTest extends TestCase
             ->assertJson(['success' => false])
             ->assertJson(['message' => 'Aucun champ à mettre à jour.']);
     }
+
+    public function test_bulk_breed_change_prunes_class_career_choices(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $breed = Breed::factory()->create();
+        $nextBreed = Breed::factory()->create();
+        $npc = Npc::factory()->create([
+            'breed_id' => $breed->id,
+            'career' => [
+                'levels' => [
+                    '1' => [
+                        'scores' => [
+                            'strong' => 14, 'intel' => 10, 'agi' => 10, 'chance' => 8, 'sagesse' => 8, 'vitality' => 8,
+                        ],
+                        'additions' => [['type' => 'tool', 'label' => 'corde']],
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson('/api/entities/npcs/bulk', [
+                'ids' => [$npc->id],
+                'breed_id' => $nextBreed->id,
+            ])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $npc->refresh();
+        $this->assertSame($nextBreed->id, $npc->breed_id);
+        $this->assertArrayNotHasKey('scores', $npc->career['levels']['1'] ?? []);
+        $this->assertSame('corde', $npc->career['levels']['1']['additions'][0]['label'] ?? null);
+    }
 }

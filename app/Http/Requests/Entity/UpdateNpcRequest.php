@@ -11,6 +11,7 @@ use App\Rules\UniqueNpcName;
 use App\Support\Npc\Career\NpcCareerPreparer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
@@ -36,7 +37,13 @@ class UpdateNpcRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
-            'creature_id' => ['sometimes', 'nullable', 'integer', 'exists:creatures,id'],
+            'creature_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'exists:creatures,id',
+                Rule::unique('npcs', 'creature_id')->ignore($this->npcId())->whereNull('deleted_at'),
+            ],
             'name' => ['sometimes', 'nullable', 'string', 'max:255', new UniqueNpcName($this->npcId())],
             'description' => ['nullable', 'string'],
             'level' => ['nullable', 'string', 'max:255'],

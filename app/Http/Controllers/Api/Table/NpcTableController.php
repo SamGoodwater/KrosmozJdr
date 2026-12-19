@@ -139,6 +139,7 @@ class NpcTableController extends Controller
         ];
 
         $breedOptions = Breed::query()
+            ->visibleToUser($request->user())
             ->select(['id', 'name'])
             ->orderBy('name')
             ->get()
@@ -146,6 +147,7 @@ class NpcTableController extends Controller
             ->values()
             ->all();
         $specializationOptions = Specialization::query()
+            ->visibleToUser($request->user())
             ->select(['id', 'name'])
             ->orderBy('name')
             ->get()

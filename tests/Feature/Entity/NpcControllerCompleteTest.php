@@ -474,6 +474,39 @@ class NpcControllerCompleteTest extends TestCase
                 ->has('specializations'));
     }
 
+    public function test_guest_index_hides_foreign_draft_breed_filters(): void
+    {
+        $author = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        Breed::factory()->create([
+            'name' => 'Classe Index Secrète',
+            'state' => Breed::STATE_DRAFT,
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $author->id,
+        ]);
+
+        $this->get(route('entities.npcs.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Pages/entity/npc/Index')
+                ->where('breeds', fn ($breeds) => collect($breeds)->every(
+                    fn ($breed) => ($breed['name'] ?? $breed->name ?? '') !== 'Classe Index Secrète'
+                )));
+    }
+
+    public function test_update_rejects_creature_already_linked_to_another_npc(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $taken = Npc::factory()->create();
+        $npc = Npc::factory()->create();
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'creature_id' => $taken->creature_id,
+            ])
+            ->assertSessionHasErrors('creature_id');
+    }
+
     public function test_show_hides_foreign_draft_breed_and_specialization_from_guest(): void
     {
         $author = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);

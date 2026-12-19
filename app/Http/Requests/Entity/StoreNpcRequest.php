@@ -10,6 +10,7 @@ use App\Models\Entity\Npc;
 use App\Rules\UniqueNpcName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
@@ -31,7 +32,13 @@ class StoreNpcRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'creature_id' => ['nullable', 'integer', 'exists:creatures,id', 'required_without:name'],
+            'creature_id' => [
+                'nullable',
+                'integer',
+                'exists:creatures,id',
+                'required_without:name',
+                Rule::unique('npcs', 'creature_id')->whereNull('deleted_at'),
+            ],
             'name' => ['required_without:creature_id', 'string', 'max:255', new UniqueNpcName],
             'description' => ['nullable', 'string'],
             'level' => ['nullable', 'string', 'max:255'],
