@@ -5,6 +5,7 @@ namespace App\Http\Resources\Entity;
 use App\Services\Effect\SpellEffectDefinitionsSerializer;
 use App\Services\Effect\SpellEffectUsagesDataService;
 use App\Services\Spell\SpellDegreesSerializer;
+use App\Support\Spell\SpellImageFallback;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -73,8 +74,8 @@ class SpellResource extends JsonResource
             'state' => $this->state,
             'read_level' => (int) ($this->read_level ?? 0),
             'write_level' => (int) ($this->write_level ?? 0),
-            'image' => $this->image,
-            'image_filter' => $this->image_filter,
+            'image' => SpellImageFallback::displayUrl($this->resource),
+            'image_filter' => SpellImageFallback::displayFilter($this->resource),
             'auto_update' => $this->auto_update,
             'created_by' => $this->created_by,
             'created_at' => $this->created_at?->toISOString(),

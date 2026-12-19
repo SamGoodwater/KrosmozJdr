@@ -5,13 +5,20 @@ namespace App\Http\Resources\Entity;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
+use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerSheet;
+use App\Support\Npc\NpcGrimoirePresenter;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Attributes\PreserveKeys;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Resource API/Frontend pour l'entité Npc.
+ *
+ * Les clés numériques de `career.levels` doivent rester les numéros de niveau :
+ * sans PreserveKeys, JsonResource les réindexe en liste.
  */
+#[PreserveKeys]
 class NpcResource extends JsonResource
 {
     /**
@@ -33,9 +40,15 @@ class NpcResource extends JsonResource
             'npc_role' => $this->npc_role,
             'breed_id' => $this->breed_id,
             'specialization_id' => $this->specialization_id,
-            'career' => $user?->can('update', $this->resource) ? $this->career : null,
+            'career' => $user?->can('update', $this->resource) && is_array($this->career)
+                ? NpcCareer::fromArray($this->career)->toArray()
+                : null,
             'specialization_style' => $this->resource instanceof Npc ? $this->resource->careerStyle() : null,
             'career_sheet' => $this->careerSheet($request),
+            'grimoire' => $this->when(
+                $request->routeIs('entities.npcs.show') && $this->resource instanceof Npc,
+                fn () => app(NpcGrimoirePresenter::class)->forNpc($this->resource, $request),
+            ),
             'state' => $this->state,
             'read_level' => $this->read_level,
             'write_level' => $this->write_level,

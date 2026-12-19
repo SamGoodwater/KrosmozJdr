@@ -1,6 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import { ref } from "vue";
+import { flushPromises, mount } from "@vue/test-utils";
 import OverlayTrigger from "@/Pages/Molecules/overlay/OverlayTrigger.vue";
+
+const isPositioned = ref(false);
+
+vi.mock("@floating-ui/vue", async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        useFloating: (...args) => {
+            const floating = actual.useFloating(...args);
+            return {
+                ...floating,
+                isPositioned,
+            };
+        },
+    };
+});
 
 describe("OverlayTrigger", () => {
     it("pose une class héritée sur le nœud de référence, pas comme attribut orphelin", () => {
@@ -17,5 +34,29 @@ describe("OverlayTrigger", () => {
         expect(warn.mock.calls.some((args) => String(args[0]).includes("Extraneous non-props"))).toBe(false);
 
         warn.mockRestore();
+    });
+
+    it("garde le panneau invisible tant que Floating UI n’a pas placé le survol", async () => {
+        isPositioned.value = false;
+        const wrapper = mount(OverlayTrigger, {
+            attachTo: document.body,
+            props: { content: "Aperçu", trigger: "click", lazy: false },
+            slots: { default: "<span>Sram</span>" },
+        });
+
+        await wrapper.get("span").trigger("click");
+        await flushPromises();
+
+        const panel = document.body.querySelector("[aria-hidden='true']");
+        expect(panel).not.toBeNull();
+        expect(panel.style.visibility).toBe("hidden");
+
+        isPositioned.value = true;
+        await flushPromises();
+        const placed = document.body.querySelector("[aria-hidden='false']");
+        expect(placed).not.toBeNull();
+        expect(placed.style.visibility).not.toBe("hidden");
+
+        wrapper.unmount();
     });
 });

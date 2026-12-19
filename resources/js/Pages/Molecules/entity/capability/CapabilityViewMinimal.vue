@@ -5,7 +5,7 @@
  * @description
  * Méta alignée sur les sorts : {@link CapabilityMinimalUsageMetaRow} (PA, PO, portée modulable, incantation/rituel, durée/relance, élément & Wakfu/Physique au survol).
  * Description générale : italique, discrète, visible surtout au survol (compact + ligne d’overlay hover/extended).
- * Effets : bloc mis en avant ; texte entier avec retour à la ligne.
+ * Effets : bloc mis en avant uniquement dans la forme étendue.
  *
  * @props {Capability} capability - Instance du modèle Capability
  */
@@ -311,33 +311,6 @@ const cardRootClass = computed(() =>
                     :conditions="linkedConditions"
                     size="xs"
                 />
-                <div
-                    v-if="hasEffectText"
-                    class="group/effect w-full pt-1.5 mt-1 border-glass-t-sm bg-primary/5 rounded-md px-1.5 py-1"
-                >
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-primary-300/95 mb-0.5">
-                        Effets
-                    </p>
-                    <!-- eslint-disable vue/no-v-html -- éditeur riche, HTML sanitizé (sanitizeHtml) -->
-                    <article
-                        v-if="effectHtmlSafe"
-                        class="prose prose-sm prose-invert max-w-none wrap-break-word text-[11px] leading-snug text-base-content capability-minimal-effect-prose"
-                        v-html="effectHtmlSafe"
-                    />
-                    <!-- eslint-enable vue/no-v-html -->
-                    <p
-                        v-else
-                        class="wrap-break-word whitespace-normal text-[11px] leading-snug text-base-content"
-                    >
-                        {{ effectPlainText }}
-                    </p>
-                </div>
-                <div
-                    v-if="effectItems.length > 0"
-                    class="w-full pt-1.5 mt-1 border-glass-t-sm"
-                >
-                    <CharacteristicEffectsGrid :items="effectItems" label-mode="icon-only" />
-                </div>
             </div>
         </template>
         <template #expanded>

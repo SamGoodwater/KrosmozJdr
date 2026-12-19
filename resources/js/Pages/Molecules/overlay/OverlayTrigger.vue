@@ -59,7 +59,7 @@ const { service, position, trigger, a11y } = useOverlay({
     offsetPx: props.offsetPx,
     allowFlip: props.allowFlip,
 });
-const { triggerRef, overlayRef, floatingStyles, placement, teleportTarget } = position;
+const { triggerRef, overlayRef, floatingStyles, placement, isPositioned, teleportTarget } = position;
 const { isOpen, loading, error, resolved, resolvedKind } = service;
 const { triggerAttrs, panelAttrs } = a11y;
 
@@ -186,13 +186,11 @@ const panelStyle = computed(() => ({
     ...(props.panelStyle && typeof props.panelStyle === "object" ? props.panelStyle : {}),
     zIndex: OVERLAY_Z_INDEX.floatingPanel,
 }));
-const isPositionReady = computed(() => {
-    const styles = floatingStyles?.value;
-    if (!styles || typeof styles !== "object") return false;
-    const hasTop = styles.top != null || styles.bottom != null;
-    const hasLeft = styles.left != null || styles.right != null;
-    return Boolean(styles.position) && hasTop && hasLeft;
-});
+/**
+ * Floating UI pose d’abord `top: 0; left: 0`. Le panneau reste mesurable
+ * mais invisible tant que le premier calcul n’a pas placé le survol.
+ */
+const isPositionReady = computed(() => Boolean(isPositioned?.value));
 
 const panelContent = computed(() => {
     if (resolvedKind.value === "component") {
@@ -267,15 +265,14 @@ function handleTriggerKeydown(event) {
             ref="overlayRef"
             :class="[
                 panelChromeClass,
-                'overlay-hover-bridge',
-                panelPointerEventsClass,
+                isPositionReady && 'overlay-hover-bridge',
+                isPositionReady ? panelPointerEventsClass : 'pointer-events-none',
                 panelMaxWidthClass,
                 panelClass,
             ]"
             :data-placement="placement"
-            :style="panelStyle"
+            :style="[panelStyle, isPositionReady ? {} : { visibility: 'hidden' }]"
             :aria-hidden="!isPositionReady"
-            v-show="isPositionReady"
             v-bind="panelAttrs"
             @mouseenter="trigger.onPanelEnter"
             @mouseleave="onHoverPanelLeave"
@@ -308,3 +305,22 @@ function handleTriggerKeydown(event) {
         </div>
     </Teleport>
 </template>
+
+<style scoped>
+.overlay-hover-bridge {
+    animation: overlay-fade-in 0.14s ease-out;
+}
+@keyframes overlay-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .overlay-hover-bridge {
+        animation: none;
+    }
+}
+</style>

@@ -87,4 +87,26 @@ final class CreatureItemBonusAggregatorTest extends TestCase
         $this->assertSame(1, $aggregator->aggregateTotals($items, 7)['action_points']);
         $this->assertSame(5, $aggregator->aggregatePerItemLines($items)[0]['required_level']);
     }
+
+    #[Test]
+    public function it_skips_unequipped_items(): void
+    {
+        $aggregator = new CreatureItemBonusAggregator;
+        $worn = (object) [
+            'id' => 1,
+            'name' => 'Porté',
+            'bonus' => '{"strength": 2}',
+            'pivot' => (object) ['quantity' => 1, 'equipped' => true],
+        ];
+        $bag = (object) [
+            'id' => 2,
+            'name' => 'Sac',
+            'bonus' => '{"strength": 9}',
+            'pivot' => (object) ['quantity' => 1, 'equipped' => false],
+        ];
+
+        $totals = $aggregator->aggregateTotals(new Collection([$worn, $bag]));
+        $this->assertSame(2, $totals['strength']);
+        $this->assertCount(1, $aggregator->aggregatePerItemLines(new Collection([$worn, $bag])));
+    }
 }

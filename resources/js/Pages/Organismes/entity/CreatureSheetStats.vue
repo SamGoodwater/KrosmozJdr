@@ -1,0 +1,119 @@
+<script setup>
+/**
+ * CreatureSheetStats — Assemble les blocs de caractéristiques de la fiche Full.
+ *
+ * @description
+ * Généralité et scores en cases. Résistances, dommages et contrôle
+ * reprennent l’affichage habituel des groupes. Les compétences restent
+ * hors de cet assemblage (`CreatureSkillBoard`).
+ *
+ * @props {Object|null} entity
+ * @props {Array} groups
+ * @props {Object|null} runtime
+ * @props {boolean} [canEditVitals]
+ * @props {boolean} [inModal]
+ *
+ * @example
+ * <CreatureSheetStats :entity="creature" :groups="groups" :runtime="runtime" can-edit-vitals />
+ */
+import { computed } from "vue";
+import CreatureGeneralityBoard from "@/Pages/Molecules/entity/shared/CreatureGeneralityBoard.vue";
+import CreatureAbilityCubes from "@/Pages/Molecules/entity/shared/CreatureAbilityCubes.vue";
+import CharacteristicGroup from "@/Pages/Molecules/data-display/CharacteristicGroup.vue";
+import { injectCreatureLevelSelection } from "@/Composables/entity/creatureLevelSelection";
+import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+
+const props = defineProps({
+    entity: { type: Object, default: null },
+    groups: { type: Array, default: () => [] },
+    runtime: { type: Object, default: null },
+    canEditVitals: { type: Boolean, default: false },
+    inModal: { type: Boolean, default: false },
+});
+
+const selection = injectCreatureLevelSelection();
+const levelEffective = computed(() => selection?.levelEffective?.value ?? null);
+const showFormulas = computed(() => Boolean(selection?.showFormulas?.value));
+const runtime = computed(() => selection?.runtime?.value ?? props.runtime);
+
+const groupsList = computed(() => (Array.isArray(props.groups) ? props.groups : []));
+
+const abilityGroup = computed(() => groupsList.value.find((group) => group.kind === "abilityStack"));
+const resistanceGroup = computed(() => groupsList.value.find((group) => group.kind === "resistances"));
+const damageGroup = computed(() => groupsList.value.find((group) => group.kind === "damages"));
+const controlGroup = computed(() =>
+    groupsList.value.find((group) => group.title === "Contrôle" || group.title === "Controle"),
+);
+
+const creatureId = computed(() => props.entity?.id ?? null);
+const classicDensity = computed(() =>
+    props.inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious,
+);
+</script>
+
+<template>
+    <div class="creature-sheet-stats flex flex-col items-start gap-2">
+        <section aria-label="Généralité">
+            <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Généralité</h4>
+            <CreatureGeneralityBoard
+                :runtime="runtime"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+                :can-edit="canEditVitals"
+                :creature-id="creatureId"
+            />
+        </section>
+
+        <section v-if="abilityGroup" aria-label="Caractéristiques">
+            <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Caractéristiques</h4>
+            <CreatureAbilityCubes
+                :columns="abilityGroup.characteristics"
+                :runtime="runtime"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+            />
+        </section>
+
+        <section v-if="resistanceGroup" class="w-full" aria-label="Résistances">
+            <CharacteristicGroup
+                :title="resistanceGroup.title || 'Résistances'"
+                :kind="resistanceGroup.kind || 'resistances'"
+                :spread="true"
+                :characteristics="resistanceGroup.characteristics"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+                :density="classicDensity"
+                :runtime="runtime"
+                align="center"
+            />
+        </section>
+
+        <section v-if="damageGroup" class="w-full" aria-label="Dommages">
+            <CharacteristicGroup
+                :title="damageGroup.title || 'Dommages'"
+                :kind="damageGroup.kind || 'damages'"
+                :spread="true"
+                :characteristics="damageGroup.characteristics"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+                :density="classicDensity"
+                :runtime="runtime"
+                align="center"
+            />
+        </section>
+
+        <section v-if="controlGroup" class="w-full" aria-label="Contrôle">
+            <CharacteristicGroup
+                :title="controlGroup.title || 'Contrôle'"
+                :kind="controlGroup.kind || 'db'"
+                :spread="true"
+                :characteristics="controlGroup.characteristics"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+                :density="classicDensity"
+                :runtime="runtime"
+                align="center"
+            />
+        </section>
+    </div>
+</template>

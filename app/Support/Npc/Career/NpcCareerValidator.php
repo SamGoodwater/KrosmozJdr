@@ -277,7 +277,15 @@ final class NpcCareerValidator
         if (($row['languages'] ?? []) !== [] && ! ($offer['languages_open'] ?? false)) {
             $errors["career.levels.{$level}.languages"] = 'Ce palier n’ouvre pas de langue.';
         }
-        foreach ($row['languages'] ?? [] as $id) {
+        $languageSlots = self::slotsForStyle($offer['language_slots'] ?? [], $style);
+        $chosenLanguages = array_values(array_filter(
+            array_map('intval', $row['languages'] ?? []),
+            static fn (int $id): bool => $id > 0,
+        ));
+        if ($languageSlots !== [] && count($chosenLanguages) > count($languageSlots)) {
+            $errors["career.levels.{$level}.languages"] = 'Trop de langues pour ce palier.';
+        }
+        foreach ($chosenLanguages as $id) {
             if (! isset($languageIds[$id])) {
                 $errors["career.levels.{$level}.languages"] = "Langue #{$id} introuvable.";
             }
@@ -295,7 +303,7 @@ final class NpcCareerValidator
 
         $paidSkills = max(0, count($row['skills'] ?? []) - (int) ($offer['skill_pick'] ?? 0));
         $cost = $paidSkills
-            + count($row['languages'] ?? [])
+            + count($chosenLanguages)
             + count($row['tools'] ?? [])
             + count($row['instruments'] ?? [])
             + count($row['games'] ?? [])
@@ -389,7 +397,35 @@ final class NpcCareerValidator
             if ($type === 'save' && ! NpcCareerRules::isSaveColumn((string) $addition['column'])) {
                 $errors[$key] = 'Sauvegarde inconnue.';
             }
+            if (in_array($type, ['tool', 'instrument', 'game', 'job'], true) && trim((string) ($addition['label'] ?? '')) === '') {
+                $errors[$key] = 'Libellé de maîtrise manquant.';
+            }
+            if ($type === 'custom' && (trim((string) ($addition['label'] ?? '')) === '' || trim((string) ($addition['category'] ?? '')) === '')) {
+                $errors[$key] = 'Catégorie ou nom de maîtrise manquant.';
+            }
         }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function slotsForStyle(mixed $slots, ?string $style): array
+    {
+        if (! is_array($slots)) {
+            return [];
+        }
+        $out = [];
+        foreach ($slots as $slot) {
+            if (! is_array($slot)) {
+                continue;
+            }
+            if (! NpcCareerRules::offerMatchesStyle($slot['style'] ?? null, $style)) {
+                continue;
+            }
+            $out[] = $slot;
+        }
+
+        return $out;
     }
 
     /**
@@ -473,8 +509,7 @@ final class NpcCareerValidator
             if ($id <= 0) {
                 continue;
             }
-            $offerStyle = $offer['style'] ?? null;
-            if ($style !== null && is_string($offerStyle) && $offerStyle !== '' && $offerStyle !== $style) {
+            if (! NpcCareerRules::offerMatchesStyle($offer['style'] ?? null, $style)) {
                 continue;
             }
             $ids[$id] = true;

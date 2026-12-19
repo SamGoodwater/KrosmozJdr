@@ -178,6 +178,22 @@ final class NpcCareer
                     static fn (string $column): bool => in_array($column, $allowedSkills, true),
                 ));
             }
+            foreach (['tools', 'instruments', 'games', 'jobs'] as $kind) {
+                $allowed = self::labelsForStyle($offer, $kind, $style);
+                if ($allowed !== []) {
+                    $row[$kind] = array_values(array_filter(
+                        $row[$kind] ?? [],
+                        static fn (string $label): bool => in_array($label, $allowed, true),
+                    ));
+                }
+            }
+            $allowedSaves = self::savesForStyle($offer, $style);
+            if ($allowedSaves !== [] && isset($row['saves']) && is_array($row['saves'])) {
+                $row['saves'] = array_values(array_filter(
+                    $row['saves'],
+                    static fn (string $column): bool => in_array($column, $allowedSaves, true),
+                ));
+            }
             $levels[$level] = $row;
         }
 
@@ -212,6 +228,361 @@ final class NpcCareer
         }
 
         return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Pose ou remplace la variante d’un seul emplacement de classe.
+     *
+     * @example $career->withClassSpellSlot(1, 1, 12943)
+     */
+    public function withClassSpellSlot(int $characterLevel, int $slotIndex, int $spellId): self
+    {
+        if (! in_array($characterLevel, NpcCareerRules::LEVELS, true) || $slotIndex <= 0 || $spellId <= 0) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$characterLevel] ?? [];
+        $spells = [];
+        $replaced = false;
+        foreach ($row['spells'] ?? [] as $spell) {
+            if ((int) ($spell['slot'] ?? 0) === $slotIndex) {
+                $spells[] = ['slot' => $slotIndex, 'spell_id' => $spellId];
+                $replaced = true;
+
+                continue;
+            }
+            $spells[] = $spell;
+        }
+        if (! $replaced) {
+            $spells[] = ['slot' => $slotIndex, 'spell_id' => $spellId];
+        }
+        $row['spells'] = $spells;
+        $levels[$characterLevel] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Ajoute une entrée au sac du niveau, sans doublon du même type et du même id.
+     *
+     * @param  array<string, mixed>  $addition
+     *
+     * @example $career->withAddition(4, ['type' => 'creature_spell', 'spell_id' => 457])
+     */
+    public function withAddition(int $level, array $addition): self
+    {
+        $normalized = self::normalizeAddition($addition);
+        if ($normalized === null || ! in_array($level, NpcCareerRules::LEVELS, true)) {
+            return $this;
+        }
+        if ($this->hasAddition($normalized)) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $additions = $row['additions'] ?? [];
+        $additions[] = $normalized;
+        $row['additions'] = $additions;
+        $levels[$level] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Retire une entrée du sac (sort de créature ou capacité ajoutée).
+     *
+     * @example $career->withoutAddition('creature_spell', 457)
+     */
+    public function withoutAddition(string $type, int $id): self
+    {
+        if ($id <= 0) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        foreach ($levels as $level => $row) {
+            $kept = [];
+            foreach ($row['additions'] ?? [] as $addition) {
+                $additionType = (string) ($addition['type'] ?? '');
+                $additionId = (int) ($addition['spell_id'] ?? $addition['id'] ?? 0);
+                if ($additionType === $type && $additionId === $id) {
+                    continue;
+                }
+                $kept[] = $addition;
+            }
+            if ($kept === []) {
+                unset($row['additions']);
+            } else {
+                $row['additions'] = $kept;
+            }
+            $levels[$level] = $row;
+        }
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Retire une maîtrise texte du sac (outil, jeu, métier, catégorie libre).
+     *
+     * @example $career->withoutLabeledAddition('tool', 'orbe')
+     */
+    public function withoutLabeledAddition(string $type, string $label, string $category = ''): self
+    {
+        $label = mb_strtolower(trim($label));
+        $category = mb_strtolower(trim($category));
+        if ($label === '') {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        foreach ($levels as $level => $row) {
+            $kept = [];
+            foreach ($row['additions'] ?? [] as $addition) {
+                $additionType = (string) ($addition['type'] ?? '');
+                $additionLabel = mb_strtolower(trim((string) ($addition['label'] ?? '')));
+                $additionCategory = mb_strtolower(trim((string) ($addition['category'] ?? '')));
+                if ($additionType === $type && $additionLabel === $label && ($type !== 'custom' || $additionCategory === $category)) {
+                    continue;
+                }
+                $kept[] = $addition;
+            }
+            if ($kept === []) {
+                unset($row['additions']);
+            } else {
+                $row['additions'] = $kept;
+            }
+            $levels[$level] = $row;
+        }
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Pose la liste d’ids d’un palier (langues choisies).
+     *
+     * @param  list<int>  $ids
+     *
+     * @example $career->withLevelIds(1, 'languages', [4, 9])
+     */
+    public function withLevelIds(int $level, string $key, array $ids): self
+    {
+        if (! NpcCareerRules::isSpecLevel($level) || ! in_array($key, ['languages'], true)) {
+            return $this;
+        }
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $clean = [];
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id > 0) {
+                $clean[] = $id;
+            }
+        }
+        $clean = array_values(array_unique($clean));
+        if ($clean === []) {
+            unset($row[$key]);
+        } else {
+            $row[$key] = $clean;
+        }
+        if ($row === []) {
+            unset($levels[$level]);
+        } else {
+            $levels[$level] = $row;
+        }
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Pose la liste de libellés d’un palier (métiers choisis).
+     *
+     * @param  list<string>  $labels
+     *
+     * @example $career->withLevelLabels(1, 'jobs', ['Forgeron'])
+     */
+    public function withLevelLabels(int $level, string $key, array $labels): self
+    {
+        if (! NpcCareerRules::isSpecLevel($level) || ! in_array($key, ['jobs', 'tools', 'instruments', 'games'], true)) {
+            return $this;
+        }
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $clean = [];
+        foreach ($labels as $label) {
+            $label = trim((string) $label);
+            if ($label !== '') {
+                $clean[] = $label;
+            }
+        }
+        $clean = array_values(array_unique($clean));
+        if ($clean === []) {
+            unset($row[$key]);
+        } else {
+            $row[$key] = $clean;
+        }
+        if ($row === []) {
+            unset($levels[$level]);
+        } else {
+            $levels[$level] = $row;
+        }
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Remplace une capacité choisie d’un palier de spécialisation.
+     *
+     * @example $career->withReplacedSpecializationCapability(1, 55, 133)
+     */
+    public function withReplacedSpecializationCapability(int $level, int $fromId, int $toId): self
+    {
+        if ($fromId <= 0 || $toId <= 0 || ! NpcCareerRules::isSpecLevel($level)) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $ids = [];
+        $replaced = false;
+        foreach ($row['capabilities'] ?? [] as $id) {
+            $id = (int) $id;
+            if ($id === $fromId) {
+                $ids[] = $toId;
+                $replaced = true;
+
+                continue;
+            }
+            $ids[] = $id;
+        }
+        if (! $replaced) {
+            return $this;
+        }
+        $row['capabilities'] = array_values(array_unique($ids));
+        $levels[$level] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Pose une capacité de palier encore vide, sans dépasser le menu.
+     *
+     * @example $career->withSpecializationCapability(6, 55)
+     */
+    public function withSpecializationCapability(int $level, int $capabilityId): self
+    {
+        if ($capabilityId <= 0 || ! NpcCareerRules::isSpecLevel($level)) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $ids = [];
+        foreach ($row['capabilities'] ?? [] as $id) {
+            $ids[] = (int) $id;
+        }
+        if (! in_array($capabilityId, $ids, true)) {
+            $ids[] = $capabilityId;
+        }
+        $row['capabilities'] = array_values(array_unique($ids));
+        $levels[$level] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Remplace une aptitude choisie d’un palier de spécialisation.
+     *
+     * @example $career->withReplacedSpecializationAptitude(1, 133, 134)
+     */
+    public function withReplacedSpecializationAptitude(int $level, int $fromId, int $toId): self
+    {
+        if ($fromId <= 0 || $toId <= 0 || ! NpcCareerRules::isSpecLevel($level)) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $ids = [];
+        $replaced = false;
+        foreach ($row['aptitudes'] ?? [] as $id) {
+            $id = (int) $id;
+            if ($id === $fromId) {
+                $ids[] = $toId;
+                $replaced = true;
+
+                continue;
+            }
+            $ids[] = $id;
+        }
+        if (! $replaced) {
+            return $this;
+        }
+        $row['aptitudes'] = array_values(array_unique($ids));
+        $levels[$level] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * Pose une aptitude de palier encore vide, sans dépasser le menu.
+     *
+     * @example $career->withSpecializationAptitude(6, 40)
+     */
+    public function withSpecializationAptitude(int $level, int $aptitudeId): self
+    {
+        if ($aptitudeId <= 0 || ! NpcCareerRules::isSpecLevel($level)) {
+            return $this;
+        }
+
+        $levels = $this->levels;
+        $row = $levels[$level] ?? [];
+        $ids = [];
+        foreach ($row['aptitudes'] ?? [] as $id) {
+            $ids[] = (int) $id;
+        }
+        if (! in_array($aptitudeId, $ids, true)) {
+            $ids[] = $aptitudeId;
+        }
+        $row['aptitudes'] = array_values(array_unique($ids));
+        $levels[$level] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $addition
+     */
+    private function hasAddition(array $addition): bool
+    {
+        $type = (string) ($addition['type'] ?? '');
+        $id = (int) ($addition['spell_id'] ?? $addition['id'] ?? 0);
+        $label = mb_strtolower(trim((string) ($addition['label'] ?? '')));
+        $category = mb_strtolower(trim((string) ($addition['category'] ?? '')));
+        foreach ($this->levels as $row) {
+            foreach ($row['additions'] ?? [] as $existing) {
+                $existingType = (string) ($existing['type'] ?? '');
+                if ($existingType !== $type) {
+                    continue;
+                }
+                if (in_array($type, ['tool', 'instrument', 'game', 'job', 'custom'], true)) {
+                    $existingLabel = mb_strtolower(trim((string) ($existing['label'] ?? '')));
+                    $existingCategory = mb_strtolower(trim((string) ($existing['category'] ?? '')));
+                    if ($existingLabel === $label && ($type !== 'custom' || $existingCategory === $category)) {
+                        return true;
+                    }
+
+                    continue;
+                }
+                $existingId = (int) ($existing['spell_id'] ?? $existing['id'] ?? 0);
+                if ($existingId === $id) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -418,6 +789,19 @@ final class NpcCareer
 
             return ['type' => $type, 'label' => mb_substr($label, 0, 80)];
         }
+        if ($type === 'custom') {
+            $label = trim((string) ($addition['label'] ?? ''));
+            $category = trim((string) ($addition['category'] ?? ''));
+            if ($label === '' || $category === '') {
+                return null;
+            }
+
+            return [
+                'type' => 'custom',
+                'category' => mb_substr($category, 0, 40),
+                'label' => mb_substr($label, 0, 80),
+            ];
+        }
 
         return null;
     }
@@ -487,5 +871,44 @@ final class NpcCareer
         }
 
         return array_values(array_unique([...$skills, ...$extra]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $offer
+     * @return list<string>
+     */
+    private static function labelsForStyle(array $offer, string $kind, string $style): array
+    {
+        $labels = is_array($offer[$kind] ?? null) ? $offer[$kind] : [];
+        $extra = $offer['style_'.$kind][$style] ?? [];
+        if (! is_array($extra)) {
+            $extra = [];
+        }
+        $out = [];
+        foreach ([...$labels, ...$extra] as $label) {
+            if (is_string($label) && $label !== '') {
+                $out[] = $label;
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * @param  array<string, mixed>  $offer
+     * @return list<string>
+     */
+    private static function savesForStyle(array $offer, string $style): array
+    {
+        $saves = [];
+        if (isset($offer['save']) && is_string($offer['save']) && $offer['save'] !== '') {
+            $saves[] = $offer['save'];
+        }
+        $extra = $offer['style_saves'][$style] ?? null;
+        if (is_string($extra) && $extra !== '') {
+            $saves[] = $extra;
+        }
+
+        return array_values(array_unique($saves));
     }
 }

@@ -28,6 +28,7 @@ import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLangu
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
+import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
 
 const props = defineProps({
@@ -110,14 +111,23 @@ const imageUrl = computed(() => {
     return u && String(u).trim() ? String(u) : "";
 });
 const breedCell = computed(() => getCell("breed"));
+const specializationCell = computed(() => getCell("specialization"));
 const specializationStyleKey = computed(() => {
     const raw = entity.value?.specialization_style ?? entity.value?._data?.specialization_style ?? null;
     return raw && String(raw).trim() ? String(raw).trim() : "";
 });
+const specializationSlug = computed(() =>
+    specializationSlugFromName(
+        entity.value?.specialization?.name
+        ?? entity.value?._data?.specialization?.name
+        ?? "",
+    ),
+);
 const sizeCell = computed(() => cellForKey("size"));
 const locationCell = computed(() => cellForKey("creature_location"));
 
 const showBreedCell = computed(() => cellHasRenderableContent(breedCell.value));
+const showSpecializationCell = computed(() => cellHasRenderableContent(specializationCell.value));
 const showSizeCell = computed(() => cellHasRenderableContent(sizeCell.value));
 const showLocationCell = computed(() => cellHasRenderableContent(locationCell.value));
 
@@ -208,10 +218,16 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                             :cell="breedCell"
                             class="inline-flex text-xs"
                         />
+                        <CellRenderer
+                            v-if="showSpecializationCell"
+                            :cell="specializationCell"
+                            class="inline-flex text-xs"
+                        />
                         <SpecializationStyleChip
                             v-if="specializationStyleKey"
                             :style-key="specializationStyleKey"
-                            size="xs"
+                            :specialization-slug="specializationSlug"
+                            size="sm"
                             appearance="badge"
                         />
                         <CellRenderer

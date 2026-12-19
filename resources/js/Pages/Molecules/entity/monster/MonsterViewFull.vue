@@ -20,7 +20,8 @@ import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
-import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
+import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
+import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { creatureWithMonsterSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
@@ -30,7 +31,6 @@ import {
     useCreatureLevelSelection,
 } from "@/Composables/entity/creatureLevelSelection";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
-import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
@@ -40,11 +40,10 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getMonsterFieldDescriptors } from "@/Entities/monster/monster-descriptors";
 import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
 import MonsterBossMark from "@/Pages/Molecules/entity/monster/MonsterBossMark.vue";
-import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
-import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
-import MonsterCreatureSpellsList from "@/Pages/Molecules/entity/monster/MonsterCreatureSpellsList.vue";
-import MonsterCreatureItemsList from "@/Pages/Molecules/entity/monster/MonsterCreatureItemsList.vue";
+import CreatureMasteriesRead from "@/Pages/Molecules/entity/shared/CreatureMasteriesRead.vue";
 import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
+import CreatureGrimoireRead from "@/Pages/Molecules/entity/shared/CreatureGrimoireRead.vue";
+import CreatureKitPaperdoll from "@/Pages/Molecules/entity/shared/CreatureKitPaperdoll.vue";
 import MonsterInvokedBySpells from "@/Pages/Molecules/entity/monster/MonsterInvokedBySpells.vue";
 import { filterEntitiesUsableAtLevel } from "@/Utils/Entity/entityUsableAtLevel";
 
@@ -242,7 +241,7 @@ const creatureData = computed(() => {
 });
 
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);
-const { runtime: baseRuntimeStats } = useCreatureResolvedStats(creatureIdForStats);
+const { runtime: baseRuntimeStats, refresh: refreshCreatureStats } = useCreatureResolvedStats(creatureIdForStats);
 
 const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creatureData.value?.level ?? null,
@@ -272,8 +271,6 @@ const linkedLanguages = computed(() => {
     return Array.isArray(raw) ? raw : [];
 });
 
-const hasLinkedLanguages = computed(() => linkedLanguages.value.length > 0);
-
 const linkedCreatureTraits = computed(() => {
     const c = creatureData.value;
     const raw =
@@ -284,8 +281,6 @@ const linkedCreatureTraits = computed(() => {
     return Array.isArray(raw) ? raw : [];
 });
 
-const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length > 0);
-
 const linkedSpells = computed(() => {
     const raw = creatureData.value?.spells;
     return Array.isArray(raw) ? raw : [];
@@ -294,6 +289,12 @@ const linkedSpells = computed(() => {
 const hasLinkedSpells = computed(
     () => filterEntitiesUsableAtLevel(linkedSpells.value, levelEffective.value).length > 0,
 );
+const hasLinkedAptitudes = computed(
+    () => (Array.isArray(creatureData.value?.aptitudes) ? creatureData.value.aptitudes : []).length > 0,
+);
+const hasGrimoireSection = computed(
+    () => canEditKit.value || hasLinkedSpells.value || hasLinkedCapabilities.value || hasLinkedAptitudes.value,
+);
 
 const linkedItems = computed(() => {
     const raw = creatureData.value?.items;
@@ -301,6 +302,8 @@ const linkedItems = computed(() => {
 });
 
 const hasLinkedItems = computed(() => linkedItems.value.length > 0);
+const canEditKit = computed(() => Boolean(props.monster?.canUpdate ?? props.monster?.can?.update ?? props.monster?._data?.can?.update));
+const monsterEntityId = computed(() => Number(props.monster?.id ?? props.monster?._data?.id ?? 0));
 
 const relationCount = (key) => {
     const raw = creatureData.value?.[key];
@@ -531,72 +534,40 @@ const handleAction = async (actionKey) => {
             </template>
         </EntityViewHeader>
 
-        <div
-            v-if="hasLinkedCreatureTraits"
-            class="rounded-box border border-base-300 bg-base-100/40 p-4 space-y-2"
-            role="region"
-            aria-label="Traits du monstre"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Traits</h3>
-            <CreatureTraitBadges :traits="linkedCreatureTraits" size="sm" />
-        </div>
-
-        <div
-            v-if="hasLinkedLanguages"
-            class="rounded-box border border-base-300 bg-base-100/40 p-4 space-y-2"
-            role="region"
-            aria-label="Langues"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Langues</h3>
-            <EntityLanguagesInline :languages="linkedLanguages" :show-label="false" />
-        </div>
+        <CreatureMasteriesRead
+            :languages="linkedLanguages"
+            :traits="linkedCreatureTraits"
+            :level="levelEffective"
+            :can-edit="canEditKit"
+            :monster-id="monsterEntityId"
+        />
 
         <section v-if="hasCreatureCharacteristics" class="pt-3 border-t border-base-300">
-            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
+            <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Caractéristiques
             </h3>
-            <CharacteristicsCard
+            <CreatureSheetStats
                 :entity="creatureData"
                 :groups="creatureCharacteristicsGroups"
-                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
                 :runtime="creatureRuntimeStats"
+                :can-edit-vitals="canEditKit"
+                :in-modal="inModal"
             />
         </section>
 
         <section
-            v-if="hasLinkedSpells"
+            v-if="hasGrimoireSection"
             class="pt-3 border-t border-base-300 space-y-3"
             role="region"
-            aria-label="Sorts de la créature"
+            aria-label="Sorts, capacités et aptitudes"
         >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Sorts
-            </h3>
-            <MonsterCreatureSpellsList
+            <CreatureGrimoireRead
                 :creature="creatureData"
+                :entity-id="monsterEntityId"
+                :can-edit="canEditKit"
                 :table-meta="tableMeta"
                 :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
                 :level-effective="levelEffective"
-                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
-            />
-        </section>
-
-        <section
-            v-if="hasLinkedCapabilities"
-            class="pt-3 border-t border-base-300 space-y-3"
-            role="region"
-            aria-label="Capacités de la créature"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Capacités
-            </h3>
-            <MonsterCreatureKitList
-                :creature="creatureData"
-                kind="capabilities"
-                :table-meta="tableMeta"
-                :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
-                :level-effective="levelEffective"
-                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
         </section>
 
@@ -606,37 +577,34 @@ const handleAction = async (actionKey) => {
             role="region"
             aria-label="Compétences"
         >
-            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Compétences
-            </h3>
-            <CharacteristicsCard
-                :entity="creatureData"
+            <CreatureSkillBoard
                 :groups="competenceGroups"
-                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
                 :runtime="creatureRuntimeStats"
+                :level-effective="levelEffective"
             />
         </section>
 
         <section
-            v-if="hasLinkedItems || hasLinkedConsumables"
+            v-if="hasLinkedItems || hasLinkedConsumables || hasLinkedResources || canEditKit"
             class="pt-4 border-t border-base-300 space-y-3"
             role="region"
-            aria-label="Équipements et consommables de la créature"
+            aria-label="Inventaire de la créature"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Équipements & consommables
+                Inventaire
             </h3>
-            <div class="rounded-box border border-base-300 bg-base-100/40 p-4 space-y-3">
-                <MonsterCreatureItemsList
+            <div class="rounded-box border border-base-300 bg-base-100/40 p-3 space-y-2">
+                <CreatureKitPaperdoll
+                    v-if="creatureData && monsterEntityId"
                     :creature="creatureData"
+                    :silhouette-src="creatureData.image || creatureData._data?.image || ''"
+                    entity-kind="monster"
+                    :entity-id="monsterEntityId"
+                    :can-edit="canEditKit"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
-                />
-                <MonsterCreatureKitList
-                    :creature="creatureData"
-                    kind="consumables"
-                    :table-meta="tableMeta"
-                    :characteristic-runtime="characteristicRuntime || creatureRuntimeStats"
+                    :level-effective="levelEffective"
+                    @kit-changed="refreshCreatureStats"
                 />
             </div>
         </section>

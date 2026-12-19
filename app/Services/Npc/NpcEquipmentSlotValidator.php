@@ -9,10 +9,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Vérifie qu’un kit d’équipement PNJ respecte 1 objet par emplacement (2 anneaux).
+ * Vérifie qu’un kit d’équipement respecte les emplacements portables.
+ *
+ * Un objet par emplacement, deux anneaux, six Dofus ou trophées.
+ * Monture et familier restent hors kit (emplacements en chantier).
  *
  * @example
  *   $validator->assertWornKit($items);
+ *   $validator->slotCapacity(NpcEquipmentSlotValidator::SLOT_DOFUS); // 6
  */
 final class NpcEquipmentSlotValidator
 {
@@ -32,6 +36,8 @@ final class NpcEquipmentSlotValidator
 
     public const SLOT_WEAPON = 'weapon';
 
+    public const SLOT_DOFUS = 'dofus';
+
     /** @var array<int, string> dofusdb_type_id → slot */
     public const DOFUSDB_TYPE_TO_SLOT = [
         1 => self::SLOT_AMULET,
@@ -40,7 +46,9 @@ final class NpcEquipmentSlotValidator
         11 => self::SLOT_BOOTS,
         16 => self::SLOT_HAT,
         17 => self::SLOT_CAPE,
+        23 => self::SLOT_DOFUS,
         82 => self::SLOT_SHIELD,
+        151 => self::SLOT_DOFUS,
         2 => self::SLOT_WEAPON,
         3 => self::SLOT_WEAPON,
         4 => self::SLOT_WEAPON,
@@ -65,7 +73,31 @@ final class NpcEquipmentSlotValidator
         self::SLOT_CAPE => 'cape',
         self::SLOT_SHIELD => 'bouclier',
         self::SLOT_WEAPON => 'arme',
+        self::SLOT_DOFUS => 'Dofus',
     ];
+
+    /**
+     * Nombre de pièces simultanées pour un emplacement.
+     *
+     * @example
+     * $validator->slotCapacity('ring'); // 2
+     */
+    public function slotCapacity(string $slot): int
+    {
+        return match ($slot) {
+            self::SLOT_RING => 2,
+            self::SLOT_DOFUS => 6,
+            default => 1,
+        };
+    }
+
+    /**
+     * Emplacement à index multiples (anneau, Dofus / trophée).
+     */
+    public function slotUsesIndex(string $slot): bool
+    {
+        return $this->slotCapacity($slot) > 1;
+    }
 
     /**
      * @param  Collection<int, Item>|\Illuminate\Database\Eloquent\Collection<int, Item>  $items
@@ -95,13 +127,10 @@ final class NpcEquipmentSlotValidator
                 ]);
             }
             $counts[$slot] = ($counts[$slot] ?? 0) + 1;
-            $max = $slot === self::SLOT_RING ? 2 : 1;
+            $max = $this->slotCapacity($slot);
             if ($counts[$slot] > $max) {
-                $label = self::SLOT_LABELS[$slot] ?? $slot;
                 throw ValidationException::withMessages([
-                    'items' => $slot === self::SLOT_RING
-                        ? 'Un PNJ ne peut porter que deux anneaux.'
-                        : sprintf('Un PNJ ne peut porter qu’un seul emplacement « %s ».', $label),
+                    'items' => $this->capacityMessage($slot),
                 ]);
             }
         }
@@ -139,10 +168,47 @@ final class NpcEquipmentSlotValidator
     public function slotForItem(Item $item): ?string
     {
         $typeId = $item->itemType?->dofusdb_type_id;
+
+        return $this->slotForTypeId($typeId !== null ? (int) $typeId : null);
+    }
+
+    /**
+     * Emplacement de kit pour un type DofusDB (null si non portable).
+     */
+    public function slotForTypeId(?int $typeId): ?string
+    {
         if ($typeId === null) {
             return null;
         }
 
-        return self::DOFUSDB_TYPE_TO_SLOT[(int) $typeId] ?? null;
+        return self::DOFUSDB_TYPE_TO_SLOT[$typeId] ?? null;
+    }
+
+    /**
+     * Message quand tous les index d’un emplacement sont pris.
+     */
+    public function fullSlotMessage(string $slot): string
+    {
+        return match ($slot) {
+            self::SLOT_RING => 'Les deux anneaux sont pris : indique lequel remplacer.',
+            self::SLOT_DOFUS => 'Les six emplacements Dofus sont pris : indique lequel remplacer.',
+            default => 'Emplacement déjà pris.',
+        };
+    }
+
+    /**
+     * Message de dépassement pour un kit porté.
+     */
+    private function capacityMessage(string $slot): string
+    {
+        if ($slot === self::SLOT_RING) {
+            return 'Un PNJ ne peut porter que deux anneaux.';
+        }
+        if ($slot === self::SLOT_DOFUS) {
+            return 'Un PNJ ne peut porter que six Dofus ou trophées.';
+        }
+        $label = self::SLOT_LABELS[$slot] ?? $slot;
+
+        return sprintf('Un PNJ ne peut porter qu’un seul emplacement « %s ».', $label);
     }
 }

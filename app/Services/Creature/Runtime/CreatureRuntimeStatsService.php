@@ -8,6 +8,7 @@ use App\Enums\CharacteristicNature;
 use App\Models\Characteristic;
 use App\Models\CharacteristicCreature;
 use App\Models\Entity\Creature;
+use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Services\Characteristic\Domain\LevelDomainResolver;
 use App\Services\Characteristic\Formula\FormulaConfigDecoder;
@@ -18,6 +19,7 @@ use App\Services\Characteristic\Formula\SafeExpressionEvaluator;
 use App\Services\Characteristic\Getter\CharacteristicGetterService;
 use App\Support\Creature\CreatureComposableColumns;
 use App\Support\Profile\ProfileMasteryColumns;
+use Illuminate\Support\Collection;
 
 /**
  * Calcule les caractéristiques d'une créature niveau par niveau : base + objets + contexte,
@@ -40,6 +42,7 @@ final class CreatureRuntimeStatsService
         private readonly LevelDomainResolver $levelDomain,
         private readonly CreatureVariableMapBuilder $variableMapBuilder,
         private readonly CreatureItemBonusAggregator $itemBonusAggregator,
+        private readonly CreaturePanoplyBonusAggregator $panoplyBonusAggregator,
         private readonly CreatureAggregatedItemBonusLimiter $itemBonusLimiter,
         private readonly CreatureObjectBonusToCreatureVariables $objectBonusMerger,
         private readonly ProfileMasteryResolver $profileMasteryResolver,
@@ -82,7 +85,7 @@ final class CreatureRuntimeStatsService
             $entity = 'monster';
         }
 
-        $creature->loadMissing('items');
+        $creature->loadMissing(['items.panoplies.items.itemType']);
 
         $levels = $levelOverride !== null
             ? [max(LevelDomainResolver::MIN_PLAYABLE_LEVEL, min(LevelDomainResolver::MAX_PLAYABLE_LEVEL, $levelOverride))]
@@ -96,7 +99,7 @@ final class CreatureRuntimeStatsService
 
         foreach ($levels as $level) {
             $itemTotals = $this->itemBonusLimiter->apply(
-                $this->itemBonusAggregator->aggregateTotals($creature->items, $level)
+                $this->mergedEquipmentTotals($creature->items, $level)
             );
             $objectByKey = $this->objectBonusMerger->mapToCharacteristicKeys($entity, $itemTotals);
             $resolved = $this->resolveAtLevel(
@@ -152,7 +155,7 @@ final class CreatureRuntimeStatsService
             'unresolved_computed_keys' => $lastUnresolved,
             'items' => [
                 'aggregated' => $this->itemBonusLimiter->apply(
-                    $this->itemBonusAggregator->aggregateTotals($creature->items)
+                    $this->mergedEquipmentTotals($creature->items)
                 ),
                 'lines' => $this->itemBonusAggregator->aggregatePerItemLines($creature->items),
             ],
@@ -1021,5 +1024,21 @@ final class CreatureRuntimeStatsService
         $value = (float) $variables[$modKey];
         $variables['intimidation_ability_modifier_creature'] = $value;
         $variables['intimidation_ability_modifier'] = $value;
+    }
+
+    /**
+     * Bonus des pièces équipées + paliers de panoplie atteints.
+     *
+     * @param  Collection<int, Item>|\Illuminate\Database\Eloquent\Collection<int, Item>  $items
+     * @return array<string, int>
+     */
+    private function mergedEquipmentTotals($items, ?int $creatureLevel = null): array
+    {
+        $totals = $this->itemBonusAggregator->aggregateTotals($items, $creatureLevel);
+        foreach ($this->panoplyBonusAggregator->aggregateTotals($items) as $key => $value) {
+            $totals[$key] = ($totals[$key] ?? 0) + (int) $value;
+        }
+
+        return $totals;
     }
 }

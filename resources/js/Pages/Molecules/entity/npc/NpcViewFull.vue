@@ -19,11 +19,11 @@ import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
-import CharacteristicsCard from "@/Pages/Organismes/data-display/CharacteristicsCard.vue";
+import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
+import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
-import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
 import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
@@ -32,12 +32,9 @@ import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entit
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getNpcFieldDescriptors } from "@/Entities/npc/npc-descriptors";
 import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
-import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
-import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
-import NpcCareerSlice from "@/Pages/Molecules/entity/npc/NpcCareerSlice.vue";
-import NpcCareerOriginChips from "@/Pages/Molecules/entity/npc/NpcCareerOriginChips.vue";
-import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
+import CreatureMasteriesRead from "@/Pages/Molecules/entity/shared/CreatureMasteriesRead.vue";
+import NpcGrimoireRead from "@/Pages/Molecules/entity/npc/NpcGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
@@ -172,7 +169,7 @@ const getCell = (fieldKey) => {
 
 const creatureData = computed(() => props.npc?.creature ?? props.npc?._data?.creature ?? null);
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);
-const { runtime: creatureRuntimeStats } = useCreatureResolvedStats(creatureIdForStats, "npc");
+const { runtime: creatureRuntimeStats, refresh: refreshCreatureStats } = useCreatureResolvedStats(creatureIdForStats, "npc");
 
 const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creatureData.value?.level ?? null,
@@ -202,8 +199,6 @@ const linkedLanguages = computed(() => {
     const raw = props.npc?._data?.languages ?? props.npc?.languages;
     return Array.isArray(raw) ? raw : [];
 });
-const hasLinkedLanguages = computed(() => linkedLanguages.value.length > 0);
-
 const linkedCreatureTraits = computed(() => {
     const raw =
         props.npc?._data?.creature?.creatureTraits ??
@@ -211,7 +206,6 @@ const linkedCreatureTraits = computed(() => {
         [];
     return Array.isArray(raw) ? raw : [];
 });
-const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length > 0);
 
 const linkedSpells = computed(() => {
     const fromNpc = props.npc?.spells ?? props.npc?._data?.spells;
@@ -219,7 +213,22 @@ const linkedSpells = computed(() => {
     const raw = creatureData.value?.spells;
     return Array.isArray(raw) ? raw : [];
 });
-const hasLinkedSpells = computed(() => linkedSpells.value.length > 0);
+const npcGrimoire = computed(
+    () => props.npc?.grimoire || props.npc?._data?.grimoire || null,
+);
+const hasGrimoireSection = computed(() => {
+    if (canEditKit.value) return true;
+    const sheet = npcGrimoire.value;
+    if (!sheet) return linkedSpells.value.length > 0;
+    return (
+        (sheet.class_spells?.length || 0)
+        + (sheet.extra_spells?.length || 0)
+        + (sheet.capabilities?.length || 0)
+        + (sheet.extra_capabilities?.length || 0)
+        + (sheet.aptitudes?.length || 0)
+        + (sheet.extra_aptitudes?.length || 0)
+    ) > 0;
+});
 const breedData = computed(() => props.npc?.breed ?? props.npc?._data?.breed ?? null);
 const specializationData = computed(
     () => props.npc?.specialization ?? props.npc?._data?.specialization ?? null,
@@ -239,17 +248,37 @@ const careerSheet = computed(
     () => props.npc?.career_sheet || props.npc?._data?.career_sheet || null,
 );
 
+const careerMasteryExtras = computed(() => {
+    const active = careerSheet.value?.active?.extras;
+    if (Array.isArray(active)) return active;
+    const presented = careerSheet.value?.presented?.extras;
+    return Array.isArray(presented) ? presented : [];
+});
+
+const careerMasteryNotes = computed(() => {
+    const active = careerSheet.value?.active?.notes;
+    if (Array.isArray(active)) return active;
+    const presented = careerSheet.value?.presented?.notes;
+    return Array.isArray(presented) ? presented : [];
+});
+
+const careerMasterySlots = computed(() => careerSheet.value?.masteries || {});
+
 const linkedPanoplies = computed(() => {
     const raw = props.npc?._data?.panoplies ?? props.npc?.panoplies;
     return Array.isArray(raw) ? raw : [];
 });
+const canEditKit = computed(() => Boolean(props.npc?.canUpdate ?? props.npc?.can?.update ?? props.npc?._data?.can?.update));
+const npcEntityId = computed(() => Number(props.npc?.id ?? props.npc?._data?.id ?? 0));
 const hasLinkedKit = computed(() => {
     const items = creatureData.value?.items;
     const consumables = creatureData.value?.consumables;
     return (
-        linkedPanoplies.value.length > 0
+        canEditKit.value
+        || linkedPanoplies.value.length > 0
         || (Array.isArray(items) && items.length > 0)
         || (Array.isArray(consumables) && consumables.length > 0)
+        || (Array.isArray(creatureData.value?.resources) && creatureData.value.resources.length > 0)
     );
 });
 
@@ -434,7 +463,7 @@ const handleAction = async (actionKey) => {
                                         :style-key="specializationStyleKey"
                                         :specialization-slug="specializationSlug"
                                         appearance="badge"
-                                        size="xs"
+                                        size="sm"
                                     />
                                 </div>
                             </div>
@@ -479,37 +508,20 @@ const handleAction = async (actionKey) => {
             </template>
         </EntityViewHeader>
 
-        <div
-            v-if="hasLinkedCreatureTraits"
-            class="space-y-2 rounded-box border border-base-300 bg-base-100/40 p-4"
-            role="region"
-            aria-label="Traits du PNJ"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Traits</h3>
-            <NpcCareerOriginChips
-                v-if="careerSheet"
-                :items="linkedCreatureTraits"
-                :origins="careerSheet.presented?.traits || []"
-                kind="Trait"
-            />
-            <CreatureTraitBadges v-else :traits="linkedCreatureTraits" size="sm" />
-        </div>
-
-        <div
-            v-if="hasLinkedLanguages"
-            class="space-y-2 rounded-box border border-base-300 bg-base-100/40 p-4"
-            role="region"
-            aria-label="Langues"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Langues</h3>
-            <NpcCareerOriginChips
-                v-if="careerSheet"
-                :items="linkedLanguages"
-                :origins="careerSheet.presented?.languages || []"
-                kind="Langue"
-            />
-            <EntityLanguagesInline v-else :languages="linkedLanguages" :show-label="false" />
-        </div>
+        <CreatureMasteriesRead
+            :languages="linkedLanguages"
+            :traits="linkedCreatureTraits"
+            :extras="careerMasteryExtras"
+            :notes="careerMasteryNotes"
+            :language-origins="careerSheet?.presented?.languages || []"
+            :trait-origins="careerSheet?.presented?.traits || []"
+            :language-slots="careerMasterySlots.language_slots || []"
+            :job-slots="careerMasterySlots.job_slots || []"
+            :job-limit="careerMasterySlots.job_limit || 6"
+            :level="levelEffective"
+            :can-edit="canEditKit"
+            :npc-id="npcEntityId"
+        />
 
         <section v-if="storyText" class="space-y-2 border-t border-base-300 pt-3" aria-label="Histoire">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Histoire</h3>
@@ -521,14 +533,15 @@ const handleAction = async (actionKey) => {
         </section>
 
         <section v-if="hasCreatureCharacteristics" class="border-t border-base-300 pt-3">
-            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
+            <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Caractéristiques
             </h3>
-            <CharacteristicsCard
+            <CreatureSheetStats
                 :entity="creatureData"
                 :groups="creatureCharacteristicsGroups"
-                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
                 :runtime="effectiveRuntime"
+                :can-edit-vitals="canEditKit"
+                :in-modal="inModal"
             />
         </section>
 
@@ -538,48 +551,26 @@ const handleAction = async (actionKey) => {
             role="region"
             aria-label="Compétences"
         >
-            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Compétences
-            </h3>
-            <CharacteristicsCard
-                :entity="creatureData"
+            <CreatureSkillBoard
                 :groups="competenceGroups"
-                :density="inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious"
                 :runtime="effectiveRuntime"
+                :level-effective="levelEffective"
             />
         </section>
 
         <section
-            v-if="careerSheet"
+            v-if="hasGrimoireSection"
             class="space-y-3 border-t border-base-300 pt-3"
             role="region"
-            aria-label="Carrière active"
+            aria-label="Sorts, capacités et aptitudes"
         >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Carrière active
-            </h3>
-            <NpcCareerSlice
-                :sheet="careerSheet"
-                :level="levelEffective"
-            />
-        </section>
-
-        <section
-            v-if="hasLinkedSpells"
-            class="space-y-3 border-t border-base-300 pt-3"
-            role="region"
-            aria-label="Grimoire de classe"
-        >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Grimoire de classe
-            </h3>
-            <NpcClassGrimoireRead
-                :spells="linkedSpells"
-                :breed="breedData"
+            <NpcGrimoireRead
+                :npc-id="npcEntityId"
+                :grimoire="npcGrimoire"
+                :can-edit="canEditKit"
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
                 :level-effective="levelEffective"
-                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
         </section>
 
@@ -587,15 +578,21 @@ const handleAction = async (actionKey) => {
             v-if="hasLinkedKit"
             class="space-y-3 border-t border-base-300 pt-3"
             role="region"
-            aria-label="Kit porté"
+            aria-label="Inventaire"
         >
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Kit porté</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Inventaire</h3>
             <NpcKitRead
                 :creature="creatureData"
                 :panoplies="linkedPanoplies"
+                :breed="breedData"
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
-                section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
+                :level-effective="levelEffective"
+                paperdoll
+                :can-edit="canEditKit"
+                :entity-id="npcEntityId"
+                section-class="rounded-box border border-base-300 bg-base-100/40 p-3"
+                @kit-changed="refreshCreatureStats"
             />
         </section>
 

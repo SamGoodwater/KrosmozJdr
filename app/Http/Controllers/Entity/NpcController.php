@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreNpcRequest;
@@ -11,6 +12,7 @@ use App\Http\Requests\Entity\UpdateNpcRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\NpcResource;
+use App\Http\Resources\Entity\SpellResource;
 use App\Models\Entity\Aptitude;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
@@ -22,23 +24,29 @@ use App\Models\Entity\Item;
 use App\Models\Entity\Language;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
+use App\Models\Entity\Resource;
 use App\Models\Entity\Scenario;
 use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
+use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Entity\EntityDeletionService;
-use App\Services\Npc\NpcEquipmentSlotValidator;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
+use App\Support\Entity\ItemPanoplyPayload;
 use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerApplier;
 use App\Support\Npc\Career\NpcCareerPreparer;
+use App\Support\Npc\Career\NpcCareerSheet;
 use App\Support\Npc\Career\NpcCareerValidator;
 use App\Support\Npc\Career\NpcProgressionPresenter;
 use App\Support\Npc\Career\SpecializationProgressionCatalog;
 use App\Support\Npc\NpcClassGrimoire;
+use App\Support\Npc\NpcGrimoireMutator;
+use App\Support\Npc\NpcGrimoirePresenter;
+use App\Support\Npc\NpcMasteryMutator;
 use App\Support\Npc\NpcStatOverrides;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +57,7 @@ use Inertia\Response as InertiaResponse;
 
 class NpcController extends Controller
 {
+    use MutatesCreatureEquipmentKit;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -176,7 +185,10 @@ class NpcController extends Controller
             'languages',
             'shop',
             'creature.items.itemType',
+            'creature.items.panoplies',
+            'creature.items.panoplies.items',
             'creature.consumables',
+            'creature.resources',
         ]);
 
         $viewer = $request->user();
@@ -455,7 +467,55 @@ class NpcController extends Controller
             ->with('success', 'Grimoire du PNJ mis à jour.');
     }
 
-    public function updateItems(Request $request, Npc $npc, NpcEquipmentSlotValidator $slotValidator): RedirectResponse
+    /**
+     * Variante, ajout ou retrait depuis la fiche Full. Réponse JSON, sans rechargement.
+     */
+    public function updateGrimoire(Request $request, Npc $npc, NpcGrimoireMutator $mutator, NpcGrimoirePresenter $presenter): JsonResponse
+    {
+        $this->authorize('update', $npc);
+        $message = $mutator->apply($npc, $request);
+        $npc->refresh();
+        $npc->load($this->npcShowRelations($request));
+        $viewer = $request->user();
+
+        return response()->json([
+            'ok' => true,
+            'message' => $message,
+            'grimoire' => $presenter->forNpc($npc, $request),
+            'career_sheet' => app(NpcCareerSheet::class)->forNpc(
+                $npc,
+                $viewer,
+                $viewer?->can('update', $npc) === true,
+            ),
+            'spells' => SpellResource::collection($npc->spells)->resolve($request),
+        ]);
+    }
+
+    /**
+     * Slots, ajouts et retraits de maîtrises depuis la fiche Full. Réponse JSON.
+     */
+    public function updateMasteries(Request $request, Npc $npc, NpcMasteryMutator $mutator): JsonResponse
+    {
+        $this->authorize('update', $npc);
+        $message = $mutator->apply($npc, $request);
+        $npc->refresh();
+        $npc->load($this->npcShowRelations($request));
+        $viewer = $request->user();
+
+        return response()->json([
+            'ok' => true,
+            'message' => $message,
+            'career_sheet' => app(NpcCareerSheet::class)->forNpc(
+                $npc,
+                $viewer,
+                $viewer?->can('update', $npc) === true,
+            ),
+            'languages' => LanguageResource::collection($npc->languages)->resolve($request),
+            'creature_traits' => CreatureTraitResource::collection($npc->creature?->creatureTraits ?? [])->resolve($request),
+        ]);
+    }
+
+    public function updateItems(Request $request, Npc $npc, CreatureEquipmentKit $kit): RedirectResponse
     {
         $this->authorize('update', $npc);
         $creature = $npc->creature;
@@ -470,33 +530,72 @@ class NpcController extends Controller
         ]);
 
         $ids = array_values(array_unique(array_map('intval', $request->input('items', []))));
-        $items = Item::query()
-            ->with('itemType')
-            ->whereIn('id', $ids)
-            ->get();
-
-        $slotValidator->assertWornKit($items);
-
-        $sync = [];
-        foreach ($ids as $id) {
-            $sync[$id] = ['quantity' => 1];
-        }
-        $creature->items()->sync($sync);
+        $kit->replaceWornKit($creature, $ids, true);
+        $kit->syncNpcPanoplies($npc);
 
         return redirect()->back()
             ->with('success', 'Équipement du PNJ mis à jour.');
     }
 
     /**
+     * Ajoute une pièce à l’inventaire du PNJ.
+     */
+    public function possessItem(Request $request, Npc $npc, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return $this->possessCreatureItem($request, $npc->creature, $kit, $npc);
+    }
+
+    /**
+     * Équipe une pièce de l’inventaire.
+     */
+    public function equipItem(Request $request, Npc $npc, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return $this->equipCreatureItem($request, $npc->creature, $item, $kit, $npc);
+    }
+
+    /**
+     * Déséquipe une pièce sans la retirer de l’inventaire.
+     */
+    public function unequipItem(Request $request, Npc $npc, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return $this->unequipCreatureItem($request, $npc->creature, $item, $kit, $npc);
+    }
+
+    /**
+     * Ajuste la quantité d’une pièce de l’inventaire.
+     */
+    public function updateItemQuantity(Request $request, Npc $npc, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return $this->updateCreatureItemQuantity($request, $npc->creature, $item, $kit, $npc);
+    }
+
+    /**
+     * Supprime une pièce de l’inventaire.
+     */
+    public function removeItem(Request $request, Npc $npc, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return $this->removeCreatureItem($request, $npc->creature, $item, $kit, $npc);
+    }
+
+    /**
      * Synchronise les consommables de la créature du PNJ (quantité pivot).
      */
-    public function updateConsumables(Request $request, Npc $npc): RedirectResponse
+    public function updateConsumables(Request $request, Npc $npc): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $npc);
         $creature = $npc->creature;
         if (! $creature) {
-            return redirect()->back()
-                ->withErrors(['consumables' => 'Ce PNJ n’a pas de créature associée.']);
+            return $this->kitMissingCreature($request, 'consumables', 'Ce PNJ n’a pas de créature associée.');
         }
 
         $request->validate([
@@ -522,15 +621,62 @@ class NpcController extends Controller
             $existing = Consumable::query()->whereIn('id', array_keys($sync))->pluck('id')->all();
             $invalid = array_diff(array_keys($sync), $existing);
             if ($invalid !== []) {
-                return redirect()->back()
-                    ->withErrors(['consumables' => 'Certains consommables n’existent pas.']);
+                return $this->kitMissingCreature($request, 'consumables', 'Certains consommables n’existent pas.');
             }
         }
 
         $creature->consumables()->sync($sync);
 
-        return redirect()->back()
-            ->with('success', 'Consommables du PNJ mis à jour.');
+        return $this->kitMutationResponse($request, $creature, $npc, 'Consommables du PNJ mis à jour.');
+    }
+
+    /**
+     * Synchronise les ressources de l’inventaire du PNJ (quantité pivot).
+     *
+     * @param  Request  $request  Payload `{ resources: { [id]: { quantity: int } } }`
+     * @param  Npc  $npc  PNJ dont la créature porte l’inventaire
+     *
+     * @example
+     * PATCH /entities/npcs/38/resources  `{ "resources": { "12": { "quantity": 2 } } }`
+     */
+    public function updateResources(Request $request, Npc $npc): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $npc);
+        $creature = $npc->creature;
+        if (! $creature) {
+            return $this->kitMissingCreature($request, 'resources', 'Ce PNJ n’a pas de créature associée.');
+        }
+
+        $request->validate([
+            'resources' => ['nullable', 'array', 'max:100'],
+            'resources.*' => ['array'],
+            'resources.*.quantity' => ['nullable', 'integer', 'min:1', 'max:9999'],
+        ]);
+
+        $sync = [];
+        foreach ($request->input('resources', []) as $resourceId => $pivotData) {
+            $resourceId = (int) $resourceId;
+            if ($resourceId < 1 || ! is_array($pivotData)) {
+                continue;
+            }
+            $quantity = (int) ($pivotData['quantity'] ?? 1);
+            if ($quantity < 1) {
+                continue;
+            }
+            $sync[$resourceId] = ['quantity' => $quantity];
+        }
+
+        if ($sync !== []) {
+            $existing = Resource::query()->whereIn('id', array_keys($sync))->pluck('id')->all();
+            $invalid = array_diff(array_keys($sync), $existing);
+            if ($invalid !== []) {
+                return $this->kitMissingCreature($request, 'resources', 'Certaines ressources n’existent pas.');
+            }
+        }
+
+        $creature->resources()->sync($sync);
+
+        return $this->kitMutationResponse($request, $creature, $npc, 'Ressources du PNJ mises à jour.');
     }
 
     public function delete(Request $request, Npc $npc, EntityDeletionService $deletionService): RedirectResponse
@@ -554,7 +700,31 @@ class NpcController extends Controller
             'panoplies.*' => 'exists:panoplies,id',
         ]);
 
-        $npc->panoplies()->sync($request->panoplies);
+        $previous = $npc->panoplies()->pluck('panoplies.id')->map(fn ($id): int => (int) $id)->all();
+        $next = array_values(array_unique(array_map('intval', $request->panoplies)));
+        $npc->panoplies()->sync($next);
+
+        $kit = app(CreatureEquipmentKit::class);
+        $equipper = app(NpcPanoplyEquipper::class);
+        foreach (array_diff($next, $previous) as $panoplyId) {
+            $panoply = Panoply::query()->find($panoplyId);
+            if ($panoply !== null) {
+                $equipper->equip($npc, $panoply);
+            }
+        }
+        $creature = $npc->creature;
+        if ($creature !== null) {
+            foreach (array_diff($previous, $next) as $panoplyId) {
+                $panoply = Panoply::query()->with('items')->find($panoplyId);
+                if ($panoply === null) {
+                    continue;
+                }
+                foreach ($panoply->items as $piece) {
+                    $kit->unequip($creature, $piece);
+                }
+            }
+            $kit->syncNpcPanoplies($npc->fresh() ?? $npc);
+        }
 
         return redirect()->back()
             ->with('success', 'Panoplies du PNJ mises à jour avec succès.');
@@ -568,7 +738,7 @@ class NpcController extends Controller
         Npc $npc,
         Panoply $panoply,
         NpcPanoplyEquipper $equipper,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $this->authorize('update', $npc);
 
         $result = $equipper->equip($npc, $panoply);
@@ -588,7 +758,7 @@ class NpcController extends Controller
             );
         }
 
-        return redirect()->back()->with('success', $message);
+        return $this->kitMutationResponse($request, $npc->creature, $npc, $message);
     }
 
     public function updateScenarios(Request $request, Npc $npc): RedirectResponse
@@ -665,14 +835,23 @@ class NpcController extends Controller
     {
         return [
             'creature' => fn ($q) => $q->with([
+                'spells' => fn ($sq) => $sq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name'),
                 'creatureTraits' => fn ($tq) => $tq
                     ->visibleToUser($request->user())
                     ->orderBy('name'),
                 'items' => fn ($iq) => $iq
                     ->visibleToUser($request->user())
                     ->orderBy('name')
-                    ->with(['itemType:id,name']),
+                    ->with([
+                        'itemType:id,name,dofusdb_type_id',
+                        ...ItemPanoplyPayload::eagerLoad($request->user()),
+                    ]),
                 'consumables' => fn ($cq) => $cq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name'),
+                'resources' => fn ($rq) => $rq
                     ->visibleToUser($request->user())
                     ->orderBy('name'),
             ]),
@@ -683,13 +862,15 @@ class NpcController extends Controller
                     'spellTypes',
                     'effects.degrees.effectSubEffects.subEffect',
                 ]),
-            'breed' => fn ($q) => $q->visibleToUser($request->user()),
+            'breed' => fn ($q) => $q->visibleToUser($request->user())->with('languages'),
             'specialization' => fn ($q) => $q->visibleToUser($request->user()),
             'languages',
             'panoplies' => fn ($q) => $q
                 ->visibleToUser($request->user())
                 ->with([
-                    'items' => fn ($iq) => $iq->visibleToUser($request->user()),
+                    'items' => fn ($iq) => $iq
+                        ->visibleToUser($request->user())
+                        ->with(['itemType:id,name,dofusdb_type_id']),
                 ]),
             'shop' => fn ($q) => $q->visibleToUser($request->user()),
             'scenarios' => fn ($q) => $q->visibleToUser($request->user()),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Entity;
 
+use App\Models\Entity\Aptitude;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Item;
@@ -135,6 +136,72 @@ class MonsterKitAndLootTest extends TestCase
 
         $this->assertTrue($monster->creature->spells()->whereKey($spell->id)->exists());
         $this->assertTrue($monster->creature->capabilities()->whereKey($capability->id)->exists());
+    }
+
+    public function test_full_sheet_can_add_and_remove_spells_as_json(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $first = Spell::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+        $second = Spell::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.monsters.updateSpells', $monster), [
+                'action' => 'add_spell',
+                'spell_ids' => [$first->id, $second->id],
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('message', 'Sorts ajoutés.')
+            ->assertJsonCount(2, 'spells');
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.monsters.updateSpells', $monster), [
+                'action' => 'remove_spell',
+                'spell_id' => $first->id,
+            ])
+            ->assertOk()
+            ->assertJsonCount(1, 'spells')
+            ->assertJsonPath('spells.0.id', $second->id);
+
+        $this->assertFalse($monster->creature->spells()->whereKey($first->id)->exists());
+        $this->assertTrue($monster->creature->spells()->whereKey($second->id)->exists());
+    }
+
+    public function test_full_sheet_can_add_and_remove_aptitudes_as_json(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $monster = Monster::factory()->create();
+        $first = Aptitude::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+        $second = Aptitude::factory()->create(['state' => 'playable', 'read_level' => User::ROLE_GUEST]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.monsters.updateAptitudes', $monster), [
+                'action' => 'add_aptitude',
+                'aptitude_ids' => [$first->id, $second->id],
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('message', 'Aptitudes ajoutées.')
+            ->assertJsonCount(2, 'aptitudes');
+
+        $this->actingAs($admin)
+            ->get(route('entities.monsters.show', $monster))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('monster.data.creature.aptitudes', 2));
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.monsters.updateAptitudes', $monster), [
+                'action' => 'remove_aptitude',
+                'aptitude_id' => $first->id,
+            ])
+            ->assertOk()
+            ->assertJsonCount(1, 'aptitudes')
+            ->assertJsonPath('aptitudes.0.id', $second->id);
+
+        $this->assertFalse($monster->creature->aptitudes()->whereKey($first->id)->exists());
+        $this->assertTrue($monster->creature->aptitudes()->whereKey($second->id)->exists());
     }
 
     public function test_admin_can_sync_creature_items_and_consumables(): void

@@ -1,0 +1,345 @@
+<script setup>
+/**
+ * CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées.
+ *
+ * @description
+ * Gros encart de PV (actuel / max), avec PV temporaires et bouclier en dessous.
+ * À côté : PA au-dessus de PM. Encore à côté, la réserve de Wakfu (un peu
+ * plus haute, avec le compteur de PA d’une unité) puis le bonus de touche,
+ * plus petit que PA et PM. Ensemble, Wakfu + touche égalent la hauteur
+ * PA + PM. En dessous : initiative, portée, invocations et bonus de maîtrise.
+ * Chaque case montre l’icône et la valeur côte à côte, le nom en dessous.
+ * Survol = détail. Clic −1, clic droit +1. Cliquer une unité de Wakfu
+ * remet les PA de Wakfu au max.
+ *
+ * @props {Object|null} runtime
+ * @props {number|string|null} levelEffective
+ * @props {boolean} [showFormulas]
+ * @props {boolean} [canEdit]
+ * @props {number|string|null} creatureId
+ */
+import { computed } from "vue";
+import Icon from "@/Pages/Atoms/data-display/Icon.vue";
+import CharacteristicHover from "@/Pages/Molecules/data-display/CharacteristicHover.vue";
+import { useCreaturePlayVitals } from "@/Composables/entity/useCreaturePlayVitals";
+import {
+    creatureFormulaItem,
+    creatureFormulaViewModel,
+    creatureStatTotal,
+} from "@/Utils/entity/creatureSheetStats";
+import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay";
+
+const props = defineProps({
+    runtime: { type: Object, default: null },
+    levelEffective: { type: [Number, String], default: null },
+    showFormulas: { type: Boolean, default: false },
+    canEdit: { type: Boolean, default: false },
+    creatureId: { type: [Number, String], default: null },
+});
+
+const maxima = computed(() => ({
+    life: creatureStatTotal(props.runtime, props.levelEffective, "life"),
+    pa: creatureStatTotal(props.runtime, props.levelEffective, "pa"),
+    pm: creatureStatTotal(props.runtime, props.levelEffective, "pm"),
+    wakfu: creatureStatTotal(props.runtime, props.levelEffective, "wakfu_reserve_creature"),
+}));
+
+const { currents, nudge, chargeWakfu } = useCreaturePlayVitals(
+    () => props.creatureId,
+    maxima,
+);
+
+/**
+ * @param {string} key
+ * @param {string|number|null} [display]
+ * @returns {Object}
+ */
+function viewModel(key, display = null) {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, key);
+    const item = creatureFormulaItem(key, display ?? total);
+    return creatureFormulaViewModel(item, {
+        runtime: props.runtime,
+        levelEffective: props.levelEffective,
+        showFormulas: props.showFormulas,
+    });
+}
+
+const lifeVm = computed(() => viewModel("life"));
+const paVm = computed(() => viewModel("pa"));
+const pmVm = computed(() => viewModel("pm"));
+const poVm = computed(() => viewModel("po"));
+const iniVm = computed(() => viewModel("ini"));
+const invocVm = computed(() => viewModel("invocation"));
+const masteryVm = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "mastery_bonus_creature");
+    return viewModel("mastery_bonus_creature", total == null ? "—" : formatSignedModifier(total));
+});
+const wakfuVm = computed(() => viewModel("wakfu_reserve_creature"));
+const touchVm = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "touch");
+    return viewModel("touch", total == null ? "—" : formatSignedModifier(total));
+});
+
+const poDisplay = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "po");
+    return total == null ? "—" : String(total);
+});
+const touchDisplay = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "touch");
+    return total == null ? "—" : formatSignedModifier(total);
+});
+const iniDisplay = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "ini");
+    return total == null ? "—" : formatSignedModifier(total);
+});
+const invocDisplay = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "invocation");
+    return total == null ? "—" : String(total);
+});
+const masteryDisplay = computed(() => {
+    const total = creatureStatTotal(props.runtime, props.levelEffective, "mastery_bonus_creature");
+    return total == null ? "—" : formatSignedModifier(total);
+});
+
+/**
+ * @param {'life'|'pa'|'pm'|'wakfuPa'|'temp'|'shield'} key
+ * @param {MouseEvent} event
+ */
+function onVitalClick(key, event) {
+    if (!props.canEdit) return;
+    event.preventDefault();
+    nudge(key, -1);
+}
+
+/**
+ * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'} key
+ * @param {MouseEvent} event
+ */
+function onVitalContext(key, event) {
+    event.preventDefault();
+    if (!props.canEdit) return;
+    nudge(key, 1);
+}
+
+/**
+ * Clic sur une unité : dépense 1 Wakfu et remet les PA de Wakfu au max.
+ *
+ * @param {MouseEvent} event
+ */
+function onWakfuCharge(event) {
+    event.preventDefault();
+    if (!props.canEdit) return;
+    chargeWakfu();
+}
+</script>
+
+<template>
+    <div class="creature-generality inline-flex w-[22.5rem] max-w-full flex-col gap-1.5">
+        <div class="grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
+            <div class="col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
+                <CharacteristicHover :view-model="lifeVm">
+                    <button
+                        type="button"
+                        class="flex w-full flex-col items-center justify-center gap-0.5 py-1"
+                        :aria-label="`Points de vie ${currents.life} sur ${maxima.life ?? '—'}`"
+                        @click="onVitalClick('life', $event)"
+                        @contextmenu="onVitalContext('life', $event)"
+                    >
+                        <span class="flex items-center gap-1.5">
+                            <Icon source="icons/caracteristics/life.webp" alt="" size="xl" />
+                            <span class="text-3xl font-bold leading-none tabular-nums text-error">{{ currents.life }}</span>
+                            <span class="text-lg font-semibold leading-none tabular-nums text-base-content/70">/ {{ maxima.life ?? "—" }}</span>
+                        </span>
+                        <span class="text-[0.65rem] font-semibold uppercase tracking-wide text-base-content/60">Points de vie</span>
+                    </button>
+                </CharacteristicHover>
+
+                <button
+                    type="button"
+                    class="mt-1 flex w-full flex-col items-center rounded-box border border-base-300/80 bg-base-100/40 px-2 py-1"
+                    :aria-label="`Points de vie temporaires ${currents.temp}`"
+                    @click="onVitalClick('temp', $event)"
+                    @contextmenu="onVitalContext('temp', $event)"
+                >
+                    <span class="flex items-center gap-1.5">
+                        <Icon source="icons/caracteristics/lifeTemp.webp" alt="" size="md" />
+                        <span class="text-lg font-bold leading-none tabular-nums">{{ currents.temp }}</span>
+                    </span>
+                    <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">PV temp.</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="mt-1 flex w-full flex-col items-center rounded-box border border-base-300/80 bg-base-100/40 px-2 py-1"
+                    :aria-label="`Points de bouclier ${currents.shield}`"
+                    @click="onVitalClick('shield', $event)"
+                    @contextmenu="onVitalContext('shield', $event)"
+                >
+                    <span class="flex items-center gap-1.5">
+                        <Icon source="icons/caracteristics/shield.webp" alt="" size="md" />
+                        <span class="text-lg font-bold leading-none tabular-nums">{{ currents.shield }}</span>
+                    </span>
+                    <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Bouclier</span>
+                </button>
+            </div>
+
+            <div class="col-start-2 row-start-1 flex min-h-[4.75rem] rounded-box border border-primary/40 bg-primary/10">
+                <CharacteristicHover :view-model="paVm" class="creature-generality-fill">
+                    <button
+                        type="button"
+                        class="flex h-full w-full flex-col items-center justify-center px-1 py-1"
+                        :aria-label="`Points d’action ${currents.pa} sur ${maxima.pa ?? '—'}`"
+                        @click="onVitalClick('pa', $event)"
+                        @contextmenu="onVitalContext('pa', $event)"
+                    >
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/actionPoints.webp" alt="" size="lg" />
+                            <span class="text-xl font-bold leading-none tabular-nums text-primary">
+                                {{ currents.pa }}
+                                <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.pa ?? "—" }}</span>
+                            </span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">PA</span>
+                    </button>
+                </CharacteristicHover>
+            </div>
+
+            <div class="col-start-3 row-span-2 row-start-1 flex min-h-0 flex-col gap-1.5">
+                <div class="flex min-h-0 flex-[1.35] flex-col justify-center gap-0.5 rounded-box border border-warning/40 bg-warning/10 px-1 py-1">
+                    <CharacteristicHover :view-model="wakfuVm" class="creature-generality-fill min-h-0 flex-1">
+                        <button
+                            type="button"
+                            class="flex h-full w-full flex-col items-center justify-center"
+                            :aria-label="`Réserve de Wakfu ${currents.wakfu} sur ${maxima.wakfu ?? '—'}. Cliquer une unité remet les PA de Wakfu au maximum.`"
+                            @click="onWakfuCharge"
+                            @contextmenu="onVitalContext('wakfu', $event)"
+                        >
+                            <span class="flex items-center gap-1">
+                                <Icon source="icons/caracteristics/wakfu.webp" alt="" size="md" />
+                                <span class="text-lg font-bold leading-none tabular-nums text-warning">
+                                    {{ currents.wakfu }}
+                                    <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.wakfu ?? "—" }}</span>
+                                </span>
+                            </span>
+                            <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Wakfu</span>
+                        </button>
+                    </CharacteristicHover>
+
+                    <div class="shrink-0 border-t border-warning/30 pt-0.5">
+                        <CharacteristicHover :view-model="paVm" class="creature-generality-fill">
+                            <button
+                                type="button"
+                                class="flex w-full flex-col items-center justify-center"
+                                :aria-label="`Points d’action de Wakfu ${currents.wakfuPa} sur ${maxima.pa ?? '—'}`"
+                                @click="onVitalClick('wakfuPa', $event)"
+                                @contextmenu="onVitalContext('wakfuPa', $event)"
+                            >
+                                <span class="flex items-center gap-1">
+                                    <Icon source="icons/caracteristics/actionPoints.webp" alt="" size="sm" />
+                                    <span class="text-base font-bold leading-none tabular-nums text-primary">
+                                        {{ currents.wakfuPa }}
+                                        <span class="text-[0.65rem] font-semibold text-base-content/70">/ {{ maxima.pa ?? "—" }}</span>
+                                    </span>
+                                </span>
+                                <span class="text-[0.55rem] font-semibold uppercase tracking-wide text-base-content/60">PA</span>
+                            </button>
+                        </CharacteristicHover>
+                    </div>
+                </div>
+
+                <div class="flex min-h-0 flex-1 rounded-box border border-base-300 bg-base-200/35">
+                    <CharacteristicHover :view-model="touchVm" class="creature-generality-fill">
+                        <div
+                            class="flex h-full w-full flex-col items-center justify-center px-1"
+                            :aria-label="`Bonus de touche ${touchDisplay}`"
+                        >
+                            <span class="flex items-center gap-1">
+                                <Icon source="icons/caracteristics/touch.webp" alt="" size="sm" />
+                                <span class="text-base font-bold leading-none tabular-nums">{{ touchDisplay }}</span>
+                            </span>
+                            <span class="text-[0.55rem] font-semibold uppercase tracking-wide text-base-content/60">Touche</span>
+                        </div>
+                    </CharacteristicHover>
+                </div>
+            </div>
+
+            <div class="col-start-2 row-start-2 flex min-h-[4.75rem] rounded-box border border-success/40 bg-success/10">
+                <CharacteristicHover :view-model="pmVm" class="creature-generality-fill">
+                    <button
+                        type="button"
+                        class="flex h-full w-full flex-col items-center justify-center px-1 py-1"
+                        :aria-label="`Points de mouvement ${currents.pm} sur ${maxima.pm ?? '—'}`"
+                        @click="onVitalClick('pm', $event)"
+                        @contextmenu="onVitalContext('pm', $event)"
+                    >
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/movementPoints.webp" alt="" size="lg" />
+                            <span class="text-xl font-bold leading-none tabular-nums text-success">
+                                {{ currents.pm }}
+                                <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.pm ?? "—" }}</span>
+                            </span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">PM</span>
+                    </button>
+                </CharacteristicHover>
+            </div>
+        </div>
+
+        <div class="grid w-full grid-cols-4 gap-1.5">
+            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+                <CharacteristicHover :view-model="iniVm" class="creature-generality-fill">
+                    <div class="flex h-full w-full flex-col items-center justify-center">
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/initiative.webp" alt="" size="md" />
+                            <span class="text-lg font-bold leading-none tabular-nums">{{ iniDisplay }}</span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Ini</span>
+                    </div>
+                </CharacteristicHover>
+            </div>
+            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+                <CharacteristicHover :view-model="poVm" class="creature-generality-fill">
+                    <div class="flex h-full w-full flex-col items-center justify-center">
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/range.webp" alt="" size="md" />
+                            <span class="text-lg font-bold leading-none tabular-nums">{{ poDisplay }}</span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">PO</span>
+                    </div>
+                </CharacteristicHover>
+            </div>
+            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+                <CharacteristicHover :view-model="invocVm" class="creature-generality-fill">
+                    <div class="flex h-full w-full flex-col items-center justify-center">
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/summoning.webp" alt="" size="md" />
+                            <span class="text-lg font-bold leading-none tabular-nums">{{ invocDisplay }}</span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Invoc</span>
+                    </div>
+                </CharacteristicHover>
+            </div>
+            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+                <CharacteristicHover :view-model="masteryVm" class="creature-generality-fill">
+                    <div class="flex h-full w-full flex-col items-center justify-center">
+                        <span class="flex items-center gap-1">
+                            <Icon source="icons/caracteristics/masterBonus.webp" alt="" size="md" />
+                            <span class="text-lg font-bold leading-none tabular-nums text-warning">{{ masteryDisplay }}</span>
+                        </span>
+                        <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Maîtrise</span>
+                    </div>
+                </CharacteristicHover>
+            </div>
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.creature-generality :deep(.creature-generality-fill),
+.creature-generality :deep(.creature-generality-fill > span) {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+</style>

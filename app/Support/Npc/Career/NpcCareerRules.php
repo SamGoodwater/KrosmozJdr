@@ -34,6 +34,49 @@ final class NpcCareerRules
     /** @var list<int> */
     public const TRAIT_INSTEAD_LEVELS = [12, 15, 20];
 
+    /** Limite de métiers par personnage (règles 4.3.1). Au-delà, la fiche Full le signale en rouge. */
+    public const JOB_LIMIT = 6;
+
+    /** @var list<string> Les 16 métiers. */
+    public const JOB_NAMES = [
+        'Bijoutier',
+        'Cordonnier',
+        'Tailleur',
+        'Sculpteur',
+        'Forgeron',
+        'Bricoleur',
+        'Boulanger',
+        'Boucher',
+        'Poissonnier',
+        'Paysan',
+        'Bûcheron',
+        'Mineur',
+        'Chasseur',
+        'Pêcheur',
+        'Alchimiste',
+        'Forgemage',
+    ];
+
+    /**
+     * Étiquettes de restriction des langues du catalogue de base.
+     *
+     * @var array<string, list<string>>
+     */
+    public const LANGUAGE_TAGS = [
+        'Commun' => ['vivante'],
+        'Brakmarien' => ['vivante', 'capitale', 'cour'],
+        'Bontarien' => ['vivante', 'capitale', 'cour', 'commerce'],
+        'Argot des brigandins' => ['secrete', 'argot'],
+        'Eliotropien' => ['ancienne', 'liturgique'],
+        'Frigostien' => ['vivante'],
+        'Pandala' => ['vivante'],
+        'Amaknien' => ['vivante', 'capitale', 'commerce'],
+        'Sylvestre' => ['ancienne', 'vivante'],
+        'Bworkien' => ['ancienne'],
+        'Wabbit' => ['vivante'],
+        'Valonien' => ['vivante', 'commerce'],
+    ];
+
     /** @var array<int, int> */
     public const SPEC_POINTS = [1 => 6, 3 => 3, 6 => 2, 9 => 2, 12 => 4, 15 => 2, 20 => 4];
 
@@ -133,6 +176,24 @@ final class NpcCareerRules
         }
 
         return $out;
+    }
+
+    /**
+     * Une offre commune reste ouverte ; une offre de style n’entre que si le style correspond.
+     * Sans style choisi, l’union des styles reste acceptable (fiche encore ouverte).
+     *
+     * @example NpcCareerRules::offerMatchesStyle('ombre', 'ombre') // true
+     */
+    public static function offerMatchesStyle(mixed $offerStyle, ?string $style): bool
+    {
+        if (! is_string($offerStyle) || $offerStyle === '') {
+            return true;
+        }
+        if ($style === null || $style === '') {
+            return true;
+        }
+
+        return $offerStyle === $style;
     }
 
     /**

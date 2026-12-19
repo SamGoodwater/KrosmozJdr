@@ -441,6 +441,27 @@ class NpcControllerCompleteTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_game_master_can_store_and_update_npc(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+
+        $this->actingAs($gm)->post(route('entities.npcs.store'), [
+            'name' => 'Aubergiste MJ',
+            'location' => 'Incarnam',
+            'level' => '3',
+            'redirect_after_create' => 'edit',
+        ])->assertRedirect();
+
+        $npc = Npc::query()->whereHas('creature', fn ($q) => $q->where('name', 'Aubergiste MJ'))->first();
+        $this->assertNotNull($npc);
+
+        $this->actingAs($gm)
+            ->patch(route('entities.npcs.update', $npc), [
+                'story' => 'Tient l’auberge du village.',
+            ])
+            ->assertRedirect();
+    }
+
     public function test_create_options_lists_visible_classes_and_specializations(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

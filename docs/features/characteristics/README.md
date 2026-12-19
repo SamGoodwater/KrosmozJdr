@@ -178,7 +178,7 @@ Plafond ±5, sans passives spell.
 ## Frontend
 
 - Store Pinia : `resources/js/Composables/store/useCharacteristicsPiniaStore.js`.
-- Affichages : composants `Characteristic*` dans les Atoms/Molecules.
+- Affichages : composants `Characteristic*` dans les Atoms/Molecules. Fiche Full monstre / PNJ : `CreatureGeneralityBoard` (PV, PA/PM, Wakfu, bonus de touche), `CreatureAbilityCubes`, groupes Résistances, Dommages et Contrôle, assemblés par `CreatureSheetStats` ; compétences `CreatureSkillBoard` : bonus, jeton de maîtrise ou d’expertise, valeur passive (voir [vues d’entités](../../frontend/entity-views/README.md)).
 - Admin : pages `resources/js/Pages/Admin/characteristics/`.
 
 ## Lien avec d'autres features

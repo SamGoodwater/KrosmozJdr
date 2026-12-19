@@ -21,8 +21,16 @@ Route::prefix('entities/npcs')->name('entities.npcs.')->middleware('auth')->grou
     Route::patch('/{npc}/languages', [NpcController::class, 'updateLanguages'])->name('updateLanguages');
     Route::patch('/{npc}/creature-traits', [NpcController::class, 'updateCreatureTraits'])->name('updateCreatureTraits');
     Route::patch('/{npc}/spells', [NpcController::class, 'updateSpells'])->name('updateSpells');
+    Route::patch('/{npc}/grimoire', [NpcController::class, 'updateGrimoire'])->name('updateGrimoire');
+    Route::patch('/{npc}/masteries', [NpcController::class, 'updateMasteries'])->name('updateMasteries');
     Route::patch('/{npc}/items', [NpcController::class, 'updateItems'])->name('updateItems');
+    Route::post('/{npc}/items', [NpcController::class, 'possessItem'])->name('possessItem');
+    Route::patch('/{npc}/items/{item}/equip', [NpcController::class, 'equipItem'])->name('equipItem');
+    Route::patch('/{npc}/items/{item}/unequip', [NpcController::class, 'unequipItem'])->name('unequipItem');
+    Route::patch('/{npc}/items/{item}/quantity', [NpcController::class, 'updateItemQuantity'])->name('updateItemQuantity');
+    Route::delete('/{npc}/items/{item}', [NpcController::class, 'removeItem'])->name('removeItem');
     Route::patch('/{npc}/consumables', [NpcController::class, 'updateConsumables'])->name('updateConsumables');
+    Route::patch('/{npc}/resources', [NpcController::class, 'updateResources'])->name('updateResources');
     Route::get('/{npc}/pdf', [NpcController::class, 'downloadPdf'])->name('pdf');
     Route::patch('/{npc}', [NpcController::class, 'update'])->name('update');
     Route::delete('/{npc}', [NpcController::class, 'delete'])->name('delete');

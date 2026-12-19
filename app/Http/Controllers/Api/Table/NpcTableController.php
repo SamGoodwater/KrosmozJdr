@@ -94,8 +94,11 @@ class NpcTableController extends Controller
                     'items' => fn ($iq) => $iq
                         ->visibleToUser($request->user())
                         ->orderBy('name')
-                        ->with(['itemType:id,name']),
+                        ->with(['itemType:id,name,dofusdb_type_id']),
                     'consumables' => fn ($cq) => $cq
+                        ->visibleToUser($request->user())
+                        ->orderBy('name'),
+                    'resources' => fn ($rq) => $rq
                         ->visibleToUser($request->user())
                         ->orderBy('name'),
                 ]),
@@ -278,10 +281,14 @@ class NpcTableController extends Controller
                                     ? [
                                         'id' => $item->itemType->id,
                                         'name' => $item->itemType->name,
+                                        'dofusdb_type_id' => $item->itemType->dofusdb_type_id,
                                     ]
                                     : null,
                                 'pivot' => [
                                     'quantity' => $item->pivot->quantity ?? 1,
+                                    'equipped' => (bool) ($item->pivot->equipped ?? true),
+                                    'slot' => $item->pivot->slot ?? null,
+                                    'slot_index' => (int) ($item->pivot->slot_index ?? 0),
                                 ],
                             ])->values()->all()
                             : [],
@@ -294,6 +301,18 @@ class NpcTableController extends Controller
                                 'image' => $consumable->image ?? null,
                                 'pivot' => [
                                     'quantity' => $consumable->pivot->quantity ?? 1,
+                                ],
+                            ])->values()->all()
+                            : [],
+                        'resources' => $c->relationLoaded('resources')
+                            ? $c->resources->map(fn ($resource) => [
+                                'id' => $resource->id,
+                                'name' => $resource->name,
+                                'description' => $resource->description,
+                                'level' => $resource->level,
+                                'image' => $resource->image ?? null,
+                                'pivot' => [
+                                    'quantity' => $resource->pivot->quantity ?? 1,
                                 ],
                             ])->values()->all()
                             : [],
@@ -332,6 +351,9 @@ class NpcTableController extends Controller
                         'image' => $n->breed->image,
                         'icon' => $n->breed->icon,
                         'logo_male' => $n->breed->logo_male,
+                        'logo_female' => $n->breed->logo_female,
+                        'image_full_male' => $n->breed->image_full_male,
+                        'image_full_female' => $n->breed->image_full_female,
                         'symbol_full' => $n->breed->symbol_full,
                     ] : null,
                     'specialization' => $n->specialization ? [

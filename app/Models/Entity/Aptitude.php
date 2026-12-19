@@ -5,6 +5,7 @@ namespace App\Models\Entity;
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\User;
+use Database\Factories\Entity\AptitudeFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,11 +37,15 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property int|null $created_by
  * @property-read User|null $createdBy
  * @property-read Collection<int, Specialization> $specializations
+ * @property-read Collection<int, Creature> $creatures
  * @property-read MediaCollection<int, Media> $media
+ *
  * @method static \Database\Factories\Entity\AptitudeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude visibleToUser(?\App\Models\User $user)
+ *
  * @property-read int|null $media_count
  * @property-read int|null $specializations_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude onlyTrashed()
@@ -62,11 +67,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude whereWriteLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude withoutTrashed()
+ *
  * @mixin \Eloquent
  */
 class Aptitude extends Model implements HasMedia
 {
-    /** @use HasFactory<\Database\Factories\Entity\AptitudeFactory> */
+    /** @use HasFactory<AptitudeFactory> */
     use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
@@ -112,5 +118,13 @@ class Aptitude extends Model implements HasMedia
         return $this->belongsToMany(Specialization::class, 'aptitude_specialization')
             ->withPivot('level')
             ->withTimestamps();
+    }
+
+    /**
+     * Créatures auxquelles l’aptitude a été ajoutée hors spécialisation.
+     */
+    public function creatures(): BelongsToMany
+    {
+        return $this->belongsToMany(Creature::class, 'aptitude_creature');
     }
 }

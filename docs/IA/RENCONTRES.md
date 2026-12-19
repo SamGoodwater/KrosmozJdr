@@ -60,7 +60,7 @@ Réécriture JDR d’un sort Dofus `raw` :
 
 Le PNJ n’est **pas** un monstre : coquille `Npc` + corps `Creature` + **classe** (passif, capacités, variantes de sorts) + **spécialisation** (langues, capacités, aptitudes, métiers / savoir-faire…) + équipements / panoplie + ressources / conso. Niveau et caractéristiques = mêmes briques que le monstre. Un futur **PJ** reprendra la même logique ; bien faire le PNJ, c’est déjà préparer le PJ.
 
-Le **kit de jeu** (sorts de classe, stuff 1/slot sauf 2 anneaux, sync d’état coquille → créature) est du code applicatif (`NpcController`, `NpcEquipmentSlotValidator`) — le pipeline IA **réutilise** le même validateur (`NpcSpecialization`).
+Le **kit de jeu** (sorts de classe, stuff 1/slot sauf 2 anneaux et 6 Dofus ou trophées, sync d’état coquille → créature) est du code applicatif (`NpcController`, `NpcEquipmentSlotValidator`) — le pipeline IA **réutilise** le même validateur (`NpcSpecialization`).
 
 Contrairement aux objets / sorts / monstres Dofus, **il n’y a rien à figer** : l’IA crée nom, histoire, rôle, stats et kit. Option : partir d’une **page de site** (encyclopédie, wiki, DofusDB) — Laravel en extrait nom / portrait / lore, le modèle complète la fiche JDR. Pas de scrap de masse. `Npc.official_id` sert au seeder (`jdr:npc:incarnam:…`), pas à DofusDB.
 

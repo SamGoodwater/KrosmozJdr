@@ -16,6 +16,7 @@ use App\Support\Npc\Career\NpcCareerApplier;
 use App\Support\Npc\Career\NpcCareerMigrator;
 use App\Support\Npc\Career\NpcCareerResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -320,6 +321,61 @@ class NpcCareerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('entities.0.id', $npc->id)
             ->assertJsonPath('entities.0.career_sheet.presented.scores_by_level.1.strong.value', 14);
+    }
+
+    public function test_edit_keeps_career_level_keys(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create([
+            'state' => Npc::STATE_DRAFT,
+            'career' => [
+                'levels' => [
+                    '1' => ['scores' => [
+                        'strong' => 8, 'intel' => 8, 'agi' => 8, 'chance' => 8, 'sagesse' => 8, 'vitality' => 8,
+                    ]],
+                    '3' => ['style' => 'arcaniste'],
+                    '7' => ['spells' => [['slot' => 1, 'spell_id' => 1]]],
+                ],
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('entities.npcs.edit', $npc))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('npc.data.career.levels.3.style', 'arcaniste')
+                ->where('npc.data.career.levels.7.spells.0.slot', 1)
+                ->missing('npc.data.career.levels.0'));
+    }
+
+    public function test_style_choice_prunes_other_style_capabilities(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $specialization = Specialization::factory()->create(['name' => 'Érudit', 'state' => 'playable']);
+        $keep = Capability::factory()->create(['name' => 'Aura magique de l\'arcaniste', 'state' => 'playable']);
+        $drop = Capability::factory()->create(['name' => 'Localiser un objet', 'state' => 'playable']);
+        $specialization->capabilities()->attach([$keep->id, $drop->id]);
+        $npc = Npc::factory()->create([
+            'specialization_id' => $specialization->id,
+            'state' => Npc::STATE_DRAFT,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'career' => [
+                    'levels' => [
+                        '3' => [
+                            'style' => 'arcaniste',
+                            'capabilities' => [$keep->id, $drop->id],
+                        ],
+                    ],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertSame('arcaniste', $npc->career['levels']['3']['style'] ?? null);
+        $this->assertSame([$keep->id], $npc->career['levels']['3']['capabilities'] ?? null);
     }
 
     public function test_unknown_level_is_dropped_from_career(): void

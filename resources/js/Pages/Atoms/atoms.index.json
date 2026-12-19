@@ -2282,10 +2282,28 @@
         "name": "size",
         "type": "string",
         "desc": "— xs | sm | md"
+      },
+      {
+        "name": "align",
+        "type": "string",
+        "desc": "— start | center"
       }
     ],
     "slots": [],
     "file": "data-display/CharacteristicProperty.vue"
+  },
+  {
+    "name": "MasteryToken",
+    "description": "MasteryToken — Jeton de maîtrise (demi-lune) ou d’expertise (disque).",
+    "props": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "mastery | expertise"
+      }
+    ],
+    "slots": [],
+    "file": "data-display/MasteryToken.vue"
   },
   {
     "name": "CharacteristicChip",

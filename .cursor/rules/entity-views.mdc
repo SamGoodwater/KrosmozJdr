@@ -12,6 +12,7 @@ alwaysApply: false
 | **minimal** | Cartes, grille tableau | `*ViewMinimal.vue` |
 | **line** | Liste dense tableau | `*LineRow.vue` |
 | **texte** | Inline + overlay | `*ViewText.vue` |
+| **carré** | Tuile inventaire / grimoire | `*ViewSquare.vue` (`EntityViewSquare`) |
 | **full** | Détail page **ou** modal | `*ViewFull.vue` (fusion ex-Large + ex-Compact) |
 | **edit** | Édition | `EntityEditForm` + `EntityEditHeader`, pages `Edit.vue` |
 

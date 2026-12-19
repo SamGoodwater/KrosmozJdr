@@ -8,6 +8,7 @@ use App\Models\Entity\Panoply;
 use App\Models\Entity\Resource;
 use App\Models\Entity\Shop;
 use App\Models\Entity\Specialization;
+use App\Support\Npc\Career\SpecializationProgressionCatalog;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -270,7 +271,7 @@ class PdfService
             ],
             'npc' => [
                 'breed' => $entity->breed?->name ?? null,
-                'specialization' => $entity->specialization?->name ?? null,
+                'specialization' => self::npcSpecializationLabel($entity),
                 'creature' => $entity->creature?->name ?? null,
                 'level' => $entity->creature?->level ?? null,
                 'location' => $entity->creature?->location ?? null,
@@ -379,6 +380,33 @@ class PdfService
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * Spécialisation du PNJ, avec le nom du style s’il est choisi.
+     *
+     * @example self::npcSpecializationLabel($npc) // "Érudit · Arcaniste"
+     */
+    protected static function npcSpecializationLabel(Npc $entity): ?string
+    {
+        $name = $entity->specialization?->name;
+        if (! is_string($name) || $name === '') {
+            return null;
+        }
+        $slug = $entity->careerStyle();
+        if ($slug === null) {
+            return $name;
+        }
+        $progression = app(SpecializationProgressionCatalog::class)->forSpecialization($entity->specialization);
+        foreach (is_array($progression['styles'] ?? null) ? $progression['styles'] : [] as $style) {
+            if (($style['slug'] ?? '') === $slug) {
+                $styleName = trim((string) ($style['name'] ?? ''));
+
+                return $styleName !== '' ? $name.' · '.$styleName : $name;
+            }
+        }
+
+        return $name.' · '.$slug;
     }
 
     /**

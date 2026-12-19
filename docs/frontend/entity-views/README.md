@@ -7,6 +7,7 @@ Les vues d'entités standardisent l'affichage des fiches JDR.
 | `minimal` | carte / grille | `*ViewMinimal.vue` |
 | `line` | ligne dense de table | `*LineRow.vue` |
 | `text` | inline + overlay | `*ViewText.vue` |
+| `square` | tuile inventaire (icône, nom optionnel) | `*ViewSquare.vue` / `EntityViewSquare` |
 | `full` | détail page ou modal | `*ViewFull.vue` |
 | `edit` | édition | `EntityEditHeader` + `EntityEditForm` (`sheet`) |
 
@@ -42,7 +43,7 @@ replié ; degrés en pleine largeur avec portée `x-y`, effets adaptatifs
 minimal compact → survol : overlay déployé → double-clic / quick-view : modal full → agrandir : page full
 ```
 
-- L’overlay (`EntityMinimalCard`) ne décale pas la grille. En popover (`displayMode="extended"`), une seule carte (slot expanded, hauteur du contenu) : pas de coquille compacte ni de chrome tooltip autour (`OverlayTrigger` `chromeless`). Même overlay pour un kref d’entité dans un texte de section (`ReferenceInlineNodeView` → `loadKrefEntityMinimalOverlay`). En mode `hover`, la carte reste déployée tant qu’un tooltip **ou un menu Dropdown** issu d’elle est ouvert (panneaux téléportés hors de la carte : changement d’état, actions « ⋮ »). Les tooltips et popovers d’entités n’ont **qu’une** boîte : `OverlayTrigger` n’ajoute `tooltip-floating-surface` que si le panneau n’a pas déjà de chrome (`chromeless`, contenu sort / chips, ou `panelClass` Popover).
+- L’overlay (`EntityMinimalCard`) ne décale pas la grille. En popover (`displayMode="extended"`), une seule carte (slot expanded, hauteur du contenu) : pas de coquille compacte ni de chrome tooltip autour (`OverlayTrigger` `chromeless`). Même overlay pour un kref d’entité dans un texte de section (`ReferenceInlineNodeView` → `loadKrefEntityMinimalOverlay`). En mode `hover`, la carte reste déployée tant qu’un tooltip **ou un menu Dropdown** issu d’elle est ouvert (panneaux téléportés hors de la carte : changement d’état, actions « ⋮ »). Les tooltips et popovers d’entités n’ont **qu’une** boîte : `OverlayTrigger` n’ajoute `tooltip-floating-surface` que si le panneau n’a pas déjà de chrome (`chromeless`, contenu sort / chips, ou `panelClass` Popover). Le panneau attend le premier placement Floating UI avant d’apparaître.
 - Les bibliothèques (TanStack) s’ouvrent en **vue minimale**. Le mode ligne reste disponible ; le mode colonnes déjà choisi est conservé.
 - **Créer** (Index et pages CMS `entity_table`) : bouton si droit `create` → modal courte (`CreateEntityModal`) avec nom / description / quelques clés ; onglets Conversion IA et JSON pour les admins (types convertibles). Ensuite le modal **Modifier** s’ouvre, sans quitter la bibliothèque.
 - En carte minimale **déployée**, la description des consommables, ressources et équipements n’est plus coupée.
@@ -50,7 +51,8 @@ minimal compact → survol : overlay déployé → double-clic / quick-view : mo
 - **Tous** les `*ViewMinimal` (hors `language`) passent par `EntityMinimalCard` : double-clic → modal, whitelist d’actions commune, pin flottant.
 - Sorts et capacités (Minimal / Line) : le glass reste celui du thème ; l’élément se lit en halo (`getElementGlassSurfaceStyle`, lueur in/out + filet 20 % via `entity-element-ring`, `--element-border-color` / dégradé si plusieurs primaires). Sans élément, bordure thème.
 - Shell commun : `useEntityMinimalShell` + `EntityMinimalTitle`.
-- PNJ : mêmes densités de caractéristiques que les monstres (créature liée). Carte minimale déployée : description, langues, traits, compétences, sorts et équipements. Catalogue Index en pagination serveur.
+- PNJ : mêmes densités de caractéristiques que les monstres (créature liée). Le style de spécialisation s’affiche à côté de la spécialisation (Full, Minimal, Line). Carte minimale déployée : description, langues, traits, compétences, sorts et équipements portés. Fiche complète : bloc Maîtrises (slots de langues et de métiers, choix restreints, ajouts, métiers au-delà de 6 en rouge), puis grilles de sorts, de capacités et d’aptitudes (tuiles carrées assez grandes, nom sous l’icône, origine Classe / Spécialisation / Équipement / Manuel ; classe / spécialisation d’abord, ajouts ensuite ; aptitudes de spécialisation sous les capacités, plus ajouts manuels ; survol = vue minimale ; clic = variantes ; dernier slot Ajouter, sélection multiple ; toggles pour voir les sorts de classe, les capacités et les aptitudes de progression pas encore atteints, grisés), puis inventaire (paperdoll, grille à onglets compacte jusqu’au bas du paperdoll, panoplies en tuiles — grisées seulement tant qu’aucun palier n’est atteint —, totaux de bonus en caractéristiques nommées plus traits et effets texte, 6 emplacements Dofus, familier en chantier, glisser-déposer avec slots compatibles mis en avant, équipements trop haut niveau en fond rouge). Les modifications d’inventaire et de grimoire s’appliquent tout de suite, sans recharger la page ; les toasts restent en haut à droite. Le dernier slot de chaque grille d’inventaire ouvre la bibliothèque avec le type de l’onglet déjà coché, et les états brouillon, auto et jouable déjà cochés (types acceptés, états, recherche, filtres, tri, grille minimale dépliable au survol, scroll infini, sélection en pied) ; un consommable ou une ressource demande ensuite la quantité, avec le nom de chaque objet. Clic droit : voir la panoplie d’une pièce, modifier la quantité. Catalogue Index en pagination serveur.
+- **Vue carré** : icône large, nom sous la tuile à partir de `md`, nom masqué en `xs`/`sm`, quantité en pastille ou à côté (ressources). Pas de bordure ni de fond par défaut. Survol → vue minimale. Panoplie : `PanoplyViewSquare` (vignette des pièces, sinon initiales ; grisée seulement si aucun palier n’est atteint). Sorts, capacités et aptitudes : `SpellViewSquare`, `CapabilityViewSquare`, `AptitudeViewSquare`. Un sort sans icône propre reprend celle d’un sort du même nom. La vue minimale compacte d’une capacité n’affiche pas le bloc d’effets ; il apparaît dans la forme étendue.
 - La **page** n’est pas l’entrée principale : **Agrandir** depuis la modal, ou Ctrl+clic.
 - En `line` : même logique → modal full (`EntityLineRowActions`).
 - Badges type / rareté / niveau (ressources, équipements, consommables) : infobulle via `EntityFieldTooltip`. Hors tableau `characteristics` (type, rareté) : description courte (`FIELD_HELPERS`). Caractéristiques BDD (poids, prix, stats) : helper + limites min/max figées.
@@ -95,6 +97,8 @@ Densités `icon` / `labeled` / `spacious` sur `CharacteristicsCard` — voir
 [COMPUTED_VALUES.md](../../features/characteristics/COMPUTED_VALUES.md).
 Applicable aux **monstres** et **PNJ** (créature liée) ; sorts/objets gardent leurs effets dédiés.
 
+Sur la fiche Full, `CreatureSheetStats` assemble des blocs condensés et réutilisables : **Généralité** (`CreatureGeneralityBoard` : gros PV actuel / max, PV temporaires et bouclier ; PA au-dessus de PM ; à côté, réserve de Wakfu un peu plus haute que le bonus de touche, avec le compteur de PA d’une unité. Wakfu + touche ont la même hauteur que PA + PM. La touche est plus petite que PA et PM. Ini, PO, Invoc et maîtrise en dessous. Chaque case montre l’icône et la valeur côte à côte, le nom en dessous), six cases de scores (`CreatureAbilityCubes` : icône et modificateur en grand, nom en dessous avec le score entre parenthèses, puis sauvegarde et DD dans leurs propres cases ; une demi-lune en haut à droite de la sauvegarde indique la maîtrise ; icône, valeur et nom sont centrés), puis les groupes **Résistances**, **Dommages** et **Contrôle** (`CharacteristicGroup`, icône, valeur et nom centrés, fixe + palier `(R|F|V|I)` seulement si ≠ 0 %). Les compétences (`CreatureSkillBoard`) sont une liste condensée par caractéristique : bonus, jeton demi-lune pour la maîtrise ou disque pour l’expertise, valeur passive entre parenthèses. La légende est à l’opposé du titre. Elles peuvent passer à la ligne. Le survol reprend le calcul. PV, PA, PM et réserve affichent actuel / max. PV temporaires et bouclier partent de 0. Les PA de Wakfu partent du maximum de PA. Clic pour retirer 1, clic droit pour en ajouter 1. Cliquer une unité de Wakfu retire 1 à la réserve et remet ces PA au maximum. Ces actuels restent dans la session du navigateur.
+
 ## Tableau objets
 
 La vue **Line** (`ItemLineRow`) reste courte : description sur 2 lignes, **bonus** via `ItemBonusEntriesDisplay` (`bonus_entries` ou chips `bonus`/`effect`), recette sur la fiche Full.
@@ -125,7 +129,9 @@ Index client (`npcs`, etc.) : le filtre/tri/recherche portent sur le dataset dé
 ### Sort depuis un monstre
 
 Le payload tableau / fiche d’un monstre embarque les sorts liés **visibles du viewer**
-(`visibleToUser`) avec `effect_usages_chips` (pas l’arbre `effects`). Un clic ouvre
-`SpellViewMinimal` en `extended` : effets + menu d’options à droite du titre
-(raccourcis selon la largeur, overflow dans le dropdown). Si les chips manquent, un fetch
-`api.tables.spells?whitelist[]=` complète la fiche.
+(`visibleToUser`) avec `effect_usages_chips` (pas l’arbre `effects`). La fiche Full
+montre ces sorts, les capacités et les aptitudes en tuiles carrées (`CreatureGrimoireRead`), sans
+variantes ni toggle. Ailleurs, un clic ouvre `SpellViewMinimal` en `extended` :
+effets + menu d’options à droite du titre (raccourcis selon la largeur, overflow
+dans le dropdown). Si les chips manquent, un fetch `api.tables.spells?whitelist[]=`
+complète la fiche.

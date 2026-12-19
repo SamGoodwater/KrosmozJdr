@@ -11,12 +11,16 @@ import { computed, reactive, watch } from "vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
+import NpcStylePicker from "@/Pages/Molecules/entity/npc/NpcStylePicker.vue";
+import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import {
     NPC_CAREER_ABILITY_LEVELS,
     NPC_CAREER_LEVELS,
     NPC_CAREER_SPEC_LEVELS,
     asCatalogList,
     emptyCareer,
+    offerMatchesStyle,
+    pruneCareerLevelsForStyle,
 } from "@/Utils/entity/npcCareer";
 
 const props = defineProps({
@@ -50,6 +54,27 @@ const specMenu = computed(() => progression.value.specialization || null);
 const abilities = computed(() => progression.value.abilities || []);
 const allSkills = computed(() => progression.value.skills || []);
 const languageOptions = computed(() => asCatalogList(props.languages));
+const languageChoices = computed(() => {
+    const slots = Array.isArray(offer.value?.language_slots) ? offer.value.language_slots : [];
+    if (!slots.length) return languageOptions.value.filter((language) => language.name !== "Commun");
+    const names = new Set();
+    let restricted = false;
+    for (const slot of slots) {
+        if (Array.isArray(slot.names) && slot.names.length) {
+            restricted = true;
+            slot.names.forEach((name) => names.add(String(name).toLowerCase()));
+        }
+        if (slot.restriction) restricted = true;
+    }
+    if (!restricted) {
+        return languageOptions.value.filter((language) => language.name !== "Commun");
+    }
+    return languageOptions.value.filter((language) => {
+        if (language.name === "Commun") return false;
+        if (names.size && names.has(String(language.name).toLowerCase())) return true;
+        return names.size === 0;
+    });
+});
 const traitOptions = computed(() => asCatalogList(props.traits));
 const spellOptions = computed(() => asCatalogList(props.spells));
 const capabilityOptions = computed(() => asCatalogList(props.capabilities));
@@ -125,13 +150,13 @@ function levelWrapClass(lvl) {
  */
 function visibleOffers(offers) {
     const list = Array.isArray(offers) ? offers : [];
-    if (!styleSlug.value) return list.filter((item) => item.id);
-    return list.filter((item) => item.id && (!item.style || item.style === styleSlug.value));
+    return list.filter((item) => item.id && offerMatchesStyle(item, styleSlug.value));
 }
 
 const visibleCapabilities = computed(() => visibleOffers(offer.value?.capabilities).filter((item) => !item.imposed));
-const imposedCapabilities = computed(() => (offer.value?.capabilities || []).filter((item) => item.imposed && item.id));
+const imposedCapabilities = computed(() => visibleOffers(offer.value?.capabilities).filter((item) => item.imposed));
 const visibleAptitudes = computed(() => visibleOffers(offer.value?.aptitudes));
+const specializationSlug = computed(() => specializationSlugFromName(specMenu.value?.name));
 
 const masteredSkills = computed(() => {
     const columns = [];
@@ -251,7 +276,10 @@ function spellValue(slot) {
 
 function setStyle(slug) {
     const item = ensure(3);
-    item.style = slug;
+    const next = String(slug || "").trim();
+    if (next) item.style = next;
+    else delete item.style;
+    if (next) pruneCareerLevelsForStyle(state.levels, specMenu.value, next);
 }
 
 function setScore(column, raw) {
@@ -411,7 +439,7 @@ function capabilityLocked(id) {
     return !hasId("capabilities", id) && (row.value.capabilities || []).length >= capabilityQuota.value;
 }
 
-defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
+defineExpose({ payload, state, styleSlug, setStyle, clearClassChoices, clearSpecChoices });
 </script>
 
 <template>
@@ -567,20 +595,28 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                 <div v-if="offer && NPC_CAREER_SPEC_LEVELS.includes(level)" class="space-y-2 rounded-box border border-base-300/70 p-2">
                     <p class="text-xs font-semibold text-base-content/70">Spécialisation</p>
                     <p class="text-xs text-base-content/60">{{ offer.prose }}</p>
-                    <div v-if="level === 3 && specMenu?.styles?.length" class="flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-xs btn-ghost" @click="setStyle('')">Sans style</button>
-                        <button
-                            v-for="style in specMenu.styles"
-                            :key="style.slug"
-                            type="button"
-                            class="btn btn-xs px-1"
-                            :class="styleSlug === style.slug ? 'btn-primary' : 'btn-ghost'"
-                            :aria-pressed="styleSlug === style.slug"
-                            @click="setStyle(style.slug)"
-                        >
-                            <SpecializationStyleChip :style-key="style.slug" :label="style.name" size="xs" appearance="badge" />
-                        </button>
-                    </div>
+                    <p
+                        v-if="specMenu?.styles?.length && !styleSlug"
+                        class="text-xs text-warning"
+                    >
+                        Choisis un style dans le profil pour réduire ces menus.
+                    </p>
+                    <NpcStylePicker
+                        v-if="level === 3 && specMenu?.styles?.length"
+                        :styles="specMenu.styles"
+                        :model-value="styleSlug"
+                        :specialization-slug="specializationSlug"
+                        @update:model-value="setStyle"
+                    />
+                    <p v-else-if="NPC_CAREER_SPEC_LEVELS.includes(level) && specMenu?.styles?.length && styleSlug" class="flex items-center gap-2 text-xs text-base-content/70">
+                        Style
+                        <SpecializationStyleChip
+                            :style-key="styleSlug"
+                            :specialization-slug="specializationSlug"
+                            size="xs"
+                            appearance="badge"
+                        />
+                    </p>
 
                     <div v-if="imposedCapabilities.length" class="space-y-1">
                         <p class="text-xs font-semibold text-base-content/70">Signature</p>
@@ -611,7 +647,6 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                                 @change="toggleId('capabilities', capability.id)"
                             />
                             {{ capability.name }}
-                            <span v-if="capability.style" class="text-xs text-base-content/50">{{ capability.style }}</span>
                         </label>
                     </div>
 
@@ -635,9 +670,9 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         </label>
                     </div>
 
-                    <div v-if="offer.languages_open && languageOptions.length" class="space-y-1">
+                    <div v-if="offer.languages_open && languageChoices.length" class="space-y-1">
                         <p class="text-xs font-semibold text-base-content/70">Langues (1 point)</p>
-                        <label v-for="language in languageOptions" :key="language.id" class="mr-3 inline-flex items-center gap-1 text-sm">
+                        <label v-for="language in languageChoices" :key="language.id" class="mr-3 inline-flex items-center gap-1 text-sm">
                             <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('languages', language.id)" @change="toggleId('languages', language.id)" />
                             {{ language.name }}
                         </label>

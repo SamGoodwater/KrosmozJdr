@@ -148,6 +148,20 @@ final class SpecializationProgressionCatalog
         $save = isset($offers['save']) && is_string($offers['save']) && $offers['save'] !== ''
             ? $offers['save']
             : self::saveColumn($saveText);
+        $styleMasteries = is_array($source['style_masteries'] ?? null) ? $source['style_masteries'] : [];
+        $languageSlots = NpcMasteryOffers::languageSlots(
+            $level,
+            $masteries,
+            $styleMasteries,
+            (bool) ($offers['languages_open'] ?? false),
+        );
+        $jobSlots = NpcMasteryOffers::jobSlots(
+            $masteries,
+            $styleMasteries,
+            (bool) ($offers['jobs_open'] ?? false),
+            self::stringList($offers['jobs'] ?? []),
+            is_array($offers['style_jobs'] ?? null) ? $offers['style_jobs'] : [],
+        );
 
         return [
             'points' => NpcCareerRules::specPoints($level),
@@ -160,20 +174,24 @@ final class SpecializationProgressionCatalog
             'skills' => $skills,
             'style_skills' => $styleSkills,
             'style_saves' => $styleSaves,
-            'languages_open' => (bool) ($offers['languages_open'] ?? false),
+            'languages_open' => (bool) ($offers['languages_open'] ?? false) || $languageSlots !== [],
             'tools' => self::stringList($offers['tools'] ?? []),
             'granted_tools' => self::stringList($offers['granted_tools'] ?? []),
             'instruments' => self::stringList($offers['instruments'] ?? []),
             'games' => self::stringList($offers['games'] ?? []),
             'jobs' => self::stringList($offers['jobs'] ?? []),
-            'jobs_open' => (bool) ($offers['jobs_open'] ?? false),
+            'jobs_open' => (bool) ($offers['jobs_open'] ?? false) || $jobSlots !== [],
             'style_tools' => is_array($offers['style_tools'] ?? null) ? $offers['style_tools'] : [],
             'style_instruments' => is_array($offers['style_instruments'] ?? null) ? $offers['style_instruments'] : [],
             'style_games' => is_array($offers['style_games'] ?? null) ? $offers['style_games'] : [],
             'style_jobs' => is_array($offers['style_jobs'] ?? null) ? $offers['style_jobs'] : [],
+            'language_slots' => $languageSlots,
+            'job_slots' => $jobSlots,
             'capabilities' => self::namedOffers($source['capacities'] ?? [], $capabilityIds),
             'aptitudes' => self::namedOffers($source['aptitudes'] ?? [], $aptitudeIds),
             'prose' => isset($source['gains']) ? (string) $source['gains'] : '',
+            'masteries' => is_array($source['masteries'] ?? null) ? $source['masteries'] : [],
+            'style_masteries' => is_array($source['style_masteries'] ?? null) ? $source['style_masteries'] : [],
         ];
     }
 

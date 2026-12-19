@@ -57,6 +57,12 @@ const props = defineProps({
     runtime: { type: Object, default: null },
     /** Mode « Brut » : les valeurs saisies en formule ou table s'affichent telles quelles (tronquées). */
     showFormulas: { type: Boolean, default: false },
+    /** Alignement des cartes (`start` par défaut, `center` sur la fiche Full). */
+    align: {
+        type: String,
+        default: "start",
+        validator: (v) => ["start", "center"].includes(v),
+    },
 });
 
 const isAbilityStack = computed(() => props.kind === "abilityStack");
@@ -233,6 +239,8 @@ function formulaViewModel(item) {
                                 :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                                 size="sm"
                                 :prefer-decomposition-popover="useDecompositionPopover"
+                                :align="align"
+                                :fill="align === 'center'"
                             />
                         </DegreeValueFlash>
                     </div>
@@ -244,6 +252,7 @@ function formulaViewModel(item) {
                             :badge="CHARACTERISTIC_PROPERTY_BADGE.none"
                             size="sm"
                             :prefer-decomposition-popover="useDecompositionPopover"
+                            :align="align"
                         />
                     </DegreeValueFlash>
                 </template>

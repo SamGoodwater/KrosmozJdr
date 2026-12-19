@@ -11,7 +11,7 @@
  * Grille desktop (sheet 2 cols) :
  * 1) Descriptif général (pleine largeur : image | race, taille, formule PV, boss, invocation)
  * 2) Caractéristiques (pleine largeur)
- * 3) Sorts & capacités (pleine largeur)
+ * 3) Sorts, capacités & aptitudes (pleine largeur)
  * 4) Équipements & consommables (pleine largeur)
  * 5) Langues & traits | Butin
  * 6) Scénarios & campagnes | Métadonnées & droits
@@ -27,6 +27,7 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { useEntityEditEmbed } from "@/Composables/entity/useEntityEditEmbed";
 import EntityEditForm from "@/Pages/Organismes/entity/EntityEditForm.vue";
 import EntityRelationsManager from "@/Pages/Organismes/entity/EntityRelationsManager.vue";
+import CreatureKitPaperdoll from "@/Pages/Molecules/entity/shared/CreatureKitPaperdoll.vue";
 import EntityLanguagesEditor from "@/Pages/Organismes/entity/EntityLanguagesEditor.vue";
 import CreatureTraitsEditor from "@/Pages/Organismes/entity/CreatureTraitsEditor.vue";
 import CreatureComposableCharacteristicsEditor from "@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue";
@@ -47,6 +48,7 @@ const props = defineProps({
     availableCampaigns: { type: Array, default: () => [] },
     availableSpells: { type: Array, default: () => [] },
     availableCapabilities: { type: Array, default: () => [] },
+    availableAptitudes: { type: Array, default: () => [] },
     availableItems: { type: Array, default: () => [] },
     availableConsumables: { type: Array, default: () => [] },
     availableLanguages: { type: Array, default: () => [] },
@@ -144,6 +146,12 @@ const creatureCapabilities = computed(
     () =>
         monsterModel.value.creature?.capabilities
         ?? monsterModel.value._data?.creature?.capabilities
+        ?? [],
+);
+const creatureAptitudes = computed(
+    () =>
+        monsterModel.value.creature?.aptitudes
+        ?? monsterModel.value._data?.creature?.aptitudes
         ?? [],
 );
 const creatureItems = computed(
@@ -303,8 +311,8 @@ function onDeleted() {
                     <!-- Ligne 3 : sorts & capacités -->
                     <EntityEditContainer
                         v-if="monsterModel.creature"
-                        title="Sorts &amp; capacités"
-                        subtitle="Kit de la créature. Sur la fiche, seuls ceux utilisables au niveau choisi (required_level) sont listés. Un effet d’invocation se configure sur le sort, pas ici."
+                        title="Sorts, capacités &amp; aptitudes"
+                        subtitle="Kit de la créature. Sur la fiche, seuls les sorts et capacités utilisables au niveau choisi (required_level) sont listés. Un effet d’invocation se configure sur le sort, pas ici."
                         icon="fa-solid fa-wand-magic-sparkles"
                         :span="2"
                         collapsible
@@ -346,14 +354,31 @@ function onDeleted() {
                                     searchApiEntityType: 'capabilities',
                                 }"
                             />
+                            <EntityRelationsManager
+                                :relations="creatureAptitudes"
+                                :available-items="availableAptitudes"
+                                :entity-id="monsterModel.id"
+                                entity-type="monsters"
+                                relation-type="aptitudes"
+                                relation-name="Aptitudes du monstre"
+                                :config="{
+                                    displayFields: ['name', 'description'],
+                                    searchFields: ['name', 'description'],
+                                    routeName: 'entities.monsters.updateAptitudes',
+                                    itemLabel: 'aptitude',
+                                    itemLabelPlural: 'aptitudes',
+                                    relatedEntityType: 'aptitudes',
+                                    searchApiEntityType: 'aptitudes',
+                                }"
+                            />
                         </div>
                     </EntityEditContainer>
 
                     <!-- Ligne 4 : équipements & consommables -->
                     <EntityEditContainer
                         v-if="monsterModel.creature"
-                        title="Équipements &amp; consommables"
-                        subtitle="Kit porté rare chez les monstres ; utile aussi pour réutiliser cette interface sur les PNJ."
+                        title="Inventaire"
+                        subtitle="Paperdoll et grille à onglets. Rare chez les monstres ; même interface que les PNJ."
                         icon="fa-solid fa-shield-halved"
                         :span="2"
                         collapsible
@@ -361,40 +386,13 @@ function onDeleted() {
                         root-class="lg:col-span-2"
                     >
                         <div class="space-y-4">
-                            <EntityRelationsManager
-                                :relations="creatureItems"
-                                :available-items="availableItems"
+                            <CreatureKitPaperdoll
+                                v-if="monsterModel.id"
+                                :creature="monsterModel.creature || monsterModel._data?.creature || { items: creatureItems, consumables: creatureConsumables, resources: creatureResources }"
+                                :silhouette-src="monsterModel.creature?.image || monsterModel._data?.creature?.image || ''"
+                                entity-kind="monster"
                                 :entity-id="monsterModel.id"
-                                entity-type="monsters"
-                                relation-type="items"
-                                relation-name="Équipement porté"
-                                :config="{
-                                    displayFields: ['name', 'description', 'level'],
-                                    searchFields: ['name', 'description'],
-                                    routeName: 'entities.monsters.updateItems',
-                                    itemLabel: 'objet',
-                                    itemLabelPlural: 'objets',
-                                    relatedEntityType: 'items',
-                                    searchApiEntityType: 'items',
-                                }"
-                            />
-                            <EntityRelationsManager
-                                :relations="creatureConsumables"
-                                :available-items="availableConsumables"
-                                :entity-id="monsterModel.id"
-                                entity-type="monsters"
-                                relation-type="consumables"
-                                relation-name="Consommables"
-                                :config="{
-                                    displayFields: ['name', 'description', 'level'],
-                                    searchFields: ['name', 'description'],
-                                    routeName: 'entities.monsters.updateConsumables',
-                                    itemLabel: 'consommable',
-                                    itemLabelPlural: 'consommables',
-                                    relatedEntityType: 'consumables',
-                                    searchApiEntityType: 'consumables',
-                                    pivotFields: ['quantity'],
-                                }"
+                                can-edit
                             />
                         </div>
                     </EntityEditContainer>

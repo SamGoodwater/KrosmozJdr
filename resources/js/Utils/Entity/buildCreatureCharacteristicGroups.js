@@ -297,7 +297,7 @@ function buildModifierItems(_creature, getCompDef, runtime, levelEffective = nul
 /**
  * Colonnes empilées score → modificateur → sauvegarde → DD de sauvegarde.
  *
- * @returns {Array<{ type: 'abilityColumn', stat: string, score: Object, modifier: Object, save: Object, saveDc: Object }>}
+ * @returns {Array<{ type: 'abilityColumn', stat: string, saveKey: string, score: Object, modifier: Object, save: Object, saveDc: Object }>}
  */
 function buildAbilityStackItems(
     creature,
@@ -340,6 +340,7 @@ function buildAbilityStackItems(
         items.push({
             type: "abilityColumn",
             stat,
+            saveKey,
             score: {
                 type: "formula",
                 def: { ...scoreDef, key: scoreDef.key || `${stat}_creature`, hide_when_empty: false },

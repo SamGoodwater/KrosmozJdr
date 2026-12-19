@@ -30,6 +30,8 @@ function nextSurfaceId() {
  * @property {number|string} entityId
  * @property {object|null} entity
  * @property {object} tableMeta
+ * @property {boolean} viewLoading
+ * @property {string} viewError
  * @property {boolean} editLoading
  * @property {string} editError
  * @property {string|null} editComponent
@@ -90,6 +92,8 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
                 entityId,
                 entity: payload.entity ?? null,
                 tableMeta: payload.tableMeta || {},
+                viewLoading: false,
+                viewError: "",
                 editLoading: false,
                 editError: "",
                 editComponent: null,

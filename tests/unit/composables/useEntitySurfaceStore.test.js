@@ -20,6 +20,15 @@ describe("useEntitySurfaceStore", () => {
         expect(String(store.top.entityId)).toBe("4769");
     });
 
+    it("openView accepte un id sans charger la fiche", () => {
+        const store = useEntitySurfaceStore();
+        store.openView({ entityType: "spells", entityId: 12944 });
+        expect(store.stack).toHaveLength(1);
+        expect(store.top.mode).toBe("view");
+        expect(store.top.entity).toBeNull();
+        expect(store.top.viewLoading).toBe(false);
+    });
+
     it("openView ne recouvre pas un éditeur déjà ouvert pour la même fiche", () => {
         const store = useEntitySurfaceStore();
         store.openEdit({ entityType: "monsters", entityId: 4769, entity: { id: 4769 } });
