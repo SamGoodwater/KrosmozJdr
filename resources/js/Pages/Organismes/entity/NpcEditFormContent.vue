@@ -308,7 +308,7 @@ function onDeleted() {
                                 :aptitudes="availableAptitudes"
                             />
                             <div class="mt-3 grid gap-3 md:grid-cols-2">
-                                <div>
+                                <div v-if="(npcModel.languages || npcModel._data?.languages || []).length">
                                     <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Langues</p>
                                     <NpcCareerOriginChips
                                         :items="npcModel.languages || npcModel._data?.languages || []"
@@ -316,7 +316,7 @@ function onDeleted() {
                                         kind="Langue"
                                     />
                                 </div>
-                                <div>
+                                <div v-if="(npcModel.creature?.creatureTraits || npcModel._data?.creature?.creatureTraits || []).length">
                                     <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Traits</p>
                                     <NpcCareerOriginChips
                                         :items="npcModel.creature?.creatureTraits || npcModel._data?.creature?.creatureTraits || []"

@@ -235,7 +235,12 @@ class NpcCareerTest extends TestCase
     public function test_player_sees_career_sheet_without_raw_career_or_draft_names(): void
     {
         $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
-        $draft = Capability::factory()->create(['name' => 'Secret de MJ', 'state' => 'draft']);
+        $draft = Capability::factory()->create([
+            'name' => 'Secret de MJ',
+            'state' => 'draft',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
         $npc = Npc::factory()->create([
             'state' => Npc::STATE_PLAYABLE,
             'career' => [
@@ -256,6 +261,48 @@ class NpcCareerTest extends TestCase
                 ->where('npc.data.career_sheet.presented.capabilities', fn ($rows) => collect($rows)->every(
                     fn ($row) => ($row['name'] ?? '') !== 'Secret de MJ'
                 )));
+    }
+
+    public function test_guest_does_not_see_draft_career_names(): void
+    {
+        $draft = Capability::factory()->create([
+            'name' => 'Secret de MJ',
+            'state' => 'draft',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+        $npc = Npc::factory()->create([
+            'state' => Npc::STATE_PLAYABLE,
+            'read_level' => User::ROLE_GUEST,
+            'career' => [
+                'levels' => [
+                    '4' => [
+                        'additions' => [['type' => 'capability', 'id' => $draft->id]],
+                    ],
+                ],
+            ],
+        ]);
+        $npc->creature?->update(['level' => 5, 'state' => Npc::STATE_PLAYABLE, 'read_level' => User::ROLE_GUEST]);
+
+        $this->get(route('entities.npcs.show', $npc))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('npc.data.career', null)
+                ->where('npc.data.career_sheet.presented.capabilities', fn ($rows) => collect($rows)->every(
+                    fn ($row) => ($row['name'] ?? '') !== 'Secret de MJ'
+                )));
+    }
+
+    public function test_player_cannot_update_career(): void
+    {
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_PLAYABLE]);
+
+        $this->actingAs($player)
+            ->patch(route('entities.npcs.update', $npc), [
+                'career' => ['levels' => ['1' => ['style' => 'ombre']]],
+            ])
+            ->assertForbidden();
     }
 
     public function test_catalog_entities_include_career_sheet(): void

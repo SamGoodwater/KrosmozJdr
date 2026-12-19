@@ -54,6 +54,13 @@ const traitOptions = computed(() => asCatalogList(props.traits));
 const spellOptions = computed(() => asCatalogList(props.spells));
 const capabilityOptions = computed(() => asCatalogList(props.capabilities));
 const aptitudeOptions = computed(() => asCatalogList(props.aptitudes));
+const catalogTruncated = computed(() =>
+    spellOptions.value.length >= 400
+    || capabilityOptions.value.length >= 400
+    || aptitudeOptions.value.length >= 400
+    || languageOptions.value.length >= 500
+    || traitOptions.value.length >= 500,
+);
 const characterTraits = computed(() =>
     traitOptions.value.filter((trait) => trait.available_for_characters !== false),
 );
@@ -306,6 +313,20 @@ function addAddition() {
     item.additions = [...(item.additions || []), { type: "language", id: null, label: "" }];
 }
 
+/**
+ * Change le type d’un ajout hors menu et vide l’ancienne cible.
+ *
+ * @param {object} addition
+ * @param {string} type
+ */
+function setAdditionType(addition, type) {
+    addition.type = type;
+    addition.id = null;
+    addition.spell_id = null;
+    addition.column = "";
+    addition.label = "";
+}
+
 function removeAddition(index) {
     const item = ensure(level.value);
     item.additions = (item.additions || []).filter((_, i) => i !== index);
@@ -430,6 +451,9 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
             </h3>
 
             <div class="grid gap-3 lg:grid-cols-2">
+                <p v-if="!classMenu" class="text-xs text-base-content/60">
+                    Choisis une classe pour voir les sorts et les points de ce niveau.
+                </p>
                 <div v-if="classMenu" class="space-y-2 rounded-box border border-base-300/70 p-2">
                     <p class="text-xs font-semibold text-base-content/70">Classe</p>
                     <div v-if="spellSlots.length" class="space-y-2">
@@ -537,6 +561,9 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                     </div>
                 </div>
 
+                <p v-if="!offer && NPC_CAREER_SPEC_LEVELS.includes(level)" class="text-xs text-base-content/60">
+                    Choisis une spécialisation pour les menus de ce palier.
+                </p>
                 <div v-if="offer && NPC_CAREER_SPEC_LEVELS.includes(level)" class="space-y-2 rounded-box border border-base-300/70 p-2">
                     <p class="text-xs font-semibold text-base-content/70">Spécialisation</p>
                     <p class="text-xs text-base-content/60">{{ offer.prose }}</p>
@@ -670,7 +697,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                             {{ job }}
                         </label>
                         <div v-if="offer.jobs_open && !jobChoices.length" class="flex flex-wrap gap-2">
-                            <input v-model="jobDraft.value" type="text" class="input input-bordered input-xs max-w-xs" placeholder="Métier" />
+                            <input v-model="jobDraft.value" type="text" class="input input-bordered input-xs max-w-xs" placeholder="Métier" aria-label="Métier" />
                             <button type="button" class="btn btn-xs" @click="addJobDraft">Ajouter</button>
                             <span v-for="job in row.jobs || []" :key="job" class="badge badge-sm">{{ job }}</span>
                         </div>
@@ -681,6 +708,9 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
             <div class="space-y-2 border-t border-base-300 pt-3">
                 <p class="text-xs font-semibold uppercase tracking-wide text-warning">Ajustements</p>
                 <p class="text-xs text-base-content/60">Bonus, malus ou total forcé de ce niveau. Ils restent ensuite.</p>
+                <p v-if="catalogTruncated" class="text-xs text-base-content/50">
+                    Les listes du sac sont limitées aux premiers noms du catalogue. Un identifiant connu reste acceptable à l’enregistrement.
+                </p>
                 <div class="flex flex-wrap gap-2">
                     <label v-for="ability in abilities" :key="`stat-${ability.column}`" class="flex items-center gap-1 text-xs">
                         {{ ability.label }}
@@ -709,7 +739,8 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                     <select
                         class="select select-bordered select-xs"
                         :value="addition.type"
-                        @change="addition.type = $event.target.value"
+                        aria-label="Type d’ajustement"
+                        @change="setAdditionType(addition, $event.target.value)"
                     >
                         <option value="language">Langue</option>
                         <option value="spell">Sort</option>
@@ -729,6 +760,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         v-if="addition.type === 'language'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.id || ''"
+                        aria-label="Langue ajoutée"
                         @change="addition.id = Number($event.target.value)"
                     >
                         <option value="">Langue</option>
@@ -738,6 +770,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         v-else-if="addition.type === 'spell' || addition.type === 'creature_spell'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.spell_id || ''"
+                        aria-label="Sort ajouté"
                         @change="addition.spell_id = Number($event.target.value)"
                     >
                         <option value="">Sort</option>
@@ -747,6 +780,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         v-else-if="addition.type === 'capability'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.id || ''"
+                        aria-label="Capacité ajoutée"
                         @change="addition.id = Number($event.target.value)"
                     >
                         <option value="">Capacité</option>
@@ -756,6 +790,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         v-else-if="addition.type === 'aptitude'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.id || ''"
+                        aria-label="Aptitude ajoutée"
                         @change="addition.id = Number($event.target.value)"
                     >
                         <option value="">Aptitude</option>
@@ -765,6 +800,7 @@ defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
                         v-else-if="addition.type === 'trait'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.id || ''"
+                        aria-label="Trait ajouté"
                         @change="addition.id = Number($event.target.value)"
                     >
                         <option value="">Trait</option>

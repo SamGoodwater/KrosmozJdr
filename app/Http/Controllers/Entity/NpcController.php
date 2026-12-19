@@ -61,8 +61,8 @@ class NpcController extends Controller
         // Liste chargée par EntityTanStackTable (api.tables.npcs) — pas de collection Inertia.
         return Inertia::render('Pages/entity/npc/Index', [
             'filters' => request()->only(['search', 'breed_id', 'specialization_id', 'size', 'state']),
-            'breeds' => Breed::query()->orderBy('name')->get(['id', 'name']),
-            'specializations' => Specialization::query()->orderBy('name')->get(['id', 'name']),
+            'breeds' => Breed::query()->visibleToUser(request()->user())->orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::query()->visibleToUser(request()->user())->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
