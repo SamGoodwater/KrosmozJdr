@@ -44,12 +44,22 @@ export function asCatalogList(value) {
 }
 
 /**
+ * Copie les niveaux de carrière dans un objet simple (pas un tableau).
+ * PHP encode une carrière vide en `"levels": []`, ce qui casserait `ensure` et le payload.
+ *
  * @param {object|null|undefined} career
- * @returns {object}
+ * @returns {{ levels: Record<string, object> }}
+ * @example emptyCareer({ levels: [] }).levels // {}
  */
 export function emptyCareer(career) {
-    const levels = career && typeof career === "object" && career.levels && typeof career.levels === "object"
-        ? structuredClone(career.levels)
-        : {};
+    const raw = career && typeof career === "object" ? career.levels : null;
+    /** @type {Record<string, object>} */
+    const levels = {};
+    if (raw && typeof raw === "object") {
+        for (const [key, row] of Object.entries(raw)) {
+            if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+            levels[key] = JSON.parse(JSON.stringify(row));
+        }
+    }
     return { levels };
 }

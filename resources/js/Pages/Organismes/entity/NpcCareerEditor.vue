@@ -9,6 +9,7 @@
  */
 import { computed, reactive, watch } from "vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
+import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import {
     NPC_CAREER_ABILITY_LEVELS,
@@ -22,13 +23,18 @@ const props = defineProps({
     career: { type: Object, default: null },
     progression: { type: Object, default: null },
     creatureLevel: { type: [Number, String], default: 1 },
+    /** Plus haut niveau décrit par le champ niveau (5, 1|7 → 7). Au-dessus : grisé, toujours éditable. */
+    maxDescribedLevel: { type: [Number, String], default: null },
     languages: { type: Array, default: () => [] },
     traits: { type: Array, default: () => [] },
     spells: { type: Array, default: () => [] },
+    capabilities: { type: Array, default: () => [] },
+    aptitudes: { type: Array, default: () => [] },
 });
 
 const state = reactive(emptyCareer(props.career));
 const openLevel = reactive({ value: clampLevel(props.creatureLevel) });
+const jobDraft = reactive({ value: "" });
 
 watch(
     () => props.career,
@@ -46,11 +52,19 @@ const allSkills = computed(() => progression.value.skills || []);
 const languageOptions = computed(() => asCatalogList(props.languages));
 const traitOptions = computed(() => asCatalogList(props.traits));
 const spellOptions = computed(() => asCatalogList(props.spells));
+const capabilityOptions = computed(() => asCatalogList(props.capabilities));
+const aptitudeOptions = computed(() => asCatalogList(props.aptitudes));
 const characterTraits = computed(() =>
     traitOptions.value.filter((trait) => trait.available_for_characters !== false),
 );
 
-const currentLevel = computed(() => clampLevel(props.creatureLevel));
+const describedMax = computed(() => {
+    if (props.maxDescribedLevel == null || props.maxDescribedLevel === "") {
+        return clampLevel(props.creatureLevel);
+    }
+    return clampLevel(props.maxDescribedLevel);
+});
+const currentLevel = computed(() => describedMax.value);
 const level = computed(() => openLevel.value);
 const row = computed(() => state.levels[String(level.value)] || {});
 const offer = computed(() => specMenu.value?.levels?.[level.value] || specMenu.value?.levels?.[String(level.value)] || null);
@@ -92,10 +106,10 @@ function ensure(lvl) {
  * @param {number} lvl
  * @returns {string}
  */
-function levelButtonClass(lvl) {
-    if (lvl === openLevel.value) return "btn-primary";
-    if (lvl === currentLevel.value) return "btn-outline btn-accent";
-    return "btn-ghost";
+function levelWrapClass(lvl) {
+    if (lvl > describedMax.value) return "opacity-40";
+    if (lvl === openLevel.value) return "ring-2 ring-primary rounded-full";
+    return "";
 }
 
 /**
@@ -131,9 +145,30 @@ const skillChoices = computed(() => {
             if (Array.isArray(columns)) columns.forEach((column) => pool.add(column));
         });
     }
-    const known = allSkills.value.filter((skill) => pool.size === 0 || pool.has(skill.column));
-    return known;
+    return allSkills.value.filter((skill) => pool.size === 0 || pool.has(skill.column));
 });
+
+/**
+ * @param {string} kind
+ * @returns {string[]}
+ */
+function labelPool(kind) {
+    const base = [...(offer.value?.[kind] || [])];
+    const byStyle = offer.value?.[`style_${kind}`] || {};
+    if (styleSlug.value && Array.isArray(byStyle[styleSlug.value])) {
+        byStyle[styleSlug.value].forEach((label) => base.push(label));
+    } else {
+        Object.values(byStyle).forEach((labels) => {
+            if (Array.isArray(labels)) labels.forEach((label) => base.push(label));
+        });
+    }
+    return [...new Set(base.filter(Boolean))];
+}
+
+const toolChoices = computed(() => labelPool("tools"));
+const instrumentChoices = computed(() => labelPool("instruments"));
+const gameChoices = computed(() => labelPool("games"));
+const jobChoices = computed(() => labelPool("jobs"));
 
 /**
  * @param {string} listName
@@ -166,6 +201,24 @@ function toggleColumn(listName, column) {
     if (current.has(column)) current.delete(column);
     else current.add(column);
     item[listName] = [...current];
+}
+
+/**
+ * @param {string} listName
+ * @param {string} label
+ */
+function toggleLabel(listName, label) {
+    toggleColumn(listName, label);
+}
+
+function addJobDraft() {
+    const label = String(jobDraft.value || "").trim();
+    if (!label) return;
+    const item = ensure(level.value);
+    const current = new Set(item.jobs || []);
+    current.add(label);
+    item.jobs = [...current];
+    jobDraft.value = "";
 }
 
 /**
@@ -259,11 +312,6 @@ function removeAddition(index) {
 }
 
 /**
- * Payload enregistré avec le formulaire.
- *
- * @returns {object}
- */
-/**
  * @param {string} column
  * @returns {string}
  */
@@ -272,10 +320,77 @@ function skillLabel(column) {
 }
 
 function payload() {
-    return { levels: structuredClone(state.levels) };
+    return emptyCareer({ levels: state.levels });
 }
 
-defineExpose({ payload });
+function clearClassChoices() {
+    for (const key of Object.keys(state.levels)) {
+        const item = state.levels[key];
+        if (!item) continue;
+        delete item.spells;
+        delete item.scores;
+        delete item.ability;
+        item.removals = (item.removals || []).filter(
+            (removal) => !["passive", "class_capability"].includes(removal?.type),
+        );
+    }
+}
+
+function clearSpecChoices() {
+    for (const key of Object.keys(state.levels)) {
+        const item = state.levels[key];
+        if (!item) continue;
+        for (const field of [
+            "style",
+            "capabilities",
+            "aptitudes",
+            "skills",
+            "expertises",
+            "languages",
+            "tools",
+            "instruments",
+            "games",
+            "jobs",
+            "saves",
+            "trait_id",
+        ]) {
+            delete item[field];
+        }
+        item.removals = (item.removals || []).filter(
+            (removal) => !["signature", "skill", "save", "capability"].includes(removal?.type),
+        );
+    }
+}
+
+const capabilityQuota = computed(() =>
+    Math.max(0, (offer.value?.capacity_pick || 0) - imposedCapabilities.value.length),
+);
+
+const remainingPoints = computed(() => {
+    if (!offer.value) return null;
+    const current = row.value;
+    const paidSkills = Math.max(0, (current.skills || []).length - (offer.value.skill_pick || 0));
+    let cost =
+        paidSkills
+        + (current.languages || []).length
+        + (current.tools || []).length
+        + (current.instruments || []).length
+        + (current.games || []).length
+        + 2 * (current.jobs || []).length
+        + 2 * (current.expertises || []).length;
+    if (level.value === 20) {
+        cost += 2 * (current.capabilities || []).length;
+        cost += 2 * (current.aptitudes || []).length;
+        cost += current.trait_id ? 2 : 0;
+    }
+    return (offer.value.points || 0) - cost;
+});
+
+function capabilityLocked(id) {
+    return !hasId("capabilities", id) && (row.value.capabilities || []).length >= capabilityQuota.value;
+}
+
+defineExpose({ payload, state, clearClassChoices, clearSpecChoices });
 </script>
 
 <template>
@@ -287,6 +402,9 @@ defineExpose({ payload });
             <span class="text-xs text-base-content/60">
                 Le niveau {{ currentLevel }} est celui de la fiche. Les niveaux au-dessus restent préparés.
             </span>
+            <span v-if="remainingPoints !== null && NPC_CAREER_SPEC_LEVELS.includes(level)" class="text-xs" :class="remainingPoints < 0 ? 'text-error' : 'text-base-content/60'">
+                {{ remainingPoints }} point{{ Math.abs(remainingPoints) > 1 ? "s" : "" }} restant{{ Math.abs(remainingPoints) > 1 ? "s" : "" }}
+            </span>
         </div>
 
         <div class="flex flex-wrap gap-1" role="tablist" aria-label="Niveaux de la carrière">
@@ -294,12 +412,15 @@ defineExpose({ payload });
                 v-for="lvl in NPC_CAREER_LEVELS"
                 :key="lvl"
                 type="button"
-                class="btn btn-xs min-w-8"
-                :class="levelButtonClass(lvl)"
+                class="rounded-full p-0.5"
+                :class="levelWrapClass(lvl)"
+                role="tab"
                 :aria-selected="lvl === openLevel.value"
+                :aria-label="`Niveau ${lvl}`"
+                :data-cy="`npc-career-level-${lvl}`"
                 @click="openLevel.value = lvl"
             >
-                {{ lvl }}
+                <LevelBadge :level="lvl" size="xs" hide-tooltip />
             </button>
         </div>
 
@@ -308,175 +429,258 @@ defineExpose({ payload });
                 Niveau {{ level }}
             </h3>
 
-            <div v-if="spellSlots.length" class="space-y-2">
-                <p class="text-xs font-semibold text-base-content/70">Sorts de classe</p>
-                <div v-for="slot in spellSlots" :key="`${slot.character_level}-${slot.slot_index}`" class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs text-base-content/60">Emplacement {{ slot.slot_index }}</span>
-                    <select
-                        class="select select-bordered select-xs max-w-xs"
-                        :value="spellValue(slot.slot_index)"
-                        @change="setSpell(slot.slot_index, $event.target.value)"
-                    >
-                        <option value="">— vide —</option>
-                        <option v-for="spell in slot.spells" :key="spell.id" :value="String(spell.id)">
-                            {{ spell.name }}
-                        </option>
-                    </select>
+            <div class="grid gap-3 lg:grid-cols-2">
+                <div v-if="classMenu" class="space-y-2 rounded-box border border-base-300/70 p-2">
+                    <p class="text-xs font-semibold text-base-content/70">Classe</p>
+                    <div v-if="spellSlots.length" class="space-y-2">
+                        <p class="text-xs text-base-content/60">Sorts de classe</p>
+                        <div v-for="slot in spellSlots" :key="`${slot.character_level}-${slot.slot_index}`" class="space-y-1">
+                            <p class="text-xs text-base-content/60">Emplacement {{ slot.slot_index }}</p>
+                            <label class="mr-3 inline-flex items-center gap-1 text-sm">
+                                <input
+                                    type="radio"
+                                    class="radio radio-xs"
+                                    :name="`npc-spell-${level}-${slot.slot_index}`"
+                                    :checked="spellValue(slot.slot_index) === ''"
+                                    @change="setSpell(slot.slot_index, '')"
+                                />
+                                Vide
+                            </label>
+                            <label
+                                v-for="spell in slot.spells"
+                                :key="spell.id"
+                                class="mr-3 inline-flex items-center gap-1 text-sm"
+                            >
+                                <input
+                                    type="radio"
+                                    class="radio radio-xs"
+                                    :name="`npc-spell-${level}-${slot.slot_index}`"
+                                    :checked="spellValue(slot.slot_index) === String(spell.id)"
+                                    @change="setSpell(slot.slot_index, spell.id)"
+                                />
+                                {{ spell.name }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div v-if="level === 1" class="space-y-2">
+                        <p class="text-xs font-semibold text-base-content/70">
+                            <Tooltip content="10 points, toutes les caractéristiques partent de 8. Une seule peut descendre à 6." placement="top">
+                                <span>Répartition des caractéristiques</span>
+                            </Tooltip>
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <label v-for="ability in abilities" :key="ability.column" class="flex items-center gap-1 text-xs">
+                                {{ ability.label }}
+                                <input
+                                    type="number"
+                                    min="6"
+                                    max="14"
+                                    class="input input-bordered input-xs w-16"
+                                    :value="row.scores?.[ability.column] ?? 8"
+                                    @change="setScore(ability.column, $event.target.value)"
+                                />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div v-if="NPC_CAREER_ABILITY_LEVELS.includes(level) && level !== 1" class="space-y-2">
+                        <p class="text-xs font-semibold text-base-content/70">2 points ou 1 trait</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-xs" :class="!row.ability ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('')">Vide</button>
+                            <button type="button" class="btn btn-xs" :class="row.ability?.mode === 'points' ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('points')">2 points</button>
+                            <button type="button" class="btn btn-xs" :class="row.ability?.mode === 'trait' ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('trait')">1 trait</button>
+                        </div>
+                        <div v-if="row.ability?.mode === 'points'" class="flex flex-wrap gap-2">
+                            <label v-for="ability in abilities" :key="`grant-${ability.column}`" class="flex items-center gap-1 text-xs">
+                                {{ ability.label }}
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="2"
+                                    class="input input-bordered input-xs w-14"
+                                    :value="row.ability.grants?.[ability.column] || 0"
+                                    @change="setGrant(ability.column, $event.target.value)"
+                                />
+                            </label>
+                        </div>
+                        <select
+                            v-if="row.ability?.mode === 'trait'"
+                            class="select select-bordered select-xs max-w-xs"
+                            :value="row.ability.trait_id || ''"
+                            @change="ensure(level).ability.trait_id = Number($event.target.value) || null"
+                        >
+                            <option value="">Choisir un trait de personnage</option>
+                            <option v-for="trait in characterTraits" :key="trait.id" :value="trait.id">{{ trait.name }}</option>
+                        </select>
+                    </div>
+
+                    <div v-if="classMenu?.passive && level === 1" class="flex items-center gap-2 text-sm">
+                        <span>{{ classMenu.passive.name }}</span>
+                        <label class="flex items-center gap-1 text-xs">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="removalOn({ type: 'passive' })" @change="toggleRemoval({ type: 'passive' })" />
+                            Retirer le passif
+                        </label>
+                    </div>
+
+                    <div v-for="capability in (classMenu?.capabilities || []).filter((item) => Number(item.level) === level)" :key="capability.id" class="flex items-center gap-2 text-sm">
+                        <span>{{ capability.name }}</span>
+                        <label class="flex items-center gap-1 text-xs">
+                            <input
+                                type="checkbox"
+                                class="checkbox checkbox-xs"
+                                :checked="removalOn({ type: 'class_capability', id: capability.id })"
+                                @change="toggleRemoval({ type: 'class_capability', id: capability.id })"
+                            />
+                            Retirer
+                        </label>
+                    </div>
+                </div>
+
+                <div v-if="offer && NPC_CAREER_SPEC_LEVELS.includes(level)" class="space-y-2 rounded-box border border-base-300/70 p-2">
+                    <p class="text-xs font-semibold text-base-content/70">Spécialisation</p>
+                    <p class="text-xs text-base-content/60">{{ offer.prose }}</p>
+                    <div v-if="level === 3 && specMenu?.styles?.length" class="flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-xs btn-ghost" @click="setStyle('')">Sans style</button>
+                        <button
+                            v-for="style in specMenu.styles"
+                            :key="style.slug"
+                            type="button"
+                            class="btn btn-xs px-1"
+                            :class="styleSlug === style.slug ? 'btn-primary' : 'btn-ghost'"
+                            :aria-pressed="styleSlug === style.slug"
+                            @click="setStyle(style.slug)"
+                        >
+                            <SpecializationStyleChip :style-key="style.slug" :label="style.name" size="xs" appearance="badge" />
+                        </button>
+                    </div>
+
+                    <div v-if="imposedCapabilities.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Signature</p>
+                        <label v-for="capability in imposedCapabilities" :key="capability.id" class="flex items-center gap-2 text-sm">
+                            {{ capability.name }}
+                            <input
+                                type="checkbox"
+                                class="checkbox checkbox-xs"
+                                :checked="removalOn({ type: 'signature' })"
+                                @change="toggleRemoval({ type: 'signature' })"
+                            />
+                            <span class="text-xs">Retirer</span>
+                        </label>
+                    </div>
+
+                    <div v-if="visibleCapabilities.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">
+                            <Tooltip :content="`Quota ${Math.max(0, (offer.capacity_pick || 0) - imposedCapabilities.length)}.`" placement="top">
+                                <span>Capacités ({{ (row.capabilities || []).length }} / {{ Math.max(0, (offer.capacity_pick || 0) - imposedCapabilities.length) }})</span>
+                            </Tooltip>
+                        </p>
+                        <label v-for="capability in visibleCapabilities" :key="capability.id" class="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                class="checkbox checkbox-xs"
+                                :checked="hasId('capabilities', capability.id)"
+                                :disabled="capabilityLocked(capability.id)"
+                                @change="toggleId('capabilities', capability.id)"
+                            />
+                            {{ capability.name }}
+                            <span v-if="capability.style" class="text-xs text-base-content/50">{{ capability.style }}</span>
+                        </label>
+                    </div>
+
+                    <div v-if="offer.trait_instead" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Trait de personnage à la place d’une capacité</p>
+                        <select
+                            class="select select-bordered select-xs max-w-xs"
+                            :value="row.trait_id || ''"
+                            @change="ensure(level).trait_id = Number($event.target.value) || null"
+                        >
+                            <option value="">Aucun</option>
+                            <option v-for="trait in characterTraits" :key="`spec-trait-${trait.id}`" :value="trait.id">{{ trait.name }}</option>
+                        </select>
+                    </div>
+
+                    <div v-if="visibleAptitudes.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Aptitudes ({{ (row.aptitudes || []).length }} / {{ offer.aptitude_pick || 0 }})</p>
+                        <label v-for="aptitude in visibleAptitudes" :key="aptitude.id" class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('aptitudes', aptitude.id)" @change="toggleId('aptitudes', aptitude.id)" />
+                            {{ aptitude.name }}
+                        </label>
+                    </div>
+
+                    <div v-if="offer.languages_open && languageOptions.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Langues (1 point)</p>
+                        <label v-for="language in languageOptions" :key="language.id" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('languages', language.id)" @change="toggleId('languages', language.id)" />
+                            {{ language.name }}
+                        </label>
+                    </div>
+
+                    <div v-if="offer.expertise && masteredSkills.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Expertise (2 points, compétence déjà maîtrisée)</p>
+                        <label v-for="column in masteredSkills" :key="`exp-${column}`" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.expertises || []).includes(column)" @change="toggleColumn('expertises', column)" />
+                            {{ skillLabel(column) }}
+                        </label>
+                    </div>
+
+                    <div v-if="skillChoices.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">
+                            <Tooltip :content="`Budget ${offer.points} points. ${offer.skill_pick || 0} compétence(s) offerte(s).`" placement="top">
+                                <span>Compétences</span>
+                            </Tooltip>
+                        </p>
+                        <label v-for="skill in skillChoices" :key="skill.column" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.skills || []).includes(skill.column)" @change="toggleColumn('skills', skill.column)" />
+                            {{ skill.label }}
+                        </label>
+                    </div>
+
+                    <div v-if="toolChoices.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Outils (1 point)</p>
+                        <p v-if="(offer.granted_tools || []).length" class="text-xs text-base-content/50">
+                            Offert : {{ offer.granted_tools.join(", ") }}
+                        </p>
+                        <label v-for="tool in toolChoices" :key="tool" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.tools || []).includes(tool)" @change="toggleLabel('tools', tool)" />
+                            {{ tool }}
+                        </label>
+                    </div>
+
+                    <div v-if="instrumentChoices.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Instruments (1 point)</p>
+                        <label v-for="instrument in instrumentChoices" :key="instrument" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.instruments || []).includes(instrument)" @change="toggleLabel('instruments', instrument)" />
+                            {{ instrument }}
+                        </label>
+                    </div>
+
+                    <div v-if="gameChoices.length" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Jeux (1 point)</p>
+                        <label v-for="game in gameChoices" :key="game" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.games || []).includes(game)" @change="toggleLabel('games', game)" />
+                            {{ game }}
+                        </label>
+                    </div>
+
+                    <div v-if="jobChoices.length || offer.jobs_open" class="space-y-1">
+                        <p class="text-xs font-semibold text-base-content/70">Métiers (2 points)</p>
+                        <label v-for="job in jobChoices" :key="job" class="mr-3 inline-flex items-center gap-1 text-sm">
+                            <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.jobs || []).includes(job)" @change="toggleLabel('jobs', job)" />
+                            {{ job }}
+                        </label>
+                        <div v-if="offer.jobs_open && !jobChoices.length" class="flex flex-wrap gap-2">
+                            <input v-model="jobDraft.value" type="text" class="input input-bordered input-xs max-w-xs" placeholder="Métier" />
+                            <button type="button" class="btn btn-xs" @click="addJobDraft">Ajouter</button>
+                            <span v-for="job in row.jobs || []" :key="job" class="badge badge-sm">{{ job }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-
-            <div v-if="level === 1 && classMenu" class="space-y-2">
-                <p class="text-xs font-semibold text-base-content/70">
-                    <Tooltip content="10 points, toutes les caractéristiques partent de 8. Une seule peut descendre à 6." placement="top">
-                        <span>Répartition des caractéristiques</span>
-                    </Tooltip>
-                </p>
-                <div class="flex flex-wrap gap-2">
-                    <label v-for="ability in abilities" :key="ability.column" class="flex items-center gap-1 text-xs">
-                        {{ ability.label }}
-                        <input
-                            type="number"
-                            min="6"
-                            max="14"
-                            class="input input-bordered input-xs w-16"
-                            :value="row.scores?.[ability.column] ?? 8"
-                            @change="setScore(ability.column, $event.target.value)"
-                        />
-                    </label>
-                </div>
-            </div>
-
-            <div v-if="NPC_CAREER_ABILITY_LEVELS.includes(level) && level !== 1" class="space-y-2">
-                <p class="text-xs font-semibold text-base-content/70">2 points ou 1 trait</p>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-xs" :class="!row.ability ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('')">Vide</button>
-                    <button type="button" class="btn btn-xs" :class="row.ability?.mode === 'points' ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('points')">2 points</button>
-                    <button type="button" class="btn btn-xs" :class="row.ability?.mode === 'trait' ? 'btn-primary' : 'btn-ghost'" @click="setAbilityMode('trait')">1 trait</button>
-                </div>
-                <div v-if="row.ability?.mode === 'points'" class="flex flex-wrap gap-2">
-                    <label v-for="ability in abilities" :key="`grant-${ability.column}`" class="flex items-center gap-1 text-xs">
-                        {{ ability.label }}
-                        <input
-                            type="number"
-                            min="0"
-                            max="2"
-                            class="input input-bordered input-xs w-14"
-                            :value="row.ability.grants?.[ability.column] || 0"
-                            @change="setGrant(ability.column, $event.target.value)"
-                        />
-                    </label>
-                </div>
-                <select
-                    v-if="row.ability?.mode === 'trait'"
-                    class="select select-bordered select-xs max-w-xs"
-                    :value="row.ability.trait_id || ''"
-                    @change="ensure(level).ability.trait_id = Number($event.target.value) || null"
-                >
-                    <option value="">Choisir un trait de personnage</option>
-                    <option v-for="trait in characterTraits" :key="trait.id" :value="trait.id">{{ trait.name }}</option>
-                </select>
-            </div>
-
-            <div v-if="classMenu?.passive && level === 1" class="flex items-center gap-2 text-sm">
-                <span>{{ classMenu.passive.name }}</span>
-                <label class="flex items-center gap-1 text-xs">
-                    <input type="checkbox" class="checkbox checkbox-xs" :checked="removalOn({ type: 'passive' })" @change="toggleRemoval({ type: 'passive' })" />
-                    Retirer le passif
-                </label>
-            </div>
-
-            <div v-for="capability in (classMenu?.capabilities || []).filter((item) => Number(item.level) === level)" :key="capability.id" class="flex items-center gap-2 text-sm">
-                <span>{{ capability.name }}</span>
-                <label class="flex items-center gap-1 text-xs">
-                    <input
-                        type="checkbox"
-                        class="checkbox checkbox-xs"
-                        :checked="removalOn({ type: 'class_capability', id: capability.id })"
-                        @change="toggleRemoval({ type: 'class_capability', id: capability.id })"
-                    />
-                    Retirer
-                </label>
-            </div>
-
-            <template v-if="offer && NPC_CAREER_SPEC_LEVELS.includes(level)">
-                <p class="text-xs text-base-content/60">{{ offer.prose }}</p>
-                <div v-if="level === 3 && specMenu?.styles?.length" class="flex flex-wrap gap-2">
-                    <button type="button" class="btn btn-xs btn-ghost" @click="setStyle('')">Sans style</button>
-                    <button
-                        v-for="style in specMenu.styles"
-                        :key="style.slug"
-                        type="button"
-                        class="btn btn-xs btn-ghost px-1"
-                        @click="setStyle(style.slug)"
-                    >
-                        <SpecializationStyleChip :style-key="style.slug" :label="style.name" size="xs" appearance="badge" />
-                    </button>
-                </div>
-
-                <div v-if="imposedCapabilities.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">Signature</p>
-                    <label v-for="capability in imposedCapabilities" :key="capability.id" class="flex items-center gap-2 text-sm">
-                        {{ capability.name }}
-                        <input
-                            type="checkbox"
-                            class="checkbox checkbox-xs"
-                            :checked="removalOn({ type: 'signature' })"
-                            @change="toggleRemoval({ type: 'signature' })"
-                        />
-                        <span class="text-xs">Retirer</span>
-                    </label>
-                </div>
-
-                <div v-if="visibleCapabilities.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">
-                        Capacités ({{ (row.capabilities || []).length }} / {{ Math.max(0, (offer.capacity_pick || 0) - imposedCapabilities.length) }})
-                    </p>
-                    <label v-for="capability in visibleCapabilities" :key="capability.id" class="flex items-center gap-2 text-sm">
-                        <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('capabilities', capability.id)" @change="toggleId('capabilities', capability.id)" />
-                        {{ capability.name }}
-                        <span v-if="capability.style" class="text-xs text-base-content/50">{{ capability.style }}</span>
-                    </label>
-                </div>
-
-                <div v-if="visibleAptitudes.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">Aptitudes ({{ (row.aptitudes || []).length }} / {{ offer.aptitude_pick || 0 }})</p>
-                    <label v-for="aptitude in visibleAptitudes" :key="aptitude.id" class="flex items-center gap-2 text-sm">
-                        <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('aptitudes', aptitude.id)" @change="toggleId('aptitudes', aptitude.id)" />
-                        {{ aptitude.name }}
-                    </label>
-                </div>
-
-                <div v-if="languageOptions.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">Langues (1 point)</p>
-                    <label v-for="language in languageOptions" :key="language.id" class="mr-3 inline-flex items-center gap-1 text-sm">
-                        <input type="checkbox" class="checkbox checkbox-xs" :checked="hasId('languages', language.id)" @change="toggleId('languages', language.id)" />
-                        {{ language.name }}
-                    </label>
-                </div>
-
-                <div v-if="offer.expertise && masteredSkills.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">Expertise (2 points, compétence déjà maîtrisée)</p>
-                    <label v-for="column in masteredSkills" :key="`exp-${column}`" class="mr-3 inline-flex items-center gap-1 text-sm">
-                        <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.expertises || []).includes(column)" @change="toggleColumn('expertises', column)" />
-                        {{ skillLabel(column) }}
-                    </label>
-                </div>
-
-                <div v-if="skillChoices.length" class="space-y-1">
-                    <p class="text-xs font-semibold text-base-content/70">
-                        <Tooltip :content="`Budget ${offer.points} points. ${offer.skill_pick || 0} compétence(s) offerte(s).`" placement="top">
-                            <span>Compétences</span>
-                        </Tooltip>
-                    </p>
-                    <label v-for="skill in skillChoices" :key="skill.column" class="mr-3 inline-flex items-center gap-1 text-sm">
-                        <input type="checkbox" class="checkbox checkbox-xs" :checked="(row.skills || []).includes(skill.column)" @change="toggleColumn('skills', skill.column)" />
-                        {{ skill.label }}
-                    </label>
-                </div>
-            </template>
 
             <div class="space-y-2 border-t border-base-300 pt-3">
                 <p class="text-xs font-semibold uppercase tracking-wide text-warning">Ajustements</p>
+                <p class="text-xs text-base-content/60">Bonus, malus ou total forcé de ce niveau. Ils restent ensuite.</p>
                 <div class="flex flex-wrap gap-2">
                     <label v-for="ability in abilities" :key="`stat-${ability.column}`" class="flex items-center gap-1 text-xs">
                         {{ ability.label }}
@@ -486,13 +690,15 @@ defineExpose({ payload });
                             @change="setStat(ability.column, $event.target.value, row.stats?.[ability.column]?.value || 0)"
                         >
                             <option value="">—</option>
-                            <option value="bonus">Bonus</option>
+                            <option value="bonus">Bonus / malus</option>
                             <option value="forced">Total forcé</option>
                         </select>
                         <input
                             v-if="row.stats?.[ability.column]"
                             type="number"
                             class="input input-bordered input-xs w-16"
+                            :min="row.stats[ability.column].mode === 'forced' ? 1 : -10"
+                            :max="row.stats[ability.column].mode === 'forced' ? 30 : 10"
                             :value="row.stats[ability.column].value"
                             @change="setStat(ability.column, row.stats[ability.column].mode, $event.target.value)"
                         />
@@ -513,7 +719,10 @@ defineExpose({ payload });
                         <option value="trait">Trait</option>
                         <option value="skill">Maîtrise</option>
                         <option value="expertise">Expertise</option>
+                        <option value="save">Sauvegarde</option>
                         <option value="tool">Outil</option>
+                        <option value="instrument">Instrument</option>
+                        <option value="game">Jeu</option>
                         <option value="job">Métier</option>
                     </select>
                     <select
@@ -535,6 +744,24 @@ defineExpose({ payload });
                         <option v-for="spell in spellOptions" :key="spell.id" :value="spell.id">{{ spell.name }}</option>
                     </select>
                     <select
+                        v-else-if="addition.type === 'capability'"
+                        class="select select-bordered select-xs max-w-xs"
+                        :value="addition.id || ''"
+                        @change="addition.id = Number($event.target.value)"
+                    >
+                        <option value="">Capacité</option>
+                        <option v-for="capability in capabilityOptions" :key="capability.id" :value="capability.id">{{ capability.name }}</option>
+                    </select>
+                    <select
+                        v-else-if="addition.type === 'aptitude'"
+                        class="select select-bordered select-xs max-w-xs"
+                        :value="addition.id || ''"
+                        @change="addition.id = Number($event.target.value)"
+                    >
+                        <option value="">Aptitude</option>
+                        <option v-for="aptitude in aptitudeOptions" :key="aptitude.id" :value="aptitude.id">{{ aptitude.name }}</option>
+                    </select>
+                    <select
                         v-else-if="addition.type === 'trait'"
                         class="select select-bordered select-xs max-w-xs"
                         :value="addition.id || ''"
@@ -552,21 +779,27 @@ defineExpose({ payload });
                         <option value="">Compétence</option>
                         <option v-for="skill in allSkills" :key="skill.column" :value="skill.column">{{ skill.label }}</option>
                     </select>
+                    <select
+                        v-else-if="addition.type === 'save'"
+                        class="select select-bordered select-xs max-w-xs"
+                        :value="addition.column || ''"
+                        @change="addition.column = $event.target.value"
+                    >
+                        <option value="">Sauvegarde</option>
+                        <option value="save_strength_mastery">Force</option>
+                        <option value="save_intelligence_mastery">Intelligence</option>
+                        <option value="save_agility_mastery">Agilité</option>
+                        <option value="save_chance_mastery">Chance</option>
+                        <option value="save_wisdom_mastery">Sagesse</option>
+                        <option value="save_vitality_mastery">Vitalité</option>
+                    </select>
                     <input
-                        v-else-if="addition.type === 'tool' || addition.type === 'job'"
+                        v-else
                         type="text"
                         class="input input-bordered input-xs max-w-xs"
                         :value="addition.label || ''"
                         placeholder="Libellé"
                         @input="addition.label = $event.target.value"
-                    />
-                    <input
-                        v-else
-                        type="number"
-                        class="input input-bordered input-xs w-24"
-                        :value="addition.id || ''"
-                        placeholder="Id"
-                        @input="addition.id = Number($event.target.value)"
                     />
                     <button type="button" class="btn btn-xs btn-ghost" @click="removeAddition(index)">Retirer</button>
                 </div>

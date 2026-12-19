@@ -4,7 +4,6 @@ namespace App\Models\Entity;
 
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Pivots\NpcSpellPivot;
-use App\Support\Creature\CreatureSize;
 use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\NpcRole;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,10 +19,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $official_id
  * @property bool $auto_update
  * @property string|null $story
- * @property string|null $historical
+ * @property string|null $temperament
  * @property string|null $age
- * @property int|null $size
+ * @property string|null $size
+ * @property string|null $weight
  * @property string|null $npc_role
+ * @property array<int, string>|null $stat_overrides
  * @property int|null $breed_id
  * @property int|null $specialization_id
  * @property Carbon|null $created_at
@@ -79,6 +80,14 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereNpcRole($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereOfficialId($value)
  *
+ * @property array<array-key, mixed>|null $career
+ * @property-read NpcSpellPivot|null $pivot
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereCareer($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereStatOverrides($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereTemperament($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereWeight($value)
+ *
  * @mixin \Eloquent
  */
 class Npc extends Model
@@ -98,8 +107,6 @@ class Npc extends Model
 
     public const STATE_ARCHIVED = 'archived';
 
-    public const SIZE = CreatureSize::LABELS;
-
     public const ROLES = NpcRole::LABELS;
 
     /**
@@ -112,13 +119,15 @@ class Npc extends Model
         'official_id',
         'auto_update',
         'story',
-        'historical',
+        'temperament',
         'age',
         'size',
+        'weight',
         'npc_role',
         'breed_id',
         'specialization_id',
         'career',
+        'stat_overrides',
         'state',
         'read_level',
         'write_level',
@@ -130,11 +139,11 @@ class Npc extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'size' => 'integer',
         'auto_update' => 'boolean',
         'read_level' => 'integer',
         'write_level' => 'integer',
         'career' => 'array',
+        'stat_overrides' => 'array',
     ];
 
     /**

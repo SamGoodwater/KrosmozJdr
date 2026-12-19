@@ -89,6 +89,41 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'history_mastery',
+                    'insight_mastery',
+                    'medicine_mastery',
+                    'persuasion_mastery',
+                    'religion_mastery',
+                ],
+                'save' => 'save_wisdom_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'flacon',
+                    'bandelettes',
+                    'de l’encens',
+                    'goupillon',
+                    'petit livre de rite',
+                ],
+                'granted_tools' => [
+                    'ton symbole sacré',
+                ],
+                'instruments' => [
+                    'cloche',
+                    'cor',
+                    'tambour',
+                ],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (symbole) · 1 sauvegarde (Sagesse) · 1 aptitude · Bénédiction + 1 capacité',
             'flavor' => 'Tu poses un symbole, un chapelet, un flacon d’eau. Le premier geste, c’est de nommer ce qui fait mal.',
             'masteries' => [
@@ -131,6 +166,70 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [
+                        'history_mastery',
+                        'persuasion_mastery',
+                        'religion_mastery',
+                    ],
+                    'soignant' => [
+                        'insight_mastery',
+                        'medicine_mastery',
+                        'nature_mastery',
+                    ],
+                    'pelerin' => [
+                        'athletics_mastery',
+                        'perception_mastery',
+                        'survival_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'officiant' => 'save_intelligence_mastery',
+                    'soignant' => 'save_vitality_mastery',
+                    'pelerin' => 'save_agility_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'officiant' => [
+                        'l’encensoir',
+                        'cloche',
+                        'livre de rite',
+                    ],
+                    'soignant' => [
+                        'bandelettes',
+                        'attelles',
+                        'onguents',
+                    ],
+                    'pelerin' => [
+                        'bâton de marche',
+                        'sac de route',
+                    ],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité · Rituel (Officiant, Soignant)',
             'flavor' => 'On t’ouvre les portes des hospices. Tu sais déjà où poser le tapis.',
             'unlock_style' => true,
@@ -255,6 +354,45 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'officiant' => [],
+                    'soignant' => [
+                        'kit d’herboriste',
+                    ],
+                    'pelerin' => [],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Le mal a un goût. Tu commences à le reconnaître avant qu’il parle.',
             'masteries' => [
@@ -355,6 +493,43 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'Le champ, la ruelle, le lit de camp : tu soignes là où ça tombe.',
             'masteries' => [
@@ -438,6 +613,47 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'officiant' => [],
+                    'soignant' => [
+                        'matériel d’alchimiste',
+                    ],
+                    'pelerin' => [
+                        'matériel de cartographe',
+                    ],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Le groupe marche. Tu marches avec, et le chemin tient.',
             'masteries' => [
@@ -512,6 +728,43 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Ta voix porte. Ce n’est plus seulement une prière : c’est une salle qui se lève.',
             'masteries' => [
@@ -597,6 +850,43 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_instruments' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_games' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+                'style_jobs' => [
+                    'officiant' => [],
+                    'soignant' => [],
+                    'pelerin' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'On t’entend encore quand tu ne parles plus. Le reste, tu l’as déjà donné.',
             'masteries' => [

@@ -1466,29 +1466,6 @@
     "file": "entity/shared/EntityViewHeader.vue"
   },
   {
-    "name": "DescriptorLineRow",
-    "description": "DescriptorLineRow — ligne dense générique (repli vue line sans *LineRow métier).",
-    "props": [
-      {
-        "name": "row",
-        "type": "Object",
-        "desc": "- Ligne TanStack (entité via getRowEntity)"
-      },
-      {
-        "name": "showActions",
-        "type": "Boolean",
-        "desc": "- Afficher EntityLineRowActions"
-      },
-      {
-        "name": "entityType",
-        "type": "String",
-        "desc": "- Type d'entité pour les actions"
-      }
-    ],
-    "slots": [],
-    "file": "entity/shared/DescriptorLineRow.vue"
-  },
-  {
     "name": "EntityViewFullWrapper",
     "description": "EntityViewFullWrapper — Wrapper pour les vues Full affichées en page",
     "props": [
@@ -1734,11 +1711,122 @@
     "file": "entity/shared/EntityDegreeTabs.vue"
   },
   {
+    "name": "DescriptorLineRow",
+    "description": "DescriptorLineRow — ligne dense générique (repli quand aucun *LineRow métier).",
+    "props": [
+      {
+        "name": "row",
+        "type": "Object",
+        "desc": "- Ligne TanStack (entité via getRowEntity)"
+      },
+      {
+        "name": "showActions",
+        "type": "Boolean",
+        "desc": "- Afficher EntityLineRowActions"
+      },
+      {
+        "name": "entityType",
+        "type": "String",
+        "desc": "- Type d'entité pour les actions"
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/DescriptorLineRow.vue"
+  },
+  {
+    "name": "CreatureSpellsList",
+    "description": "CreatureSpellsList — Sorts liés à une créature (monstre / PNJ).",
+    "props": [
+      {
+        "name": "creature",
+        "type": "Object|null",
+        "desc": "- Créature avec relation `spells`"
+      },
+      {
+        "name": "tableMeta",
+        "type": "Object",
+        "desc": "- Meta tableau / contexte pour les cellules"
+      },
+      {
+        "name": "characteristicRuntime",
+        "type": "Object|null",
+        "desc": "- Runtime tooltips (optionnel)"
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": "- Niveau de lecture : masque les sorts hors portée"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "- Libellé de section (défaut : « Sorts »)"
+      },
+      {
+        "name": "sectionClass",
+        "type": "string",
+        "desc": "- Classes du conteneur de section"
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureSpellsList.vue"
+  },
+  {
     "name": "CreatureLevelSelect",
     "description": "CreatureLevelSelect — sélecteur de niveau en badge + dropdown coloré.",
     "props": [],
     "slots": [],
     "file": "entity/shared/CreatureLevelSelect.vue"
+  },
+  {
+    "name": "CreatureKitList",
+    "description": "CreatureKitList — Capacités, consommables ou butin d’une créature (vue texte + aperçu minimal).",
+    "props": [
+      {
+        "name": "creature",
+        "type": "Object|null",
+        "desc": "- Créature (monstre / PNJ)"
+      },
+      {
+        "name": "kind",
+        "type": "'capabilities'|'consumables'|'resources'",
+        "desc": "- Relation affichée"
+      },
+      {
+        "name": "tableMeta",
+        "type": "Object",
+        "desc": ""
+      },
+      {
+        "name": "characteristicRuntime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": "- Filtre les capacités hors portée"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "desc": "- Libellé de section (défaut selon `kind`)"
+      },
+      {
+        "name": "sectionClass",
+        "type": "string",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureKitList.vue"
+  },
+  {
+    "name": "CreatureItemsList",
+    "description": "CreatureItemsList — Équipements liés à une créature (monstre / PNJ).",
+    "props": [],
+    "slots": [],
+    "file": "entity/shared/CreatureItemsList.vue"
   },
   {
     "name": "ActionPointCost",
@@ -2053,6 +2141,41 @@
     "file": "entity/npc/NpcLineRow.vue"
   },
   {
+    "name": "NpcKitRead",
+    "description": "Lecture du kit PNJ : panoplies → équipement porté → consommables.",
+    "props": [],
+    "slots": [],
+    "file": "entity/npc/NpcKitRead.vue"
+  },
+  {
+    "name": "NpcClassGrimoireRead",
+    "description": "Lecture du grimoire PNJ : variantes choisies, libellées comme sur la classe.",
+    "props": [],
+    "slots": [],
+    "file": "entity/npc/NpcClassGrimoireRead.vue"
+  },
+  {
+    "name": "NpcCareerStatPreview",
+    "description": "Aperçu lecture seule des caractéristiques d’un PNJ au niveau choisi. La carrière fournit les scores légitimes ; les écarts et le runtime de caractéristiques recouvrent le reste. Le niveau affiché ne change pas le niveau enregistré.",
+    "props": [],
+    "slots": [],
+    "file": "entity/npc/NpcCareerStatPreview.vue"
+  },
+  {
+    "name": "NpcCareerSlice",
+    "description": "Ligne condensée de la carrière active : capacités, aptitudes, maîtrises.",
+    "props": [],
+    "slots": [],
+    "file": "entity/npc/NpcCareerSlice.vue"
+  },
+  {
+    "name": "NpcCareerOriginChips",
+    "description": "Pastilles de langues ou de traits avec l’origine de carrière au survol.",
+    "props": [],
+    "slots": [],
+    "file": "entity/npc/NpcCareerOriginChips.vue"
+  },
+  {
     "name": "MonsterViewText",
     "description": "MonsterViewText — Vue Texte pour Monster",
     "props": [
@@ -2112,88 +2235,21 @@
   },
   {
     "name": "MonsterCreatureSpellsList",
-    "description": "MonsterCreatureSpellsList — Sorts liés à la créature du monstre (vue texte + aperçu minimal au survol)",
-    "props": [
-      {
-        "name": "creature",
-        "type": "Object|null",
-        "desc": "- Créature (souvent `monster.creature`) avec relation `spells`"
-      },
-      {
-        "name": "tableMeta",
-        "type": "Object",
-        "desc": "- Meta tableau / contexte pour les cellules"
-      },
-      {
-        "name": "characteristicRuntime",
-        "type": "Object|null",
-        "desc": "- Runtime tooltips (optionnel)"
-      },
-      {
-        "name": "levelEffective",
-        "type": "number|string|null",
-        "desc": "- Niveau de lecture : masque les sorts hors portée"
-      },
-      {
-        "name": "title",
-        "type": "string",
-        "desc": "- Libellé de section (défaut : « Sorts »)"
-      },
-      {
-        "name": "sectionClass",
-        "type": "string",
-        "desc": "- Classes du conteneur de section"
-      }
-    ],
+    "description": "Alias historique → {@link CreatureSpellsList} (listes créature partagées monstre/PNJ).",
+    "props": [],
     "slots": [],
     "file": "entity/monster/MonsterCreatureSpellsList.vue"
   },
   {
     "name": "MonsterCreatureKitList",
-    "description": "MonsterCreatureKitList — Capacités, consommables ou butin d’une créature (vue texte + aperçu minimal).",
-    "props": [
-      {
-        "name": "creature",
-        "type": "Object|null",
-        "desc": "- Créature (souvent `monster.creature`)"
-      },
-      {
-        "name": "kind",
-        "type": "'capabilities'|'consumables'|'resources'",
-        "desc": "- Relation affichée"
-      },
-      {
-        "name": "tableMeta",
-        "type": "Object",
-        "desc": ""
-      },
-      {
-        "name": "characteristicRuntime",
-        "type": "Object|null",
-        "desc": ""
-      },
-      {
-        "name": "levelEffective",
-        "type": "number|string|null",
-        "desc": "- Filtre les capacités hors portée (sorts via SpellsList)"
-      },
-      {
-        "name": "title",
-        "type": "string",
-        "desc": "- Libellé de section (défaut selon `kind`)"
-      },
-      {
-        "name": "sectionClass",
-        "type": "string",
-        "desc": ""
-      }
-    ],
+    "description": "Alias historique → {@link CreatureKitList} (listes créature partagées monstre/PNJ).",
+    "props": [],
     "slots": [],
     "file": "entity/monster/MonsterCreatureKitList.vue"
   },
   {
     "name": "MonsterCreatureItemsList",
-    "description": "MonsterCreatureItemsList — Équipements liés à la créature du monstre",
+    "description": "Alias historique → {@link CreatureItemsList} (listes créature partagées monstre/PNJ).",
     "props": [],
     "slots": [],
     "file": "entity/monster/MonsterCreatureItemsList.vue"

@@ -29,7 +29,7 @@ const CREATE_CORE_FIELD_KEYS_BY_TYPE = {
     campaigns: ['name', 'description'],
     scenarios: ['name', 'description'],
     shops: ['name', 'description'],
-    npcs: ['name', 'description', 'level', 'npc_role', 'location'],
+    npcs: ['name', 'breed_id', 'specialization_id', 'level'],
     languages: ['name', 'description'],
 };
 
@@ -68,8 +68,8 @@ const CREATE_ALLOW_FIELD_KEYS_BY_TYPE = {
     scenario: [],
     shops: ['dofusdb_id'],
     shop: ['dofusdb_id'],
-    npcs: ['name', 'level', 'location', 'breed_id', 'npc_role'],
-    npc: ['name', 'level', 'location', 'breed_id', 'npc_role'],
+    npcs: ['name', 'breed_id', 'specialization_id', 'level'],
+    npc: ['name', 'breed_id', 'specialization_id', 'level'],
 };
 
 /**

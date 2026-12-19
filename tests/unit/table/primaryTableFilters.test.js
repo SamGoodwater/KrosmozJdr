@@ -32,8 +32,10 @@ describe("applyCatalogFilterVisibility", () => {
         expect(spellIds).not.toContain("pa");
         expect(spellIds).not.toContain("po");
         const npcIds = visibleFilterIds(getNpcFieldDescriptors({}));
-        expect(npcIds).toEqual(expect.arrayContaining(["creature_level", "breed_id", "npc_role"]));
+        expect(npcIds).toEqual(expect.arrayContaining(["creature_level", "breed_id", "specialization_id"]));
+        expect(npcIds).not.toContain("npc_role");
         expect(npcIds).not.toContain("creature_pa");
         expect(npcIds).not.toContain("size");
+        expect(npcIds).not.toContain("skill_stealth");
     });
 });

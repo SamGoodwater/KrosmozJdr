@@ -14,3 +14,5 @@ L'application utilise la structure Laravel classique : modèles Eloquent, contr�
 ## Exemple
 
 Pour une action d'entité : route → contrôleur `app/Http/Controllers/Entity/*Controller.php` → Form Request → modèle/service → Resource Inertia/API.
+
+Les erreurs de validation d’une visite Inertia restent disponibles 60 secondes dans le cache (`InertiaValidationErrorCache`), même si une requête parallèle réécrit la session.

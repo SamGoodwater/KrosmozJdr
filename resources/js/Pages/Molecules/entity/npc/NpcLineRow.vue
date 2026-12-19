@@ -27,6 +27,7 @@ import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSe
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
+import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
 
 const props = defineProps({
@@ -109,15 +110,15 @@ const imageUrl = computed(() => {
     return u && String(u).trim() ? String(u) : "";
 });
 const breedCell = computed(() => getCell("breed"));
-const roleCell = computed(() => cellForKey("npc_role"));
+const specializationStyleKey = computed(() => {
+    const raw = entity.value?.specialization_style ?? entity.value?._data?.specialization_style ?? null;
+    return raw && String(raw).trim() ? String(raw).trim() : "";
+});
 const sizeCell = computed(() => cellForKey("size"));
-const hostilityCell = computed(() => cellForKey("creature_hostility"));
 const locationCell = computed(() => cellForKey("creature_location"));
 
 const showBreedCell = computed(() => cellHasRenderableContent(breedCell.value));
-const showRoleCell = computed(() => cellHasRenderableContent(roleCell.value));
 const showSizeCell = computed(() => cellHasRenderableContent(sizeCell.value));
-const showHostilityCell = computed(() => cellHasRenderableContent(hostilityCell.value));
 const showLocationCell = computed(() => cellHasRenderableContent(locationCell.value));
 
 const descriptionFull = computed(
@@ -207,20 +208,16 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
                             :cell="breedCell"
                             class="inline-flex text-xs"
                         />
-                        <CellRenderer
-                            v-if="showRoleCell"
-                            :cell="roleCell"
-                            class="inline-flex text-xs"
+                        <SpecializationStyleChip
+                            v-if="specializationStyleKey"
+                            :style-key="specializationStyleKey"
+                            size="xs"
+                            appearance="badge"
                         />
                         <CellRenderer
                             v-if="showSizeCell"
                             :cell="sizeCell"
                             class="inline-flex text-xs text-base-content/80"
-                        />
-                        <CellRenderer
-                            v-if="showHostilityCell"
-                            :cell="hostilityCell"
-                            class="inline-flex text-xs font-medium text-base-content/85"
                         />
                         <CellRenderer
                             v-if="showLocationCell"

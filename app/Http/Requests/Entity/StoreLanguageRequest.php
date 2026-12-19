@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Entity;
 
 use App\Models\Entity\Language;
+use App\Rules\UniqueEntityName;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -32,7 +33,7 @@ class StoreLanguageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new UniqueEntityName('languages')],
             'description' => ['nullable', 'string'],
             'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ];

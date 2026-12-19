@@ -24,14 +24,36 @@ const chips = computed(() => {
         ...careerRowsAtLevel(source.capabilities, level).map((row) => ({ ...row, kind: "Capacité" })),
         ...careerRowsAtLevel(source.aptitudes, level).map((row) => ({ ...row, kind: "Aptitude" })),
         ...careerRowsAtLevel(source.traits, level).map((row) => ({ ...row, kind: "Trait" })),
+        ...careerRowsAtLevel(source.languages, level).map((row) => ({ ...row, kind: "Langue" })),
         ...careerRowsAtLevel(source.skills, level).map((row) => ({
             ...row,
             kind: Number(row.rank) === 2 ? "Expertise" : "Maîtrise",
             name: row.name,
         })),
+        ...careerRowsAtLevel(source.extras, level).map((row) => ({
+            ...row,
+            kind: extraKind(row.type),
+            name: row.label,
+        })),
+        ...careerRowsAtLevel(source.creature_spells, level).map((row) => ({
+            ...row,
+            kind: "Sort de créature",
+        })),
     ];
     return rows.filter((row) => row.name);
 });
+
+/**
+ * @param {string} type
+ * @returns {string}
+ */
+function extraKind(type) {
+    if (type === "tool") return "Outil";
+    if (type === "instrument") return "Instrument";
+    if (type === "game") return "Jeu";
+    if (type === "job") return "Métier";
+    return "Maîtrise";
+}
 
 /**
  * @param {object} row
@@ -45,7 +67,7 @@ function tip(row) {
 
 <template>
     <div v-if="chips.length" class="flex flex-wrap gap-1.5" data-cy="npc-career-slice">
-        <Tooltip v-for="(chip, index) in chips" :key="`${chip.kind}-${chip.id || chip.column}-${index}`" :content="tip(chip)" placement="top">
+        <Tooltip v-for="(chip, index) in chips" :key="`${chip.kind}-${chip.id || chip.column || chip.label}-${index}`" :content="tip(chip)" placement="top">
             <span class="badge badge-sm badge-ghost max-w-48 truncate">{{ chip.name }}</span>
         </Tooltip>
     </div>

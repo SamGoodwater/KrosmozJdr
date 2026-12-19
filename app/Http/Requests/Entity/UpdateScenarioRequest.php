@@ -4,8 +4,10 @@ namespace App\Http\Requests\Entity;
 
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\ResolvesRouteModelId;
 use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Scenario;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,6 +20,7 @@ use Illuminate\Validation\Rule;
 class UpdateScenarioRequest extends FormRequest
 {
     use GuardsPlayableState;
+    use ResolvesRouteModelId;
     use RestrictsAccessLevelMutation;
 
     /**
@@ -38,7 +41,7 @@ class UpdateScenarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255', new UniqueEntityName('scenarios', $this->routeModelId('scenario'))],
             'description' => ['nullable', 'string', 'max:1000'],
             'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('scenarios', 'slug')->ignore($this->route('scenario'))],
             'keyword' => ['nullable', 'string', 'max:255'],

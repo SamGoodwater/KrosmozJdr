@@ -7,6 +7,7 @@ use App\Http\Requests\Concerns\FillsNarrativeSheetDefaults;
 use App\Http\Requests\Concerns\GuardsPlayableState;
 use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Campaign;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -32,7 +33,7 @@ class StoreCampaignRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new UniqueEntityName('campaigns')],
             'description' => ['nullable', 'string', 'max:1000'],
             'slug' => ['required', 'string', 'max:255', 'unique:campaigns,slug'],
             'keyword' => ['nullable', 'string', 'max:255'],

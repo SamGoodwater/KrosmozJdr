@@ -40,6 +40,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    availableCapabilities: {
+        type: Array,
+        default: () => [],
+    },
+    availableAptitudes: {
+        type: Array,
+        default: () => [],
+    },
     availableItems: {
         type: Array,
         default: () => [],
@@ -99,6 +107,8 @@ setPageTitle(`Modifier le PNJ : ${npcName.value}`);
             :available-scenarios="availableScenarios"
             :available-campaigns="availableCampaigns"
             :available-spells="availableSpells"
+            :available-capabilities="availableCapabilities"
+            :available-aptitudes="availableAptitudes"
             :available-items="availableItems"
             :available-consumables="availableConsumables"
             :available-languages="availableLanguages"

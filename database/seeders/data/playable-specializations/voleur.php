@@ -93,6 +93,40 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'acrobatics_mastery',
+                    'deception_mastery',
+                    'investigation_mastery',
+                    'sleight_of_hand_mastery',
+                    'stealth_mastery',
+                ],
+                'save' => 'save_agility_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'cape sombre',
+                    'sac souple',
+                    'craie',
+                    'semelles feutrées',
+                    'nécessaire à fausse clé',
+                ],
+                'granted_tools' => [
+                    'crochets',
+                ],
+                'instruments' => [],
+                'games' => [
+                    'dés',
+                    'cartes de ruelle',
+                ],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (crochets) · 1 sauvegarde (Agilité) · 1 aptitude · Crochetage + 1 capacité',
             'flavor' => 'Tu poses un crochet, une cape, une seconde paire de semelles. Le premier geste, c’est d’ouvrir ce qui ne t’est pas destiné.',
             'masteries' => [
@@ -135,6 +169,79 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [
+                        'acrobatics_mastery',
+                        'deception_mastery',
+                        'sleight_of_hand_mastery',
+                    ],
+                    'cambrioleur-euse' => [
+                        'investigation_mastery',
+                        'sleight_of_hand_mastery',
+                        'stealth_mastery',
+                    ],
+                    'ombre' => [
+                        'acrobatics_mastery',
+                        'perception_mastery',
+                        'stealth_mastery',
+                    ],
+                    'gouttiere' => [
+                        'acrobatics_mastery',
+                        'athletics_mastery',
+                        'stealth_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'tire-laine' => 'save_chance_mastery',
+                    'cambrioleur-euse' => 'save_intelligence_mastery',
+                    'ombre' => 'save_wisdom_mastery',
+                    'gouttiere' => 'save_strength_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [
+                        'nécessaire à fausse clé',
+                    ],
+                    'ombre' => [
+                        'cape sombre',
+                    ],
+                    'gouttiere' => [
+                        'corde',
+                        'grappin',
+                    ],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [
+                        'dés',
+                        'cartes de ruelle',
+                    ],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'flavor' => 'On te parle comme à un des leurs. Même si tu ne l’es pas encore.',
             'unlock_style' => true,
@@ -270,6 +377,48 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Le papier ment aussi bien que la bouche. Parfois mieux.',
             'masteries' => [
@@ -370,6 +519,48 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'On te cherche. On te rate. C’est presque la même chose.',
             'masteries' => [
@@ -476,6 +667,56 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [
+                        'outils de bricoleur',
+                        'pour les mécanismes',
+                    ],
+                    'ombre' => [
+                        'kit de déguisement',
+                    ],
+                    'gouttiere' => [
+                        'crampons',
+                        'pitons',
+                    ],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Un nom, un visage, une porte. Ce n’est plus tout à fait toi.',
             'masteries' => [
@@ -554,6 +795,52 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [
+                        'jeu de plus (dés',
+                        'cartes',
+                        'krosmaster',
+                    ],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'On ferme la main. Il n’y a plus rien. Toi non plus.',
             'masteries' => [
@@ -655,6 +942,48 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_instruments' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_games' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+                'style_jobs' => [
+                    'tire-laine' => [],
+                    'cambrioleur-euse' => [],
+                    'ombre' => [],
+                    'gouttiere' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Deux gestes de toujours, sans y penser. Le reste, tu l’as déjà volé.',
             'masteries' => [

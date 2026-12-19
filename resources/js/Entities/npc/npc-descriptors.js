@@ -15,6 +15,8 @@
  */
 
 import { getEntityStateOptions, getUserRoleOptions } from '@/Utils/Entity/SharedConstants.js';
+import { CREATURE_COMPOSABLE_COLUMNS } from '@/Support/Creature/creatureComposableColumns';
+import { NPC_LEVEL_HELP, extraNpcCatalogDescriptors } from '@/Entities/npc/npc-catalog-filters';
 
 /**
  * @typedef {Object} NpcFieldDescriptor
@@ -146,27 +148,7 @@ export function getNpcFieldDescriptors(ctx = {}) {
           group: "Identité",
           required: false,
           showInCompact: true,
-          bulk: { enabled: false },
-        },
-      },
-    },
-    hostility: {
-      key: "hostility",
-      label: "Hostilité",
-      icon: "fa-solid fa-mask",
-      edit: {
-        form: {
-          type: "select",
-          group: "Identité",
-          required: false,
-          showInCompact: true,
-          options: [
-            { value: 0, label: "Amical" },
-            { value: 1, label: "Curieux" },
-            { value: 2, label: "Neutre" },
-            { value: 3, label: "Hostile" },
-            { value: 4, label: "Agressif" },
-          ],
+          help: NPC_LEVEL_HELP,
           bulk: { enabled: false },
         },
       },
@@ -318,19 +300,6 @@ export function getNpcFieldDescriptors(ctx = {}) {
       },
       display: { sizes: { xs: { mode: "text" }, sm: { mode: "text" }, md: { mode: "text" }, lg: { mode: "text" }, xl: { mode: "text" } } },
     },
-    creature_hostility: {
-      key: "creature_hostility",
-      label: "Hostilité",
-      icon: "fa-solid fa-mask",
-      general: { label: "Hostilité", icon: "fa-solid fa-mask", tooltip: "Niveau d’hostilité de la créature" },
-      table: {
-        sortable: true,
-        filterable: { id: "creature_hostility", type: "multi", defaultVisible: false },
-        defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
-        cell: { sizes: { xs: { mode: "text" }, sm: { mode: "text" }, md: { mode: "text" }, lg: { mode: "text" }, xl: { mode: "text" } } },
-      },
-      display: { sizes: { xs: { mode: "text" }, sm: { mode: "text" }, md: { mode: "text" }, lg: { mode: "text" }, xl: { mode: "text" } } },
-    },
     creature_image: {
       key: "creature_image",
       label: "Image",
@@ -452,7 +421,7 @@ export function getNpcFieldDescriptors(ctx = {}) {
       table: {
         sortable: true,
         searchable: true,
-        filterable: { id: "specialization_id", type: "multi", defaultVisible: false },
+        filterable: { id: "specialization_id", type: "multi", defaultVisible: true },
         defaultVisible: { xs: false, sm: false, md: true, lg: true, xl: true },
         cell: { sizes: { xs: { mode: "text", truncate: 10 }, sm: { mode: "text", truncate: 15 }, md: { mode: "text", truncate: 20 }, lg: { mode: "text" }, xl: { mode: "text" } } },
       },
@@ -486,40 +455,27 @@ export function getNpcFieldDescriptors(ctx = {}) {
       label: "Rôle",
       icon: "fa-solid fa-masks-theater",
       table: {
-        sortable: true,
-        filterable: {
-          id: "npc_role",
-          type: "multi",
-          defaultVisible: true,
-        },
-        defaultVisible: { xs: false, sm: true, md: true, lg: true, xl: true },
-        cell: { sizes: { xs: { mode: "badge" }, sm: { mode: "badge" }, md: { mode: "badge" }, lg: { mode: "badge" }, xl: { mode: "badge" } } },
+        sortable: false,
+        defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
+        cell: { sizes: { xs: { mode: "text", truncate: 40 }, sm: { mode: "text", truncate: 60 }, md: { mode: "text", truncate: 80 }, lg: { mode: "text" }, xl: { mode: "text" } } },
       },
       display: {
         sizes: {
-          xs: { mode: "badge" },
-          sm: { mode: "badge" },
-          md: { mode: "badge" },
-          lg: { mode: "badge" },
-          xl: { mode: "badge" },
+          xs: { mode: "text", truncate: 80 },
+          sm: { mode: "text", truncate: 120 },
+          md: { mode: "text" },
+          lg: { mode: "text" },
+          xl: { mode: "text" },
         },
       },
       edit: {
         form: {
-          type: "select",
-          group: "Identité",
+          type: "richtext",
+          group: "Narratif",
           required: false,
-          showInCompact: true,
-          options: [
-            { value: "", label: "—" },
-            { value: "social", label: "Social" },
-            { value: "merchant", label: "Marchand" },
-            { value: "guard", label: "Garde" },
-            { value: "ally", label: "Allié" },
-            { value: "enemy", label: "Ennemi" },
-            { value: "other", label: "Autre" },
-          ],
-          bulk: { enabled: true, nullable: true, build: (v) => (v === "" ? null : String(v)) },
+          showInCompact: false,
+          help: "Comment ce PNJ s’inscrit dans son milieu : le forgeron qui ne fournit que quelques clients, le troubadour qui connaît Sidimote et Brâkmar.",
+          bulk: { enabled: false },
         },
       },
     },
@@ -654,7 +610,7 @@ export function getNpcFieldDescriptors(ctx = {}) {
       },
       edit: {
         form: {
-          type: "textarea",
+          type: "richtext",
           group: "Description",
           required: false,
           showInCompact: false,
@@ -662,13 +618,13 @@ export function getNpcFieldDescriptors(ctx = {}) {
         },
       },
     },
-    historical: {
-      key: "historical",
-      label: "Historique",
-      icon: "fa-solid fa-scroll",
+    temperament: {
+      key: "temperament",
+      label: "Caractère",
+      icon: "fa-solid fa-masks-theater",
       table: {
         searchable: true,
-        defaultVisible: { xs: false, sm: false, md: false, lg: true, xl: true },
+        defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
         cell: { sizes: { xs: { mode: "text", truncate: 20 }, sm: { mode: "text", truncate: 30 }, md: { mode: "text", truncate: 50 }, lg: { mode: "text" }, xl: { mode: "text" } } },
       },
       display: {
@@ -682,11 +638,11 @@ export function getNpcFieldDescriptors(ctx = {}) {
       },
       edit: {
         form: {
-          type: "textarea",
-          group: "Description",
+          type: "richtext",
+          group: "Narratif",
           required: false,
           showInCompact: false,
-          bulk: { enabled: true, nullable: true, build: (v) => (v === "" ? null : String(v)) },
+          bulk: { enabled: false },
         },
       },
     },
@@ -718,6 +674,34 @@ export function getNpcFieldDescriptors(ctx = {}) {
         },
       },
     },
+    weight: {
+      key: "weight",
+      label: "Poids",
+      icon: "fa-solid fa-weight-hanging",
+      table: {
+        sortable: true,
+        defaultVisible: { xs: false, sm: false, md: false, lg: true, xl: true },
+        cell: { sizes: { xs: { mode: "text" }, sm: { mode: "text" }, md: { mode: "text" }, lg: { mode: "text" }, xl: { mode: "text" } } },
+      },
+      display: {
+        sizes: {
+          xs: { mode: "text" },
+          sm: { mode: "text" },
+          md: { mode: "text" },
+          lg: { mode: "text" },
+          xl: { mode: "text" },
+        },
+      },
+      edit: {
+        form: {
+          type: "text",
+          group: "Caractéristiques",
+          required: false,
+          showInCompact: true,
+          bulk: { enabled: true, nullable: true, build: (v) => (v === "" ? null : String(v)) },
+        },
+      },
+    },
     size: {
       key: "size",
       label: "Taille",
@@ -727,7 +711,7 @@ export function getNpcFieldDescriptors(ctx = {}) {
         filterable: {
           id: "size",
           type: "multi",
-          ui: { searchable: false },
+          ui: { searchable: true },
           defaultVisible: false,
         },
         defaultVisible: { xs: false, sm: false, md: true, lg: true, xl: true },
@@ -744,20 +728,11 @@ export function getNpcFieldDescriptors(ctx = {}) {
       },
       edit: {
         form: {
-          type: "select",
+          type: "text",
           group: "Caractéristiques",
           required: false,
           showInCompact: true,
-          defaultValue: 2,
-          options: [
-            { value: 0, label: "Minuscule" },
-            { value: 1, label: "Petit" },
-            { value: 2, label: "Moyen" },
-            { value: 3, label: "Grand" },
-            { value: 4, label: "Colossal" },
-            { value: 5, label: "Gigantesque" },
-          ],
-          bulk: { enabled: true, nullable: true, build: (v) => (v === "" ? null : Number(v)) },
+          bulk: { enabled: true, nullable: true, build: (v) => (v === "" ? null : String(v)) },
         },
       },
     },
@@ -898,6 +873,7 @@ export function getNpcFieldDescriptors(ctx = {}) {
         },
       },
     },
+    ...extraNpcCatalogDescriptors(CREATURE_COMPOSABLE_COLUMNS),
     // Configuration globale du tableau
     _tableConfig: {
       id: "npcs.index",

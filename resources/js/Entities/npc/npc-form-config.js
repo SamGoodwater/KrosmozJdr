@@ -5,28 +5,10 @@
  */
 
 import {
-    getCreatureSizeOptions,
     getEntityStateOptions,
     getUserRoleOptions,
 } from '@/Utils/Entity/SharedConstants';
-
-const ROLE_OPTIONS = [
-    { value: '', label: '—' },
-    { value: 'social', label: 'Social' },
-    { value: 'merchant', label: 'Marchand' },
-    { value: 'guard', label: 'Garde' },
-    { value: 'ally', label: 'Allié' },
-    { value: 'enemy', label: 'Ennemi' },
-    { value: 'other', label: 'Autre' },
-];
-
-const HOSTILITY_OPTIONS = [
-    { value: 0, label: 'Amical' },
-    { value: 1, label: 'Curieux' },
-    { value: 2, label: 'Neutre' },
-    { value: 3, label: 'Hostile' },
-    { value: 4, label: 'Agressif' },
-];
+import { NPC_LEVEL_HELP } from '@/Entities/npc/npc-catalog-filters';
 
 /**
  * @param {Object} [options]
@@ -67,39 +49,29 @@ export function buildNpcFormFieldsConfig(options = {}) {
             required: false,
             showInCompact: true,
             sourceKey: 'creature.level',
-        },
-        hostility: {
-            type: 'select',
-            label: 'Hostilité',
-            required: false,
-            showInCompact: true,
-            options: HOSTILITY_OPTIONS,
-            sourceKey: 'creature.hostility',
-        },
-        intimidation_ability: {
-            type: 'select',
-            label: 'Intimidation (caractéristique)',
-            required: false,
-            showInCompact: false,
-            options: [
-                { value: 'strength', label: 'Force' },
-                { value: 'chance', label: 'Chance' },
-            ],
-            sourceKey: 'creature.intimidation_ability',
+            help: NPC_LEVEL_HELP,
+            helpIcon: true,
         },
         npc_role: {
-            type: 'select',
+            type: 'richtext',
             label: 'Rôle',
             required: false,
-            showInCompact: true,
-            options: ROLE_OPTIONS,
+            showInCompact: false,
+            help: 'Comment ce PNJ s’inscrit dans son milieu : le forgeron qui ne fournit que quelques clients, le troubadour qui connaît Sidimote et Brâkmar.',
         },
         size: {
-            type: 'select',
+            type: 'text',
             label: 'Taille',
             required: false,
             showInCompact: true,
-            options: getCreatureSizeOptions(),
+            placeholder: '1,75 m, grand…',
+        },
+        weight: {
+            type: 'text',
+            label: 'Poids',
+            required: false,
+            showInCompact: true,
+            placeholder: '70 kg',
         },
         age: { type: 'text', label: 'Âge', required: false, showInCompact: true },
         breed_id: {
@@ -122,11 +94,11 @@ export function buildNpcFormFieldsConfig(options = {}) {
                 ...specializations.map((s) => ({ value: s.id, label: s.name })),
             ],
         },
-        story: { type: 'textarea', label: 'Histoire', required: false, showInCompact: false },
-        historical: { type: 'textarea', label: 'Historique', required: false, showInCompact: false },
+        story: { type: 'richtext', label: 'Histoire', required: false, showInCompact: false },
+        temperament: { type: 'richtext', label: 'Caractère', required: false, showInCompact: false },
         description: {
-            type: 'textarea',
-            label: 'Description',
+            type: 'richtext',
+            label: 'Description physique',
             required: false,
             showInCompact: false,
             sourceKey: 'creature.description',
@@ -164,38 +136,32 @@ export const NPC_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'general',
         title: 'Identité',
-        subtitle: 'Image, nom, lieu, niveau, rôle et hostilité.',
-        fieldKeys: ['image', 'name', 'location', 'level', 'hostility', 'intimidation_ability', 'npc_role'],
+        subtitle: 'Image, nom, lieu et niveau.',
+        fieldKeys: ['image', 'name', 'location', 'level'],
     },
     {
         id: 'profile',
         title: 'Profil',
-        subtitle: 'Taille et âge.',
-        fieldKeys: ['size', 'age'],
-    },
-    {
-        id: 'links',
-        title: 'Classe & spécialisation',
-        subtitle: 'Liens vers la classe et la voie.',
-        span: 2,
-        columns: 1,
-        fieldKeys: ['breed_id', 'specialization_id'],
+        subtitle: 'Classe, spécialisation, taille, poids et âge.',
+        fieldKeys: ['breed_id', 'specialization_id', 'size', 'weight', 'age'],
     },
     {
         id: 'narrative',
         title: 'Narratif',
-        subtitle: 'Histoire, historique et description.',
+        subtitle: 'Rôle, histoire, description physique et caractère.',
         span: 2,
         columns: 1,
+        afterSlot: true,
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',
-        fieldKeys: ['story', 'historical', 'description'],
+        fieldKeys: ['npc_role', 'story', 'description', 'temperament'],
     },
     {
         id: 'admin',
         title: 'Métadonnées & droits',
         subtitle: 'Niveaux d’accès et identifiant.',
+        lateSlot: true,
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',

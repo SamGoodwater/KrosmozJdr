@@ -2,10 +2,11 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Specialization;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -16,9 +17,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StoreSpecializationRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
 
     /**
      * Determine if the user is authorized to make this request.
@@ -36,7 +36,7 @@ class StoreSpecializationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new UniqueEntityName('specializations')],
             'short_description' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             'state' => ['nullable', 'string', EntityState::rule()],

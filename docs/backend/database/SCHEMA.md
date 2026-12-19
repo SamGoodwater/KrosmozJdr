@@ -562,6 +562,10 @@ erDiagram
     recipe : varchar(255)
     price_calculated : bigint(20)
     price_custom : bigint(20)
+    price_formula : varchar(512)
+    price_total_forced : tinyint(1)
+    price_include_bonus : tinyint(1)
+    price_include_resources : tinyint(1)
     price : varchar(255)
     rarity : int(11)
     state : varchar(255)
@@ -620,7 +624,7 @@ erDiagram
   CREATURES {
     id : bigint(20) unsigned
     name : varchar(255)
-    description : varchar(255)
+    description : text
     hostility : int(11)
     location : varchar(255)
     level : varchar(255)
@@ -1160,18 +1164,28 @@ erDiagram
     npc_id : bigint(20) unsigned
     scenario_id : bigint(20) unsigned
   }
+  NPC_SPELL {
+    id : bigint(20) unsigned
+    npc_id : bigint(20) unsigned
+    spell_id : bigint(20) unsigned
+    character_level : smallint(5) unsigned
+    slot_index : tinyint(3) unsigned
+  }
   NPCS {
     id : bigint(20) unsigned
     creature_id : bigint(20) unsigned
     official_id : varchar(255)
     auto_update : tinyint(1)
-    story : varchar(255)
-    historical : varchar(255)
+    story : text
+    temperament : text
     age : varchar(255)
-    size : tinyint(3) unsigned
-    npc_role : varchar(255)
+    size : varchar(255)
+    weight : varchar(255)
+    npc_role : text
     breed_id : bigint(20) unsigned
     specialization_id : bigint(20) unsigned
+    career : longtext
+    stat_overrides : longtext
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
@@ -1889,6 +1903,8 @@ erDiagram
   NPC_PANOPLY }o--|| PANOPLIES : "FK panoply_id"
   NPC_SCENARIO }o--|| NPCS : "FK npc_id"
   NPC_SCENARIO }o--|| SCENARIOS : "FK scenario_id"
+  NPC_SPELL }o--|| NPCS : "FK npc_id"
+  NPC_SPELL }o--|| SPELLS : "FK spell_id"
   NPCS }o--|| BREEDS : "FK breed_id"
   NPCS }o--|| USERS : "FK created_by"
   NPCS }o--|| CREATURES : "FK creature_id"

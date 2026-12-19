@@ -5,10 +5,7 @@ namespace App\Http\Resources\Entity;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
-use App\Support\Npc\Career\NpcCareer;
-use App\Support\Npc\Career\NpcCareerApplier;
-use App\Support\Npc\Career\NpcCareerNames;
-use App\Support\Npc\Career\NpcCareerResolver;
+use App\Support\Npc\Career\NpcCareerSheet;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,28 +25,30 @@ class NpcResource extends JsonResource
             'id' => $this->id,
             'creature_id' => $this->creature_id,
             'story' => $this->story,
-            'historical' => $this->historical,
+            'temperament' => $this->temperament,
             'age' => $this->age,
             'size' => $this->size,
+            'weight' => $this->weight,
+            'stat_overrides' => $this->stat_overrides,
             'npc_role' => $this->npc_role,
             'breed_id' => $this->breed_id,
             'specialization_id' => $this->specialization_id,
-            'career' => $this->career,
+            'career' => $user?->can('update', $this->resource) ? $this->career : null,
             'specialization_style' => $this->resource instanceof Npc ? $this->resource->careerStyle() : null,
-            'career_sheet' => $this->careerSheet(),
+            'career_sheet' => $this->careerSheet($request),
             'state' => $this->state,
             'read_level' => $this->read_level,
             'write_level' => $this->write_level,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
 
-            'creature' => $this->whenLoaded('creature', function () {
+            'creature' => $this->whenLoaded('creature', function () use ($request) {
                 $creature = $this->creature;
                 // Lecture : grimoire classe (npc_spell) exposé sur creature.spells pour les vues existantes.
                 if ($this->relationLoaded('spells') && $creature) {
                     $creature->setRelation('spells', $this->spells);
                 }
-                if ($creature?->relationLoaded('spells')) {
+                if ($creature?->relationLoaded('spells') && ! $request->routeIs('entities.npcs.edit')) {
                     $serializer = app(SpellNestedPreviewSerializer::class);
                     foreach ($creature->spells as $spell) {
                         if ($spell instanceof Spell) {
@@ -94,22 +93,18 @@ class NpcResource extends JsonResource
      *
      * @return array<string, mixed>|null
      */
-    private function careerSheet(): ?array
+    private function careerSheet(Request $request): ?array
     {
-        if (! $this->resource instanceof Npc || ! is_array($this->career)) {
+        if (! $this->resource instanceof Npc) {
             return null;
         }
 
-        $resolver = app(NpcCareerResolver::class);
-        $presented = app(NpcCareerNames::class)->apply($resolver->present(
-            NpcCareer::fromArray($this->career),
-            app(NpcCareerApplier::class)->context($this->resource),
-        ));
-        $level = (int) ($this->creature?->level ?? 1);
+        $user = $request->user();
 
-        return [
-            'presented' => $presented,
-            'active' => $resolver->active($presented, $level > 0 ? $level : 1),
-        ];
+        return app(NpcCareerSheet::class)->forNpc(
+            $this->resource,
+            $user,
+            $user?->can('update', $this->resource) === true,
+        );
     }
 }

@@ -7,10 +7,13 @@ use App\Models\DataSubjectRequest;
 use App\Models\LoadingTip;
 use App\Services\PageService;
 use App\Support\EntityPermissions\EntityPermissionService;
+use App\Support\Http\InertiaValidationErrorCache;
 use App\Support\OAuthConfig;
+use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -34,14 +37,23 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Props recalculées à chaque requête Inertia (auth, flash, URL courante pour Ziggy, révision du menu).
+     * Enchaîne le middleware Inertia, puis oublie le cache d’erreurs après une sauvegarde réussie.
      *
-     * @return array<string, mixed>
+     * @param  Closure(Request): Response  $next
      */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+        InertiaValidationErrorCache::forgetAfterSuccessfulWrite($request, $response);
+
+        return $response;
+    }
+
     public function share(Request $request): array
     {
         return [
             ...parent::share($request),
+            'errors' => Inertia::always(fn () => $this->resolveSharedValidationErrors($request)),
             'ziggy_location' => fn () => $request->url(),
             'pending_erasure' => Inertia::defer(fn () => $this->resolvePendingErasure($request)),
             // Toujours renvoyé (même sur reload partiel `only`) pour garder le header auth à jour.
@@ -114,6 +126,21 @@ class HandleInertiaRequests extends Middleware
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * Erreurs de session, sinon la copie cache si une requête concurrente a écrasé le flash.
+     */
+    private function resolveSharedValidationErrors(Request $request): object
+    {
+        $errors = $this->resolveValidationErrors($request);
+        if ((array) $errors !== []) {
+            return $errors;
+        }
+
+        $cached = InertiaValidationErrorCache::get($request);
+
+        return $cached === [] ? $errors : (object) $cached;
     }
 
     /**

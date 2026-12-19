@@ -92,4 +92,19 @@ class LanguageControllerTest extends TestCase
         $this->assertSoftDeleted('languages', ['id' => $language->id]);
         $this->get(route('entities.languages.show', $language))->assertNotFound();
     }
+
+    public function test_admin_cannot_reuse_a_language_name_even_in_trash(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $language = Language::factory()->create(['name' => 'Commun']);
+        $language->delete();
+
+        $this->actingAs($admin)
+            ->postJson(route('entities.languages.store'), [
+                'name' => 'commun',
+                'color' => '#64748b',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('name');
+    }
 }

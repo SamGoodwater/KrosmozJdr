@@ -8,14 +8,16 @@ use App\Http\Resources\Entity\LanguageResource;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
+use App\Models\Entity\Language;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
 use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Services\Effect\SpellNestedPreviewSerializer;
+use App\Support\Creature\CreatureComposableColumns;
 use App\Support\Creature\CreatureMasteryColumns;
-use App\Support\Creature\CreatureSize;
-use App\Support\Npc\NpcRole;
+use App\Support\Npc\Career\NpcCareerSheet;
+use App\Support\Npc\NpcCatalogSkillFilters;
 use App\Support\Table\CreatureCatalogSort;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -49,7 +51,7 @@ class NpcTableController extends Controller
         $format = $request->filled('format') ? (string) $request->get('format') : 'cells';
 
         $filters = (array) ($request->input('filters', $request->input('filter', [])) ?? []);
-        foreach (['breed_id', 'specialization_id', 'creature_level', 'creature_hostility', 'state', 'npc_role', 'size'] as $k) {
+        foreach (['breed_id', 'specialization_id', 'creature_level', 'state', 'size'] as $k) {
             if (! array_key_exists($k, $filters) && $request->has($k)) {
                 $filters[$k] = $request->get($k);
             }
@@ -72,12 +74,12 @@ class NpcTableController extends Controller
             ->visibleToUser($request->user())
             ->with([
                 'languages',
-                'breed' => fn ($q) => $q->visibleToUser($request->user()),
-                'specialization' => fn ($q) => $q->visibleToUser($request->user()),
+                'breed' => fn ($q) => $q->visibleToUser($request->user())->with('capabilities'),
+                'specialization' => fn ($q) => $q->visibleToUser($request->user())->with(['capabilities', 'aptitudes']),
                 'panoplies' => fn ($q) => $q
                     ->visibleToUser($request->user())
                     ->orderBy('name')
-                    ->select('panoplies.id', 'panoplies.name', 'panoplies.image'),
+                    ->select('panoplies.id', 'panoplies.name'),
                 'spells' => fn ($sq) => $sq
                     ->visibleToUser($request->user())
                     ->orderBy('name')
@@ -151,13 +153,6 @@ class NpcTableController extends Controller
             ->values()
             ->all();
         $visibleNpcs = Npc::query()->visibleToUser($request->user());
-        $creatureHostilityOptions = [
-            ['value' => '0', 'label' => 'Amical'],
-            ['value' => '1', 'label' => 'Curieux'],
-            ['value' => '2', 'label' => 'Neutre'],
-            ['value' => '3', 'label' => 'Hostile'],
-            ['value' => '4', 'label' => 'Agressif'],
-        ];
         $filterOptions = [
             'breed_id' => $breedOptions,
             'specialization_id' => $specializationOptions,
@@ -182,21 +177,31 @@ class NpcTableController extends Controller
             'creature_vitality' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'vitality', 0, 400),
             'creature_critical_hit' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'critical_hit', 0, 50),
             'creature_heal_bonus' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'heal_bonus', 0, 50),
-            'creature_hostility' => $creatureHostilityOptions,
             'state' => EntityState::options(),
-            'size' => collect(CreatureSize::LABELS)->map(fn ($label, $value) => [
-                'value' => (string) $value,
-                'label' => (string) $label,
-            ])->values()->all(),
-            'npc_role' => collect(NpcRole::LABELS)->map(fn ($label, $value) => [
-                'value' => (string) $value,
-                'label' => (string) $label,
-            ])->values()->all(),
+            'size' => Npc::query()
+                ->visibleToUser($request->user())
+                ->whereNotNull('size')
+                ->where('size', '!=', '')
+                ->distinct()
+                ->orderBy('size')
+                ->pluck('size')
+                ->map(fn ($size) => [
+                    'value' => (string) $size,
+                    'label' => (string) $size,
+                ])->values()->all(),
+            'languages' => Language::query()->orderBy('name')->get(['id', 'name'])
+                ->map(fn ($language) => [
+                    'value' => (string) $language->id,
+                    'label' => (string) $language->name,
+                ])->values()->all(),
         ];
 
         // Mode "entities" : retourner les entités brutes (créature complète pour colonnes résumé comme Monster)
         if ($format === 'entities') {
-            $entities = $rows->map(function (Npc $n) use ($request) {
+            $viewer = $request->user();
+            $revealHidden = $viewer?->can('updateAny', Npc::class) === true;
+            $careerSheets = app(NpcCareerSheet::class)->forMany($rows, $viewer, $revealHidden);
+            $entities = $rows->map(function (Npc $n) use ($request, $careerSheets) {
                 $creature = null;
                 if ($n->creature) {
                     $c = $n->creature;
@@ -306,13 +311,15 @@ class NpcTableController extends Controller
                     'official_id' => $n->official_id,
                     'creature_id' => $n->creature_id,
                     'story' => $n->story,
-                    'historical' => $n->historical,
+                    'temperament' => $n->temperament,
                     'age' => $n->age,
                     'size' => $n->size,
+                    'weight' => $n->weight,
                     'npc_role' => $n->npc_role,
                     'breed_id' => $n->breed_id,
                     'specialization_id' => $n->specialization_id,
                     'specialization_style' => $n->careerStyle(),
+                    'career_sheet' => $careerSheets[(int) $n->id] ?? null,
                     'state' => $n->state,
                     'creature_level' => $n->creature?->level,
                     'creature_state' => $n->creature?->state,
@@ -335,7 +342,6 @@ class NpcTableController extends Controller
                         ? $n->panoplies->map(fn (Panoply $p) => [
                             'id' => $p->id,
                             'name' => $p->name,
-                            'image' => $p->image,
                         ])->values()->all()
                         : [],
                     'panoplies_count' => (int) ($n->panoplies_count ?? 0),
@@ -435,9 +441,10 @@ class NpcTableController extends Controller
                         'id' => $n->id,
                         'creature_id' => $n->creature_id,
                         'story' => $n->story,
-                        'historical' => $n->historical,
+                        'temperament' => $n->temperament,
                         'age' => $n->age,
                         'size' => $n->size,
+                        'weight' => $n->weight,
                         'breed_id' => $n->breed_id,
                         'specialization_id' => $n->specialization_id,
                         'specialization_style' => $n->careerStyle(),
@@ -494,11 +501,10 @@ class NpcTableController extends Controller
     private function applyNpcTableFilters(Builder $query, array $filters): void
     {
         $own = [
-            'size' => ['size', 'int'],
+            'size' => ['size', 'string'],
             'id' => ['id', 'int'],
             'breed_id' => ['breed_id', 'int'],
             'specialization_id' => ['specialization_id', 'int'],
-            'npc_role' => ['npc_role', 'string'],
             'state' => ['state', 'string'],
         ];
         foreach ($own as $key => [$column, $cast]) {
@@ -523,15 +529,72 @@ class NpcTableController extends Controller
             'creature_critical_hit' => 'critical_hit',
             'creature_heal_bonus' => 'heal_bonus',
         ];
+        foreach (CreatureComposableColumns::COLUMNS as $column) {
+            $key = 'creature_'.$column;
+            if (! array_key_exists($key, $creatureRange)) {
+                $creatureRange[$key] = $column;
+            }
+        }
         foreach ($creatureRange as $key => $column) {
             if ($this->hasFilterValue($filters, $key)) {
                 $this->applyRelationIntegerRangeFilter($query, 'creature', $column, $filters[$key]);
             }
         }
 
-        if ($this->hasFilterValue($filters, 'creature_hostility')) {
-            $this->applyRelationEqualityFilter($query, 'creature', 'hostility', $filters['creature_hostility'], 'int');
+        if ($this->hasFilterValue($filters, 'languages')) {
+            $ids = array_values(array_filter(array_map('intval', $this->normalizeFilterList($filters['languages']))));
+            if ($ids !== []) {
+                $query->whereHas('languages', fn (Builder $languages) => $languages->whereIn('languages.id', $ids));
+            }
         }
+
+        foreach (NpcCatalogSkillFilters::all() as $id => $definition) {
+            if (! array_key_exists($id, $filters) || ! is_array($filters[$id])) {
+                continue;
+            }
+            $this->applyNpcSkillProfileFilter($query, $definition, $filters[$id]);
+        }
+    }
+
+    /**
+     * Bonus sur la colonne créature, maîtrise et expertise dans la carrière.
+     *
+     * @param  Builder<Npc>  $query
+     * @param  array{bonus: string, mastery: string, expertise: bool}  $definition
+     * @param  array<string, mixed>  $raw
+     */
+    private function applyNpcSkillProfileFilter(Builder $query, array $definition, array $raw): void
+    {
+        $bonus = $raw['bonus'] ?? null;
+        if ($bonus !== null && $bonus !== '') {
+            $query->whereHas('creature', function (Builder $creature) use ($definition, $bonus): void {
+                $creature->where($definition['bonus'], '>=', (int) $bonus);
+            });
+        }
+
+        if (! empty($raw['mastery'])) {
+            $this->whereCareerListsColumn($query, 'skills', $definition['mastery']);
+        }
+
+        if (! empty($raw['expertise']) && $definition['expertise']) {
+            $this->whereCareerListsColumn($query, 'expertises', $definition['mastery']);
+        }
+    }
+
+    /**
+     * @param  Builder<Npc>  $query
+     */
+    private function whereCareerListsColumn(Builder $query, string $bucket, string $column): void
+    {
+        $needle = json_encode($column, JSON_THROW_ON_ERROR);
+        $query->where(function (Builder $group) use ($bucket, $needle): void {
+            foreach ([1, 3, 6, 9, 12, 15, 20] as $level) {
+                $group->orWhereRaw(
+                    'JSON_CONTAINS(JSON_EXTRACT(career, ?), ?)',
+                    ['$.levels."'.$level.'".'.$bucket, $needle],
+                );
+            }
+        });
     }
 
     /**

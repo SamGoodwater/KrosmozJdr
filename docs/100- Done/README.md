@@ -1,5 +1,19 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Carrière PNJ
+
+Un PNJ se construit niveau par niveau, de 1 à 20. La fiche lue ne montre que
+ce qui est déjà atteint, y compris depuis le catalogue. Classe et spécialisation
+restent facultatives : changer l’une d’elles recharge les menus. Un écart
+(ajout, retrait, bonus) marque la carrière comme ajustée.
+
+## Décembre 2026 — Fiche d’édition PNJ
+
+La fiche Modifier d’un PNJ suit l’ordre identité, profil libre, carrière,
+caractéristiques, kit, narratif, puis droits. Le nom est unique. L’histoire
+absorbe l’ancien historique. Un aperçu des caractéristiques reste visible
+pendant la carrière, les stats et le kit.
+
 ## Décembre 2026 — Refonte PNJ (comme monstre)
 
 L’édition PNJ est une page mince avec un corps dédié : identité créature

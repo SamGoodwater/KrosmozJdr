@@ -36,10 +36,12 @@ import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLangu
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import NpcCareerSlice from "@/Pages/Molecules/entity/npc/NpcCareerSlice.vue";
+import NpcCareerOriginChips from "@/Pages/Molecules/entity/npc/NpcCareerOriginChips.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
+import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonlyView.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 
 const props = defineProps({
@@ -117,11 +119,11 @@ const canShowField = (fieldKey) => {
 const showLevelSelect = computed(() => canShowField("creature_level"));
 
 const headlineFields = computed(() =>
-    ["breed", "npc_role", "size", "state"].filter(canShowField),
+    ["breed", "size", "state"].filter(canShowField),
 );
 
 const metaFields = computed(() =>
-    ["creature_location", "creature_hostility", "age", "specialization"]
+    ["creature_location", "age", "specialization"]
         .filter(canShowField)
         .filter((k) => !headlineFields.value.includes(k)),
 );
@@ -233,6 +235,10 @@ const specializationSlug = computed(() =>
     specializationSlugFromName(specializationData.value?.name),
 );
 
+const careerSheet = computed(
+    () => props.npc?.career_sheet || props.npc?._data?.career_sheet || null,
+);
+
 const linkedPanoplies = computed(() => {
     const raw = props.npc?._data?.panoplies ?? props.npc?.panoplies;
     return Array.isArray(raw) ? raw : [];
@@ -253,8 +259,12 @@ const storyText = computed(() => {
     const v = props.npc?.story ?? props.npc?._data?.story;
     return v && String(v).trim() ? String(v) : "";
 });
-const historicalText = computed(() => {
-    const v = props.npc?.historical ?? props.npc?._data?.historical;
+const temperamentText = computed(() => {
+    const v = props.npc?.temperament ?? props.npc?._data?.temperament;
+    return v && String(v).trim() ? String(v) : "";
+});
+const physicalDescription = computed(() => {
+    const v = props.npc?.creature?.description ?? props.npc?._data?.creature?.description;
     return v && String(v).trim() ? String(v) : "";
 });
 
@@ -262,10 +272,8 @@ const getBadgeColor = (fieldKey) => {
     const colorMap = {
         creature_level: "warning",
         breed: "info",
-        npc_role: "secondary",
         size: "secondary",
         state: "neutral",
-        creature_hostility: "neutral",
         read_level: "primary",
         write_level: "secondary",
         created_at: "neutral",
@@ -448,10 +456,11 @@ const handleAction = async (actionKey) => {
                 </div>
             </template>
 
-            <template v-if="npc.creature?.description" #subtitle>
-                <p class="text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-200 md:text-base">
-                    {{ npc.creature.description }}
-                </p>
+            <template v-if="physicalDescription" #subtitle>
+                <RichTextReadonlyView
+                    :html="physicalDescription"
+                    class="text-sm leading-relaxed text-primary-200 md:text-base"
+                />
             </template>
 
             <template #actions>
@@ -477,7 +486,13 @@ const handleAction = async (actionKey) => {
             aria-label="Traits du PNJ"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Traits</h3>
-            <CreatureTraitBadges :traits="linkedCreatureTraits" size="sm" />
+            <NpcCareerOriginChips
+                v-if="careerSheet"
+                :items="linkedCreatureTraits"
+                :origins="careerSheet.presented?.traits || []"
+                kind="Trait"
+            />
+            <CreatureTraitBadges v-else :traits="linkedCreatureTraits" size="sm" />
         </div>
 
         <div
@@ -487,16 +502,22 @@ const handleAction = async (actionKey) => {
             aria-label="Langues"
         >
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Langues</h3>
-            <EntityLanguagesInline :languages="linkedLanguages" :show-label="false" />
+            <NpcCareerOriginChips
+                v-if="careerSheet"
+                :items="linkedLanguages"
+                :origins="careerSheet.presented?.languages || []"
+                kind="Langue"
+            />
+            <EntityLanguagesInline v-else :languages="linkedLanguages" :show-label="false" />
         </div>
 
         <section v-if="storyText" class="space-y-2 border-t border-base-300 pt-3" aria-label="Histoire">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Histoire</h3>
-            <p class="whitespace-pre-wrap break-words text-sm text-primary-100">{{ storyText }}</p>
+            <RichTextReadonlyView :html="storyText" class="text-sm text-primary-100" />
         </section>
-        <section v-if="historicalText" class="space-y-2" aria-label="Historique">
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Historique</h3>
-            <p class="whitespace-pre-wrap break-words text-sm text-primary-100">{{ historicalText }}</p>
+        <section v-if="temperamentText" class="space-y-2" aria-label="Caractère">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractère</h3>
+            <RichTextReadonlyView :html="temperamentText" class="text-sm text-primary-100" />
         </section>
 
         <section v-if="hasCreatureCharacteristics" class="border-t border-base-300 pt-3">
@@ -529,6 +550,21 @@ const handleAction = async (actionKey) => {
         </section>
 
         <section
+            v-if="careerSheet"
+            class="space-y-3 border-t border-base-300 pt-3"
+            role="region"
+            aria-label="Carrière active"
+        >
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
+                Carrière active
+            </h3>
+            <NpcCareerSlice
+                :sheet="careerSheet"
+                :level="levelEffective"
+            />
+        </section>
+
+        <section
             v-if="hasLinkedSpells"
             class="space-y-3 border-t border-base-300 pt-3"
             role="region"
@@ -537,11 +573,6 @@ const handleAction = async (actionKey) => {
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Grimoire de classe
             </h3>
-            <NpcCareerSlice
-                class="mb-3"
-                :sheet="props.npc?.career_sheet || props.npc?._data?.career_sheet || null"
-                :level="levelEffective"
-            />
             <NpcClassGrimoireRead
                 :spells="linkedSpells"
                 :breed="breedData"

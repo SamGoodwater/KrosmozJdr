@@ -31,6 +31,14 @@ const props = defineProps({
         type: Object,
         default: () => ({}),
     },
+    breeds: {
+        type: Array,
+        default: () => [],
+    },
+    specializations: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const { setPageTitle } = usePageTitle();
@@ -52,6 +60,8 @@ const descriptorCtx = computed(() => ({
         updateAny: canModify.value,
         createAny: canCreate.value,
     },
+    breeds: props.breeds,
+    specializations: props.specializations,
 }));
 
 const tableConfig = computed(() => {

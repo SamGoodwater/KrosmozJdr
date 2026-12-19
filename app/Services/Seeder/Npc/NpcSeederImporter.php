@@ -16,6 +16,7 @@ use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\GenerativeAi\NpcStatGabarit;
 use App\Services\Npc\NpcEquipmentSlotValidator;
+use App\Support\Creature\CreatureSize;
 use App\Support\Npc\Career\NpcCareerMigrator;
 use App\Support\Npc\NpcClassGrimoire;
 use Illuminate\Support\Collection;
@@ -160,10 +161,10 @@ final class NpcSeederImporter
             'official_id' => $entry['official_id'],
             'auto_update' => false,
             'npc_role' => $entry['npc_role'],
-            'size' => $entry['size'],
+            'size' => CreatureSize::label((int) $entry['size']),
             'age' => $entry['age'],
-            'story' => $entry['story'],
-            'historical' => $entry['historical'],
+            'story' => $this->mergedStory($entry['story'] ?? null, $entry['historical'] ?? null),
+            'temperament' => $entry['temperament'] ?? null,
             'breed_id' => $breedId,
             'specialization_id' => $speId,
             'state' => Npc::STATE_AUTO,
@@ -314,6 +315,26 @@ final class NpcSeederImporter
     private function kitEntityStates(): array
     {
         return [EntityState::Auto->value, EntityState::Playable->value];
+    }
+
+    /**
+     * Colle l’ancien historique à la suite de l’histoire.
+     */
+    private function mergedStory(mixed $story, mixed $historical): ?string
+    {
+        $left = is_string($story) ? trim($story) : '';
+        $right = is_string($historical) ? trim($historical) : '';
+        if ($left === '' && $right === '') {
+            return null;
+        }
+        if ($right === '') {
+            return $left;
+        }
+        if ($left === '') {
+            return $right;
+        }
+
+        return $left."\n\n".$right;
     }
 
     /**

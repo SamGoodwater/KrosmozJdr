@@ -76,9 +76,17 @@ const props = defineProps({
      */
     relocateLifeDiceTools: { type: Boolean, default: false },
     /**
-     * PNJ : les six scores viennent de la carrière, pas de cette grille.
+     * Retire les six scores de la grille (repli : ils restent la source carrière).
      */
     lockAbilityScores: { type: Boolean, default: false },
+    /**
+     * Masque l’aperçu interne : la fiche PNJ a déjà un aperçu collé à droite.
+     */
+    hideRuntimePreview: { type: Boolean, default: false },
+    /**
+     * PNJ : le niveau se règle dans Identité, pas une seconde fois ici.
+     */
+    hideLevelField: { type: Boolean, default: false },
     /**
      * Paliers de maîtrise profil (monstre) : `acrobatics_mastery` → 0|1|2.
      * @type {Record<string, number|string>}
@@ -603,6 +611,11 @@ function getSubmitPayload(options = {}) {
     ensureLevel();
     const data = form.data();
     if (!options.onlyChanged) {
+        if (props.hideLevelField) {
+            const rest = { ...data };
+            delete rest.level;
+            return rest;
+        }
         return data;
     }
 
@@ -611,6 +624,9 @@ function getSubmitPayload(options = {}) {
     /** @type {Record<string, unknown>} */
     const payload = {};
     Object.keys(data).forEach((key) => {
+        if (props.hideLevelField && key === "level") {
+            return;
+        }
         const next = data[key] == null ? "" : String(data[key]);
         const prev = initial[key] == null ? "" : String(initial[key]);
         if (next !== prev) {
@@ -680,6 +696,7 @@ function submit() {
 
 defineExpose({
     getSubmitPayload,
+    draftOverrides,
     submit,
 });
 
@@ -711,7 +728,7 @@ function onCalculatorApply(payload) {
             class="flex flex-wrap items-end gap-3 rounded-lg border border-base-300/70 bg-base-100/40 p-2"
             :style="levelContainerStyle"
         >
-            <div class="flex min-w-0 flex-1 items-start gap-2">
+            <div v-if="!hideLevelField" class="flex min-w-0 flex-1 items-start gap-2">
                 <Icon
                     v-if="levelIcon"
                     :source="levelIcon"
@@ -737,7 +754,7 @@ function onCalculatorApply(payload) {
                 @open-calculator="calculatorOpen = true"
             />
         </div>
-        <p v-if="form.errors.level" class="text-xs text-error">{{ form.errors.level }}</p>
+        <p v-if="!hideLevelField && form.errors.level" class="text-xs text-error">{{ form.errors.level }}</p>
 
         <div
             ref="layoutRootRef"
@@ -777,6 +794,7 @@ function onCalculatorApply(payload) {
                             </button>
                         </div>
                         <button
+                            v-if="!hideRuntimePreview"
                             type="button"
                             class="btn btn-xs btn-ghost shrink-0 gap-1"
                             :aria-expanded="previewOpen"
@@ -829,7 +847,7 @@ function onCalculatorApply(payload) {
 
                     <!-- Surimpression : seulement si la colonne ne tient pas à côté. -->
                     <aside
-                        v-if="previewOpen && !previewFits"
+                        v-if="!hideRuntimePreview && previewOpen && !previewFits"
                         id="creature-edit-runtime-preview"
                         class="creature-edit-runtime-preview absolute inset-x-0 top-0 z-40 max-h-[min(70vh,calc(100vh-8rem))] overflow-y-auto overscroll-contain scrollbar-hide rounded-lg border border-primary/20 bg-base-100 p-2 shadow-xl"
                         data-cy="creature-edit-runtime-preview"
@@ -849,7 +867,7 @@ function onCalculatorApply(payload) {
 
             <!-- Ancre de colonne : largeur + borne du sticky simulé (Teleport/fixed). -->
             <div
-                v-if="previewOpen && previewFits"
+                v-if="!hideRuntimePreview && previewOpen && previewFits"
                 ref="previewAnchorRef"
                 class="pointer-events-none min-h-full w-full"
                 aria-hidden="true"
@@ -858,7 +876,7 @@ function onCalculatorApply(payload) {
 
         <Teleport to="body">
             <aside
-                v-if="previewOpen && previewFits"
+                v-if="!hideRuntimePreview && previewOpen && previewFits"
                 ref="previewPanelRef"
                 id="creature-edit-runtime-preview"
                 class="creature-edit-runtime-preview overflow-y-auto overscroll-contain scrollbar-hide rounded-lg border border-primary/20 bg-base-100 p-2 shadow-lg"

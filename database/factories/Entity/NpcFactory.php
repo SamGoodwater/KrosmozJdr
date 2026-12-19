@@ -21,9 +21,10 @@ class NpcFactory extends Factory
         return [
             'creature_id' => Creature::factory(),
             'story' => fake()->optional()->text(200),
-            'historical' => fake()->optional()->text(200),
+            'temperament' => fake()->optional()->sentence(),
             'age' => fake()->optional()->numerify('## ans'),
-            'size' => fake()->numberBetween(CreatureSize::MINUSCULE, CreatureSize::GIGANTESQUE),
+            'size' => CreatureSize::label(fake()->numberBetween(CreatureSize::MINUSCULE, CreatureSize::GIGANTESQUE)),
+            'weight' => fake()->optional()->numerify('## kg'),
             'npc_role' => fake()->optional()->randomElement(NpcRole::values()),
             'breed_id' => null,
             'specialization_id' => null,

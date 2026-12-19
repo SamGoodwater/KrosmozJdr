@@ -35,9 +35,11 @@ final class NpcCareerValidator
         $breedSlots = self::breedSlots($breedId);
 
         foreach ($career->levels() as $level => $row) {
+            self::validateRowSize($level, $row, $errors);
             self::validateSpells($level, $row, $breedId, $breedSlots, $spellIds, $errors);
             self::validateScores($level, $row, $errors);
             self::validateAbility($level, $row, $traits, $errors);
+            self::validateStats($level, $row, $errors);
             self::validateSpecialization($level, $row, $career, $specialization, $capabilityIds, $aptitudeIds, $languageIds, $traits, $errors);
             self::validateAdditions($level, $row, $spellIds, $capabilityIds, $aptitudeIds, $languageIds, $traits, $errors);
             self::validateRemovals($row, $capabilityIds, $errors);
@@ -137,7 +139,21 @@ final class NpcCareerValidator
         }
         $ability = $row['ability'];
         if (($ability['mode'] ?? '') === 'points') {
-            $sum = array_sum($ability['grants'] ?? []);
+            $sum = 0;
+            foreach ($ability['grants'] ?? [] as $abilityKey => $amount) {
+                if (! is_string($abilityKey) || ! in_array($abilityKey, NpcCareerRules::ABILITIES, true)) {
+                    $errors["career.levels.{$level}.ability"] = 'Caractéristique inconnue.';
+
+                    return;
+                }
+                $amount = (int) $amount;
+                if ($amount < 0 || $amount > 2) {
+                    $errors["career.levels.{$level}.ability"] = 'Chaque caractéristique reçoit 0, 1 ou 2 points.';
+
+                    return;
+                }
+                $sum += $amount;
+            }
             if ($sum !== 2) {
                 $errors["career.levels.{$level}.ability"] = 'Ce niveau donne exactement 2 points.';
             }
@@ -232,6 +248,9 @@ final class NpcCareerValidator
         }
 
         if (isset($row['trait_id'])) {
+            if (! ($offer['trait_instead'] ?? false)) {
+                $errors["career.levels.{$level}.trait_id"] = 'Ce palier ne permet pas de prendre un trait à la place d’une capacité.';
+            }
             $traitId = (int) $row['trait_id'];
             if (! isset($traits[$traitId])) {
                 $errors["career.levels.{$level}.trait_id"] = "Trait #{$traitId} introuvable.";
@@ -255,6 +274,9 @@ final class NpcCareerValidator
                 $errors["career.levels.{$level}.expertises"] = 'L’expertise demande une compétence déjà maîtrisée.';
             }
         }
+        if (($row['languages'] ?? []) !== [] && ! ($offer['languages_open'] ?? false)) {
+            $errors["career.levels.{$level}.languages"] = 'Ce palier n’ouvre pas de langue.';
+        }
         foreach ($row['languages'] ?? [] as $id) {
             if (! isset($languageIds[$id])) {
                 $errors["career.levels.{$level}.languages"] = "Langue #{$id} introuvable.";
@@ -265,6 +287,11 @@ final class NpcCareerValidator
                 $errors["career.levels.{$level}.saves"] = 'Sauvegarde inconnue.';
             }
         }
+
+        self::validateLabelPool($level, $row, $offer, $style, 'tools', $errors);
+        self::validateLabelPool($level, $row, $offer, $style, 'instruments', $errors);
+        self::validateLabelPool($level, $row, $offer, $style, 'games', $errors);
+        self::validateLabelPool($level, $row, $offer, $style, 'jobs', $errors);
 
         $paidSkills = max(0, count($row['skills'] ?? []) - (int) ($offer['skill_pick'] ?? 0));
         $cost = $paidSkills
@@ -282,6 +309,40 @@ final class NpcCareerValidator
         $budget = (int) ($offer['points'] ?? 0);
         if ($cost > $budget) {
             $errors["career.levels.{$level}.points"] = "Budget dépassé ({$cost} / {$budget}).";
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, string>  $errors
+     */
+    private static function validateRowSize(int $level, array $row, array &$errors): void
+    {
+        foreach (['spells', 'capabilities', 'aptitudes', 'skills', 'expertises', 'languages', 'tools', 'instruments', 'games', 'jobs', 'saves', 'additions', 'removals'] as $key) {
+            if (isset($row[$key]) && is_array($row[$key]) && count($row[$key]) > 24) {
+                $errors["career.levels.{$level}.{$key}"] = 'Trop d’entrées pour ce niveau.';
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, string>  $errors
+     */
+    private static function validateStats(int $level, array $row, array &$errors): void
+    {
+        foreach ($row['stats'] ?? [] as $ability => $stat) {
+            if (! is_array($stat)) {
+                continue;
+            }
+            $value = (int) ($stat['value'] ?? 0);
+            $mode = (string) ($stat['mode'] ?? '');
+            if ($mode === 'forced' && ($value < 1 || $value > 30)) {
+                $errors["career.levels.{$level}.stats.{$ability}"] = 'Un total forcé doit être entre 1 et 30.';
+            }
+            if ($mode === 'bonus' && ($value < -10 || $value > 10)) {
+                $errors["career.levels.{$level}.stats.{$ability}"] = 'Un bonus ou malus doit être entre −10 et 10.';
+            }
         }
     }
 
@@ -350,6 +411,38 @@ final class NpcCareerValidator
             }
             if (($removal['type'] ?? '') === 'save' && ! NpcCareerRules::isSaveColumn((string) ($removal['column'] ?? ''))) {
                 $errors['career.removals'] = 'Sauvegarde inconnue.';
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $offer
+     * @param  array<string, string>  $errors
+     */
+    private static function validateLabelPool(int $level, array $row, array $offer, ?string $style, string $kind, array &$errors): void
+    {
+        $pool = is_array($offer[$kind] ?? null) ? $offer[$kind] : [];
+        $styleKey = 'style_'.$kind;
+        if ($style === null) {
+            foreach (is_array($offer[$styleKey] ?? null) ? $offer[$styleKey] : [] as $list) {
+                if (is_array($list)) {
+                    $pool = [...$pool, ...$list];
+                }
+            }
+        } else {
+            $extra = $offer[$styleKey][$style] ?? [];
+            if (is_array($extra)) {
+                $pool = [...$pool, ...$extra];
+            }
+        }
+        $pool = array_values(array_unique(array_map(static fn (mixed $label): string => mb_strtolower(trim((string) $label)), $pool)));
+        if ($pool === []) {
+            return;
+        }
+        foreach ($row[$kind] ?? [] as $label) {
+            if (! in_array(mb_strtolower(trim((string) $label)), $pool, true)) {
+                $errors["career.levels.{$level}.{$kind}"] = 'Ce libellé n’est pas dans le menu du palier.';
             }
         }
     }

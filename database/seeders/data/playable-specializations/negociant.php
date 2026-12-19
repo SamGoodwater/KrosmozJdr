@@ -93,6 +93,41 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'deception_mastery',
+                    'history_mastery',
+                    'insight_mastery',
+                    'investigation_mastery',
+                    'persuasion_mastery',
+                ],
+                'save' => 'save_chance_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'nécessaire à encre',
+                    'coffret',
+                    'trousse de pesée des métaux',
+                ],
+                'granted_tools' => [
+                    'matériel de marchand (balance',
+                    'carnet',
+                    'sceau',
+                ],
+                'instruments' => [],
+                'games' => [
+                    'dés',
+                    'cartes',
+                    'jeu de mise',
+                ],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (matériel de marchand) · 1 sauvegarde (Chance) · 1 aptitude · Cote du jour + 1 capacité',
             'flavor' => 'Tu as déjà un carnet, une réputation minuscule, et l’habitude de demander « et le prix ami·e ? ».',
             'masteries' => [
@@ -137,6 +172,77 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [
+                        'history_mastery',
+                        'insight_mastery',
+                        'investigation_mastery',
+                    ],
+                    'caravanier' => [
+                        'athletics_mastery',
+                        'insight_mastery',
+                        'perception_mastery',
+                    ],
+                    'courtier' => [
+                        'history_mastery',
+                        'insight_mastery',
+                        'persuasion_mastery',
+                    ],
+                    'marche-gris' => [
+                        'deception_mastery',
+                        'insight_mastery',
+                        'stealth_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'comptoir' => 'save_intelligence_mastery',
+                    'caravanier' => 'save_vitality_mastery',
+                    'courtier' => 'save_wisdom_mastery',
+                    'marche-gris' => 'save_agility_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [
+                        'nécessaire à encre',
+                        'coffret',
+                    ],
+                    'caravanier' => [
+                        'conduite d’un attelage',
+                    ],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [
+                        'dés',
+                        'jeu de mise',
+                    ],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'flavor' => 'On te reçoit derrière le comptoir. Pas encore dans le bureau.',
             'unlock_style' => true,
@@ -273,6 +379,54 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [],
+                    'caravanier' => [
+                        'outils de charron',
+                        'pour une roue',
+                        'essieu',
+                    ],
+                    'courtier' => [],
+                    'marche-gris' => [
+                        'kit de déguisement',
+                    ],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Un refus n’est plus une fin. Tu relances, tu lis qui décide vraiment.',
             'masteries' => [
@@ -381,6 +535,48 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'Le papier commence à valoir plus que la poignée de main. Tu écris pour que ça tienne.',
             'masteries' => [
@@ -494,6 +690,53 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [
+                        'nécessaire à encre',
+                        'coffret',
+                    ],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [
+                        'jeu de plus',
+                    ],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Tu ne vends plus un objet. Tu vends un trajet, une faveur, une peur polie.',
             'masteries' => [
@@ -570,6 +813,50 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [],
+                    'caravanier' => [
+                        'conduite d’un navire de rivière',
+                    ],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'On te cherche pour l’impossible. Tu prends une commission. Tu ne promets pas l’Unique.',
             'masteries' => [
@@ -682,6 +969,48 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_instruments' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_games' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+                'style_jobs' => [
+                    'comptoir' => [],
+                    'caravanier' => [],
+                    'courtier' => [],
+                    'marche-gris' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Deux gestes de toujours, sans y penser. Le reste, tu l’as déjà signé.',
             'masteries' => [
