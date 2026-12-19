@@ -93,7 +93,7 @@ Sur une fiche **sourcée Dofus**, le schéma n’expose que les clés `writable`
 | --- | --- |
 | `CharacteristicLimitService` (min/max) | Bornes numériques |
 | `NormsResolver`, `NormAwareEntityProcessor` | Normes objets (algo, hors LLM) |
-| `NpcEquipmentSlotValidator` | Kit PNJ : 1 objet / slot, 2 anneaux ; `validate` + `persist` IA |
+| `NpcEquipmentSlotValidator` | Kit PNJ : 1 objet / slot, 2 anneaux, 6 Dofus ou trophées ; `validate` + `persist` IA |
 | `NpcStatGabarit` | Palier 5.1.2 : prompt (PNJ + rencontre) ; PV dans la bande et PA ±1 au persist PNJ ; carac de voie en repli si le JSON l’omet |
 | `MonsterSpecialization` | Élément ↔ carac d’attaque ; budget PA ≤ 2× PA créature ; 2–3 sorts ; max 3 effets / sort |
 | `NpcKitCatalog` | Objets `playable` ; classes / spés hors archive ; sorts `playable` groupés par classe |

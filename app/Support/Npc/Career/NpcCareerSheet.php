@@ -18,36 +18,38 @@ final class NpcCareerSheet
         private readonly NpcCareerResolver $resolver,
         private readonly NpcCareerApplier $applier,
         private readonly NpcCareerNames $names,
+        private readonly NpcMasterySheet $masteries,
     ) {}
 
     /**
-     * @return array{presented: array<string, mixed>, active: array<string, mixed>}|null
+     * @return array{presented: array<string, mixed>, active: array<string, mixed>, masteries: array<string, mixed>}
      */
     public function forNpc(Npc $npc, ?User $viewer, bool $revealHidden = false): ?array
     {
-        if (! is_array($npc->career)) {
-            return null;
-        }
-
+        $career = is_array($npc->career)
+            ? NpcCareer::fromArray($npc->career)
+            : NpcCareer::empty();
         $presented = $this->names->apply(
             $this->resolver->present(
-                NpcCareer::fromArray($npc->career),
+                $career,
                 $this->applier->context($npc),
             ),
             $viewer,
             $revealHidden,
         );
         $level = (int) ($npc->creature?->level ?? 1);
+        $level = $level > 0 ? $level : 1;
 
         return [
             'presented' => $presented,
-            'active' => $this->resolver->active($presented, $level > 0 ? $level : 1),
+            'active' => $this->resolver->active($presented, $level),
+            'masteries' => $this->masteries->forNpc($npc, $career, $presented, $level),
         ];
     }
 
     /**
      * @param  iterable<int, Npc>  $npcs
-     * @return array<int, array{presented: array<string, mixed>, active: array<string, mixed>}|null>
+     * @return array<int, array{presented: array<string, mixed>, active: array<string, mixed>, masteries: array<string, mixed>}>
      */
     public function forMany(iterable $npcs, ?User $viewer, bool $revealHidden = false): array
     {
@@ -59,6 +61,7 @@ final class NpcCareerSheet
             $npc->loadMissing([
                 'creature',
                 'breed.capabilities',
+                'breed.languages',
                 'specialization.capabilities',
                 'specialization.aptitudes',
             ]);

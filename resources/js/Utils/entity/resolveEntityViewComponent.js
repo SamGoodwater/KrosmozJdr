@@ -46,6 +46,8 @@ const VIEW_COMPONENT_MAP = {
   'full': 'ViewFull',
   'minimal': 'ViewMinimal',
   'text': 'ViewText',
+  /** Vue carré inventaire (ItemViewSquare, …) */
+  'square': 'ViewSquare',
   /** Vue liste dense (SpellLineRow, ResourceLineRow, …) */
   'line': 'LineRow',
 };

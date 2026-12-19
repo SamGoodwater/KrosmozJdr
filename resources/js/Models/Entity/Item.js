@@ -165,7 +165,7 @@ export class Item extends BaseModel {
     }
 
     get itemType() {
-        return this._data.itemType || null;
+        return this._data.itemType || this._data.item_type || null;
     }
 
     get resources() {

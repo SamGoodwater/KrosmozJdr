@@ -14,6 +14,7 @@ use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\AreaConstants;
 use App\Support\AreaNotation;
 use App\Support\ElementBitmask;
+use App\Support\Spell\SpellImageFallback;
 use App\Support\Table\CatalogTableOrder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -462,8 +463,8 @@ class SpellTableController extends Controller
                     'state' => (string) ($sp->state ?? 'draft'),
                     'read_level' => (int) ($sp->read_level ?? 0),
                     'write_level' => (int) ($sp->write_level ?? 0),
-                    'image' => $sp->image,
-                    'image_filter' => $sp->image_filter,
+                    'image' => SpellImageFallback::displayUrl($sp),
+                    'image_filter' => SpellImageFallback::displayFilter($sp),
                     'auto_update' => (bool) $sp->auto_update,
                     'spellTypes' => $sp->spellTypes?->map(fn ($t) => [
                         'id' => $t->id,
@@ -675,10 +676,10 @@ class SpellTableController extends Controller
                     ],
                     'image' => [
                         'type' => 'thumb',
-                        'value' => $sp->image ?: '',
+                        'value' => SpellImageFallback::displayUrl($sp) ?: '',
                         'params' => [
-                            'sortValue' => $sp->image ? 1 : 0,
-                            'imageFilter' => $sp->image_filter,
+                            'sortValue' => SpellImageFallback::displayUrl($sp) ? 1 : 0,
+                            'imageFilter' => SpellImageFallback::displayFilter($sp),
                         ],
                     ],
                     'read_level' => [
@@ -757,8 +758,8 @@ class SpellTableController extends Controller
                         'state' => (string) ($sp->state ?? 'draft'),
                         'read_level' => (int) ($sp->read_level ?? 0),
                         'write_level' => (int) ($sp->write_level ?? 0),
-                        'image' => $sp->image,
-                        'image_filter' => $sp->image_filter,
+                        'image' => SpellImageFallback::displayUrl($sp),
+                        'image_filter' => SpellImageFallback::displayFilter($sp),
                         'auto_update' => (bool) $sp->auto_update,
                         'spellTypes' => $sp->spellTypes?->map(fn ($t) => [
                             'id' => $t->id,

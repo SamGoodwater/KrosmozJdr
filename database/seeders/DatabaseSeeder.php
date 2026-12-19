@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Database\Seeders\Entity\BreedLanguageSeeder;
 use Database\Seeders\Entity\CapabilitySeeder;
 use Database\Seeders\Entity\ClassBreedSeeder;
 use Database\Seeders\Entity\ConditionSeeder;
@@ -41,6 +42,7 @@ class DatabaseSeeder extends Seeder
             ConsumableSeeder::class,
             SubEffectSeeder::class,
             ClassBreedSeeder::class,
+            BreedLanguageSeeder::class,
             CapabilitySeeder::class,
             MonsterSeeder::class,
             SpellSeeder::class,

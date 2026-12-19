@@ -165,12 +165,15 @@ class MonsterTableController extends Controller
                         'items' => fn ($iq) => $iq
                             ->visibleToUser($request->user())
                             ->orderBy('name')
-                            ->with(['itemType:id,name']),
+                            ->with(['itemType:id,name,dofusdb_type_id']),
                         'capabilities' => fn ($cq) => $cq
                             ->visibleToUser($request->user())
                             ->orderBy('level')
                             ->orderBy('name')
                             ->with(['degrees' => fn ($dq) => $dq->select(['id', 'capability_id', 'position', 'required_level'])->orderBy('position')]),
+                        'aptitudes' => fn ($aq) => $aq
+                            ->visibleToUser($request->user())
+                            ->orderBy('name'),
                         'consumables' => fn ($cq) => $cq->visibleToUser($request->user())->orderBy('name'),
                         'resources' => fn ($rq) => $rq->visibleToUser($request->user())->orderBy('name'),
                     ])
@@ -346,10 +349,14 @@ class MonsterTableController extends Controller
                                     ? [
                                         'id' => $item->itemType->id,
                                         'name' => $item->itemType->name,
+                                        'dofusdb_type_id' => $item->itemType->dofusdb_type_id,
                                     ]
                                     : null,
                                 'pivot' => [
                                     'quantity' => $item->pivot->quantity ?? 1,
+                                    'equipped' => (bool) ($item->pivot->equipped ?? true),
+                                    'slot' => $item->pivot->slot ?? null,
+                                    'slot_index' => (int) ($item->pivot->slot_index ?? 0),
                                 ],
                             ])->values()->all()
                             : [],
@@ -368,6 +375,13 @@ class MonsterTableController extends Controller
                                         'required_level' => $d->required_level,
                                     ])->values()->all()
                                     : [],
+                            ])->values()->all()
+                            : [],
+                        'aptitudes' => $c->relationLoaded('aptitudes')
+                            ? $c->aptitudes->map(fn ($apt) => [
+                                'id' => $apt->id,
+                                'name' => $apt->name,
+                                'image' => $apt->image,
                             ])->values()->all()
                             : [],
                         'consumables' => $c->relationLoaded('consumables')
@@ -602,6 +616,13 @@ class MonsterTableController extends Controller
                                             'required_level' => $d->required_level,
                                         ])->values()->all()
                                         : [],
+                                ])->values()->all()
+                                : [],
+                            'aptitudes' => $m->creature->relationLoaded('aptitudes')
+                                ? $m->creature->aptitudes->map(fn ($apt) => [
+                                    'id' => $apt->id,
+                                    'name' => $apt->name,
+                                    'image' => $apt->image,
                                 ])->values()->all()
                                 : [],
                         ] : null,

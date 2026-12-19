@@ -7,6 +7,7 @@ namespace App\Services\Npc;
 use App\Models\Entity\Item;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
+use App\Services\Creature\CreatureEquipmentKit;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
@@ -20,13 +21,13 @@ final class NpcPanoplyEquipper
 {
     public function __construct(
         private readonly NpcEquipmentSlotValidator $slotValidator = new NpcEquipmentSlotValidator,
+        private readonly CreatureEquipmentKit $kit = new CreatureEquipmentKit,
     ) {}
 
     /**
-     * Associe la panoplie si besoin, puis synchronise le kit porté avec ses pièces valides.
+     * Associe la panoplie si besoin, pose les pièces et conserve l’inventaire hors set.
      *
-     * Les objets déjà portés sur un emplacement remplacé par la panoplie sont retirés ;
-     * les emplacements non couverts par la panoplie sont conservés.
+     * Les objets déjà portés sur un emplacement remplacé restent possédés, décochés.
      *
      * @return array{equipped_count: int, kept_count: int, skipped_count: int}
      *
@@ -62,7 +63,6 @@ final class NpcPanoplyEquipper
         $skippedCount = $panoplyPieces->count() - $fromPanoply->count();
 
         $creature->loadMissing(['items.itemType']);
-        $current = $creature->items;
         $slotsTakenByPanoply = [];
         foreach ($fromPanoply as $item) {
             $slot = $this->slotValidator->slotForItem($item);
@@ -71,23 +71,20 @@ final class NpcPanoplyEquipper
             }
         }
 
-        $kept = $current->filter(function (Item $item) use ($slotsTakenByPanoply): bool {
+        $kept = $creature->items->filter(function (Item $item) use ($slotsTakenByPanoply): bool {
+            if (! filter_var($item->pivot->equipped ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                return false;
+            }
             $slot = $this->slotValidator->slotForItem($item);
             if ($slot === null) {
-                return false;
+                return true;
             }
 
             return ! isset($slotsTakenByPanoply[$slot]);
         });
 
-        $merged = $kept->concat($fromPanoply)->unique('id')->values();
-        $this->slotValidator->assertWornKit($merged);
-
-        $sync = [];
-        foreach ($merged as $item) {
-            $sync[(int) $item->id] = ['quantity' => 1];
-        }
-        $creature->items()->sync($sync);
+        $this->kit->applyPanoply($creature, $panoply);
+        $this->kit->syncNpcPanoplies($npc);
 
         if (! $npc->panoplies()->whereKey($panoply->id)->exists()) {
             $npc->panoplies()->attach($panoply->id);
@@ -119,7 +116,7 @@ final class NpcPanoplyEquipper
 
         $picked = collect();
         foreach ($bySlot as $slot => $slotItems) {
-            $max = $slot === NpcEquipmentSlotValidator::SLOT_RING ? 2 : 1;
+            $max = $this->slotValidator->slotCapacity($slot);
             foreach (array_slice($slotItems, 0, $max) as $item) {
                 $picked->push($item);
             }

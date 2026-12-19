@@ -142,7 +142,7 @@ export const NPC_FORM_FIELD_SECTIONS_EDIT = [
     {
         id: 'profile',
         title: 'Profil',
-        subtitle: 'Classe, spécialisation, taille, poids et âge.',
+        subtitle: 'Classe, spécialisation, style, taille, poids et âge.',
         fieldKeys: ['breed_id', 'specialization_id', 'size', 'weight', 'age'],
     },
     {

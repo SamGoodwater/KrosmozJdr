@@ -342,6 +342,7 @@ const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length
         <MonsterCreatureItemsList
             v-if="creature"
             :creature="creature"
+            equipped-only
             :table-meta="tableMeta"
             :characteristic-runtime="characteristicRuntime"
             section-class="mt-1.5 border-t border-base-300/50 pt-1.5"

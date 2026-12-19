@@ -5,12 +5,13 @@
  * @description
  * Même présentation que `CreatureSpellsList` : icône / vignette + nom ; clic → vue Minimal.
  * - `capabilities` : capacités de la créature ;
+ * - `aptitudes` : aptitudes ajoutées à la créature ;
  * - `consumables` : consommables portés (quantité) ;
  * - `resources` : butin, quantité ndX (`×1d3`) + chance de drop (`25 %` · `1 sur d4`).
  * N’affiche rien si la relation est vide.
  *
  * @props {Object|null} creature - Créature (monstre / PNJ)
- * @props {'capabilities'|'consumables'|'resources'} kind - Relation affichée
+ * @props {'capabilities'|'aptitudes'|'consumables'|'resources'} kind - Relation affichée
  * @props {Object} [tableMeta]
  * @props {Object|null} [characteristicRuntime]
  * @props {number|string|null} [levelEffective] - Filtre les capacités hors portée
@@ -24,9 +25,11 @@ import { computed } from "vue";
 import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import CapabilityViewMinimal from "@/Pages/Molecules/entity/capability/CapabilityViewMinimal.vue";
+import AptitudeViewMinimal from "@/Pages/Molecules/entity/aptitude/AptitudeViewMinimal.vue";
 import ConsumableViewMinimal from "@/Pages/Molecules/entity/consumable/ConsumableViewMinimal.vue";
 import ResourceViewMinimal from "@/Pages/Molecules/entity/resource/ResourceViewMinimal.vue";
 import { Capability } from "@/Models/Entity/Capability";
+import { Aptitude } from "@/Models/Entity/Aptitude";
 import { Consumable } from "@/Models/Entity/Consumable";
 import { Resource } from "@/Models/Entity/Resource";
 import { formatCreatureDropQuantity, formatCreatureDropRate } from "@/Utils/Entity/creatureDropRate";
@@ -40,6 +43,14 @@ const KIND_CONFIG = Object.freeze({
         minimal: CapabilityViewMinimal,
         icon: "fa-solid fa-star",
         hydrateType: "capabilities",
+    },
+    aptitudes: {
+        title: "Aptitudes",
+        Model: Aptitude,
+        entityProp: "aptitude",
+        minimal: AptitudeViewMinimal,
+        icon: "fa-solid fa-shield-halved",
+        hydrateType: "aptitudes",
     },
     consumables: {
         title: "Consommables",
@@ -64,7 +75,7 @@ const props = defineProps({
     kind: {
         type: String,
         required: true,
-        validator: (v) => ["capabilities", "consumables", "resources"].includes(v),
+        validator: (v) => ["capabilities", "aptitudes", "consumables", "resources"].includes(v),
     },
     tableMeta: { type: Object, default: () => ({}) },
     characteristicRuntime: { type: Object, default: null },
@@ -79,7 +90,7 @@ const rows = computed(() => {
     const raw = props.creature?.[props.kind];
     if (!Array.isArray(raw) || raw.length === 0) return [];
     const filtered =
-        props.kind === "capabilities"
+        props.kind === "capabilities" || props.kind === "aptitudes"
             ? filterEntitiesUsableAtLevel(raw, props.levelEffective)
             : raw;
     const { Model } = config.value;
@@ -87,7 +98,7 @@ const rows = computed(() => {
         const pivot = row?.pivot ?? row?._data?.pivot ?? null;
         return {
             model: row instanceof Model ? row : new Model(row),
-            quantity: props.kind === "capabilities" ? "" : formatCreatureDropQuantity(pivot?.quantity),
+            quantity: props.kind === "capabilities" || props.kind === "aptitudes" ? "" : formatCreatureDropQuantity(pivot?.quantity),
             rate: props.kind === "resources" ? formatCreatureDropRate(pivot?.drop_rate) : null,
         };
     });
@@ -111,7 +122,7 @@ const rows = computed(() => {
                     :minimal-component="config.minimal"
                     :fallback-icon="config.icon"
                     ui-color="primary"
-                    :show-actions-on-hover="kind === 'capabilities'"
+                    :show-actions-on-hover="kind === 'capabilities' || kind === 'aptitudes'"
                     :hydrate-type="config.hydrateType"
                     hover-width-class="w-[min(92vw,30rem)] max-w-[30rem]"
                     :table-meta="tableMeta"

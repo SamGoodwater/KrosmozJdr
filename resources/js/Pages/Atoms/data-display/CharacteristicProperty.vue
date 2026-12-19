@@ -25,6 +25,7 @@
  * @props {boolean} [wrapValue] — Valeur multiligne (description, textarea) : pas de truncate
  * @props {boolean} [fill] — Carte pleine largeur / hauteur de la cellule (groupes `spread`)
  * @props {string} size — xs | sm | md
+ * @props {'start'|'center'} [align] — Alignement de la carte (libellé, icône, valeur)
  *
  * @example
  * <CharacteristicProperty :view-model="vm" density="short" layout="inline" badge="none" />
@@ -92,6 +93,11 @@ const props = defineProps({
         type: String,
         default: "sm",
         validator: (v) => ["xs", "sm", "md"].includes(v),
+    },
+    align: {
+        type: String,
+        default: "start",
+        validator: (v) => ["start", "center"].includes(v),
     },
     /** Chemin MediaManager (ex. icons/caracteristics/cac.webp) : remplace le libellé texte court / long. */
     labelImageSource: { type: String, default: "" },
@@ -241,6 +247,7 @@ const textSizeClass = computed(() => {
 });
 
 const isCard = computed(() => props.layout === CHARACTERISTIC_PROPERTY_LAYOUT.card);
+const isCardCentered = computed(() => isCard.value && props.align === "center");
 const isShort = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.short);
 const isMedium = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.medium);
 const isIconOnly = computed(() => props.density === CHARACTERISTIC_PROPERTY_DENSITY.iconOnly);
@@ -327,13 +334,13 @@ const valueOverflowClass = computed(() =>
             class="characteristic-property text-base-content flex min-w-0 flex-col gap-0.5 rounded-box border border-base-content/15 px-1.5 py-1.5 backdrop-blur-sm transition-shadow"
             :class="[
                 (wrapValue || fill) ? 'h-full w-full' : 'inline-flex',
-                showLabel ? 'items-start justify-start text-left' : 'items-center justify-center text-center',
+                showLabel && !isCardCentered ? 'items-start justify-start text-left' : 'items-center justify-center text-center',
             ]"
             :style="containerStyle"
         >
             <div
                 class="flex max-w-full gap-1.5"
-                :class="showLabel ? 'items-center justify-start' : 'items-center justify-center'"
+                :class="showLabel && !isCardCentered ? 'items-center justify-start' : 'items-center justify-center'"
             >
                 <span
                     class="font-semibold leading-none"
@@ -351,7 +358,8 @@ const valueOverflowClass = computed(() =>
             </div>
             <p
                 v-if="showLabel && densityLabel"
-                class="min-w-0 max-w-full text-xs leading-tight text-base-content/90 text-left line-clamp-2"
+                class="min-w-0 max-w-full text-xs leading-tight text-base-content/90 line-clamp-2"
+                :class="isCardCentered ? 'text-center' : 'text-left'"
             >{{ densityLabel }}</p>
         </div>
 

@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 /**
- * Kit PNJ : 1 objet / emplacement, 2 anneaux, refus des types inconnus.
+ * Kit PNJ : 1 objet / emplacement, 2 anneaux, 6 Dofus, refus des types inconnus.
  */
 class NpcEquipmentSlotValidatorTest extends TestCase
 {
@@ -45,6 +45,49 @@ class NpcEquipmentSlotValidatorTest extends TestCase
     public function test_unknown_type_is_rejected(): void
     {
         $type = ItemType::factory()->create(['dofusdb_type_id' => 51]);
+        $items = collect([
+            Item::factory()->create(['item_type_id' => $type->id])->load('itemType'),
+        ]);
+
+        $this->expectException(ValidationException::class);
+        (new NpcEquipmentSlotValidator)->assertWornKit($items);
+    }
+
+    public function test_six_dofus_or_trophies_are_allowed(): void
+    {
+        $dofusType = ItemType::factory()->create(['dofusdb_type_id' => 23]);
+        $trophyType = ItemType::factory()->create(['dofusdb_type_id' => 151]);
+        $items = collect([
+            Item::factory()->create(['item_type_id' => $dofusType->id])->load('itemType'),
+            Item::factory()->create(['item_type_id' => $dofusType->id])->load('itemType'),
+            Item::factory()->create(['item_type_id' => $dofusType->id])->load('itemType'),
+            Item::factory()->create(['item_type_id' => $trophyType->id])->load('itemType'),
+            Item::factory()->create(['item_type_id' => $trophyType->id])->load('itemType'),
+            Item::factory()->create(['item_type_id' => $trophyType->id])->load('itemType'),
+        ]);
+
+        (new NpcEquipmentSlotValidator)->assertWornKit($items);
+        $this->assertSame(
+            NpcEquipmentSlotValidator::SLOT_DOFUS,
+            (new NpcEquipmentSlotValidator)->slotForTypeId(151),
+        );
+    }
+
+    public function test_seventh_dofus_is_rejected(): void
+    {
+        $type = ItemType::factory()->create(['dofusdb_type_id' => 23]);
+        $items = collect();
+        for ($i = 0; $i < 7; $i++) {
+            $items->push(Item::factory()->create(['item_type_id' => $type->id])->load('itemType'));
+        }
+
+        $this->expectException(ValidationException::class);
+        (new NpcEquipmentSlotValidator)->assertWornKit($items);
+    }
+
+    public function test_familiar_is_not_portable_yet(): void
+    {
+        $type = ItemType::factory()->create(['dofusdb_type_id' => 18]);
         $items = collect([
             Item::factory()->create(['item_type_id' => $type->id])->load('itemType'),
         ]);

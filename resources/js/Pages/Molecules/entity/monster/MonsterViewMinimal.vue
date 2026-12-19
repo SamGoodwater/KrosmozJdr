@@ -364,6 +364,15 @@ const handleAction = async (actionKey) => {
                     :level-effective="levelEffective"
                     section-class="border-t border-base-300/80 pt-1.5"
                 />
+                <MonsterCreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="aptitudes"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
+                    section-class="border-t border-base-300/80 pt-1.5"
+                />
             </div>
         </template>
         <template #expanded>
@@ -514,6 +523,15 @@ const handleAction = async (actionKey) => {
                     :level-effective="levelEffective"
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
+                <MonsterCreatureKitList
+                    v-if="creatureData"
+                    :creature="creatureData"
+                    kind="aptitudes"
+                    :table-meta="tableMeta"
+                    :characteristic-runtime="characteristicRuntime"
+                    :level-effective="levelEffective"
+                    section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                />
 
                 <div
                     v-if="creatureData && competenceGroups.length"
@@ -536,6 +554,7 @@ const handleAction = async (actionKey) => {
                     :creature="creatureData"
                     :table-meta="tableMeta"
                     :characteristic-runtime="characteristicRuntime"
+                    equipped-only
                     section-class="mt-1.5 border-t border-base-300/80 pt-1.5"
                 />
                 <MonsterCreatureKitList

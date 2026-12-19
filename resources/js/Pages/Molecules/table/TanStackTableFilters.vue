@@ -47,6 +47,8 @@ const props = defineProps({
      * Type d’entité du tableau (`spell`, `monster`…) pour icônes / couleurs de caractéristiques.
      */
     entityType: { type: String, default: "" },
+    /** Affiche le titre « Filtres » (masqué dans la bibliothèque d’ajout). */
+    showHeading: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["update:filters", "reset"]);
@@ -681,11 +683,13 @@ const clearAllActiveFilters = () => {
 
 <template>
     <div class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-sm font-semibold">Filtres</div>
+        <div class="flex flex-wrap items-center gap-2">
+            <slot name="header-leading" />
+            <div v-if="showHeading" class="text-sm font-semibold">Filtres</div>
             <div
                 v-if="stateFilterColumn()"
-                class="flex flex-wrap items-center justify-end gap-1"
+                class="flex flex-wrap items-center gap-1"
+                :class="showHeading ? 'ml-auto justify-end' : ''"
                 role="group"
                 :aria-label="getFilterLabel(stateFilterColumn())"
             >
@@ -712,6 +716,7 @@ const clearAllActiveFilters = () => {
                     <span>{{ opt.label ?? opt.value }}</span>
                 </button>
             </div>
+            <slot name="header-trailing" />
         </div>
 
         <div class="flex flex-wrap items-end gap-x-8 gap-y-4">

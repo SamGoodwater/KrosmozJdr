@@ -22,7 +22,13 @@ Route::prefix('entities/monsters')->name('entities.monsters.')->middleware('auth
     Route::patch('/{monster}/creature-traits', [MonsterController::class, 'updateCreatureTraits'])->name('updateCreatureTraits');
     Route::patch('/{monster}/spells', [MonsterController::class, 'updateSpells'])->name('updateSpells');
     Route::patch('/{monster}/capabilities', [MonsterController::class, 'updateCapabilities'])->name('updateCapabilities');
+    Route::patch('/{monster}/aptitudes', [MonsterController::class, 'updateAptitudes'])->name('updateAptitudes');
     Route::patch('/{monster}/items', [MonsterController::class, 'updateItems'])->name('updateItems');
+    Route::post('/{monster}/items', [MonsterController::class, 'possessItem'])->name('possessItem');
+    Route::patch('/{monster}/items/{item}/equip', [MonsterController::class, 'equipItem'])->name('equipItem');
+    Route::patch('/{monster}/items/{item}/unequip', [MonsterController::class, 'unequipItem'])->name('unequipItem');
+    Route::patch('/{monster}/items/{item}/quantity', [MonsterController::class, 'updateItemQuantity'])->name('updateItemQuantity');
+    Route::delete('/{monster}/items/{item}', [MonsterController::class, 'removeItem'])->name('removeItem');
     Route::patch('/{monster}/consumables', [MonsterController::class, 'updateConsumables'])->name('updateConsumables');
     Route::patch('/{monster}/resources', [MonsterController::class, 'updateResources'])->name('updateResources');
     Route::get('/{monster}/pdf', [MonsterController::class, 'downloadPdf'])->name('pdf');

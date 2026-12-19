@@ -50,6 +50,7 @@ class CreatureResource extends JsonResource
             'conditions' => $this->whenLoaded('conditions'),
             'creatureTraits' => $this->whenLoaded('creatureTraits', fn () => CreatureTraitResource::collection($this->creatureTraits)->resolve($request)),
             'capabilities' => $this->whenLoaded('capabilities'),
+            'aptitudes' => $this->whenLoaded('aptitudes'),
             'items' => ($this->relationLoaded('items') || isset($this->items)) ? $this->items->map(function ($item) {
                 return [
                     'id' => $item->id,
@@ -64,10 +65,14 @@ class CreatureResource extends JsonResource
                         ? [
                             'id' => $item->itemType->id,
                             'name' => $item->itemType->name,
+                            'dofusdb_type_id' => $item->itemType->dofusdb_type_id,
                         ]
                         : null,
                     'pivot' => $item->pivot ? [
                         'quantity' => $item->pivot->quantity ?? null,
+                        'equipped' => (bool) ($item->pivot->equipped ?? true),
+                        'slot' => $item->pivot->slot ?? null,
+                        'slot_index' => (int) ($item->pivot->slot_index ?? 0),
                     ] : null,
                 ];
             })->values()->all() : [],

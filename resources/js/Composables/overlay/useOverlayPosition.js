@@ -91,7 +91,7 @@ export function useOverlayPosition(options) {
         return middleware;
     });
 
-    const { floatingStyles, placement } = useFloating(triggerRef, overlayRef, {
+    const { floatingStyles, placement, isPositioned } = useFloating(triggerRef, overlayRef, {
         open: options.openRef,
         strategy: "fixed",
         placement: floatingPlacementRef,
@@ -111,6 +111,7 @@ export function useOverlayPosition(options) {
         overlayRef,
         floatingStyles,
         placement,
+        isPositioned,
         teleportTarget,
     };
 }

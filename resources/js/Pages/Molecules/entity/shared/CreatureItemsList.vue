@@ -20,12 +20,19 @@ const props = defineProps({
     characteristicRuntime: { type: Object, default: null },
     title: { type: String, default: "Équipements" },
     sectionClass: { type: String, default: "" },
+    equippedOnly: { type: Boolean, default: false },
 });
 
 const itemModels = computed(() => {
     const raw = props.creature?.items;
     if (!Array.isArray(raw) || raw.length === 0) return [];
-    return raw.map((row) => (row instanceof Item ? row : new Item(row)));
+    const rows = raw.map((row) => (row instanceof Item ? row : new Item(row)));
+    if (!props.equippedOnly) return rows;
+    return rows.filter((item) => {
+        const flag = item?.pivot?.equipped ?? item?._data?.pivot?.equipped;
+        if (flag === undefined || flag === null) return true;
+        return flag === true || flag === 1 || flag === "1";
+    });
 });
 
 /**

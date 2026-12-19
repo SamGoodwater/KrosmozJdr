@@ -93,7 +93,7 @@ final class NpcSpecialization implements Specialization
                 'spells' => $catalog['spells'],
                 'spells_by_breed' => $catalog['spells_by_breed'],
             ],
-            'consigne' => 'item_ids : ids de kit_catalog.items. spell_ids : ids de kit_catalog.spells_by_breed pour la classe choisie (playable). breed_id / specialization_id : ids de kit_catalog.breeds / specializations (draft et auto autorisés). Un objet par slot (deux anneaux max). Privilégier les bonus d’équipement de la voie des sorts.',
+            'consigne' => 'item_ids : ids de kit_catalog.items. spell_ids : ids de kit_catalog.spells_by_breed pour la classe choisie (playable). breed_id / specialization_id : ids de kit_catalog.breeds / specializations (draft et auto autorisés). Un objet par slot (deux anneaux, six Dofus ou trophées). Privilégier les bonus d’équipement de la voie des sorts.',
         ];
     }
 
@@ -277,7 +277,7 @@ final class NpcSpecialization implements Specialization
             ."Concept : une ou deux phrases qui collent au rôle, à la classe et à la voie des sorts choisis.\n"
             ."Objets et sorts : uniquement des ids des listes préfiltrées. Sorts playable de la classe choisie (spells_by_breed).\n"
             ."breed_id et specialization_id : choisis dans les listes ; une spécialisation draft ou auto est acceptée. Ne crée ni sort, ni capacité, ni aptitude.\n"
-            .'Un objet par slot (deux anneaux max). Cohérence voie ↔ carac ↔ sorts. Privilégier le stuff de la même voie que les sorts.';
+            .'Un objet par slot (deux anneaux, six Dofus ou trophées). Cohérence voie ↔ carac ↔ sorts. Privilégier le stuff de la même voie que les sorts.';
     }
 
     private function breedExists(int $breedId): bool

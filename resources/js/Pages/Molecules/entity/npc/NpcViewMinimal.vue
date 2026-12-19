@@ -27,7 +27,6 @@ import {
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
-import NpcCareerSlice from "@/Pages/Molecules/entity/npc/NpcCareerSlice.vue";
 import NpcCareerOriginChips from "@/Pages/Molecules/entity/npc/NpcCareerOriginChips.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
@@ -310,7 +309,7 @@ const handleAction = async (actionKey) => {
                                 :style-key="specializationStyleKey"
                                 :specialization-slug="specializationSlug"
                                 appearance="badge"
-                                size="xs"
+                                size="sm"
                             />
                             <CellRenderer
                                 v-if="showSizeCell"
@@ -421,7 +420,7 @@ const handleAction = async (actionKey) => {
                                 :style-key="specializationStyleKey"
                                 :specialization-slug="specializationSlug"
                                 appearance="badge"
-                                size="xs"
+                                size="sm"
                             />
                             <CellRenderer
                                 v-if="showSizeCell"
@@ -506,17 +505,6 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
 
-                <div
-                    v-if="careerSheet"
-                    class="mt-1.5 border-t border-base-300/80 pt-1.5"
-                    role="region"
-                    aria-label="Carrière active"
-                >
-                    <NpcCareerSlice
-                        :sheet="careerSheet"
-                        :level="levelEffective"
-                    />
-                </div>
                 <div
                     v-if="hasLinkedSpells"
                     class="mt-1.5 border-t border-base-300/80 pt-1.5"

@@ -17,6 +17,7 @@ import { ENTITY_EDIT_EMBED_KEY } from "@/Composables/entity/useEntityEditEmbed";
 import { resolveEntityEditHref } from "@/Utils/entity/resolveEntityEditHref";
 import { fetchInertiaPage } from "@/Utils/entity/fetchInertiaPage";
 import { loadInertiaPageComponent } from "@/Utils/entity/loadInertiaPageComponent";
+import { fetchEntityModelById } from "@/Composables/entity/useEntityTableFetch";
 
 const store = useEntitySurfaceStore();
 const page = usePage();
@@ -109,10 +110,48 @@ async function loadEditForEntry(entry) {
     }
 }
 
+/**
+ * Charge la fiche si `openView` n’a reçu que le type et l’id.
+ *
+ * @param {object} entry
+ */
+async function hydrateView(entry) {
+    if (!entry || entry.mode !== "view" || entry.entity || entry.viewLoading) {
+        return;
+    }
+    entry.viewLoading = true;
+    entry.viewError = "";
+    try {
+        const model = await fetchEntityModelById(entry.entityType, entry.entityId);
+        const current = store.stack.find((row) => row.id === entry.id);
+        if (!current || current.mode !== "view") {
+            return;
+        }
+        if (model) {
+            current.entity = model;
+        } else {
+            current.viewError = "Impossible de charger la fiche.";
+        }
+    } catch (error) {
+        const current = store.stack.find((row) => row.id === entry.id);
+        if (current && current.mode === "view") {
+            current.viewError = error?.message || "Impossible de charger la fiche.";
+        }
+    } finally {
+        const current = store.stack.find((row) => row.id === entry.id);
+        if (current) {
+            current.viewLoading = false;
+        }
+    }
+}
+
 watch(
     stack,
     (entries) => {
         for (const entry of entries) {
+            if (entry.mode === "view" && !entry.entity && !entry.viewLoading && !entry.viewError) {
+                hydrateView(entry);
+            }
             if (entry.mode === "edit" && entry.editLoading && !entry.editError) {
                 loadEditForEntry(entry);
             }
@@ -182,6 +221,18 @@ function entityLabel(entry) {
             @edit="onViewEdit(entry.id)"
             @expand="onViewExpand(entry.id)"
         />
+
+        <Modal
+            v-else-if="entry.mode === 'view'"
+            :open="true"
+            size="sm"
+            placement="middle-center"
+            close-on-esc
+            @close="store.closeById(entry.id)"
+        >
+            <p v-if="entry.viewError" class="text-sm text-error">{{ entry.viewError }}</p>
+            <p v-else class="text-sm text-base-content/70">Chargement de la fiche…</p>
+        </Modal>
 
         <!-- Édition -->
         <Modal

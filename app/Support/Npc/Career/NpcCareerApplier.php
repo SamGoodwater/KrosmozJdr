@@ -41,7 +41,7 @@ final class NpcCareerApplier
 
     public function context(Npc $npc): NpcCareerContext
     {
-        $npc->loadMissing(['breed.capabilities', 'specialization.capabilities', 'specialization.aptitudes']);
+        $npc->loadMissing(['breed.capabilities', 'breed.languages', 'specialization.capabilities', 'specialization.aptitudes']);
         $progression = $this->specializations->forSpecialization($npc->specialization);
         $passive = null;
         $classCapabilities = [];
@@ -62,12 +62,20 @@ final class NpcCareerApplier
         }
 
         $commonId = Language::query()->where('name', 'Commun')->value('id');
+        $classLanguages = [];
+        foreach ($npc->breed?->languages ?? [] as $language) {
+            $classLanguages[] = [
+                'id' => (int) $language->id,
+                'name' => (string) $language->name,
+            ];
+        }
 
         return new NpcCareerContext(
             $passive,
             $classCapabilities,
             $progression,
             $commonId !== null ? (int) $commonId : null,
+            $classLanguages,
         );
     }
 

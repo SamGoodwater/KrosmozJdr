@@ -19,6 +19,8 @@ import EntityEditForm from '@/Pages/Organismes/entity/EntityEditForm.vue';
 import EntityRelationsManager from '@/Pages/Organismes/entity/EntityRelationsManager.vue';
 import CreatureComposableCharacteristicsEditor from '@/Pages/Organismes/entity/CreatureComposableCharacteristicsEditor.vue';
 import NpcCareerEditor from '@/Pages/Organismes/entity/NpcCareerEditor.vue';
+import NpcStylePicker from '@/Pages/Molecules/entity/npc/NpcStylePicker.vue';
+import { specializationSlugFromName } from '@/Utils/entity/specializationStyles';
 import NpcKitEditor from '@/Pages/Organismes/entity/NpcKitEditor.vue';
 import EntityEditHeader from '@/Pages/Molecules/entity/shared/EntityEditHeader.vue';
 import EntityEditContainer from '@/Pages/Molecules/entity/shared/EntityEditContainer.vue';
@@ -154,6 +156,12 @@ const creatureConsumables = computed(
         ?? npcModel.value._data?.creature?.consumables
         ?? [],
 );
+const creatureResources = computed(
+    () =>
+        npcModel.value.creature?.resources
+        ?? npcModel.value._data?.creature?.resources
+        ?? [],
+);
 
 const classLifeDice = computed(() => {
     const breed = npcModel.value.breed || npcModel.value._data?.breed || {};
@@ -182,6 +190,35 @@ const liveCareer = computed(() => {
     if (levels) return { levels };
     return npcModel.value._data?.career || npcModel.value.career || null;
 });
+
+const specStyles = computed(() => {
+    const styles = liveProgression.value?.specialization?.styles;
+    return Array.isArray(styles) ? styles : [];
+});
+const liveStyle = computed(() => {
+    const fromEditor = careerEditorRef.value?.styleSlug;
+    if (typeof fromEditor === 'string') return fromEditor;
+    const career = liveCareer.value;
+    const row = career?.levels?.[3] || career?.levels?.['3'] || {};
+    if (typeof row.style === 'string' && row.style) return row.style;
+    const stored = npcModel.value.specializationStyle || npcModel.value._data?.specialization_style;
+    return typeof stored === 'string' ? stored : '';
+});
+const liveSpecializationSlug = computed(() => {
+    const name =
+        liveProgression.value?.specialization?.name
+        || npcModel.value.specialization?.name
+        || npcModel.value._data?.specialization?.name
+        || '';
+    return specializationSlugFromName(name);
+});
+
+/**
+ * @param {string} slug
+ */
+function onStylePicked(slug) {
+    careerEditorRef.value?.setStyle?.(slug);
+}
 
 const liveDraftOverrides = computed(() => ({
     ...(characteristicsEditorRef.value?.draftOverrides ?? {}),
@@ -273,12 +310,27 @@ function onDeleted() {
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
         >
+            <template #section-append-profile>
+                <NpcStylePicker
+                    v-if="npcModel.id && specStyles.length"
+                    :styles="specStyles"
+                    :model-value="liveStyle"
+                    :specialization-slug="liveSpecializationSlug"
+                    @update:model-value="onStylePicked"
+                />
+                <p
+                    v-else-if="npcModel.id && liveSpecializationId && !specStyles.length"
+                    class="text-xs text-base-content/60"
+                >
+                    Cette spécialisation n’a pas de style à choisir.
+                </p>
+            </template>
             <template #after-sections>
                 <div class="lg:col-span-2 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
                     <div class="min-w-0 space-y-4">
                         <EntityEditContainer
                             title="Carrière"
-                            subtitle="Choix de classe et de spécialisation, niveau par niveau. Le sac du niveau couvre le hors-menu."
+                            subtitle="Choix de classe, de spécialisation et de style, niveau par niveau. Le sac du niveau couvre le hors-menu."
                             icon="fa-solid fa-stairs"
                             :span="2"
                             :default-open="true"
@@ -361,8 +413,8 @@ function onDeleted() {
                         </EntityEditContainer>
 
                         <EntityEditContainer
-                            title="Kit porté"
-                            subtitle="Panoplies (ensembles) → équipement → consommables"
+                            title="Inventaire"
+                            subtitle="Panoplies (ensembles) → paperdoll → grille d’inventaire"
                             icon="fa-solid fa-shield-halved"
                             :span="2"
                             collapsible
@@ -381,12 +433,13 @@ function onDeleted() {
                             <NpcKitEditor
                                 v-if="npcModel.id"
                                 :entity-id="npcModel.id"
+                                :creature="npcModel.creature || npcModel._data?.creature || null"
+                                :breed="npcModel.breed || npcModel._data?.breed || null"
                                 :panoplies="npcModel.panoplies || []"
                                 :items="creatureItems"
                                 :consumables="creatureConsumables"
+                                :resources="creatureResources"
                                 :available-panoplies="availablePanoplies"
-                                :available-items="availableItems"
-                                :available-consumables="availableConsumables"
                             />
                         </EntityEditContainer>
                     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreMonsterRequest;
@@ -9,9 +10,13 @@ use App\Http\Requests\Entity\UpdateMonsterCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateMonsterLanguagesRequest;
 use App\Http\Requests\Entity\UpdateMonsterRequest;
 use App\Http\Requests\Entity\UpdateMonsterResourcesRequest;
+use App\Http\Resources\Entity\AptitudeResource;
+use App\Http\Resources\Entity\CapabilityResource;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\MonsterResource;
+use App\Http\Resources\Entity\SpellResource;
+use App\Models\Entity\Aptitude;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Capability;
 use App\Models\Entity\Consumable;
@@ -25,9 +30,12 @@ use App\Models\Entity\Spell;
 use App\Models\Type\MonsterRace;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
+use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
+use App\Support\Entity\ItemPanoplyPayload;
 use App\Support\Profile\ProfileMasteryColumns;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +45,7 @@ use Inertia\Response;
 
 class MonsterController extends Controller
 {
+    use MutatesCreatureEquipmentKit;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -132,7 +141,10 @@ class MonsterController extends Controller
                 'items' => fn ($iq) => $iq
                     ->visibleToUser($request->user())
                     ->orderBy('name')
-                    ->with(['itemType:id,name']),
+                    ->with([
+                        'itemType:id,name,dofusdb_type_id',
+                        ...ItemPanoplyPayload::eagerLoad($request->user()),
+                    ]),
                 ...$this->creatureKitRelations($request),
             ]),
             'monsterRace',
@@ -148,7 +160,7 @@ class MonsterController extends Controller
     }
 
     /**
-     * Capacités, consommables et butin de la créature, filtrés par visibilité.
+     * Capacités, aptitudes, consommables et butin de la créature, filtrés par visibilité.
      *
      * @return array<string, \Closure>
      */
@@ -162,6 +174,9 @@ class MonsterController extends Controller
                 ->orderBy('level')
                 ->orderBy('name')
                 ->with(['degrees' => fn ($dq) => $dq->orderBy('position')]),
+            'aptitudes' => fn ($q) => $q
+                ->visibleToUser($user)
+                ->orderBy('name'),
             'consumables' => fn ($q) => $q->visibleToUser($user)->orderBy('name'),
             'resources' => fn ($q) => $q->visibleToUser($user)->orderBy('name'),
         ];
@@ -179,7 +194,11 @@ class MonsterController extends Controller
                 'creatureTraits',
                 'spells' => fn ($sq) => $sq->orderBy('name'),
                 'capabilities' => fn ($cq) => $cq->orderBy('level')->orderBy('name'),
-                'items' => fn ($iq) => $iq->orderBy('name')->with(['itemType:id,name']),
+                'aptitudes' => fn ($aq) => $aq->orderBy('name'),
+                'items' => fn ($iq) => $iq->orderBy('name')->with([
+                    'itemType:id,name,dofusdb_type_id',
+                    ...ItemPanoplyPayload::eagerLoad($request->user()),
+                ]),
                 'consumables' => fn ($cq) => $cq->orderBy('name'),
                 'resources' => fn ($rq) => $rq->orderBy('name'),
             ]),
@@ -228,6 +247,13 @@ class MonsterController extends Controller
             ->limit(200)
             ->get();
 
+        $availableAptitudes = Aptitude::query()
+            ->visibleToUser($request->user())
+            ->select('id', 'name', 'description')
+            ->orderBy('name')
+            ->limit(200)
+            ->get();
+
         $viewer = $request->user();
         $availableItems = Item::query()
             ->visibleToUser($viewer)
@@ -261,6 +287,7 @@ class MonsterController extends Controller
             'availableCampaigns' => $availableCampaigns,
             'availableSpells' => $availableSpells,
             'availableCapabilities' => $availableCapabilities,
+            'availableAptitudes' => $availableAptitudes,
             'availableItems' => $availableItems,
             'availableConsumables' => $availableConsumables,
             'availableLanguages' => $availableLanguages,
@@ -272,13 +299,23 @@ class MonsterController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function updateLanguages(UpdateMonsterLanguagesRequest $request, Monster $monster): RedirectResponse
+    public function updateLanguages(UpdateMonsterLanguagesRequest $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $sync = [];
         foreach ($request->validatedLanguageIdsOrdered() as $index => $id) {
             $sync[$id] = ['sort_order' => $index];
         }
         $monster->languages()->sync($sync);
+
+        if ($request->wantsJson()) {
+            $monster->load('languages');
+
+            return response()->json([
+                'ok' => true,
+                'message' => 'Langues du monstre mises à jour.',
+                'languages' => LanguageResource::collection($monster->languages)->resolve($request),
+            ]);
+        }
 
         return redirect()->back()
             ->with('success', 'Langues du monstre mises à jour.');
@@ -340,16 +377,30 @@ class MonsterController extends Controller
         );
     }
 
-    public function updateCreatureTraits(UpdateMonsterCreatureTraitsRequest $request, Monster $monster): RedirectResponse
+    public function updateCreatureTraits(UpdateMonsterCreatureTraitsRequest $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $monster);
         $creature = $monster->creature;
         if (! $creature) {
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Ce monstre n’a pas de créature associée.'], 422);
+            }
+
             return redirect()->back()
                 ->withErrors(['creature_traits' => 'Ce monstre n’a pas de créature associée.']);
         }
 
         $creature->creatureTraits()->sync($request->validatedCreatureTraitIds());
+
+        if ($request->wantsJson()) {
+            $creature->load('creatureTraits');
+
+            return response()->json([
+                'ok' => true,
+                'message' => 'Traits du monstre mis à jour.',
+                'creature_traits' => CreatureTraitResource::collection($creature->creatureTraits)->resolve($request),
+            ]);
+        }
 
         return redirect()->back()
             ->with('success', 'Traits du monstre mis à jour.');
@@ -358,13 +409,21 @@ class MonsterController extends Controller
     /**
      * Synchronise les sorts de la créature du monstre.
      */
-    public function updateSpells(Request $request, Monster $monster): RedirectResponse
+    public function updateSpells(Request $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $monster);
         $creature = $monster->creature;
         if (! $creature) {
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Ce monstre n’a pas de créature associée.'], 422);
+            }
+
             return redirect()->back()
                 ->withErrors(['spells' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        if ($request->wantsJson() && $request->filled('action')) {
+            return $this->mutateMonsterSpellsJson($request, $monster, $creature);
         }
 
         $request->validate([
@@ -381,13 +440,21 @@ class MonsterController extends Controller
     /**
      * Synchronise les capacités de la créature du monstre.
      */
-    public function updateCapabilities(Request $request, Monster $monster): RedirectResponse
+    public function updateCapabilities(Request $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $monster);
         $creature = $monster->creature;
         if (! $creature) {
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Ce monstre n’a pas de créature associée.'], 422);
+            }
+
             return redirect()->back()
                 ->withErrors(['capabilities' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        if ($request->wantsJson() && $request->filled('action')) {
+            return $this->mutateMonsterCapabilitiesJson($request, $monster, $creature);
         }
 
         $request->validate([
@@ -402,12 +469,40 @@ class MonsterController extends Controller
     }
 
     /**
-     * Synchronise les équipements portés par la créature du monstre.
-     *
-     * Pas de contrainte d’emplacement (contrairement aux PNJ) : un monstre peut
-     * porter un kit libre ; quantité pivot fixée à 1.
+     * Synchronise les aptitudes de la créature du monstre.
      */
-    public function updateItems(Request $request, Monster $monster): RedirectResponse
+    public function updateAptitudes(Request $request, Monster $monster): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+        $creature = $monster->creature;
+        if (! $creature) {
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Ce monstre n’a pas de créature associée.'], 422);
+            }
+
+            return redirect()->back()
+                ->withErrors(['aptitudes' => 'Ce monstre n’a pas de créature associée.']);
+        }
+
+        if ($request->wantsJson() && $request->filled('action')) {
+            return $this->mutateMonsterAptitudesJson($request, $monster, $creature);
+        }
+
+        $request->validate([
+            'aptitudes' => ['nullable', 'array', 'max:50'],
+            'aptitudes.*' => ['integer', 'exists:aptitudes,id'],
+        ]);
+
+        $creature->aptitudes()->sync($request->input('aptitudes', []));
+
+        return redirect()->back()
+            ->with('success', 'Aptitudes du monstre mises à jour.');
+    }
+
+    /**
+     * Remplace le kit porté du monstre. Les pièces hors liste restent dans l’inventaire.
+     */
+    public function updateItems(Request $request, Monster $monster, CreatureEquipmentKit $kit): RedirectResponse
     {
         $this->authorize('update', $monster);
         $creature = $monster->creature;
@@ -422,26 +517,71 @@ class MonsterController extends Controller
         ]);
 
         $ids = array_values(array_unique(array_map('intval', $request->input('items', []))));
-        $sync = [];
-        foreach ($ids as $id) {
-            $sync[$id] = ['quantity' => 1];
-        }
-        $creature->items()->sync($sync);
+        $kit->replaceWornKit($creature, $ids, false);
 
         return redirect()->back()
             ->with('success', 'Équipements du monstre mis à jour.');
     }
 
     /**
+     * Ajoute une pièce à l’inventaire du monstre.
+     */
+    public function possessItem(Request $request, Monster $monster, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+
+        return $this->possessCreatureItem($request, $monster->creature, $kit);
+    }
+
+    /**
+     * Équipe une pièce de l’inventaire du monstre.
+     */
+    public function equipItem(Request $request, Monster $monster, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+
+        return $this->equipCreatureItem($request, $monster->creature, $item, $kit);
+    }
+
+    /**
+     * Déséquipe une pièce du monstre sans la retirer de l’inventaire.
+     */
+    public function unequipItem(Request $request, Monster $monster, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+
+        return $this->unequipCreatureItem($request, $monster->creature, $item, $kit);
+    }
+
+    /**
+     * Ajuste la quantité d’une pièce de l’inventaire du monstre.
+     */
+    public function updateItemQuantity(Request $request, Monster $monster, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+
+        return $this->updateCreatureItemQuantity($request, $monster->creature, $item, $kit);
+    }
+
+    /**
+     * Supprime une pièce de l’inventaire du monstre.
+     */
+    public function removeItem(Request $request, Monster $monster, Item $item, CreatureEquipmentKit $kit): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', $monster);
+
+        return $this->removeCreatureItem($request, $monster->creature, $item, $kit);
+    }
+
+    /**
      * Synchronise les consommables de la créature du monstre (quantité pivot).
      */
-    public function updateConsumables(Request $request, Monster $monster): RedirectResponse
+    public function updateConsumables(Request $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $monster);
         $creature = $monster->creature;
         if (! $creature) {
-            return redirect()->back()
-                ->withErrors(['consumables' => 'Ce monstre n’a pas de créature associée.']);
+            return $this->kitMissingCreature($request, 'consumables', 'Ce monstre n’a pas de créature associée.');
         }
 
         $request->validate([
@@ -467,32 +607,28 @@ class MonsterController extends Controller
             $existing = Consumable::query()->whereIn('id', array_keys($sync))->pluck('id')->all();
             $invalid = array_diff(array_keys($sync), $existing);
             if ($invalid !== []) {
-                return redirect()->back()
-                    ->withErrors(['consumables' => 'Certains consommables n’existent pas.']);
+                return $this->kitMissingCreature($request, 'consumables', 'Certains consommables n’existent pas.');
             }
         }
 
         $creature->consumables()->sync($sync);
 
-        return redirect()->back()
-            ->with('success', 'Consommables du monstre mis à jour.');
+        return $this->kitMutationResponse($request, $creature, null, 'Consommables du monstre mis à jour.');
     }
 
     /**
      * Synchronise le butin (ressources) de la créature du monstre.
      */
-    public function updateResources(UpdateMonsterResourcesRequest $request, Monster $monster): RedirectResponse
+    public function updateResources(UpdateMonsterResourcesRequest $request, Monster $monster): RedirectResponse|JsonResponse
     {
         $creature = $monster->creature;
         if (! $creature) {
-            return redirect()->back()
-                ->withErrors(['resources' => 'Ce monstre n’a pas de créature associée.']);
+            return $this->kitMissingCreature($request, 'resources', 'Ce monstre n’a pas de créature associée.');
         }
 
         $creature->resources()->sync($request->validatedSyncPayload());
 
-        return redirect()->back()
-            ->with('success', 'Butin du monstre mis à jour.');
+        return $this->kitMutationResponse($request, $creature, null, 'Butin du monstre mis à jour.');
     }
 
     /**
@@ -603,5 +739,210 @@ class MonsterController extends Controller
         $filename = 'monster-'.$monster->id.'-'.now()->format('Y-m-d-His').'.pdf';
 
         return $pdf->download($filename);
+    }
+
+    /**
+     * Ajoute ou retire des sorts depuis la fiche Full, sans recharger la page.
+     */
+    private function mutateMonsterSpellsJson(Request $request, Monster $monster, Creature $creature): JsonResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:add_spell,remove_spell'],
+            'spell_id' => ['nullable', 'integer', 'exists:spells,id'],
+            'spell_ids' => ['nullable', 'array', 'max:40'],
+            'spell_ids.*' => ['integer', 'exists:spells,id'],
+        ]);
+        $viewer = $request->user();
+        if ($validated['action'] === 'remove_spell') {
+            $spellId = (int) ($validated['spell_id'] ?? 0);
+            if ($spellId <= 0) {
+                return response()->json(['ok' => false, 'message' => 'Sort manquant.'], 422);
+            }
+            $creature->spells()->detach($spellId);
+
+            return $this->monsterGrimoireJson($request, $monster, 'Sort retiré.');
+        }
+
+        $ids = $this->idsFromRequest($validated, 'spell_id', 'spell_ids');
+        if ($ids === []) {
+            return response()->json(['ok' => false, 'message' => 'Sort manquant.'], 422);
+        }
+        $visible = Spell::query()->visibleToUser($viewer)->whereIn('id', $ids)->pluck('id')->all();
+        if (count($visible) !== count($ids)) {
+            abort(403, 'Ce sort n’est pas visible.');
+        }
+        $current = $creature->spells()->pluck('spells.id')->all();
+        $next = array_values(array_unique([...$current, ...$ids]));
+        if (count($next) > 50) {
+            return response()->json(['ok' => false, 'message' => 'Trop de sorts sur la fiche.'], 422);
+        }
+        $creature->spells()->syncWithoutDetaching($ids);
+
+        return $this->monsterGrimoireJson(
+            $request,
+            $monster,
+            count($ids) > 1 ? 'Sorts ajoutés.' : 'Sort ajouté.',
+        );
+    }
+
+    /**
+     * Ajoute ou retire des capacités depuis la fiche Full, sans recharger la page.
+     */
+    private function mutateMonsterCapabilitiesJson(Request $request, Monster $monster, Creature $creature): JsonResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:add_capability,remove_capability'],
+            'capability_id' => ['nullable', 'integer', 'exists:capabilities,id'],
+            'capability_ids' => ['nullable', 'array', 'max:40'],
+            'capability_ids.*' => ['integer', 'exists:capabilities,id'],
+        ]);
+        $viewer = $request->user();
+        if ($validated['action'] === 'remove_capability') {
+            $capabilityId = (int) ($validated['capability_id'] ?? 0);
+            if ($capabilityId <= 0) {
+                return response()->json(['ok' => false, 'message' => 'Capacité manquante.'], 422);
+            }
+            $creature->capabilities()->detach($capabilityId);
+
+            return $this->monsterGrimoireJson($request, $monster, 'Capacité retirée.');
+        }
+
+        $ids = $this->idsFromRequest($validated, 'capability_id', 'capability_ids');
+        if ($ids === []) {
+            return response()->json(['ok' => false, 'message' => 'Capacité manquante.'], 422);
+        }
+        $visible = Capability::query()->visibleToUser($viewer)->whereIn('id', $ids)->pluck('id')->all();
+        if (count($visible) !== count($ids)) {
+            abort(403, 'Cette capacité n’est pas visible.');
+        }
+        $current = $creature->capabilities()->pluck('capabilities.id')->all();
+        $next = array_values(array_unique([...$current, ...$ids]));
+        if (count($next) > 50) {
+            return response()->json(['ok' => false, 'message' => 'Trop de capacités sur la fiche.'], 422);
+        }
+        $creature->capabilities()->syncWithoutDetaching($ids);
+
+        return $this->monsterGrimoireJson(
+            $request,
+            $monster,
+            count($ids) > 1 ? 'Capacités ajoutées.' : 'Capacité ajoutée.',
+        );
+    }
+
+    /**
+     * Ajoute ou retire des aptitudes depuis la fiche Full, sans recharger la page.
+     */
+    private function mutateMonsterAptitudesJson(Request $request, Monster $monster, Creature $creature): JsonResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'in:add_aptitude,remove_aptitude'],
+            'aptitude_id' => ['nullable', 'integer', 'exists:aptitudes,id'],
+            'aptitude_ids' => ['nullable', 'array', 'max:40'],
+            'aptitude_ids.*' => ['integer', 'exists:aptitudes,id'],
+        ]);
+        $viewer = $request->user();
+        if ($validated['action'] === 'remove_aptitude') {
+            $aptitudeId = (int) ($validated['aptitude_id'] ?? 0);
+            if ($aptitudeId <= 0) {
+                return response()->json(['ok' => false, 'message' => 'Aptitude manquante.'], 422);
+            }
+            $creature->aptitudes()->detach($aptitudeId);
+
+            return $this->monsterGrimoireJson($request, $monster, 'Aptitude retirée.');
+        }
+
+        $ids = $this->idsFromRequest($validated, 'aptitude_id', 'aptitude_ids');
+        if ($ids === []) {
+            return response()->json(['ok' => false, 'message' => 'Aptitude manquante.'], 422);
+        }
+        $visible = Aptitude::query()->visibleToUser($viewer)->whereIn('id', $ids)->pluck('id')->all();
+        if (count($visible) !== count($ids)) {
+            abort(403, 'Cette aptitude n’est pas visible.');
+        }
+        $current = $creature->aptitudes()->pluck('aptitudes.id')->all();
+        $next = array_values(array_unique([...$current, ...$ids]));
+        if (count($next) > 50) {
+            return response()->json(['ok' => false, 'message' => 'Trop d’aptitudes sur la fiche.'], 422);
+        }
+        $creature->aptitudes()->syncWithoutDetaching($ids);
+
+        return $this->monsterGrimoireJson(
+            $request,
+            $monster,
+            count($ids) > 1 ? 'Aptitudes ajoutées.' : 'Aptitude ajoutée.',
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return list<int>
+     */
+    private function idsFromRequest(array $validated, string $singleKey, string $listKey): array
+    {
+        $ids = [];
+        $single = (int) ($validated[$singleKey] ?? 0);
+        if ($single > 0) {
+            $ids[$single] = true;
+        }
+        foreach ($validated[$listKey] ?? [] as $id) {
+            $value = (int) $id;
+            if ($value > 0) {
+                $ids[$value] = true;
+            }
+        }
+
+        return array_map('intval', array_keys($ids));
+    }
+
+    private function monsterGrimoireJson(Request $request, Monster $monster, string $message): JsonResponse
+    {
+        $monster->load([
+            'creature' => fn ($q) => $q->with([
+                'spells' => fn ($sq) => $sq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name')
+                    ->with([
+                        'spellTypes',
+                        'degrees:id,spell_id,position,required_level',
+                        'effects.degrees.effectSubEffects.subEffect',
+                    ]),
+                'capabilities' => fn ($cq) => $cq
+                    ->visibleToUser($request->user())
+                    ->orderBy('level')
+                    ->orderBy('name')
+                    ->with(['degrees' => fn ($dq) => $dq->orderBy('position')]),
+                'aptitudes' => fn ($aq) => $aq
+                    ->visibleToUser($request->user())
+                    ->orderBy('name'),
+            ]),
+        ]);
+        $creature = $monster->creature;
+        $spells = [];
+        foreach ($creature?->spells ?? [] as $spell) {
+            if ($spell instanceof Spell) {
+                app(SpellNestedPreviewSerializer::class)->decorate($spell);
+                $spells[] = (new SpellResource($spell))->resolve($request);
+            }
+        }
+        $capabilities = [];
+        foreach ($creature?->capabilities ?? [] as $capability) {
+            if ($capability instanceof Capability) {
+                $capabilities[] = (new CapabilityResource($capability))->resolve($request);
+            }
+        }
+        $aptitudes = [];
+        foreach ($creature?->aptitudes ?? [] as $aptitude) {
+            if ($aptitude instanceof Aptitude) {
+                $aptitudes[] = (new AptitudeResource($aptitude))->resolve($request);
+            }
+        }
+
+        return response()->json([
+            'ok' => true,
+            'message' => $message,
+            'spells' => $spells,
+            'capabilities' => $capabilities,
+            'aptitudes' => $aptitudes,
+        ]);
     }
 }

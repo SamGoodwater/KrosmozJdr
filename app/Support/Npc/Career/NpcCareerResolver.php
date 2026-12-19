@@ -30,6 +30,7 @@ final class NpcCareerResolver
         $skills = [];
         $saves = [];
         $extras = [];
+        $notes = [];
         $scoresByLevel = [];
 
         if ($context->passive !== null) {
@@ -37,6 +38,12 @@ final class NpcCareerResolver
         }
         if ($context->commonLanguageId !== null) {
             $languages[] = $this->entry($context->commonLanguageId, 'class', 1, null);
+        }
+        foreach ($context->classLanguages as $language) {
+            $id = (int) ($language['id'] ?? 0);
+            if ($id > 0) {
+                $languages[] = $this->entry($id, 'class', 1, null);
+            }
         }
 
         foreach (NpcCareerRules::LEVELS as $level) {
@@ -63,6 +70,18 @@ final class NpcCareerResolver
 
             $offer = $context->specialization['levels'][$level] ?? null;
             if (is_array($offer)) {
+                foreach ($this->masteryNotes($offer['masteries'] ?? [], $level) as $note) {
+                    $notes[] = $note;
+                }
+                if ($level >= 3) {
+                    $style = $career->style();
+                    $styleBlock = $style !== null ? ($offer['style_masteries'][$style] ?? null) : null;
+                    if (is_array($styleBlock)) {
+                        foreach ($this->masteryNotes($styleBlock, $level) as $note) {
+                            $notes[] = $note;
+                        }
+                    }
+                }
                 foreach ($offer['capabilities'] ?? [] as $capability) {
                     if (($capability['imposed'] ?? false) === true && (int) ($capability['id'] ?? 0) > 0) {
                         $capabilities[] = $this->entry((int) $capability['id'], 'signature', $level, null);
@@ -128,7 +147,9 @@ final class NpcCareerResolver
                 ];
             }
             foreach ($row['languages'] ?? [] as $id) {
-                $languages[] = $this->entry((int) $id, 'specialization', $level, null);
+                if ((int) $id > 0) {
+                    $languages[] = $this->entry((int) $id, 'specialization', $level, null);
+                }
             }
             foreach ($row['saves'] ?? [] as $column) {
                 $saves[] = [
@@ -179,6 +200,7 @@ final class NpcCareerResolver
             'skills' => $this->strongestSkills($skills),
             'saves' => $this->uniqueColumns($saves),
             'extras' => $extras,
+            'notes' => $notes,
         ];
     }
 
@@ -226,6 +248,7 @@ final class NpcCareerResolver
             'skills' => $skills,
             'saves' => $saves,
             'extras' => array_values(array_filter($presented['extras'], $keep)),
+            'notes' => array_values(array_filter($presented['notes'] ?? [], $keep)),
             'mastery_profile' => $profile,
         ];
     }
@@ -362,10 +385,11 @@ final class NpcCareerResolver
                 'acquired_level' => $level,
                 'removed_at' => null,
             ];
-        } elseif (in_array($type, ['tool', 'instrument', 'game', 'job'], true)) {
+        } elseif (in_array($type, ['tool', 'instrument', 'game', 'job', 'custom'], true)) {
             $extras[] = [
                 'type' => $type,
                 'label' => (string) $addition['label'],
+                'category' => $type === 'custom' ? (string) ($addition['category'] ?? '') : '',
                 'origin' => 'addition',
                 'acquired_level' => $level,
             ];
@@ -521,5 +545,35 @@ final class NpcCareerResolver
         }
 
         return array_values($byColumn);
+    }
+
+    /**
+     * Textes de maîtrise hors compétences et sauvegardes.
+     *
+     * @param  array<string, mixed>  $block
+     * @return list<array{label: string, text: string, origin: string, acquired_level: int, removed_at: null}>
+     */
+    private function masteryNotes(array $block, int $level): array
+    {
+        $skip = ['Compétences', 'Jets de sauvegarde', 'Points', 'Style'];
+        $notes = [];
+        foreach ($block as $key => $text) {
+            if (! is_string($key) || in_array($key, $skip, true)) {
+                continue;
+            }
+            $text = trim((string) $text);
+            if ($text === '') {
+                continue;
+            }
+            $notes[] = [
+                'label' => $key,
+                'text' => $text,
+                'origin' => 'specialization',
+                'acquired_level' => $level,
+                'removed_at' => null,
+            ];
+        }
+
+        return $notes;
     }
 }

@@ -33,7 +33,7 @@ final class CreatureItemBonusAggregator
     {
         $totals = [];
         foreach ($items as $item) {
-            if (! $this->appliesAtCreatureLevel($item, $creatureLevel)) {
+            if (! $this->isEquipped($item) || ! $this->appliesAtCreatureLevel($item, $creatureLevel)) {
                 continue;
             }
             $qty = (int) ($item->pivot->quantity ?? 1);
@@ -60,6 +60,9 @@ final class CreatureItemBonusAggregator
     {
         $lines = [];
         foreach ($items as $item) {
+            if (! $this->isEquipped($item)) {
+                continue;
+            }
             $qty = (int) ($item->pivot->quantity ?? 1);
             if ($qty < 1) {
                 $qty = 1;
@@ -123,6 +126,16 @@ final class CreatureItemBonusAggregator
         }
 
         return 1;
+    }
+
+    /**
+     * Un objet possédé mais non porté n’entre pas dans les totaux.
+     */
+    private function isEquipped(object $item): bool
+    {
+        $flag = $item->pivot->equipped ?? true;
+
+        return filter_var($flag, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

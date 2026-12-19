@@ -39,6 +39,7 @@ final class NpcKitCatalog
     public function __construct(
         private readonly EquipmentBonusDecoder $decoder = new EquipmentBonusDecoder,
         private readonly NpcStatGabarit $gabarit = new NpcStatGabarit,
+        private readonly NpcEquipmentSlotValidator $slots = new NpcEquipmentSlotValidator,
     ) {}
 
     /**
@@ -173,9 +174,7 @@ final class NpcKitCatalog
             usort($candidates, static function (array $a, array $b): int {
                 return [$b['_voie_match'], $b['level'], $a['id']] <=> [$a['_voie_match'], $a['level'], $b['id']];
             });
-            $limit = $slot === NpcEquipmentSlotValidator::SLOT_RING
-                ? max(2, self::MAX_PER_SLOT)
-                : self::MAX_PER_SLOT;
+            $limit = max($this->slots->slotCapacity($slot), self::MAX_PER_SLOT);
             foreach (array_slice($candidates, 0, $limit) as $row) {
                 unset($row['_voie_match']);
                 $out[] = $row;

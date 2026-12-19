@@ -1,5 +1,131 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Caractéristiques de la fiche complète
+
+Sur la fiche complète d’un PNJ ou d’un monstre, le combat s’appelle
+Généralité. Les points de vie sont en grand, actuel / max, avec les PV
+temporaires et le bouclier en dessous. À côté, les PA sont au-dessus des
+PM. Encore à côté, la réserve de Wakfu est un peu plus haute que le
+bonus de touche, placé juste en dessous et plus petit que les PA et les
+PM. Wakfu et touche ensemble ont la même hauteur que PA et PM. La
+réserve garde un compteur de PA : une unité débloque une fois le
+maximum de PA, puis on dépense ces PA un par un. Cliquer une unité
+remet ce compteur au maximum.
+Initiative, portée, invocations et bonus de maîtrise suivent en cases.
+Chaque case montre l’icône et la valeur côte à côte, le nom en dessous.
+Les caractéristiques sont six cases. Chaque score montre l’icône et le
+modificateur en grand, le nom en dessous avec la valeur entre parenthèses.
+La sauvegarde et le DD ont chacun leur case, avec des valeurs plus grandes.
+Les résistances, les dommages et le contrôle reprennent leur affichage
+habituel : chaque valeur, et le palier entre parenthèses quand il y en a un.
+Icône, valeur et nom sont centrés dans les cases.
+Une demi-lune en haut à droite d’une sauvegarde indique qu’elle est maîtrisée.
+Ces blocs restent identiques d’un écran à l’autre et pourront être
+placés ailleurs plus tard. Les compétences restent une liste courte par
+caractéristique. Le bonus est suivi d’une demi-lune pour la maîtrise
+ou d’un disque pour l’expertise, puis de la valeur passive entre parenthèses.
+La légende est en face du titre Compétences.
+On peut baisser ou monter les PV, PA, PM, la réserve,
+les PA de Wakfu, les PV temporaires et le bouclier.
+
+## Décembre 2026 — Slots de langues, métiers et ajouts de maîtrises
+
+Sur la fiche complète, les langues et les métiers proposés par la classe
+et la spécialisation apparaissent en cases. Un choix imposé n’ouvre pas
+de liste. On peut préparer un palier suivant, ajouter une langue, un
+trait, un outil, un jeu, un instrument, un métier ou une catégorie libre.
+Au-delà de six métiers, l’ajout reste possible et les badges passent au
+rouge. Un Sram parle l’argot des brigandins.
+
+## Décembre 2026 — Maîtrises et fiche des sorts
+
+Sur la fiche complète d’un PNJ ou d’un monstre, langues, traits, outils,
+instruments, jeux, métiers et textes de maîtrise sont regroupés dans un
+seul petit bloc. Les compétences et les sauvegardes restent à part.
+Depuis une tuile de sort ou de capacité, **Voir la fiche** ouvre la fiche,
+qu’il y ait une variante ou non.
+
+## Décembre 2026 — Style de spécialisation
+
+Sur la fiche d’édition d’un PNJ, le style se choisit avec la classe et la
+spécialisation. Les vues montrent le style à côté de la spécialisation.
+Une fois le style choisi, les menus de capacités, d’aptitudes et de
+maîtrises ne proposent plus que ce qui correspond.
+
+## Décembre 2026 — Aptitudes ajoutées et inventaire plus clair
+
+On peut ajouter une aptitude à un PNJ ou à un monstre, comme pour un sort
+ou une capacité. Quand on glisse une pièce depuis l’inventaire, les
+emplacements qui peuvent la recevoir se mettent en avant. Un équipement
+dont le niveau dépasse celui de la créature apparaît sur fond rouge.
+Un consommable ou une ressource reste utilisable à tout niveau.
+
+## Décembre 2026 — Aptitudes de spécialisation
+
+Sous les capacités de la fiche complète d’un PNJ, les aptitudes de la
+spécialisation apparaissent dans la même grille carrée. Un interrupteur
+montre aussi celles des paliers suivants : elles restent grisées, on peut
+les choisir d’avance, et elles s’allument quand le PNJ atteint le niveau.
+
+## Décembre 2026 — Sorts et capacités à préparer
+
+Sur la fiche complète d’un PNJ, deux interrupteurs montrent tous les sorts
+de la classe et toutes les capacités de la progression. Ce qui n’est pas
+encore atteint reste grisé et un peu transparent : on peut quand même
+choisir la variante d’avance. Quand le PNJ gagne les niveaux, ces choix
+s’appliquent. Les monstres ont les mêmes grilles carrées, sans variantes
+et sans interrupteur.
+
+## Décembre 2026 — Grimoire et inventaire plus lisibles
+
+Sur la fiche complète, les tuiles d’inventaire et du grimoire réagissent au
+survol et à l’ajout ou au retrait. Les sorts de classe affichent une icône,
+même quand la fiche JDR n’en a pas : on reprend celle du sort Dofus du
+même nom. Le survol d’un sort ou d’une capacité ouvre sa vue minimale.
+On peut ajouter plusieurs sorts ou capacités d’un coup. Chaque tuile dit
+d’où elle vient : classe, spécialisation, équipement, ou ajout manuel.
+La vue minimale compacte d’une capacité ne montre plus le bloc d’effets ;
+il reste dans la forme étendue.
+
+## Décembre 2026 — Grimoire en grilles
+
+Sur la fiche complète d’un PNJ, les sorts et les capacités se lisent en
+tuiles carrées assez grandes, avec le nom sous l’icône. Les sorts et
+capacités de classe ou de spécialisation viennent en premier ; les ajouts
+suivent, dans une teinte un peu différente. Un clic ouvre les autres
+variantes, comme un emplacement du paperdoll. Le dernier slot de chaque
+grille sert à ajouter. Dans l’inventaire, le bouton d’ajout occupe aussi
+le dernier slot, et la bibliothèque pré-coche le type de l’onglet ouvert
+ainsi que les états brouillon, auto et jouable.
+
+## Décembre 2026 — Inventaire paperdoll
+
+Sur la fiche complète des PNJ et des monstres, le kit se lit comme un
+inventaire : paperdoll au centre (silhouette, emplacements carrés), grille à
+onglets à côté (équipement, consommables, ressources), panoplies en tuiles
+sous le paperdoll. La grille reste compacte et descend jusqu’au bas du
+paperdoll, même sur un écran large. Un emplacement vide propose les pièces
+compatibles, ou « aucun ». On peut aussi glisser une pièce de l’inventaire
+vers son emplacement, ou ramener une pièce portée dans la grille. La
+silhouette de classe part en femelle, avec bascule F/M, en ombre grise.
+Clic droit pour équiper, consommer, voir la fiche, voir la panoplie,
+modifier la quantité ou jeter. Déséquiper décoche sans jeter. Six
+emplacements accueillent Dofus ou trophées. La monture et le familier
+sont déjà là, encore en chantier. La silhouette est plus grande ; les
+cases peuvent la recouvrir. Les totaux d’équipement nomment les
+caractéristiques, puis les traits, sorts et textes accordés. Une
+panoplie accorde ses paliers dès que le nombre de pièces est atteint,
+même si le set n’est pas entier. Tant qu’aucun palier n’est atteint,
+la tuile reste grisée. Les modifications d’inventaire s’appliquent
+tout de suite, sans recharger la fiche. « Ajouter » ouvre une
+bibliothèque : types d’entités, états, recherche et filtres dans
+l’en-tête, grille minimale dépliable, scroll infini, sélection légère
+en pied. On peut y prendre un équipement, un consommable, une ressource,
+et une panoplie pour un PNJ. Consommables et ressources demandent
+combien en ajouter, en nommant chaque objet.
+Un MJ peut créer un PNJ ; qui a le droit d’écrire la fiche peut tout
+modifier. Le bandeau « Carrière active » a quitté la lecture.
+
 ## Décembre 2026 — Carrière PNJ
 
 Un PNJ se construit niveau par niveau, de 1 à 20. La fiche lue ne montre que

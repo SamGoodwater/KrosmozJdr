@@ -665,7 +665,7 @@
   },
   {
     "name": "NpcKitEditor",
-    "description": "Kit porté du PNJ : panoplies (ensembles) → équipement → consommables.",
+    "description": "Inventaire du PNJ : panoplies (ensembles) + paperdoll et grille à onglets.",
     "props": [],
     "slots": [],
     "file": "entity/NpcKitEditor.vue"
@@ -778,7 +778,7 @@
   },
   {
     "name": "EntityRelationPickerModal",
-    "description": "Modal de sélection d’entités à lier (filtres bibliothèque + vues texte).",
+    "description": "Bibliothèque d’entités à lier : filtres, tri, grille infinie, sélection.",
     "props": [],
     "slots": [],
     "file": "entity/EntityRelationPickerModal.vue"
@@ -892,6 +892,34 @@
     "props": [],
     "slots": [],
     "file": "entity/CreatureTraitsEditor.vue"
+  },
+  {
+    "name": "CreatureSheetStats",
+    "description": "CreatureSheetStats — Assemble les blocs condensés de caractéristiques.",
+    "props": [
+      {
+        "name": "entity",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "groups",
+        "type": "Array",
+        "desc": ""
+      },
+      {
+        "name": "runtime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "canEditVitals",
+        "type": "boolean",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/CreatureSheetStats.vue"
   },
   {
     "name": "CreatureComposableCharacteristicsEditor",

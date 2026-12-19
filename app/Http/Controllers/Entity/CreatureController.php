@@ -106,7 +106,7 @@ class CreatureController extends Controller
         ]);
         $entity = (string) $request->query('entity', 'monster');
         $creature->load([
-            'items' => fn ($q) => $q->visibleToUser($request->user()),
+            'items' => fn ($q) => $q->visibleToUser($request->user())->with(['panoplies.items.itemType']),
         ]);
         $level = isset($validated['level']) ? (int) $validated['level'] : null;
 
@@ -130,7 +130,7 @@ class CreatureController extends Controller
         $entity = (string) ($validated['entity'] ?? 'monster');
         $level = isset($validated['level']) ? (int) $validated['level'] : null;
         $creature->load([
-            'items' => fn ($q) => $q->visibleToUser($request->user()),
+            'items' => fn ($q) => $q->visibleToUser($request->user())->with(['panoplies.items.itemType']),
             'monster',
             'npc',
         ]);
