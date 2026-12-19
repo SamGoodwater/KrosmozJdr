@@ -95,6 +95,23 @@ final class NpcCareer
     }
 
     /**
+     * La carrière porte une décision de scores (répartition, bonus, total forcé, +2).
+     */
+    public function definesAbilityScores(): bool // pragma: allowlist secret
+    {
+        foreach ($this->levels as $row) {
+            if (isset($row['scores']) || isset($row['stats'])) {
+                return true; // pragma: allowlist secret
+            }
+            if (($row['ability']['mode'] ?? '') === 'points') {
+                return true; // pragma: allowlist secret
+            }
+        }
+
+        return false; // pragma: allowlist secret
+    }
+
+    /**
      * Efface les décisions de classe. Le sac (ajouts) reste.
      */
     public function withoutClassChoices(): self
