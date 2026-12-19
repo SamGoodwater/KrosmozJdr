@@ -93,6 +93,38 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'deception_mastery',
+                    'history_mastery',
+                    'insight_mastery',
+                    'persuasion_mastery',
+                ],
+                'save' => 'save_chance_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'trousse de toilette',
+                    'sceaux',
+                    'nécessaire à correspondance',
+                ],
+                'granted_tools' => [
+                    'carnet de protocole',
+                ],
+                'instruments' => [],
+                'games' => [
+                    'échecs',
+                    'cartes de cour',
+                    'jeu de mise',
+                ],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (carnet de protocole) · 1 sauvegarde (Chance) · 1 aptitude · Le bon titre + 1 capacité',
             'flavor' => 'Tu as appris à sourire sans montrer les dents. Un salon, c’est un champ de bataille où l’on ne sort pas l’épée — pas tout de suite.',
             'masteries' => [
@@ -163,6 +195,79 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [
+                        'history_mastery',
+                        'insight_mastery',
+                        'persuasion_mastery',
+                    ],
+                    'emissaire' => [
+                        'history_mastery',
+                        'intimidation_mastery',
+                        'persuasion_mastery',
+                    ],
+                    'favori-te' => [
+                        'deception_mastery',
+                        'insight_mastery',
+                        'persuasion_mastery',
+                    ],
+                    'espion-ne' => [
+                        'deception_mastery',
+                        'insight_mastery',
+                        'stealth_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'secretaire' => 'save_intelligence_mastery',
+                    'emissaire' => 'save_strength_mastery',
+                    'favori-te' => 'save_wisdom_mastery',
+                    'espion-ne' => 'save_agility_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [
+                        'nécessaire à correspondance',
+                        'sceaux',
+                    ],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [
+                        'trousse de toilette',
+                        'pour changer de tenue vite',
+                    ],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [
+                        'jeu de cour (échecs',
+                        'cartes de cour',
+                        'jeu de mise',
+                    ],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'flavor' => 'Une rumeur part. Une invitation de rechange te sort d’un huis clos.',
             'unlock_style' => true,
@@ -285,6 +390,52 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [
+                        'trousse de toilette',
+                    ],
+                    'espion-ne' => [
+                        'kit de déguisement',
+                    ],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Tu forces un échange en public. L’autre doit répondre, ou perdre la face.',
             'masteries' => [
@@ -399,6 +550,48 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'Tu joues un rôle. Les blasons, tu les as déjà dans la tête.',
             'masteries' => [
@@ -532,6 +725,53 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [
+                        'sceaux',
+                        'nécessaire à correspondance',
+                    ],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [
+                        'jeu de cour de plus',
+                    ],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Le blâme glisse. L’oreille derrière le rideau, c’est encore de la présence, pas un crochet.',
             'masteries' => [
@@ -631,6 +871,48 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Tu pèses sur une décision de rang. Tu survis à une purge en te recasant.',
             'masteries' => [
@@ -760,6 +1042,48 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_instruments' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_games' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+                'style_jobs' => [
+                    'secretaire' => [],
+                    'emissaire' => [],
+                    'favori-te' => [],
+                    'espion-ne' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Deux gestes de toujours, sans y penser. Le reste, la ville s’en souvient.',
             'masteries' => [

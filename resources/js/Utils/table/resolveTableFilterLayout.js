@@ -35,6 +35,9 @@ export function resolveTableFilterLayout({
     if (kind === "picked-range") {
         return "picked-range";
     }
+    if (kind === "skill-profile") {
+        return "skill-profile";
+    }
     if (kind !== "multi" && kind !== "select") {
         return "unsupported";
     }

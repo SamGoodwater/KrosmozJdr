@@ -9,8 +9,8 @@ use App\Models\Entity\Specialization;
 /**
  * Lit les fiches jouables et en tire les menus d’un palier (styles, quotas, listes).
  *
- * Les capacités et aptitudes sont déjà structurées dans le fichier. Les compétences
- * et la sauvegarde sont lues dans les phrases de la fiche, via les libellés canoniques.
+ * Chaque palier porte un bloc `offers` à côté du texte joueur. Si le bloc manque,
+ * les listes sont encore lues dans les phrases de maîtrise.
  *
  * @example $catalog->forSpecialization($npc->specialization)
  */
@@ -79,6 +79,30 @@ final class SpecializationProgressionCatalog
     }
 
     /**
+     * Bloc `offers` d’un palier, dérivé du texte si le fichier ne l’a pas encore.
+     *
+     * @param  array<string, mixed>  $source
+     * @param  array<string, mixed>  $sheet
+     * @return array<string, mixed>
+     */
+    public function offersFromSource(int $level, array $source, array $sheet, bool $preferStored = true): array
+    {
+        if ($preferStored && is_array($source['offers'] ?? null) && $source['offers'] !== []) {
+            return self::normalizeOffers($source['offers']);
+        }
+
+        return self::deriveOffers($level, $source, $sheet);
+    }
+
+    /**
+     * Vide le cache des fiches (après réécriture des fichiers en test / script).
+     */
+    public static function forgetSheets(): void
+    {
+        self::$byName = null;
+    }
+
+    /**
      * @param  array<string, mixed>  $source
      * @param  array<string, mixed>  $sheet
      * @param  array<string, int>  $capabilityIds
@@ -87,20 +111,25 @@ final class SpecializationProgressionCatalog
      */
     private function levelOffer(int $level, array $source, array $sheet, array $capabilityIds, array $aptitudeIds): array
     {
+        $offers = $this->offersFromSource($level, $source, $sheet);
         $masteries = is_array($source['masteries'] ?? null) ? $source['masteries'] : [];
         $skillText = (string) ($masteries['Compétences'] ?? '');
         $saveText = (string) ($masteries['Jets de sauvegarde'] ?? '');
 
-        $styleSkills = [];
-        $styleSaves = [];
+        $styleSkills = is_array($offers['style_skills'] ?? null) ? $offers['style_skills'] : [];
+        $styleSaves = is_array($offers['style_saves'] ?? null) ? $offers['style_saves'] : [];
         foreach (is_array($source['style_masteries'] ?? null) ? $source['style_masteries'] : [] as $slug => $block) {
             if (! is_string($slug) || ! is_array($block)) {
                 continue;
             }
-            $styleSkills[$slug] = self::skillColumns((string) ($block['Compétences'] ?? ''));
-            $save = self::saveColumn((string) ($block['Jets de sauvegarde'] ?? ''));
-            if ($save !== null) {
-                $styleSaves[$slug] = $save;
+            if (! isset($styleSkills[$slug])) {
+                $styleSkills[$slug] = self::skillColumns((string) ($block['Compétences'] ?? ''));
+            }
+            if (! isset($styleSaves[$slug])) {
+                $save = self::saveColumn((string) ($block['Jets de sauvegarde'] ?? ''));
+                if ($save !== null) {
+                    $styleSaves[$slug] = $save;
+                }
             }
         }
         foreach (is_array($sheet['styles'] ?? null) ? $sheet['styles'] : [] as $slug => $style) {
@@ -113,6 +142,13 @@ final class SpecializationProgressionCatalog
             }
         }
 
+        $skills = is_array($offers['skills'] ?? null) && $offers['skills'] !== []
+            ? $offers['skills']
+            : self::skillColumns($skillText);
+        $save = isset($offers['save']) && is_string($offers['save']) && $offers['save'] !== ''
+            ? $offers['save']
+            : self::saveColumn($saveText);
+
         return [
             'points' => NpcCareerRules::specPoints($level),
             'capacity_pick' => (int) ($source['capacity_pick'] ?? 0),
@@ -120,14 +156,142 @@ final class SpecializationProgressionCatalog
             'skill_pick' => NpcCareerRules::fixedSkillPicks($level),
             'expertise' => in_array($level, NpcCareerRules::EXPERTISE_LEVELS, true),
             'trait_instead' => in_array($level, NpcCareerRules::TRAIT_INSTEAD_LEVELS, true),
-            'save' => self::saveColumn($saveText),
-            'skills' => self::skillColumns($skillText),
+            'save' => $save,
+            'skills' => $skills,
             'style_skills' => $styleSkills,
             'style_saves' => $styleSaves,
+            'languages_open' => (bool) ($offers['languages_open'] ?? false),
+            'tools' => self::stringList($offers['tools'] ?? []),
+            'granted_tools' => self::stringList($offers['granted_tools'] ?? []),
+            'instruments' => self::stringList($offers['instruments'] ?? []),
+            'games' => self::stringList($offers['games'] ?? []),
+            'jobs' => self::stringList($offers['jobs'] ?? []),
+            'jobs_open' => (bool) ($offers['jobs_open'] ?? false),
+            'style_tools' => is_array($offers['style_tools'] ?? null) ? $offers['style_tools'] : [],
+            'style_instruments' => is_array($offers['style_instruments'] ?? null) ? $offers['style_instruments'] : [],
+            'style_games' => is_array($offers['style_games'] ?? null) ? $offers['style_games'] : [],
+            'style_jobs' => is_array($offers['style_jobs'] ?? null) ? $offers['style_jobs'] : [],
             'capabilities' => self::namedOffers($source['capacities'] ?? [], $capabilityIds),
             'aptitudes' => self::namedOffers($source['aptitudes'] ?? [], $aptitudeIds),
             'prose' => isset($source['gains']) ? (string) $source['gains'] : '',
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $source
+     * @param  array<string, mixed>  $sheet
+     * @return array<string, mixed>
+     */
+    private static function deriveOffers(int $level, array $source, array $sheet): array
+    {
+        $masteries = is_array($source['masteries'] ?? null) ? $source['masteries'] : [];
+        $blob = implode(' ', array_map(static fn (mixed $value): string => is_string($value) ? $value : '', $masteries));
+        $toolsText = (string) ($masteries['Outils'] ?? $masteries['Outil'] ?? '');
+        $styleSkills = [];
+        $styleSaves = [];
+        $styleTools = [];
+        $styleInstruments = [];
+        $styleGames = [];
+        $styleJobs = [];
+        foreach (is_array($source['style_masteries'] ?? null) ? $source['style_masteries'] : [] as $slug => $block) {
+            if (! is_string($slug) || ! is_array($block)) {
+                continue;
+            }
+            $styleSkills[$slug] = self::skillColumns((string) ($block['Compétences'] ?? ''));
+            $save = self::saveColumn((string) ($block['Jets de sauvegarde'] ?? ''));
+            if ($save !== null) {
+                $styleSaves[$slug] = $save;
+            }
+            $styleTools[$slug] = self::styleHighlightLabels((string) ($block['Outil'] ?? $block['Outils'] ?? ''));
+            $styleInstruments[$slug] = self::styleHighlightLabels((string) ($block['Instrument'] ?? $block['Instruments'] ?? ''));
+            $styleGames[$slug] = self::styleHighlightLabels((string) ($block['Jeu'] ?? $block['Jeux'] ?? ''));
+            $styleJobs[$slug] = self::styleHighlightLabels((string) ($block['Métier'] ?? $block['Métiers'] ?? ''));
+        }
+        foreach (is_array($sheet['styles'] ?? null) ? $sheet['styles'] : [] as $slug => $style) {
+            if (! is_string($slug) || ! is_array($style) || isset($styleSaves[$slug])) {
+                continue;
+            }
+            $save = self::saveColumn((string) ($style['save'] ?? ''));
+            if ($save !== null && $level === 3) {
+                $styleSaves[$slug] = $save;
+            }
+        }
+
+        $jobsText = (string) ($masteries['Métiers'] ?? $masteries['Métier'] ?? '');
+
+        return [
+            'skills' => self::skillColumns((string) ($masteries['Compétences'] ?? '')),
+            'save' => self::saveColumn((string) ($masteries['Jets de sauvegarde'] ?? '')),
+            'style_skills' => $styleSkills,
+            'style_saves' => $styleSaves,
+            'languages_open' => self::languagesOpen($blob),
+            'tools' => self::labelsFromText($toolsText),
+            'granted_tools' => self::grantedTools($toolsText),
+            'instruments' => self::labelsFromText((string) ($masteries['Instruments'] ?? $masteries['Instrument'] ?? '')),
+            'games' => self::labelsFromText((string) ($masteries['Jeux'] ?? $masteries['Jeu'] ?? '')),
+            'jobs' => self::labelsFromText($jobsText),
+            'jobs_open' => self::jobsOpen($jobsText, $blob),
+            'style_tools' => $styleTools,
+            'style_instruments' => $styleInstruments,
+            'style_games' => $styleGames,
+            'style_jobs' => $styleJobs,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $offers
+     * @return array<string, mixed>
+     */
+    private static function normalizeOffers(array $offers): array
+    {
+        $styleSkills = [];
+        foreach (is_array($offers['style_skills'] ?? null) ? $offers['style_skills'] : [] as $slug => $columns) {
+            if (is_string($slug)) {
+                $styleSkills[$slug] = self::stringList($columns);
+            }
+        }
+        $styleSaves = [];
+        foreach (is_array($offers['style_saves'] ?? null) ? $offers['style_saves'] : [] as $slug => $column) {
+            if (is_string($slug) && is_string($column) && $column !== '') {
+                $styleSaves[$slug] = $column;
+            }
+        }
+
+        return [
+            'skills' => self::stringList($offers['skills'] ?? []),
+            'save' => isset($offers['save']) && is_string($offers['save']) ? $offers['save'] : null,
+            'style_skills' => $styleSkills,
+            'style_saves' => $styleSaves,
+            'languages_open' => (bool) ($offers['languages_open'] ?? false),
+            'tools' => self::stringList($offers['tools'] ?? []),
+            'granted_tools' => self::stringList($offers['granted_tools'] ?? []),
+            'instruments' => self::stringList($offers['instruments'] ?? []),
+            'games' => self::stringList($offers['games'] ?? []),
+            'jobs' => self::stringList($offers['jobs'] ?? []),
+            'jobs_open' => (bool) ($offers['jobs_open'] ?? false),
+            'style_tools' => self::styleLabelMap($offers['style_tools'] ?? []),
+            'style_instruments' => self::styleLabelMap($offers['style_instruments'] ?? []),
+            'style_games' => self::styleLabelMap($offers['style_games'] ?? []),
+            'style_jobs' => self::styleLabelMap($offers['style_jobs'] ?? []),
+        ];
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private static function styleLabelMap(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+        $out = [];
+        foreach ($value as $slug => $labels) {
+            if (is_string($slug)) {
+                $out[$slug] = self::stringList($labels);
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -187,6 +351,122 @@ final class SpecializationProgressionCatalog
         }
 
         return null;
+    }
+
+    private static function languagesOpen(string $text): bool
+    {
+        $normalized = mb_strtolower($text);
+
+        return str_contains($normalized, 'langue')
+            && (str_contains($normalized, 'apprendre')
+                || str_contains($normalized, 'jusqu')
+                || str_contains($normalized, 'peux'));
+    }
+
+    private static function jobsOpen(string $jobsText, string $blob): bool
+    {
+        $normalized = mb_strtolower($jobsText !== '' ? $jobsText : $blob);
+        if (str_contains($normalized, 'pas de métier')) {
+            return false;
+        }
+
+        return $jobsText !== '' || str_contains($normalized, 'métier');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function styleHighlightLabels(string $text): array
+    {
+        $fromList = self::labelsFromText($text);
+        if ($fromList !== []) {
+            return $fromList;
+        }
+        if (preg_match('/en avant\s+(.+)$/iu', $text, $match)) {
+            return self::splitLabels($match[1]);
+        }
+        if (preg_match('/:\s*(.+)$/u', $text, $match)) {
+            return self::splitLabels($match[1]);
+        }
+
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function grantedTools(string $text): array
+    {
+        if (! preg_match('/offert[^:]*:\s*([^.]+)/iu', $text, $match)) {
+            return [];
+        }
+
+        return self::splitLabels($match[1]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function labelsFromText(string $text): array
+    {
+        if ($text === '') {
+            return [];
+        }
+        if (preg_match('/parmi\s*:\s*(.+)$/iu', $text, $match)) {
+            return self::splitLabels($match[1]);
+        }
+        if (preg_match('/:\s*(.+)$/u', $text, $match) && ! str_contains(mb_strtolower($text), 'pas de ')) {
+            return self::splitLabels($match[1]);
+        }
+        if (preg_match('/maîtriser\s+(.+)$/iu', $text, $match)) {
+            return self::splitLabels($match[1]);
+        }
+
+        return [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function splitLabels(string $text): array
+    {
+        $text = str_replace(['.', ';'], ',', $text);
+        $text = preg_replace('/\s+ou\s+/iu', ',', $text) ?? $text;
+        $text = preg_replace('/\s+et\s+/iu', ',', $text) ?? $text;
+        $parts = [];
+        foreach (explode(',', $text) as $part) {
+            $label = trim($part);
+            $label = preg_replace('/^(un|une|des|du|de la|de l[’\']|le|la|les)\s+/iu', '', $label) ?? $label;
+            $label = trim($label, " \t\n\r\0\x0B()«»\"'");
+            if ($label === '' || mb_strlen($label) > 80) {
+                continue;
+            }
+            if (preg_match('/^(tu |le reste|pas de |jusqu)/iu', $label)) {
+                continue;
+            }
+            $parts[] = $label;
+        }
+
+        return array_values(array_unique($parts));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function stringList(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+        $out = [];
+        foreach ($value as $item) {
+            $label = trim((string) $item);
+            if ($label !== '') {
+                $out[] = $label;
+            }
+        }
+
+        return array_values(array_unique($out));
     }
 
     /**

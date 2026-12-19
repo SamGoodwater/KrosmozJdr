@@ -20,7 +20,6 @@ use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\Type\ItemType;
 use App\Models\User;
-use App\Support\Creature\CreatureSize;
 use App\Support\Npc\NpcRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +42,7 @@ class NpcControllerCompleteTest extends TestCase
             'location' => 'Astrub',
             'level' => '8',
             'npc_role' => NpcRole::GUARD,
-            'size' => CreatureSize::MOYEN,
+            'size' => 'Moyen',
             'redirect_after_create' => 'edit',
         ]);
 
@@ -52,7 +51,7 @@ class NpcControllerCompleteTest extends TestCase
         $this->assertInstanceOf(Creature::class, $npc->creature);
         $this->assertSame('Astrub', $npc->creature->location);
         $this->assertSame(NpcRole::GUARD, $npc->npc_role);
-        $this->assertSame(CreatureSize::MOYEN, (int) $npc->size);
+        $this->assertSame('Moyen', $npc->size);
         $this->assertSame($npc->state, $npc->creature->state);
         $this->assertSame($admin->id, $npc->creature->created_by);
         $this->assertNull($npc->creature->life);
@@ -260,16 +259,14 @@ class NpcControllerCompleteTest extends TestCase
             ->patch(route('entities.npcs.update', $npc), [
                 'name' => 'Nouveau nom',
                 'location' => 'Bonta',
-                'npc_role' => NpcRole::MERCHANT,
-                'intimidation_ability' => 'chance',
+                'npc_role' => 'Forgeron du village, seulement pour quelques clients.',
             ])
             ->assertRedirect(route('entities.npcs.edit', $npc));
 
         $npc->refresh();
         $this->assertSame('Nouveau nom', $npc->creature->name);
         $this->assertSame('Bonta', $npc->creature->location);
-        $this->assertSame('chance', $npc->creature->intimidation_ability);
-        $this->assertSame(NpcRole::MERCHANT, $npc->npc_role);
+        $this->assertSame('Forgeron du village, seulement pour quelques clients.', $npc->npc_role);
     }
 
     public function test_update_languages_syncs_pivot_order(): void
@@ -444,6 +441,22 @@ class NpcControllerCompleteTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_create_options_lists_visible_classes_and_specializations(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $breed = Breed::factory()->create(['name' => 'Classe Visible', 'state' => Breed::STATE_PLAYABLE]);
+        $specialization = Specialization::factory()->create([
+            'name' => 'Spé Visible',
+            'state' => Specialization::STATE_PLAYABLE,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson(route('entities.npcs.create-options'))
+            ->assertOk()
+            ->assertJsonFragment(['id' => $breed->id, 'name' => 'Classe Visible'])
+            ->assertJsonFragment(['id' => $specialization->id, 'name' => 'Spé Visible']);
+    }
+
     public function test_admin_index_is_thin_shell_with_filters_only(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
@@ -457,7 +470,8 @@ class NpcControllerCompleteTest extends TestCase
                 ->where('filters.search', 'gany')
                 ->where('filters.state', 'draft')
                 ->missing('npcs')
-                ->missing('breeds'));
+                ->has('breeds')
+                ->has('specializations'));
     }
 
     public function test_show_hides_foreign_draft_breed_and_specialization_from_guest(): void
@@ -572,5 +586,136 @@ class NpcControllerCompleteTest extends TestCase
                 ->component('Pages/entity/npc/Edit')
                 ->where('npc.data.breed.id', $draftBreed->id)
                 ->where('npc.data.specialization.id', $draftSpec->id));
+    }
+
+    public function test_store_rejects_duplicate_npc_name_ignoring_case(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $existing = Npc::factory()->create();
+        $existing->creature?->update(['name' => 'Ganymède']);
+
+        $this->actingAs($admin)
+            ->from(route('entities.npcs.index'))
+            ->post(route('entities.npcs.store'), [
+                'name' => '  ganymède  ',
+            ])
+            ->assertRedirect(route('entities.npcs.index'))
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_update_rejects_duplicate_npc_name_except_itself(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $taken = Npc::factory()->create();
+        $taken->creature?->update(['name' => 'Dathura']);
+        $npc = Npc::factory()->create();
+        $npc->creature?->update(['name' => 'Milicien']);
+
+        $this->actingAs($admin)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.update', $npc), [
+                'name' => '  dathura  ',
+            ])
+            ->assertRedirect(route('entities.npcs.edit', $npc))
+            ->assertSessionHasErrors('name');
+
+        $this->actingAs($admin)
+            ->get(route('entities.npcs.edit', $npc))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Pages/entity/npc/Edit')
+                ->where('errors.name', 'Ce nom est déjà utilisé.'));
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'name' => 'Milicien',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->creature?->update(['name' => 'Dathura']);
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'name' => 'Dathura',
+                'age' => '40 ans',
+            ])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('40 ans', $npc->fresh()->age);
+    }
+
+    public function test_trashed_npc_still_blocks_the_name(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $existing = Npc::factory()->create();
+        $existing->creature?->update(['name' => 'Tabach']);
+        $existing->delete();
+
+        $this->actingAs($admin)
+            ->post(route('entities.npcs.store'), ['name' => 'Tabach'])
+            ->assertSessionHasErrors('name');
+    }
+
+    public function test_update_keeps_overridden_score_when_career_changes(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['level' => '1', 'strong' => null, 'strong_context' => '6']);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'career' => [
+                    'levels' => [
+                        '1' => [
+                            'scores' => [
+                                'strong' => 14, 'intel' => 12, 'agi' => 8,
+                                'chance' => 8, 'sagesse' => 8, 'vitality' => 8,
+                            ],
+                        ],
+                    ],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertSame('6', (string) $npc->creature?->strong_context);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'strong' => '16',
+                'strong_context' => '',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertContains('strong', $npc->stat_overrides ?? []);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'career' => [
+                    'levels' => [
+                        '1' => [
+                            'scores' => [
+                                'strong' => 12, 'intel' => 14, 'agi' => 8,
+                                'chance' => 8, 'sagesse' => 8, 'vitality' => 8,
+                            ],
+                        ],
+                    ],
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertSame('16', (string) $npc->creature?->fresh()->strong);
+        $this->assertContains('strong', $npc->stat_overrides ?? []);
+
+        $this->actingAs($admin)
+            ->patch(route('entities.npcs.update', $npc), [
+                'strong' => '',
+                'strong_context' => '4',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $npc->refresh();
+        $this->assertNotContains('strong', $npc->stat_overrides ?? []);
+        $this->assertSame('4', (string) $npc->creature?->fresh()->strong_context);
     }
 }

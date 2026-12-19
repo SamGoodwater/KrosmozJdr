@@ -174,6 +174,7 @@ const filterShellClass = (col) => {
     if (layout === "text") return "flex flex-col gap-1 w-full max-w-xs";
     if (layout === "range") return "flex flex-col gap-1 w-full max-w-xs min-w-0 @sm/table:min-w-40";
     if (layout === "picked-range") return "flex flex-col gap-1 w-full @sm/table:w-auto @sm/table:min-w-56";
+    if (layout === "skill-profile") return "flex flex-col gap-1 w-full max-w-xs";
     if (layout === "toggle") return "flex flex-col gap-1 w-auto";
     if (layout === "chips") return "flex flex-col gap-1 min-w-0 max-w-full";
     return "flex flex-col gap-1 w-full @sm/table:w-auto";
@@ -476,6 +477,24 @@ const clearBooleanFilter = (filterId) => {
     updateFilter(filterId, "");
 };
 
+const skillProfileValue = (filterId) => {
+    const raw = values.value?.[filterId];
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+};
+
+const patchSkillProfile = (filterId, patch) => {
+    const next = { ...skillProfileValue(filterId), ...patch };
+    const bonus = next.bonus === null || typeof next.bonus === "undefined" ? "" : String(next.bonus);
+    const active = bonus !== "" || next.mastery === "1" || next.mastery === 1 || next.expertise === "1" || next.expertise === 1;
+    if (!active) {
+        updateFilter(filterId, "");
+        return;
+    }
+    if (bonus === "") delete next.bonus;
+    else next.bonus = bonus;
+    updateFilter(filterId, next);
+};
+
 const hasBooleanFilter = (filterId) => getRawFilterValue(filterId) !== "";
 
 const isBooleanIndeterminate = (raw) => raw === "";
@@ -530,6 +549,23 @@ const activeBadges = computed(() => {
                 type: "toggle",
                 value: "1",
                 label: `${getFilterLabel(col)}: ${String(f?.onLabel || "Activé")}`,
+            });
+            continue;
+        }
+
+        if (f.type === "skill-profile") {
+            if (!raw || typeof raw !== "object") continue;
+            const bits = [];
+            if (raw.bonus !== "" && raw.bonus != null) bits.push(`bonus ≥ ${raw.bonus}`);
+            if (String(raw.mastery) === "1") bits.push("maîtrise");
+            if (String(raw.expertise) === "1") bits.push("expertise");
+            if (!bits.length) continue;
+            badges.push({
+                key: `${f.id}`,
+                filterId: f.id,
+                type: "skill-profile",
+                value: bits.join(", "),
+                label: `${getFilterLabel(col)}: ${bits.join(", ")}`,
             });
             continue;
         }
@@ -1280,6 +1316,38 @@ const clearAllActiveFilters = () => {
                 </div>
 
                 <!-- range (min / max) -->
+                <div
+                    v-else-if="col.filter.type === 'skill-profile'"
+                    class="flex flex-wrap items-center gap-2"
+                >
+                    <input
+                        type="number"
+                        class="input input-bordered input-xs w-16"
+                        placeholder="Bonus"
+                        :aria-label="`Bonus ${getFilterLabel(col)}`"
+                        :value="skillProfileValue(col.filter.id).bonus ?? ''"
+                        @input="patchSkillProfile(col.filter.id, { bonus: $event.target.value })"
+                    />
+                    <label class="flex items-center gap-1 text-xs">
+                        <input
+                            type="checkbox"
+                            class="checkbox checkbox-xs"
+                            :checked="String(skillProfileValue(col.filter.id).mastery) === '1'"
+                            @change="patchSkillProfile(col.filter.id, { mastery: $event.target.checked ? '1' : '' })"
+                        />
+                        Maîtrise
+                    </label>
+                    <label v-if="col.filter.ui?.expertise" class="flex items-center gap-1 text-xs">
+                        <input
+                            type="checkbox"
+                            class="checkbox checkbox-xs"
+                            :checked="String(skillProfileValue(col.filter.id).expertise) === '1'"
+                            @change="patchSkillProfile(col.filter.id, { expertise: $event.target.checked ? '1' : '' })"
+                        />
+                        Expertise
+                    </label>
+                </div>
+
                 <RangeDualCore
                     v-else-if="col.filter.type === 'range'"
                     :model-value="getRangeModelValue(col)"

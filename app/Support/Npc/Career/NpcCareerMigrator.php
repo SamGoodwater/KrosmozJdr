@@ -111,13 +111,27 @@ final class NpcCareerMigrator
             $aptitudeLevels[(int) $aptitude->id] = (int) ($aptitude->pivot->level ?? 1);
         }
 
+        $progression = app(SpecializationProgressionCatalog::class)->forSpecialization($npc->specialization);
         foreach ($picks['capability_ids'] ?? [] as $id) {
             $id = (int) $id;
             $level = $capabilityLevels[$id] ?? 1;
             if (! in_array($level, NpcCareerRules::SPEC_LEVELS, true)) {
                 $level = 1;
             }
-            $levels[$level]['capabilities'][] = $id;
+            $offer = is_array($progression['levels'][$level] ?? null) ? $progression['levels'][$level] : [];
+            $imposed = 0;
+            foreach ($offer['capabilities'] ?? [] as $capability) {
+                if (($capability['imposed'] ?? false) === true) {
+                    $imposed++;
+                }
+            }
+            $quota = max(0, (int) ($offer['capacity_pick'] ?? 0) - $imposed);
+            $kept = $levels[$level]['capabilities'] ?? [];
+            if (count($kept) < $quota) {
+                $levels[$level]['capabilities'][] = $id;
+            } else {
+                $levels[$level]['additions'][] = ['type' => 'capability', 'id' => $id];
+            }
         }
         foreach ($picks['aptitude_ids'] ?? [] as $id) {
             $id = (int) $id;
@@ -125,7 +139,14 @@ final class NpcCareerMigrator
             if (! in_array($level, NpcCareerRules::SPEC_LEVELS, true)) {
                 $level = 1;
             }
-            $levels[$level]['aptitudes'][] = $id;
+            $offer = is_array($progression['levels'][$level] ?? null) ? $progression['levels'][$level] : [];
+            $quota = (int) ($offer['aptitude_pick'] ?? 0);
+            $kept = $levels[$level]['aptitudes'] ?? [];
+            if (count($kept) < $quota) {
+                $levels[$level]['aptitudes'][] = $id;
+            } else {
+                $levels[$level]['additions'][] = ['type' => 'aptitude', 'id' => $id];
+            }
         }
     }
 }

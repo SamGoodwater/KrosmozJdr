@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\ResolvesRouteModelId;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Http\Requests\Concerns\ValidatesProfileMasteryFields;
 use App\Models\Entity\Specialization;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -17,9 +19,9 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateSpecializationRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use ResolvesRouteModelId;
+    use RestrictsAccessLevelMutation;
     use ValidatesProfileMasteryFields;
 
     /**
@@ -40,7 +42,7 @@ class UpdateSpecializationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255', new UniqueEntityName('specializations', $this->routeModelId('specialization'))],
             'short_description' => ['sometimes', 'nullable', 'string'],
             'description' => ['nullable', 'string'],
             'state' => ['nullable', 'string', EntityState::rule()],

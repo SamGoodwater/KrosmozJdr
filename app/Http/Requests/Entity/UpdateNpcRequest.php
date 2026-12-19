@@ -7,10 +7,11 @@ use App\Http\Requests\Concerns\GuardsPlayableState;
 use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Http\Requests\Concerns\ValidatesCreatureComposableCharacteristics;
 use App\Models\Entity\Npc;
-use App\Support\Creature\CreatureSize;
-use App\Support\Npc\NpcRole;
+use App\Rules\UniqueNpcName;
+use App\Support\Npc\Career\NpcCareerPreparer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 /**
@@ -36,18 +37,17 @@ class UpdateNpcRequest extends FormRequest
     {
         return array_merge([
             'creature_id' => ['sometimes', 'nullable', 'integer', 'exists:creatures,id'],
-            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'name' => ['sometimes', 'nullable', 'string', 'max:255', new UniqueNpcName($this->npcId())],
             'description' => ['nullable', 'string'],
             'level' => ['nullable', 'string', 'max:255'],
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
             'location' => ['nullable', 'string', 'max:255'],
-            'hostility' => ['nullable', 'integer', 'min:0', 'max:4'],
-            'intimidation_ability' => ['sometimes', 'nullable', 'string', 'in:strength,chance'],
             'story' => ['nullable', 'string'],
-            'historical' => ['nullable', 'string'],
+            'temperament' => ['nullable', 'string'],
             'age' => ['nullable', 'string', 'max:255'],
-            'size' => ['nullable', 'integer', CreatureSize::rule()],
-            'npc_role' => ['nullable', 'string', NpcRole::rule()],
+            'size' => ['nullable', 'string', 'max:255'],
+            'weight' => ['nullable', 'string', 'max:255'],
+            'npc_role' => ['nullable', 'string', 'max:65000'],
             'breed_id' => ['nullable', 'integer', 'exists:breeds,id'],
             'specialization_id' => ['nullable', 'integer', 'exists:specializations,id'],
             'career' => ['sometimes', 'array'],
@@ -70,6 +70,39 @@ class UpdateNpcRequest extends FormRequest
             $this->validateCreatureLevelField($validator);
             $this->validateCreatureComposableFields($validator);
         });
+        $validator->after(function (Validator $validator): void {
+            $this->validateCareer($validator);
+        });
+    }
+
+    /**
+     * Barème de carrière : emplacements de classe, quotas, ids du sac.
+     */
+    private function validateCareer(Validator $validator): void
+    {
+        if ($validator->errors()->isNotEmpty()) {
+            return;
+        }
+        $npc = $this->route('npc');
+        if (! $npc instanceof Npc) {
+            return;
+        }
+        $payload = $this->all();
+        if (! array_key_exists('career', $payload)
+            && ! array_key_exists('breed_id', $payload)
+            && ! array_key_exists('specialization_id', $payload)) {
+            return;
+        }
+
+        try {
+            app(NpcCareerPreparer::class)->prepare($npc, $payload);
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $key => $messages) {
+                foreach ($messages as $message) {
+                    $validator->errors()->add($key, $message);
+                }
+            }
+        }
     }
 
     protected function playableModelClass(): string
@@ -80,6 +113,9 @@ class UpdateNpcRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => trim((string) $this->input('name'))]);
+        }
 
         // `creatures.level` NOT NULL : retirer null/vide (ConvertEmptyStringsToNull).
         if ($this->exists('level')) {
@@ -89,5 +125,15 @@ class UpdateNpcRequest extends FormRequest
                 $this->query->remove('level');
             }
         }
+    }
+
+    private function npcId(): ?int
+    {
+        $npc = $this->route('npc');
+        if ($npc instanceof Npc) {
+            return (int) $npc->id;
+        }
+
+        return is_numeric($npc) ? (int) $npc : null;
     }
 }

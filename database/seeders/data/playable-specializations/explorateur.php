@@ -94,6 +94,42 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'athletics_mastery',
+                    'investigation_mastery',
+                    'nature_mastery',
+                    'perception_mastery',
+                    'survival_mastery',
+                ],
+                'save' => 'save_agility_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'corde',
+                    'grappin',
+                    'lanterne',
+                    'filtre à eau',
+                    'piquets de camp',
+                    'carnet de cartes',
+                ],
+                'granted_tools' => [
+                    'boussole',
+                ],
+                'instruments' => [],
+                'games' => [
+                    'dés',
+                    'osselets',
+                    'cartes',
+                ],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (boussole) · 1 sauvegarde (Agilité) · 1 aptitude · Orientation + 1 capacité',
             'flavor' => 'Tu poses une boussole, une corde, un carnet. Le premier geste, c’est de savoir dans quelle direction tu vas.',
             'masteries' => [
@@ -139,6 +175,78 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [
+                        'investigation_mastery',
+                        'perception_mastery',
+                        'survival_mastery',
+                    ],
+                    'pisteur-euse' => [
+                        'investigation_mastery',
+                        'perception_mastery',
+                        'survival_mastery',
+                    ],
+                    'eclaireur-euse' => [
+                        'athletics_mastery',
+                        'perception_mastery',
+                        'stealth_mastery',
+                    ],
+                    'campeur-euse' => [
+                        'athletics_mastery',
+                        'nature_mastery',
+                        'survival_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'guide' => 'save_wisdom_mastery',
+                    'pisteur-euse' => 'save_intelligence_mastery',
+                    'eclaireur-euse' => 'save_strength_mastery',
+                    'campeur-euse' => 'save_vitality_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [],
+                    'pisteur-euse' => [
+                        'carnet de cartes',
+                        'pour noter les traces',
+                    ],
+                    'eclaireur-euse' => [
+                        'corde',
+                        'grappin',
+                    ],
+                    'campeur-euse' => [
+                        'filtre à eau',
+                        'piquets de camp',
+                    ],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'flavor' => 'Tu ne te perds plus. Les autres, parfois, si tu les lâches.',
             'unlock_style' => true,
@@ -284,6 +392,54 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [
+                        'nécessaire de cartographe',
+                    ],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [
+                        'lanterne sourde',
+                    ],
+                    'campeur-euse' => [
+                        'ustensiles de cuisine',
+                    ],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Tu dessines pour que les autres reviennent. Pas pour décorer.',
             'masteries' => [
@@ -401,6 +557,48 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'Un geste, un cercle, un silence. Le camp tient.',
             'masteries' => [
@@ -534,6 +732,58 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [],
+                    'pisteur-euse' => [
+                        'nécessaire de moulage (plâtre',
+                        'cire',
+                    ],
+                    'eclaireur-euse' => [
+                        'crampons',
+                        'pitons',
+                    ],
+                    'campeur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [
+                        'jeu de camp de plus (dés',
+                        'osselets',
+                        'cartes',
+                    ],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Tu as déjà foulé ce coin de terre. Il te le rend un peu.',
             'masteries' => [
@@ -635,6 +885,48 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Tu vois le campement d’hier, le piège d’avant-hier, et celui qu’on n’a pas encore tendu.',
             'masteries' => [
@@ -759,6 +1051,48 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_games' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'guide' => [],
+                    'pisteur-euse' => [],
+                    'eclaireur-euse' => [],
+                    'campeur-euse' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Le Monde a des plis. Tu en as marché quelques-uns.',
             'masteries' => [

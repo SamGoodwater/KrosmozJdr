@@ -57,8 +57,16 @@ export class Npc extends BaseModel {
         return this._data.story || null;
     }
 
-    get historical() {
-        return this._data.historical || null;
+    get temperament() {
+        return this._data.temperament || null;
+    }
+
+    get weight() {
+        return this._data.weight || null;
+    }
+
+    get statOverrides() {
+        return this._data.stat_overrides || [];
     }
 
     get age() {
@@ -175,8 +183,10 @@ export class Npc extends BaseModel {
                 return this._toCreatureStateCell(options);
             case 'story':
                 return this._toStoryCell(format, size, options);
-            case 'historical':
-                return this._toHistoricalCell(format, size, options);
+            case 'temperament':
+                return this._toStoryCell(format, size, options);
+            case 'weight':
+                return this._toAgeCell(format, size, options);
             case 'age':
                 return this._toAgeCell(format, size, options);
             case 'size':
@@ -651,24 +661,6 @@ export class Npc extends BaseModel {
     }
 
     /**
-     * Génère une cellule pour l'historique
-     * @private
-     */
-    _toHistoricalCell(format, size, options) {
-        const historical = this.historical || '-';
-        
-        return {
-            type: 'text',
-            value: historical,
-            params: {
-                truncate: format.truncate || (size === 'xs' || size === 'sm' ? 30 : (size === 'md' ? 50 : null)),
-                searchValue: historical === '-' ? '' : historical,
-                sortValue: historical,
-            },
-        };
-    }
-
-    /**
      * Génère une cellule pour l'âge
      * @private
      */
@@ -711,9 +703,9 @@ export class Npc extends BaseModel {
             type: 'badge',
             value: label,
             params: {
-                sortValue: Number.isFinite(numeric) ? numeric : label,
+                sortValue: label,
                 searchValue: label === '-' ? '' : label,
-                filterValue: Number.isFinite(numeric) ? String(numeric) : '',
+                filterValue: label === '-' ? '' : label,
             },
         };
     }
@@ -790,7 +782,8 @@ export class Npc extends BaseModel {
             location: this.location,
             hostility: this.hostility,
             story: this.story,
-            historical: this.historical,
+            temperament: this.temperament,
+            weight: this.weight,
             age: this.age,
             size: this.size,
             npc_role: this.npcRole,

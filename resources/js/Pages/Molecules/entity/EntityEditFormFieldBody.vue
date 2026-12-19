@@ -16,6 +16,7 @@ import AreaNotationField from '@/Pages/Molecules/data-input/AreaNotationField.vu
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import RichTextEditorField from '@/Pages/Molecules/data-input/RichTextEditorField.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
+import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
 import Image from '@/Pages/Atoms/data-display/Image.vue';
 import { getByDbColumn, getMonsterFieldMeta } from '@/Composables/store/useCharacteristicsStore';
 import CharacteristicGmButton from '@/Pages/Molecules/data-display/CharacteristicGmButton.vue';
@@ -670,10 +671,27 @@ const resolvedSelectOptions = computed(() => {
             :class="textFieldAccentClass"
             :style="textFieldAccentStyle"
         >
+            <div
+                v-if="field.config.helpIcon && getFieldHelper(field.key, field.config)"
+                class="mb-1 flex items-center gap-1"
+            >
+                <span class="text-sm font-medium text-base-content">
+                    {{ getFieldLabel(field.key, field.config) }}
+                </span>
+                <Tooltip :content="getFieldHelper(field.key, field.config)" placement="top">
+                    <button
+                        type="button"
+                        class="btn btn-ghost btn-xs btn-circle"
+                        :aria-label="`Aide : ${getFieldLabel(field.key, field.config)}`"
+                    >
+                        <i class="fa-solid fa-circle-info" aria-hidden="true" />
+                    </button>
+                </Tooltip>
+            </div>
             <InputField
                 v-model="form[field.key]"
                 @update:model-value="() => markDirty(field.key)"
-                :label="getFieldLabel(field.key, field.config)"
+                :label="field.config.helpIcon ? undefined : getFieldLabel(field.key, field.config)"
                 :type="field.config.type || 'text'"
                 :required="field.config.required"
                 :helper="getFieldHelper(field.key, field.config)"

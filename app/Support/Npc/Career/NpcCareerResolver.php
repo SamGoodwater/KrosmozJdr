@@ -77,6 +77,18 @@ final class NpcCareerResolver
                         'removed_at' => null,
                     ];
                 }
+                foreach ($offer['granted_tools'] ?? [] as $label) {
+                    $label = trim((string) $label);
+                    if ($label === '') {
+                        continue;
+                    }
+                    $extras[] = [
+                        'type' => 'tool',
+                        'label' => $label,
+                        'origin' => 'specialization',
+                        'acquired_level' => $level,
+                    ];
+                }
             }
             if ($level === 3 && is_array($offer)) {
                 $style = $career->style();

@@ -7,6 +7,7 @@ use App\Http\Requests\Concerns\FillsNarrativeSheetDefaults;
 use App\Http\Requests\Concerns\GuardsPlayableState;
 use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Scenario;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -37,7 +38,7 @@ class StoreScenarioRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new UniqueEntityName('scenarios')],
             'description' => ['nullable', 'string', 'max:1000'],
             'slug' => ['required', 'string', 'max:255', 'unique:scenarios,slug'],
             'keyword' => ['nullable', 'string', 'max:255'],

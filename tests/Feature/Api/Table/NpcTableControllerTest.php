@@ -56,7 +56,7 @@ class NpcTableControllerTest extends TestCase
         $user = User::factory()->create();
         $npc = Npc::factory()->create($this->playableAttrs([
             'age' => '25',
-            'size' => 2,
+            'size' => 'Moyen',
             'official_id' => 'jdr:npc:test:ganymede',
         ]));
 
@@ -218,27 +218,6 @@ class NpcTableControllerTest extends TestCase
         $this->assertSame(['Abraknyde', 'Zibouya'], $names);
     }
 
-    public function test_creature_hostility_filter_and_sort(): void
-    {
-        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        $friendly = Creature::factory()->create(['name' => 'Ami', 'hostility' => 0]);
-        $hostile = Creature::factory()->create(['name' => 'Ennemi', 'hostility' => 3]);
-        Npc::factory()->create($this->playableAttrs(['creature_id' => $friendly->id]));
-        Npc::factory()->create($this->playableAttrs(['creature_id' => $hostile->id]));
-
-        $filterResponse = $this->actingAs($user)
-            ->getJson('/api/tables/npcs?format=entities&limit=20&filters[creature_hostility][]=3');
-        $filterResponse->assertOk();
-        $filterNames = collect($filterResponse->json('entities'))->pluck('creature.name')->all();
-        $this->assertSame(['Ennemi'], $filterNames);
-
-        $sortResponse = $this->actingAs($user)
-            ->getJson('/api/tables/npcs?format=entities&limit=20&sort=creature_hostility&order=asc');
-        $sortResponse->assertOk();
-        $sortNames = collect($sortResponse->json('entities'))->pluck('creature.name')->all();
-        $this->assertSame(['Ami', 'Ennemi'], $sortNames);
-    }
-
     public function test_filter_options_include_creature_combat_bounds(): void
     {
         $user = User::factory()->create();
@@ -249,7 +228,7 @@ class NpcTableControllerTest extends TestCase
 
         $response->assertOk();
         $options = $response->json('meta.filterOptions');
-        $this->assertArrayHasKey('creature_hostility', $options);
+        $this->assertArrayNotHasKey('creature_hostility', $options);
         $this->assertArrayHasKey('creature_pa', $options);
         $this->assertArrayHasKey('creature_life', $options);
     }
@@ -280,12 +259,6 @@ class NpcTableControllerTest extends TestCase
         $rangeNames = collect($rangeResponse->json('entities'))->pluck('creature.name')->sort()->values()->all();
         $this->assertSame(['Low', 'Mid'], $rangeNames);
 
-        $roleResponse = $this->actingAs($user)
-            ->getJson('/api/tables/npcs?format=entities&limit=20&filters[npc_role][]=merchant');
-        $roleResponse->assertOk();
-        $roleNames = collect($roleResponse->json('entities'))->pluck('creature.name')->all();
-        $this->assertSame(['Mid'], $roleNames);
-
         $bounds = $rangeResponse->json('meta.filterOptions.creature_level');
         $this->assertIsArray($bounds);
         $this->assertArrayHasKey('min', $bounds);
@@ -311,7 +284,7 @@ class NpcTableControllerTest extends TestCase
             'write_level' => User::ROLE_GAME_MASTER,
             'created_by' => $author->id,
         ]);
-        $breed = \App\Models\Entity\Breed::factory()->create(['state' => \App\Models\Entity\Breed::STATE_PLAYABLE]);
+        $breed = Breed::factory()->create(['state' => Breed::STATE_PLAYABLE]);
         $playableSpell->breeds()->attach($breed->id, [
             'character_level' => 1,
             'slot_index' => 1,

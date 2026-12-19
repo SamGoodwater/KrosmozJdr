@@ -28,6 +28,7 @@ import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSe
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import NpcCareerSlice from "@/Pages/Molecules/entity/npc/NpcCareerSlice.vue";
+import NpcCareerOriginChips from "@/Pages/Molecules/entity/npc/NpcCareerOriginChips.vue";
 import NpcClassGrimoireRead from "@/Pages/Molecules/entity/npc/NpcClassGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import EntityViewTextLink from "@/Pages/Molecules/entity/shared/EntityViewTextLink.vue";
@@ -100,6 +101,9 @@ const canShowField = (fieldKey) => {
 };
 
 const entity = computed(() => props.npc);
+const careerSheet = computed(
+    () => entity.value?.career_sheet || entity.value?._data?.career_sheet || null,
+);
 
 const creatureData = computed(
     () => entity.value?.creature ?? entity.value?._data?.creature ?? null,
@@ -172,7 +176,8 @@ const displayName = computed(
 
 const descriptionFull = computed(() => {
     const d = creatureData.value?.description;
-    return d && String(d).trim() ? String(d) : "";
+    if (!d || !String(d).trim()) return "";
+    return String(d).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 });
 
 const cellOpts = () => ({ size: "xs", context: "minimal", ctx: props.tableMeta });
@@ -184,11 +189,8 @@ function getCell(fieldKey) {
     return { type: "text", value: "—", params: {} };
 }
 
-const roleCell = computed(() => getCell("npc_role"));
 const locationCell = computed(() => getCell("creature_location"));
 const sizeCell = computed(() => getCell("size"));
-const hostilityCell = computed(() => getCell("creature_hostility"));
-
 const breedData = computed(
     () => entity.value?.breed ?? entity.value?._data?.breed ?? null,
 );
@@ -224,9 +226,6 @@ const showSpecialization = computed(
         canShowField("specialization") &&
         Boolean(specializationData.value?.id || specializationData.value?.name),
 );
-const showRole = computed(
-    () => canShowField("npc_role") && cellHasRenderableContent(roleCell.value),
-);
 const showLocation = computed(
     () =>
         canShowField("creature_location") &&
@@ -235,12 +234,6 @@ const showLocation = computed(
 const showSizeCell = computed(
     () => canShowField("size") && cellHasRenderableContent(sizeCell.value),
 );
-const showHostility = computed(
-    () =>
-        canShowField("creature_hostility") &&
-        cellHasRenderableContent(hostilityCell.value),
-);
-
 const linkedLanguages = computed(() => {
     const raw = entity.value?._data?.languages ?? entity.value?.languages;
     return Array.isArray(raw) ? raw : [];
@@ -299,11 +292,6 @@ const handleAction = async (actionKey) => {
                                 name-max-width-class="max-w-[7.5rem]"
                             />
                             <CellRenderer
-                                v-if="showRole"
-                                :cell="roleCell"
-                                class="inline-flex text-[11px]"
-                            />
-                            <CellRenderer
                                 v-if="showLocation"
                                 :cell="locationCell"
                                 class="inline-flex text-[11px]"
@@ -328,11 +316,6 @@ const handleAction = async (actionKey) => {
                                 v-if="showSizeCell"
                                 :cell="sizeCell"
                                 class="inline-flex text-[11px] text-base-content/80"
-                            />
-                            <CellRenderer
-                                v-if="showHostility"
-                                :cell="hostilityCell"
-                                class="inline-flex text-[11px] text-base-content/85"
                             />
                         </div>
                         <div
@@ -420,11 +403,6 @@ const handleAction = async (actionKey) => {
                                 name-max-width-class="max-w-[7.5rem]"
                             />
                             <CellRenderer
-                                v-if="showRole"
-                                :cell="roleCell"
-                                class="inline-flex text-[11px]"
-                            />
-                            <CellRenderer
                                 v-if="showLocation"
                                 :cell="locationCell"
                                 class="inline-flex text-[11px]"
@@ -450,11 +428,6 @@ const handleAction = async (actionKey) => {
                                 :cell="sizeCell"
                                 class="inline-flex text-[11px] text-base-content/80"
                             />
-                            <CellRenderer
-                                v-if="showHostility"
-                                :cell="hostilityCell"
-                                class="inline-flex text-[11px] text-base-content/85"
-                            />
                         </div>
                         <p
                             v-if="descriptionFull"
@@ -476,7 +449,13 @@ const handleAction = async (actionKey) => {
                     role="region"
                     aria-label="Traits"
                 >
-                    <CreatureTraitBadges :traits="linkedCreatureTraits" size="xs" />
+                    <NpcCareerOriginChips
+                        v-if="careerSheet"
+                        :items="linkedCreatureTraits"
+                        :origins="careerSheet.presented?.traits || []"
+                        kind="Trait"
+                    />
+                    <CreatureTraitBadges v-else :traits="linkedCreatureTraits" size="xs" />
                 </div>
 
                 <div
@@ -485,7 +464,14 @@ const handleAction = async (actionKey) => {
                     role="region"
                     aria-label="Langues"
                 >
+                    <NpcCareerOriginChips
+                        v-if="careerSheet"
+                        :items="linkedLanguages"
+                        :origins="careerSheet.presented?.languages || []"
+                        kind="Langue"
+                    />
                     <EntityLanguagesInline
+                        v-else
                         :languages="linkedLanguages"
                         variant="minimal"
                     />
@@ -521,6 +507,17 @@ const handleAction = async (actionKey) => {
                 </div>
 
                 <div
+                    v-if="careerSheet"
+                    class="mt-1.5 border-t border-base-300/80 pt-1.5"
+                    role="region"
+                    aria-label="Carrière active"
+                >
+                    <NpcCareerSlice
+                        :sheet="careerSheet"
+                        :level="levelEffective"
+                    />
+                </div>
+                <div
                     v-if="hasLinkedSpells"
                     class="mt-1.5 border-t border-base-300/80 pt-1.5"
                     role="region"
@@ -529,11 +526,6 @@ const handleAction = async (actionKey) => {
                     <p class="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-300/90">
                         Grimoire
                     </p>
-                    <NpcCareerSlice
-                        class="mb-2"
-                        :sheet="entity?.career_sheet || entity?._data?.career_sheet || null"
-                        :level="levelEffective"
-                    />
                     <NpcClassGrimoireRead
                         :spells="linkedSpells"
                         :breed="breedData"

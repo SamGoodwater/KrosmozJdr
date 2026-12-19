@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace App\Support\Npc\Career;
 
+use App\Models\Concerns\VisibleToViewer;
 use App\Models\Entity\Aptitude;
 use App\Models\Entity\Capability;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Language;
 use App\Models\Entity\Spell;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Ajoute les noms lisibles sur la fiche calculée (les choix ne gardent que des ids).
  *
- * @example $named = app(NpcCareerNames::class)->apply($presented)
+ * Un lecteur qui n’édite pas ne voit pas le nom d’une fiche brouillon liée dans le sac.
+ *
+ * @example $named = app(NpcCareerNames::class)->apply($presented, $viewer)
  */
 final class NpcCareerNames
 {
@@ -21,14 +26,14 @@ final class NpcCareerNames
      * @param  array<string, mixed>  $presented
      * @return array<string, mixed>
      */
-    public function apply(array $presented): array
+    public function apply(array $presented, ?User $viewer = null): array
     {
-        $presented['capabilities'] = $this->nameRows($presented['capabilities'] ?? [], Capability::class);
-        $presented['aptitudes'] = $this->nameRows($presented['aptitudes'] ?? [], Aptitude::class);
-        $presented['languages'] = $this->nameRows($presented['languages'] ?? [], Language::class);
-        $presented['traits'] = $this->nameRows($presented['traits'] ?? [], CreatureTrait::class);
-        $presented['class_spells'] = $this->nameSpellRows($presented['class_spells'] ?? []);
-        $presented['creature_spells'] = $this->nameSpellRows($presented['creature_spells'] ?? []);
+        $presented['capabilities'] = $this->nameRows($presented['capabilities'] ?? [], Capability::class, $viewer);
+        $presented['aptitudes'] = $this->nameRows($presented['aptitudes'] ?? [], Aptitude::class, $viewer);
+        $presented['languages'] = $this->nameRows($presented['languages'] ?? [], Language::class, $viewer);
+        $presented['traits'] = $this->nameRows($presented['traits'] ?? [], CreatureTrait::class, $viewer);
+        $presented['class_spells'] = $this->nameSpellRows($presented['class_spells'] ?? [], $viewer);
+        $presented['creature_spells'] = $this->nameSpellRows($presented['creature_spells'] ?? [], $viewer);
         $labels = array_flip(NpcCareerRules::SKILL_LABELS);
         foreach ($presented['skills'] ?? [] as $index => $skill) {
             $presented['skills'][$index]['name'] = $labels[$skill['column']] ?? $skill['column'];
@@ -43,41 +48,61 @@ final class NpcCareerNames
 
     /**
      * @param  list<array<string, mixed>>  $rows
-     * @param  class-string  $model
+     * @param  class-string<Model>  $model
      * @return list<array<string, mixed>>
      */
-    private function nameRows(array $rows, string $model): array
+    private function nameRows(array $rows, string $model, ?User $viewer): array
     {
         $ids = array_values(array_unique(array_map(static fn (array $row): int => (int) ($row['id'] ?? 0), $rows)));
         $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
         if ($ids === []) {
             return $rows;
         }
-        $names = $model::query()->whereIn('id', $ids)->pluck('name', 'id');
-        foreach ($rows as $index => $row) {
-            $rows[$index]['name'] = (string) ($names[(int) ($row['id'] ?? 0)] ?? '');
+        $query = $model::query()->whereIn('id', $ids);
+        if ($viewer !== null && in_array(VisibleToViewer::class, class_uses_recursive($model), true)) {
+            $query->visibleToUser($viewer);
+        }
+        $names = $query->pluck('name', 'id');
+        $kept = [];
+        foreach ($rows as $row) {
+            $id = (int) ($row['id'] ?? 0);
+            if ($id > 0 && ! isset($names[$id])) {
+                continue;
+            }
+            $row['name'] = (string) ($names[$id] ?? '');
+            $kept[] = $row;
         }
 
-        return $rows;
+        return $kept;
     }
 
     /**
      * @param  list<array<string, mixed>>  $rows
      * @return list<array<string, mixed>>
      */
-    private function nameSpellRows(array $rows): array
+    private function nameSpellRows(array $rows, ?User $viewer): array
     {
         $ids = array_values(array_unique(array_map(static fn (array $row): int => (int) ($row['spell_id'] ?? 0), $rows)));
         $ids = array_values(array_filter($ids, static fn (int $id): bool => $id > 0));
         if ($ids === []) {
             return $rows;
         }
-        $names = Spell::query()->whereIn('id', $ids)->pluck('name', 'id');
-        foreach ($rows as $index => $row) {
-            $rows[$index]['name'] = (string) ($names[(int) ($row['spell_id'] ?? 0)] ?? '');
+        $query = Spell::query()->whereIn('id', $ids);
+        if ($viewer !== null) {
+            $query->visibleToUser($viewer);
+        }
+        $names = $query->pluck('name', 'id');
+        $kept = [];
+        foreach ($rows as $row) {
+            $spellId = (int) ($row['spell_id'] ?? 0);
+            if ($spellId > 0 && ! isset($names[$spellId])) {
+                continue;
+            }
+            $row['name'] = (string) ($names[$spellId] ?? '');
+            $kept[] = $row;
         }
 
-        return $rows;
+        return $kept;
     }
 
     private function saveLabel(string $column): string

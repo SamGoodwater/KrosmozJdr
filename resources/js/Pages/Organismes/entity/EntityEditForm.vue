@@ -88,7 +88,8 @@ const props = defineProps({
      * `span: 2` = pleine largeur grille ; `columns: 1|2` = colonnes de champs (défaut :
      * 1 si span 2 / spell / capability, 2 si sheet). `collapsedByDefault` pour blocs avancés.
      * Liens d’entités → `span: 2` + `columns: 1`.
-     * `afterSlot: true` = rendu après le slot `#after-sections` (ex. métadonnées en bas de grille).
+     * `afterSlot: true` = rendu après le slot `#after-sections` (ex. narratif).
+     * `lateSlot: true` = rendu après `#after-deferred-sections` (ex. métadonnées tout en bas).
      * `layout: 'media-aside'` = image à gauche, autres champs empilés à droite (pleine largeur).
      * Slot `#section-append-{id}` = contenu sous les champs de la section (ex. invocation).
      *
@@ -101,6 +102,7 @@ const props = defineProps({
      *   columns?: 1|2,
      *   layout?: 'default'|'media-aside',
      *   afterSlot?: boolean,
+     *   lateSlot?: boolean,
      *   collapsedByDefault?: boolean,
      *   collapsedActionLabel?: string,
      *   expandedActionLabel?: string,
@@ -925,6 +927,7 @@ const mainFieldSections = computed(() => {
             columns: Number(columns) === 2 ? 2 : 1,
             layout: sec.layout === "media-aside" ? "media-aside" : "default",
             afterSlot: Boolean(sec.afterSlot),
+            lateSlot: Boolean(sec.lateSlot),
             collapsedByDefault: Boolean(sec.collapsedByDefault),
             collapsedActionLabel: sec.collapsedActionLabel || "Afficher",
             expandedActionLabel: sec.expandedActionLabel || "Replier",
@@ -938,12 +941,17 @@ const mainFieldSections = computed(() => {
 
 /** Sections avant le slot métier (`#after-sections`). */
 const earlyFieldSections = computed(
-    () => mainFieldSections.value?.filter((sec) => !sec.afterSlot) ?? null,
+    () => mainFieldSections.value?.filter((sec) => !sec.afterSlot && !sec.lateSlot) ?? null,
 );
 
-/** Sections après le slot métier (ex. métadonnées en bas de grille). */
+/** Sections après le slot métier (ex. narratif). */
 const deferredFieldSections = computed(
-    () => mainFieldSections.value?.filter((sec) => sec.afterSlot) ?? [],
+    () => mainFieldSections.value?.filter((sec) => sec.afterSlot && !sec.lateSlot) ?? [],
+);
+
+/** Sections tout en bas, après `#after-deferred-sections` (ex. métadonnées). */
+const lateFieldSections = computed(
+    () => mainFieldSections.value?.filter((sec) => sec.lateSlot) ?? [],
 );
 
 const visibleMainFields = computed(() =>
@@ -1833,6 +1841,82 @@ defineExpose({
                             >
                                 <slot :name="`section-append-${sec.id}`" />
                             </div>
+                        </div>
+                    </details>
+                </section>
+
+                <slot name="after-deferred-sections" />
+
+                <section
+                    v-for="sec in lateFieldSections"
+                    :key="sec.id"
+                    :class="[sectionCardClass, spellSectionColClass(sec)]"
+                >
+                    <details :open="!sec.collapsedByDefault" class="group">
+                        <summary
+                            class="mb-2.5 cursor-pointer list-none border-b border-base-300/50 pb-2 md:mb-3 [&::-webkit-details-marker]:hidden"
+                        >
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h2 :class="sectionTitleClass">
+                                        {{ sec.title }}
+                                    </h2>
+                                    <p v-if="sec.subtitle" :class="sectionSubtitleClass">
+                                        {{ sec.subtitle }}
+                                    </p>
+                                </div>
+                                <span class="btn btn-ghost btn-xs h-auto min-h-0 group-open:hidden shrink-0 px-2 py-1 text-xs">
+                                    {{ sec.collapsedActionLabel }}
+                                </span>
+                                <span class="text-xs text-base-content/50 hidden group-open:inline shrink-0 pt-1">
+                                    {{ sec.expandedActionLabel }}
+                                </span>
+                            </div>
+                        </summary>
+                        <div
+                            class="form-fields"
+                            :class="
+                                sec.layout === 'media-aside'
+                                    ? 'form-fields--media-aside'
+                                    : sec.columns === 2
+                                      ? 'form-fields--cols-2'
+                                      : 'form-fields--cols-1'
+                            "
+                        >
+                            <template v-for="field in sec.fields" :key="field.key">
+                                <div
+                                    v-if="field?.config"
+                                    :class="[
+                                        getFieldWrapperClass(field.key),
+                                        sec.layout === 'media-aside' && field.key === 'image'
+                                            ? 'form-field--media'
+                                            : '',
+                                    ]"
+                                >
+                                    <EntityEditFormFieldBody
+                                        :field="field"
+                                        :form="form"
+                                        :is-multi-edit="isMultiEdit"
+                                        :different-fields="props.differentFields"
+                                        :field-dirty="fieldDirty"
+                                        :checkbox-dirty="checkboxDirty"
+                                        :get-field-label="getFieldLabel"
+                                        :get-field-helper="getFieldHelper"
+                                        :get-field-validation="getFieldValidation"
+                                        :get-field-placeholder="getFieldPlaceholder"
+                                        :get-field-render-type="getFieldRenderType"
+                                        :get-file-current-path="getFileCurrentPath"
+                                        :get-file-accept="getFileAccept"
+                                        :get-file-upload-url="getFileUploadUrl"
+                                        :format-display-value="formatDisplayValue"
+                                        :mark-dirty="markDirty"
+                                        :reset-field-multi-edit="resetFieldMultiEdit"
+                                        :reset-bool-multi-edit="resetBoolMultiEdit"
+                                        :on-checkbox-update="onCheckboxUpdate"
+                                        :characteristics-group="characteristicsGroup"
+                                    />
+                                </div>
+                            </template>
                         </div>
                     </details>
                 </section>

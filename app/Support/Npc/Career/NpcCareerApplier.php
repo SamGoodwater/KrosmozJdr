@@ -7,6 +7,7 @@ namespace App\Support\Npc\Career;
 use App\Models\Entity\Language;
 use App\Models\Entity\Npc;
 use App\Support\Creature\CreatureComposableColumns;
+use App\Support\Npc\NpcStatOverrides;
 
 /**
  * Projette la tranche active de la carrière vers les tables déjà lues par le reste de l’application.
@@ -40,7 +41,7 @@ final class NpcCareerApplier
 
     public function context(Npc $npc): NpcCareerContext
     {
-        $npc->loadMissing(['breed.capabilities', 'breed.spells', 'specialization.capabilities', 'specialization.aptitudes']);
+        $npc->loadMissing(['breed.capabilities', 'specialization.capabilities', 'specialization.aptitudes']);
         $progression = $this->specializations->forSpecialization($npc->specialization);
         $passive = null;
         $classCapabilities = [];
@@ -60,7 +61,7 @@ final class NpcCareerApplier
             }
         }
 
-        $commonId = Language::query()->whereRaw('LOWER(name) = ?', ['commun'])->value('id');
+        $commonId = Language::query()->where('name', 'Commun')->value('id');
 
         return new NpcCareerContext(
             $passive,
@@ -150,6 +151,9 @@ final class NpcCareerApplier
                 continue;
             }
             $context = CreatureComposableColumns::contextColumn($ability);
+            if (NpcStatOverrides::isOverridden($npc, $ability) || NpcStatOverrides::isOverridden($npc, $context)) {
+                continue;
+            }
             if (($cell['forced'] ?? false) === true) {
                 $payload[$ability] = (string) $cell['value'];
                 $payload[$context] = null;

@@ -4,6 +4,7 @@ use App\Http\Controllers\Entity\NpcController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('entities/npcs')->name('entities.npcs.')->group(function () {
+    Route::middleware('auth')->get('/create-options', [NpcController::class, 'createOptions'])->name('create-options');
     Route::get('/', [NpcController::class, 'index'])->name('index');
     Route::get('/{npc}', [NpcController::class, 'show'])->name('show');
 });
@@ -12,6 +13,7 @@ Route::prefix('entities/npcs')->name('entities.npcs.')->middleware('auth')->grou
     Route::get('/create', [NpcController::class, 'create'])->name('create');
     Route::post('/', [NpcController::class, 'store'])->name('store');
     Route::get('/{npc}/edit', [NpcController::class, 'edit'])->name('edit');
+    Route::get('/{npc}/career-progression', [NpcController::class, 'careerProgression'])->name('career-progression');
     Route::patch('/{npc}/panoplies', [NpcController::class, 'updatePanoplies'])->name('updatePanoplies');
     Route::post('/{npc}/panoplies/{panoply}/equip', [NpcController::class, 'equipPanoply'])->name('equipPanoply');
     Route::patch('/{npc}/scenarios', [NpcController::class, 'updateScenarios'])->name('updateScenarios');

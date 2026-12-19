@@ -36,9 +36,9 @@ Personnage du récit. Structure proche d’un PJ :
 
 - **Classe** → passif, capacités de classe, grimoire avec **variantes** de sorts.
 - **Spécialisation** → langues, capacités, aptitudes, métiers / savoir-faire, compétences…
-  - La carrière (`npcs.career`) garde les décisions des niveaux 1 à 20 : style au niveau 3, choix de palier, points de caractéristique, et les ajustements (ajouts, retraits, bonus ou total forcé). Le niveau de la créature n’allume que ce qui est atteint.
+  - La carrière (`npcs.career`) est la source unique des décisions des niveaux 1 à 20 : style au niveau 3, choix de palier (menus `offers` des fiches jouables), points de caractéristique, et les ajustements (ajouts, retraits, bonus ou total forcé). Le niveau de la créature n’allume que ce qui est atteint. `NpcCareerResolver` calcule la fiche ; `NpcCareerApplier` projette sorts, langues, traits et scores. La validation du barème est dans `UpdateNpcRequest` (quotas, ids, budgets, bornes de scores). La lecture expose `career_sheet` (noms filtrés `visibleToUser`) ; le JSON brut `career` n’est renvoyé qu’à l’édition. Le catalogue `format=entities` inclut aussi `career_sheet`. Changer la classe ou la spécialisation en édition recharge les menus (`GET …/career-progression`).
 - **Kit porté** (un seul bloc UI) : **panoplies** (ensembles liés) → **équipement** (1 objet / emplacement, 2 anneaux) → **consommables**. Associer une panoplie ne remplit pas les slots ; l’action **Équiper** (`POST …/panoplies/{panoply}/equip`, `NpcPanoplyEquipper`) pose les pièces portables et conserve les objets hors set sur les emplacements non couverts.
-- Niveau + caractéristiques (mêmes briques qu’un monstre).
+- Niveau + caractéristiques (mêmes briques qu’un monstre). Tant qu’un champ n’est pas écarté dans l’éditeur, l’enregistrement réécrit la valeur de carrière. Un écart (`npcs.stat_overrides`) n’est plus recouvert.
 
 On ne remplit pas tout le grimoire pour un aubergiste : on pose la structure, on équipe ce que la scène demande. Les sorts restent des sorts de **classe**, jamais le kit bestiaire.
 

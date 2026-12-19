@@ -82,6 +82,30 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'arcana_mastery',
+                    'athletics_mastery',
+                    'history_mastery',
+                    'investigation_mastery',
+                    'nature_mastery',
+                    'perception_mastery',
+                ],
+                'save' => 'save_intelligence_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit d’outils · 1 sauvegarde (Intelligence) · 1 aptitude · Œil du matériau + 1 capacité',
             'flavor' => 'Tu poses tes outils et tu choisis ton premier métier sérieux. Ce n’est pas encore de la magie : c’est de l’habitude.',
             'masteries' => [
@@ -142,6 +166,69 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [
+                        'athletics_mastery',
+                        'intimidation_mastery',
+                        'investigation_mastery',
+                    ],
+                    'faconneur' => [
+                        'investigation_mastery',
+                        'perception_mastery',
+                        'stealth_mastery',
+                    ],
+                    'alchimiste' => [
+                        'arcana_mastery',
+                        'medicine_mastery',
+                        'nature_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'forgeron' => 'save_strength_mastery',
+                    'faconneur' => 'save_agility_mastery',
+                    'alchimiste' => 'save_wisdom_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'forgeron' => [
+                        'outils de forgeron',
+                        'pioche de mineur',
+                    ],
+                    'faconneur' => [
+                        'outils de menuisier',
+                        'de tailleur',
+                        'de sculpteur',
+                    ],
+                    'alchimiste' => [
+                        'l’alambic',
+                        'kit d’herboriste',
+                    ],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'unlock_style' => true,
             'flavor' => 'On te laisse un établi à toi. Tu commences à copier ce que tu as vu, pas seulement ce qu’on t’a appris.',
@@ -284,6 +371,57 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [
+                        'forgeur',
+                        'mineur',
+                        'bricoleur',
+                        'au niveau 1',
+                    ],
+                    'faconneur' => [
+                        'tailleur',
+                        'bricoleur',
+                        'bûcheron',
+                        'au niveau 1',
+                    ],
+                    'alchimiste' => [
+                        'paysan',
+                        'herboriste',
+                        'au niveau 1',
+                    ],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités · rituel (Alchimiste)',
             'flavor' => 'Tu n’es plus bloqué·e hors des murs. Tes outils tiennent dans un sac, et ta signature commence à circuler.',
             'masteries' => [
@@ -399,6 +537,43 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Tu ne poses plus seulement une pièce : tu changes un peu ce que l’objet fait, le temps d’une scène.',
             'masteries' => [
@@ -518,6 +693,43 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'Tu tentes ce qui n’est pas encore dans le catalogue. Ça casse parfois. C’est le métier.',
             'masteries' => [
@@ -608,6 +820,43 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Une pièce, parfois, sort mieux que le catalogue. Tu le savais déjà. Maintenant tu le vises.',
             'masteries' => [
@@ -709,6 +958,43 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_instruments' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_games' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+                'style_jobs' => [
+                    'forgeron' => [],
+                    'faconneur' => [],
+                    'alchimiste' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Deux gestes de toujours, sans y penser. Le reste, tu l’as déjà forgé.',
             'masteries' => [

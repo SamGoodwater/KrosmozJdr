@@ -7,7 +7,6 @@ use App\Models\Entity\Npc;
 use App\Support\Entity\EntityStateGate;
 use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerApplier;
-use App\Support\Npc\NpcRole;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  *
  * @example
  * PATCH /api/entities/npcs/bulk
- * { "ids":[1,2,3], "breed_id":5, "npc_role":"guard", "size":2 }
+ * { "ids":[1,2,3], "breed_id":5, "npc_role":"guard", "size":"Moyen" }
  */
 class NpcBulkController extends Controller
 {
@@ -36,10 +35,11 @@ class NpcBulkController extends Controller
             'breed_id' => ['sometimes', 'nullable', 'integer', 'exists:breeds,id'],
             'specialization_id' => ['sometimes', 'nullable', 'integer', 'exists:specializations,id'],
             'story' => ['sometimes', 'nullable', 'string'],
-            'historical' => ['sometimes', 'nullable', 'string'],
+            'temperament' => ['sometimes', 'nullable', 'string'],
             'age' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'size' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:5'],
-            'npc_role' => ['sometimes', 'nullable', 'string', NpcRole::rule()],
+            'size' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'weight' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'npc_role' => ['sometimes', 'nullable', 'string', 'max:65000'],
         ]);
 
         $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
@@ -55,9 +55,10 @@ class NpcBulkController extends Controller
             'breed_id',
             'specialization_id',
             'story',
-            'historical',
+            'temperament',
             'age',
             'size',
+            'weight',
             'npc_role',
         ] as $k) {
             if (array_key_exists($k, $validated)) {

@@ -664,6 +664,27 @@
     "file": "entity/ObjectEffectsManager.vue"
   },
   {
+    "name": "NpcKitEditor",
+    "description": "Kit porté du PNJ : panoplies (ensembles) → équipement → consommables.",
+    "props": [],
+    "slots": [],
+    "file": "entity/NpcKitEditor.vue"
+  },
+  {
+    "name": "NpcEditFormContent",
+    "description": "Corps de la fiche d’édition d’un PNJ (header + identité + kit).",
+    "props": [],
+    "slots": [],
+    "file": "entity/NpcEditFormContent.vue"
+  },
+  {
+    "name": "NpcCareerEditor",
+    "description": "Édition de la carrière d’un PNJ : un niveau à la fois, choix dans les clous puis ajustements.",
+    "props": [],
+    "slots": [],
+    "file": "entity/NpcCareerEditor.vue"
+  },
+  {
     "name": "MonsterEditFormContent",
     "description": "Corps de la fiche d’édition d’un monstre (header + descriptif + caracs + kit).",
     "props": [],

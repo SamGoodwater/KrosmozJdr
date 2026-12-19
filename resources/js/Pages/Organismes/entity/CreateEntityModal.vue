@@ -111,6 +111,62 @@ const showAiTab = computed(() => Boolean(isAdmin.value) && isAiConvertibleEntity
 const showJsonTab = computed(() => Boolean(isAdmin.value));
 const showCreateTabs = computed(() => showAiTab.value || showJsonTab.value);
 
+/**
+ * @param {Array<{ id: number, name: string }>} rows
+ * @returns {Array<{ value: string|number, label: string }>}
+ */
+function catalogSelectOptions(rows) {
+    return (Array.isArray(rows) ? rows : []).map((row) => ({
+        value: row.id,
+        label: row.name,
+    }));
+}
+
+/**
+ * Les options de classe et de spécialisation viennent du catalogue chargé,
+ * même si la page a figé une liste vide.
+ *
+ * @param {Record<string, object>} fields
+ * @returns {Record<string, object>}
+ */
+function withNpcCatalogOptions(fields) {
+    if (normalizeEntityType(props.entityType) !== 'npcs') return fields;
+    const next = { ...fields };
+    if (next.breed_id) {
+        next.breed_id = {
+            ...next.breed_id,
+            options: catalogSelectOptions(npcCatalog.value.breeds.length ? npcCatalog.value.breeds : page.props?.breeds),
+        };
+    }
+    if (next.specialization_id) {
+        next.specialization_id = {
+            ...next.specialization_id,
+            options: catalogSelectOptions(
+                npcCatalog.value.specializations.length
+                    ? npcCatalog.value.specializations
+                    : page.props?.specializations,
+            ),
+        };
+    }
+    return next;
+}
+
+async function loadNpcCatalog() {
+    if (normalizeEntityType(props.entityType) !== 'npcs') return;
+    if (npcCatalog.value.breeds.length && npcCatalog.value.specializations.length) return;
+    try {
+        const { data } = await axios.get('/entities/npcs/create-options', {
+            headers: { Accept: 'application/json' },
+        });
+        npcCatalog.value = {
+            breeds: Array.isArray(data?.breeds) ? data.breeds : [],
+            specializations: Array.isArray(data?.specializations) ? data.specializations : [],
+        };
+    } catch {
+        // La page peut déjà fournir les listes.
+    }
+}
+
 watch(
     () => props.open,
     (open) => {
@@ -123,17 +179,29 @@ watch(
             jsonText.value = '';
             jsonLocalError.value = '';
             jsonDropActive.value = false;
+            loadNpcCatalog();
         }
     },
 );
 
+/** Listes chargées à l’ouverture : la page bibliothèque ne les porte pas. */
+const npcCatalog = ref({ breeds: [], specializations: [] });
+
 const descriptorContext = computed(() => {
     const capabilities = page.props?.auth?.user?.can || {};
+    const breeds = npcCatalog.value.breeds.length ? npcCatalog.value.breeds : (page.props?.breeds || []);
+    const specializations = npcCatalog.value.specializations.length
+        ? npcCatalog.value.specializations
+        : (page.props?.specializations || []);
     return {
         ...page.props,
+        breeds,
+        specializations,
         capabilities,
         meta: {
             ...page.props,
+            breeds,
+            specializations,
             capabilities,
         },
     };
@@ -173,7 +241,7 @@ const mergedFieldsConfig = computed(() => {
     if (!picked.name) {
         picked.name = NAME_FIELD;
     }
-    return picked;
+    return withNpcCatalogOptions(picked);
 });
 
 const entityColorVar = computed(() => {

@@ -4,8 +4,10 @@ namespace App\Http\Requests\Entity;
 
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\ResolvesRouteModelId;
 use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Campaign;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,6 +15,7 @@ use Illuminate\Validation\Rule;
 class UpdateCampaignRequest extends FormRequest
 {
     use GuardsPlayableState;
+    use ResolvesRouteModelId;
     use RestrictsAccessLevelMutation;
 
     /**
@@ -33,7 +36,7 @@ class UpdateCampaignRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255', new UniqueEntityName('campaigns', $this->routeModelId('campaign'))],
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'slug' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('campaigns', 'slug')->ignore($this->route('campaign'))],
             'keyword' => ['sometimes', 'nullable', 'string', 'max:255'],

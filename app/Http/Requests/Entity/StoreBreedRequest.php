@@ -2,11 +2,12 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Models\Entity\Breed;
 use App\Models\Entity\BreedElementOrientation;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -16,9 +17,8 @@ use Illuminate\Validation\Rule;
  */
 class StoreBreedRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use RestrictsAccessLevelMutation;
 
     public function authorize(): bool
     {
@@ -31,7 +31,7 @@ class StoreBreedRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new UniqueEntityName('breeds')],
             'description_fast' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'mechanics' => ['nullable', 'string'],

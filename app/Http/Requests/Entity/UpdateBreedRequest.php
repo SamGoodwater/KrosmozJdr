@@ -2,12 +2,14 @@
 
 namespace App\Http\Requests\Entity;
 
-use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Enums\EntityState;
 use App\Http\Requests\Concerns\GuardsPlayableState;
+use App\Http\Requests\Concerns\ResolvesRouteModelId;
+use App\Http\Requests\Concerns\RestrictsAccessLevelMutation;
 use App\Http\Requests\Concerns\ValidatesProfileMasteryFields;
 use App\Models\Entity\Breed;
 use App\Models\Entity\BreedElementOrientation;
+use App\Rules\UniqueEntityName;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -17,9 +19,9 @@ use Illuminate\Validation\Rule;
  */
 class UpdateBreedRequest extends FormRequest
 {
-    use RestrictsAccessLevelMutation;
-
     use GuardsPlayableState;
+    use ResolvesRouteModelId;
+    use RestrictsAccessLevelMutation;
     use ValidatesProfileMasteryFields;
 
     public function authorize(): bool
@@ -35,7 +37,7 @@ class UpdateBreedRequest extends FormRequest
     public function rules(): array
     {
         return array_merge([
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255', new UniqueEntityName('breeds', $this->routeModelId('breed'))],
             'description_fast' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'mechanics' => ['nullable', 'string'],

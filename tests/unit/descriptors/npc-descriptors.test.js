@@ -28,10 +28,12 @@ describe('npc-descriptors', () => {
             });
         });
 
-        it('expose rôle, taille enum et lieu créature', () => {
+        it('expose rôle, taille libre et lieu créature', () => {
             const descriptors = getNpcFieldDescriptors();
-            expect(descriptors.npc_role.edit.form.type).toBe('select');
-            expect(descriptors.size.edit.form.type).toBe('select');
+            expect(descriptors.npc_role.edit.form.type).toBe('richtext');
+            expect(descriptors.size.edit.form.type).toBe('text');
+            expect(descriptors.weight.key).toBe('weight');
+            expect(descriptors.temperament.edit.form.type).toBe('richtext');
             expect(descriptors.size.table.filterable.id).toBe('size');
             expect(descriptors.creature_location.table.searchable).toBe(true);
             expect(descriptors._tableConfig.features.search.placeholder).toContain('PNJ');
@@ -39,7 +41,7 @@ describe('npc-descriptors', () => {
 
         it('expose les colonnes combat créature comme les monstres', () => {
             const descriptors = getNpcFieldDescriptors();
-            expect(descriptors.creature_hostility.table.filterable.id).toBe('creature_hostility');
+            expect(descriptors.creature_hostility).toBeUndefined();
             expect(descriptors.creature_life.table.filterable.type).toBe('range');
             expect(descriptors.creature_pa.table.filterable.id).toBe('creature_pa');
             expect(descriptors.creature_image.table.cell.sizes.md.mode).toBe('thumb');

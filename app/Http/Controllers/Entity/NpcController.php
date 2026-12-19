@@ -11,8 +11,10 @@ use App\Http\Requests\Entity\UpdateNpcRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\NpcResource;
+use App\Models\Entity\Aptitude;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
+use App\Models\Entity\Capability;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
 use App\Models\Entity\CreatureTrait;
@@ -25,19 +27,19 @@ use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
-use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcEquipmentSlotValidator;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
-use App\Support\Creature\CreatureSize;
 use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerPreparer;
 use App\Support\Npc\Career\NpcCareerValidator;
 use App\Support\Npc\Career\NpcProgressionPresenter;
 use App\Support\Npc\Career\SpecializationProgressionCatalog;
 use App\Support\Npc\NpcClassGrimoire;
+use App\Support\Npc\NpcStatOverrides;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +60,9 @@ class NpcController extends Controller
 
         // Liste chargée par EntityTanStackTable (api.tables.npcs) — pas de collection Inertia.
         return Inertia::render('Pages/entity/npc/Index', [
-            'filters' => request()->only(['search', 'breed_id', 'specialization_id', 'npc_role', 'size', 'state']),
+            'filters' => request()->only(['search', 'breed_id', 'specialization_id', 'size', 'state']),
+            'breeds' => Breed::query()->orderBy('name')->get(['id', 'name']),
+            'specializations' => Specialization::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -67,6 +71,28 @@ class NpcController extends Controller
         $this->authorize('create', Npc::class);
 
         return redirect()->route('entities.npcs.index');
+    }
+
+    /**
+     * Classes et spécialisations du modal de création.
+     *
+     * La bibliothèque CMS n’a pas ces listes dans la page : le modal les charge ici.
+     */
+    public function createOptions(Request $request): JsonResponse
+    {
+        $this->authorize('create', Npc::class);
+        $viewer = $request->user();
+
+        return response()->json([
+            'breeds' => Breed::query()
+                ->visibleToUser($viewer)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'specializations' => Specialization::query()
+                ->visibleToUser($viewer)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+        ]);
     }
 
     public function store(StoreNpcRequest $request): RedirectResponse|JsonResponse
@@ -84,8 +110,6 @@ class NpcController extends Controller
                 'description' => $data['description'] ?? '',
                 'level' => (string) ($data['level'] ?? '1'),
                 'location' => $data['location'] ?? null,
-                'hostility' => array_key_exists('hostility', $data) && $data['hostility'] !== null
-                    ? (int) $data['hostility'] : 2,
                 'state' => $state,
                 'created_by' => $request->user()?->id,
             ]);
@@ -95,10 +119,11 @@ class NpcController extends Controller
         $npc = Npc::create([
             'creature_id' => $creatureId,
             'story' => $data['story'] ?? null,
-            'historical' => $data['historical'] ?? null,
+            'temperament' => $data['temperament'] ?? null,
             'age' => $data['age'] ?? null,
-            'size' => array_key_exists('size', $data) && $data['size'] !== null
-                ? (int) $data['size'] : CreatureSize::MOYEN,
+            'size' => array_key_exists('size', $data) && is_string($data['size']) && trim($data['size']) !== ''
+                ? trim($data['size']) : null,
+            'weight' => $data['weight'] ?? null,
             'npc_role' => $data['npc_role'] ?? null,
             'breed_id' => $data['breed_id'] ?? null,
             'specialization_id' => $data['specialization_id'] ?? null,
@@ -150,19 +175,9 @@ class NpcController extends Controller
             'campaigns',
             'languages',
             'shop',
-            'spells',
             'creature.items.itemType',
             'creature.consumables',
         ]);
-
-        if ($npc->relationLoaded('breed') && $npc->breed?->relationLoaded('spells')) {
-            $serializer = app(SpellNestedPreviewSerializer::class);
-            foreach ($npc->breed->spells as $spell) {
-                if ($spell instanceof Spell) {
-                    $serializer->decorate($spell);
-                }
-            }
-        }
 
         $viewer = $request->user();
 
@@ -187,14 +202,26 @@ class NpcController extends Controller
             ->limit(200)
             ->get();
 
-        $spellQuery = Spell::query()
+        $availableSpells = Spell::query()
             ->visibleToUser($viewer)
-            ->select('id', 'name', 'description', 'level')
-            ->orderBy('name');
-        if ($npc->breed_id) {
-            $spellQuery->whereHas('breeds', fn ($q) => $q->where('breeds.id', $npc->breed_id));
-        }
-        $availableSpells = $spellQuery->limit(200)->get();
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->limit(400)
+            ->get();
+
+        $availableCapabilities = Capability::query()
+            ->visibleToUser($viewer)
+            ->select('id', 'name', 'level')
+            ->orderBy('name')
+            ->limit(400)
+            ->get();
+
+        $availableAptitudes = Aptitude::query()
+            ->visibleToUser($viewer)
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->limit(400)
+            ->get();
 
         $availableItems = Item::query()
             ->visibleToUser($viewer)
@@ -244,6 +271,8 @@ class NpcController extends Controller
             'availableScenarios' => $availableScenarios,
             'availableCampaigns' => $availableCampaigns,
             'availableSpells' => $availableSpells,
+            'availableCapabilities' => $availableCapabilities,
+            'availableAptitudes' => $availableAptitudes,
             'availableItems' => $availableItems,
             'availableConsumables' => $availableConsumables,
             'availableLanguages' => $availableLanguages,
@@ -263,7 +292,7 @@ class NpcController extends Controller
         $data = $request->validated();
         $npcPayload = [];
         foreach ([
-            'creature_id', 'story', 'historical', 'age', 'size', 'npc_role',
+            'creature_id', 'story', 'temperament', 'age', 'size', 'weight', 'npc_role',
             'breed_id', 'specialization_id',
             'state', 'read_level', 'write_level',
         ] as $key) {
@@ -272,7 +301,7 @@ class NpcController extends Controller
             }
         }
 
-        $career = $this->preparedCareer($npc, $data);
+        $career = app(NpcCareerPreparer::class)->prepare($npc, $data);
         if ($career !== null) {
             $npcPayload['career'] = $career->toArray();
         }
@@ -284,7 +313,7 @@ class NpcController extends Controller
         $creature = $npc->creature;
         if ($creature) {
             $creaturePayload = [];
-            foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'hostility', 'intimidation_ability', 'image'] as $key) {
+            foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'image'] as $key) {
                 if (! array_key_exists($key, $data)) {
                     continue;
                 }
@@ -297,12 +326,18 @@ class NpcController extends Controller
             if (array_key_exists('state', $data) && $data['state'] !== null) {
                 $creaturePayload['state'] = $data['state'];
             }
-            $composablePersister->apply($creature, $composablePersister->extractPayload($data));
+            $submittedStats = $composablePersister->extractPayload($data);
+            $composablePersister->apply($creature, $submittedStats);
             if ($creaturePayload !== []) {
                 $creature->update($creaturePayload);
             }
+        } else {
+            $submittedStats = $composablePersister->extractPayload($data);
         }
 
+        $npc->refresh();
+        $npc->load('creature');
+        NpcStatOverrides::refresh($npc, $submittedStats ?? []);
         $npc->refresh();
         app(NpcCareerApplier::class)->apply($npc);
 
@@ -323,6 +358,9 @@ class NpcController extends Controller
             $sync[$id] = ['sort_order' => $index];
         }
         $npc->languages()->sync($sync);
+        if (is_array($npc->career)) {
+            app(NpcCareerApplier::class)->apply($npc->fresh(['creature', 'breed', 'specialization']));
+        }
 
         return redirect()->back()
             ->with('success', 'Langues du PNJ mises à jour.');
@@ -338,9 +376,40 @@ class NpcController extends Controller
         }
 
         $creature->creatureTraits()->sync($request->validatedCreatureTraitIds());
+        if (is_array($npc->career)) {
+            app(NpcCareerApplier::class)->apply($npc->fresh(['creature', 'breed', 'specialization']));
+        }
 
         return redirect()->back()
             ->with('success', 'Traits du PNJ mis à jour.');
+    }
+
+    /**
+     * Menus de carrière pour la classe / spécialisation en cours d’édition.
+     */
+    public function careerProgression(Request $request, Npc $npc): JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        $breedId = $request->exists('breed_id') ? $request->integer('breed_id') : (int) $npc->breed_id;
+        $specializationId = $request->exists('specialization_id') ? $request->integer('specialization_id') : (int) $npc->specialization_id;
+        $npc->breed_id = $breedId > 0 ? $breedId : null;
+        $npc->specialization_id = $specializationId > 0 ? $specializationId : null;
+        $npc->unsetRelation('breed');
+        $npc->unsetRelation('specialization');
+        $npc->load([
+            'breed.spells' => function ($q): void {
+                $q->orderByPivot('character_level')
+                    ->orderByPivot('slot_index')
+                    ->orderByPivot('choice_order')
+                    ->orderBy('name');
+            },
+            'breed.capabilities',
+            'specialization.capabilities',
+            'specialization.aptitudes',
+        ]);
+
+        return response()->json(app(NpcProgressionPresenter::class)->forNpc($npc));
     }
 
     /**
@@ -592,49 +661,6 @@ class NpcController extends Controller
      *
      * @return array<string, mixed>
      */
-    /**
-     * Normalise la carrière quand elle est envoyée, ou quand la classe / la spécialisation change.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private function preparedCareer(Npc $npc, array $data): ?NpcCareer
-    {
-        $incoming = array_key_exists('career', $data);
-        $breedChanged = array_key_exists('breed_id', $data) && (int) $data['breed_id'] !== (int) $npc->breed_id;
-        $specChanged = array_key_exists('specialization_id', $data) && (int) $data['specialization_id'] !== (int) $npc->specialization_id;
-        if (! $incoming && ! $breedChanged && ! $specChanged) {
-            return null;
-        }
-        if (! $incoming && ! is_array($npc->career)) {
-            return null;
-        }
-
-        $career = NpcCareer::fromArray($incoming ? $data['career'] : $npc->career);
-        if ($breedChanged) {
-            $career = $career->withoutClassChoices();
-        }
-        if ($specChanged) {
-            $career = $career->withoutSpecializationChoices();
-        }
-
-        $specId = array_key_exists('specialization_id', $data) ? $data['specialization_id'] : $npc->specialization_id;
-        $breedId = array_key_exists('breed_id', $data) ? $data['breed_id'] : $npc->breed_id;
-        $specialization = $specId
-            ? Specialization::query()->with(['capabilities', 'aptitudes'])->find($specId)
-            : null;
-        $progression = app(SpecializationProgressionCatalog::class)->forSpecialization(
-            $specialization instanceof Specialization ? $specialization : null,
-        );
-        $career = $career->pruneStyle($progression);
-        NpcCareerValidator::validate(
-            $career,
-            $breedId ? (int) $breedId : null,
-            $progression,
-        );
-
-        return $career;
-    }
-
     private function npcShowRelations(Request $request): array
     {
         return [

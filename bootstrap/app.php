@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureAdminAreaAccess;
 use App\Http\Middleware\EnsureContentManagementAccess;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RequirePasswordWithInactivity;
+use App\Support\Http\InertiaValidationErrorCache;
 use App\Support\ProjectSchedule\ProjectScheduleRegistrar;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -50,6 +52,12 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            InertiaValidationErrorCache::remember($e, $request);
+
+            return null;
+        });
+
         /**
          * Gestion des redirections "intended" en contexte Inertia (SPA).
          *

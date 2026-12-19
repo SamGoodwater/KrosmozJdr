@@ -93,6 +93,41 @@ return [
     ],
     'levels' => [
         1 => [
+            'offers' => [
+                'skills' => [
+                    'acrobatics_mastery',
+                    'athletics_mastery',
+                    'deception_mastery',
+                    'perception_mastery',
+                    'survival_mastery',
+                ],
+                'save' => 'save_agility_mastery',
+                'style_skills' => [],
+                'style_saves' => [],
+                'languages_open' => true,
+                'tools' => [
+                    'longue-vue',
+                    'filet',
+                    'grappin',
+                    'ligne',
+                    'boussole',
+                    'cartes marines',
+                ],
+                'granted_tools' => [
+                    'cordages',
+                ],
+                'instruments' => [],
+                'games' => [
+                    'dés de quart',
+                    'cartes',
+                ],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [],
+                'style_instruments' => [],
+                'style_games' => [],
+                'style_jobs' => [],
+            ],
             'gains' => '6 points de maîtrise · 2 compétences · 1 kit (cordages) · 1 sauvegarde (Agilité) · 1 aptitude · Lire la houle + 1 capacité',
             'flavor' => 'Tu reconnais un gréement pourri, un nœud qui va lâcher, une odeur de tempête. La mer n’est pas un décor : c’est un patron.',
             'masteries' => [
@@ -158,6 +193,78 @@ return [
             ],
         ],
         3 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [
+                        'acrobatics_mastery',
+                        'athletics_mastery',
+                    ],
+                    'timonier' => [
+                        'perception_mastery',
+                        'survival_mastery',
+                    ],
+                    'corsaire' => [
+                        'acrobatics_mastery',
+                        'deception_mastery',
+                        'perception_mastery',
+                    ],
+                    'pecheur-euse' => [
+                        'athletics_mastery',
+                        'perception_mastery',
+                        'survival_mastery',
+                    ],
+                ],
+                'style_saves' => [
+                    'matelot' => 'save_strength_mastery',
+                    'timonier' => 'save_wisdom_mastery',
+                    'corsaire' => 'save_chance_mastery',
+                    'pecheur-euse' => 'save_vitality_mastery',
+                ],
+                'languages_open' => true,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'matelot' => [
+                        'nécessaire de voilier (aiguille',
+                        'toile',
+                        'fil poissé',
+                    ],
+                    'timonier' => [
+                        'longue-vue',
+                    ],
+                    'corsaire' => [
+                        'grappin',
+                    ],
+                    'pecheur-euse' => [
+                        'filet',
+                        'ligne',
+                    ],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '3 points de maîtrise · Style · 2ᵉ sauvegarde (style) · 1 capacité',
             'flavor' => 'Tu nages. Tu lis la houle. L’estomac suit.',
             'unlock_style' => true,
@@ -259,6 +366,51 @@ return [
             ],
         ],
         6 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [
+                        'nasse',
+                        'casier',
+                    ],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 compétence · 1 aptitude · 2 capacités',
             'flavor' => 'Un cri, et six personnes bougent dans le même sens. Ça marche aussi pour un chariot.',
             'masteries' => [
@@ -368,6 +520,48 @@ return [
             ],
         ],
         9 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · expertise possible · 1 aptitude · 1 capacité',
             'flavor' => 'Tu vois la voile avant les autres. Tu prépares l’abordage comme un plan, pas comme une charge.',
             'masteries' => [
@@ -502,6 +696,57 @@ return [
             ],
         ],
         12 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => true,
+                'style_tools' => [
+                    'matelot' => [
+                        'outils de charpentier de marine',
+                    ],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [
+                        'ustensiles de cuisine',
+                        'pour la criée',
+                        'bord',
+                    ],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [
+                        'dés de quart',
+                        'cartes',
+                    ],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '4 points de maîtrise · 1 compétence · 1 capacité',
             'flavor' => 'La tempête n’est plus une fin. C’est une manœuvre. Le bateau encaisse.',
             'masteries' => [
@@ -586,6 +831,50 @@ return [
             ],
         ],
         15 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'matelot' => [],
+                    'timonier' => [
+                        'instruments de cartographe',
+                    ],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '2 points de maîtrise · 1 aptitude · 1 capacité',
             'flavor' => 'Tu connais une passe que les cartes n’ont pas. Tu prends la barre d’un équipage qui n’est pas le tien.',
             'masteries' => [
@@ -709,6 +998,48 @@ return [
             ],
         ],
         20 => [
+            'offers' => [
+                'skills' => [],
+                'save' => null,
+                'style_skills' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_saves' => [],
+                'languages_open' => false,
+                'tools' => [],
+                'granted_tools' => [],
+                'instruments' => [],
+                'games' => [],
+                'jobs' => [],
+                'jobs_open' => false,
+                'style_tools' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_instruments' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_games' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+                'style_jobs' => [
+                    'matelot' => [],
+                    'timonier' => [],
+                    'corsaire' => [],
+                    'pecheur-euse' => [],
+                ],
+            ],
             'gains' => '4 points : 2 achats parmi expertise, aptitude, capacité',
             'flavor' => 'Deux gestes de toujours, sans y penser. Le reste, la mer s’en souvient.',
             'masteries' => [
