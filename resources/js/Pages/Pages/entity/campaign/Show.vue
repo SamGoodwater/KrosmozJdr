@@ -8,7 +8,7 @@
  * @props {Object} campaign - Payload CampaignResource
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Campaign } from "@/Models/Entity/Campaign";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -31,13 +31,24 @@ const campaign = computed(() => {
 });
 
 setPageTitle(`Campagne : ${campaign.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!campaign.value.id) return;
+    router.visit(route("entities.campaigns.edit", { campaign: campaign.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`Campagne : ${campaign?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.campaigns.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.campaigns.index"
+            :entity="campaign"
+            show-edit
+            @edit="goEdit"
+        >
             <CampaignViewFull
                 :campaign="campaign"
                 :show-actions="true"

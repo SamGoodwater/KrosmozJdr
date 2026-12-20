@@ -9,7 +9,7 @@
  * <CreatureTraitViewFull :creature-trait="creatureTrait" />
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { CreatureTrait } from "@/Models/Entity/CreatureTrait";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -32,13 +32,24 @@ const creatureTrait = computed(() => {
 });
 
 setPageTitle(`Trait : ${creatureTrait.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!creatureTrait.value.id) return;
+    router.visit(route("entities.creature-traits.edit", { creatureTrait: creatureTrait.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`Trait : ${creatureTrait?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.creature-traits.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.creature-traits.index"
+            :entity="creatureTrait"
+            show-edit
+            @edit="goEdit"
+        >
             <CreatureTraitViewFull :creature-trait="creatureTrait" :show-actions="true" />
         </EntityViewFullWrapper>
     </Container>

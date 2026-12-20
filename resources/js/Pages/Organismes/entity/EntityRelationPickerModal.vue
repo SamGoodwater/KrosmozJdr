@@ -4,7 +4,8 @@
  *
  * @description
  * Modal universel d’ajout. L’appelant indique les types acceptés. L’en-tête
- * montre ces types, les états, la recherche toujours visible et les filtres.
+ * tient sur deux lignes : le titre avec Filtre et Trier, puis la recherche.
+ * Les types, les états et les autres filtres s’ouvrent dans un tiroir venu du haut.
  * Le corps est une grille Minimal en scroll infini. Le pied liste la sélection
  * (croix pour retirer) avec Annuler et Valider.
  *
@@ -26,6 +27,7 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import InputCore from "@/Pages/Atoms/data-input/InputCore.vue";
 import Dropdown from "@/Pages/Atoms/action/Dropdown.vue";
+import Drawer from "@/Pages/Molecules/layout/Drawer.vue";
 import TanStackTableFilters from "@/Pages/Molecules/table/TanStackTableFilters.vue";
 import { TableConfig } from "@/Utils/Entity/Configs/TableConfig.js";
 import {
@@ -99,6 +101,7 @@ const anchorIndex = ref(-1);
 const resultsRef = ref(null);
 const sentinelRef = ref(null);
 const searchInputRef = ref(null);
+const filtersOpen = ref(false);
 
 const viewCache = new Map();
 
@@ -217,6 +220,16 @@ const currentSortLabel = computed(() => {
 });
 
 const showTypeChips = computed(() => acceptedTypes.value.length > 1);
+
+const hasPickerFilters = computed(() => {
+    const filters = serverParams.value.filters || {};
+    const filterActive = Object.values(filters).some((value) => {
+        if (Array.isArray(value)) return value.length > 0;
+        return value !== "" && value !== null && value !== undefined;
+    });
+    const typesNarrowed = showTypeChips.value && activeTypes.value.length < acceptedTypes.value.length;
+    return filterActive || typesNarrowed;
+});
 
 /**
  * @param {string} type
@@ -554,10 +567,12 @@ watch(
     () => props.open,
     async (open) => {
         if (!open) {
+            filtersOpen.value = false;
             fetchAbort?.abort();
             observer?.disconnect();
             return;
         }
+        filtersOpen.value = false;
         applyOpenDefaults();
         await nextTick();
         const searchRoot = searchInputRef.value?.$el || searchInputRef.value;
@@ -751,14 +766,31 @@ onBeforeUnmount(() => {
     >
         <template #header>
             <div class="flex flex-col gap-2 pr-6" @keydown="onPickerKeydown">
-                <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="mr-auto text-lg font-semibold">{{ title }}</h3>
+                <div class="flex min-w-0 items-center gap-2">
+                    <h3 class="mr-auto min-w-0 truncate text-lg font-semibold">{{ title }}</h3>
+                    <Btn
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        class="relative shrink-0"
+                        data-cy="entity-relation-picker-filter"
+                        :aria-expanded="filtersOpen ? 'true' : 'false'"
+                        aria-controls="entity-relation-picker-filter-drawer"
+                        @click="filtersOpen = !filtersOpen"
+                    >
+                        <Icon source="fa-solid fa-filter" alt="" size="xs" />
+                        <span class="ml-1">Filtre</span>
+                        <span
+                            v-if="hasPickerFilters"
+                            class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary"
+                            aria-hidden="true"
+                        />
+                    </Btn>
                     <Dropdown v-if="sortableColumns.length" placement="bottom-end">
                         <template #trigger>
-                            <Btn type="button" size="sm" variant="ghost" data-cy="entity-relation-picker-sort">
+                            <Btn type="button" size="sm" variant="ghost" class="shrink-0" data-cy="entity-relation-picker-sort">
                                 <Icon source="fa-solid fa-arrow-down-wide-short" alt="" size="xs" />
-                                <span class="ml-1 hidden sm:inline">{{ currentSortLabel }}</span>
-                                <span class="ml-1 sm:hidden">Trier</span>
+                                <span class="ml-1">Trier</span>
                             </Btn>
                         </template>
                         <template #content>
@@ -776,111 +808,20 @@ onBeforeUnmount(() => {
                         </template>
                     </Dropdown>
                 </div>
-                <div
-                    class="@container/table rounded-lg border border-base-300/70 bg-base-100/40 p-2"
-                    data-cy="entity-relation-picker-filter-panel"
-                    @keydown="onPickerKeydown"
-                >
-                    <TanStackTableFilters
-                        v-if="filterColumns.length"
-                        :columns="filterColumns"
-                        :filter-values="serverParams.filters || {}"
-                        :filter-options="filterOptions"
-                        :entity-type="primaryType"
-                        :show-heading="false"
-                        ui-color="primary"
-                        @update:filters="onFiltersUpdate"
-                        @reset="onFiltersUpdate({})"
-                    >
-                        <template #header-leading>
-                            <div
-                                v-if="showTypeChips"
-                                class="flex flex-wrap items-center gap-1"
-                                role="group"
-                                aria-label="Types d’entités"
-                                data-cy="entity-relation-picker-types"
-                            >
-                                <button
-                                    v-for="type in acceptedTypes"
-                                    :key="type"
-                                    type="button"
-                                    class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors"
-                                    :class="
-                                        activeTypes.includes(type)
-                                            ? 'bg-primary/30 text-base-content'
-                                            : 'bg-base-300/55 text-base-content/75 hover:bg-base-300/80'
-                                    "
-                                    :aria-pressed="activeTypes.includes(type)"
-                                    :title="typeLabel(type)"
-                                    @click="toggleActiveType(type)"
-                                >
-                                    <img
-                                        :src="typeIconUrl(type)"
-                                        alt=""
-                                        class="h-3.5 w-3.5 shrink-0 object-contain"
-                                    >
-                                    <span>{{ typeLabel(type) }}</span>
-                                </button>
-                            </div>
-                        </template>
-                        <template #header-trailing>
-                            <InputCore
-                                ref="searchInputRef"
-                                :model-value="searchDraft"
-                                type="search"
-                                size="sm"
-                                class="min-w-48 flex-1"
-                                placeholder="Rechercher…"
-                                data-cy="entity-relation-picker-search"
-                                @update:model-value="onSearchInput"
-                            />
-                        </template>
-                    </TanStackTableFilters>
-                    <div
-                        v-else
-                        class="flex flex-wrap items-center gap-2"
-                    >
-                        <div
-                            v-if="showTypeChips"
-                            class="flex flex-wrap items-center gap-1"
-                            role="group"
-                            aria-label="Types d’entités"
-                        >
-                            <button
-                                v-for="type in acceptedTypes"
-                                :key="type"
-                                type="button"
-                                class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors"
-                                :class="
-                                    activeTypes.includes(type)
-                                        ? 'bg-primary/30 text-base-content'
-                                        : 'bg-base-300/55 text-base-content/75 hover:bg-base-300/80'
-                                "
-                                :aria-pressed="activeTypes.includes(type)"
-                                @click="toggleActiveType(type)"
-                            >
-                                <img
-                                    :src="typeIconUrl(type)"
-                                    alt=""
-                                    class="h-3.5 w-3.5 shrink-0 object-contain"
-                                >
-                                <span>{{ typeLabel(type) }}</span>
-                            </button>
-                        </div>
-                        <InputCore
-                            :model-value="searchDraft"
-                            type="search"
-                            size="sm"
-                            class="min-w-48 flex-1"
-                            placeholder="Rechercher…"
-                            data-cy="entity-relation-picker-search"
-                            @update:model-value="onSearchInput"
-                        />
-                    </div>
-                </div>
+                <InputCore
+                    ref="searchInputRef"
+                    :model-value="searchDraft"
+                    type="search"
+                    size="sm"
+                    class="w-full"
+                    placeholder="Rechercher…"
+                    data-cy="entity-relation-picker-search"
+                    @update:model-value="onSearchInput"
+                />
             </div>
         </template>
 
+        <div class="relative">
         <div
             ref="resultsRef"
             class="h-[min(62vh,36rem)] overflow-y-auto rounded-lg border border-base-300/70 bg-base-100/40 p-3"
@@ -934,6 +875,91 @@ onBeforeUnmount(() => {
             <p v-if="loadingMore" class="pt-2 text-center text-xs text-base-content/50">
                 Chargement…
             </p>
+        </div>
+
+        <Drawer
+            id="entity-relation-picker-filter-drawer"
+            v-model="filtersOpen"
+            side="top"
+            overlay-only
+            contained
+            aria-label="Filtres de la bibliothèque"
+        >
+            <template #sidebar>
+                <div
+                    class="flex max-h-[min(80dvh,36rem)] min-h-0 w-full flex-col bg-base-100"
+                    data-cy="entity-relation-picker-filter-panel"
+                    @keydown="onPickerKeydown"
+                >
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2">
+                        <h2 class="text-sm font-semibold">Filtres</h2>
+                        <Btn
+                            type="button"
+                            size="xs"
+                            variant="ghost"
+                            square
+                            aria-label="Fermer les filtres"
+                            @click="filtersOpen = false"
+                        >
+                            <Icon source="fa-solid fa-xmark" size="sm" alt="" />
+                        </Btn>
+                    </div>
+                    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+                        <div
+                            v-if="showTypeChips"
+                            class="mb-3 flex flex-wrap items-center gap-1"
+                            role="group"
+                            aria-label="Types d’entités"
+                            data-cy="entity-relation-picker-types"
+                        >
+                            <button
+                                v-for="type in acceptedTypes"
+                                :key="type"
+                                type="button"
+                                class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium transition-colors"
+                                :class="
+                                    activeTypes.includes(type)
+                                        ? 'bg-primary/30 text-base-content'
+                                        : 'bg-base-300/55 text-base-content/75 hover:bg-base-300/80'
+                                "
+                                :aria-pressed="activeTypes.includes(type)"
+                                :title="typeLabel(type)"
+                                @click="toggleActiveType(type)"
+                            >
+                                <img
+                                    :src="typeIconUrl(type)"
+                                    alt=""
+                                    class="h-3.5 w-3.5 shrink-0 object-contain"
+                                >
+                                <span>{{ typeLabel(type) }}</span>
+                            </button>
+                        </div>
+                        <TanStackTableFilters
+                            v-if="filterColumns.length"
+                            :columns="filterColumns"
+                            :filter-values="serverParams.filters || {}"
+                            :filter-options="filterOptions"
+                            :entity-type="primaryType"
+                            :show-heading="false"
+                            ui-color="primary"
+                            @update:filters="onFiltersUpdate"
+                            @reset="onFiltersUpdate({})"
+                        />
+                    </div>
+                    <div class="flex shrink-0 justify-end border-t border-base-300 px-3 py-2">
+                        <Btn
+                            type="button"
+                            size="sm"
+                            variant="glass"
+                            color="primary"
+                            @click="filtersOpen = false"
+                        >
+                            Voir résultats
+                        </Btn>
+                    </div>
+                </div>
+            </template>
+        </Drawer>
         </div>
 
         <template #actions>

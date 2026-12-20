@@ -8,7 +8,7 @@
  * @props {Object} panoply - Payload PanoplyResource
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Panoply } from "@/Models/Entity/Panoply";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -31,13 +31,24 @@ const panoply = computed(() => {
 });
 
 setPageTitle(`Panoplie : ${panoply.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!panoply.value.id) return;
+    router.visit(route("entities.panoplies.edit", { panoply: panoply.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`Panoplie : ${panoply?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.panoplies.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.panoplies.index"
+            :entity="panoply"
+            show-edit
+            @edit="goEdit"
+        >
             <PanoplyViewFull
                 :panoply="panoply"
                 :show-actions="true"

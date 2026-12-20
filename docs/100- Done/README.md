@@ -1,5 +1,37 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Bibliothèque d’ajout
+
+La bibliothèque d’ajout tient sur deux lignes, plus le pied de sélection.
+La première ligne montre le titre, puis Filtre et Trier.
+La recherche occupe la ligne suivante. Les types d’entités, les états
+et les autres filtres s’ouvrent dans un tiroir qui descend du haut.
+Les catalogues ouvrent aussi leurs filtres dans ce tiroir.
+Leur barre tient le Filtre et le Trier sur la première ligne,
+puis la recherche en dessous. Le menu de tri s’ouvre sous le bouton.
+S’il manque de hauteur, il défile au lieu de remonter et d’être coupé.
+
+## Décembre 2026 — En-tête de la fiche complète
+
+Sur la fiche complète d’un PNJ ou d’un monstre, l’en-tête est plus
+compact. L’image reste à gauche. Sur un écran large, elle prend les
+trois premières lignes. À sa droite, le niveau reste à côté du nom. Sur un
+écran large, la classe, la spécialisation et le style suivent sur la
+même ligne. Sur un écran étroit, la classe et la spécialisation sont
+côte à côte sous le nom, et le style passe sous la spécialisation. Un
+monstre y montre sa race. Le niveau est un
+carré aux angles du thème, avec bordure et couleur de niveau. La
+deuxième ligne garde la taille, le poids, l’âge et le lieu d’origine.
+Un monstre y montre aussi son hostilité. La taille d’un monstre reste
+un mot-clé. La taille d’un PNJ est un texte libre. Une valeur
+indéterminée s’affiche `-`. La description reste à droite de l’image.
+L’histoire du PNJ prend la ligne suivante et se replie si elle est
+trop longue. Sur toutes les fiches, l’état se place à côté de
+Modifier. Les relations passent en bas, juste au-dessus des
+métadonnées. Les capacités qui n’avaient pas encore d’icône en ont
+maintenant une, pour que la fiche n’essaie plus de charger une image
+absente.
+
 ## Décembre 2026 — Caractéristiques de la fiche complète
 
 Sur la fiche complète d’un PNJ ou d’un monstre, le combat s’appelle
@@ -20,8 +52,8 @@ Les résistances, les dommages et le contrôle reprennent leur affichage
 habituel : chaque valeur, et le palier entre parenthèses quand il y en a un.
 Icône, valeur et nom sont centrés dans les cases.
 Une demi-lune en haut à droite d’une sauvegarde indique qu’elle est maîtrisée.
-Ces blocs restent identiques d’un écran à l’autre et pourront être
-placés ailleurs plus tard. Les compétences restent une liste courte par
+Sur un écran étroit, les six cases de scores passent à la ligne, et le
+bloc Généralité se réduit pour rester dans la page. Les compétences restent une liste courte par
 caractéristique. Le bonus est suivi d’une demi-lune pour la maîtrise
 ou d’un disque pour l’expertise, puis de la valeur passive entre parenthèses.
 La légende est en face du titre Compétences.
@@ -104,7 +136,9 @@ Sur la fiche complète des PNJ et des monstres, le kit se lit comme un
 inventaire : paperdoll au centre (silhouette, emplacements carrés), grille à
 onglets à côté (équipement, consommables, ressources), panoplies en tuiles
 sous le paperdoll. La grille reste compacte et descend jusqu’au bas du
-paperdoll, même sur un écran large. Un emplacement vide propose les pièces
+paperdoll, même sur un écran large. Sur un écran étroit, le paperdoll
+et la grille se placent l’un sous l’autre et se centrent. S’il manque
+un peu de largeur, les deux se réduisent pour rester lisibles. Un emplacement vide propose les pièces
 compatibles, ou « aucun ». On peut aussi glisser une pièce de l’inventaire
 vers son emplacement, ou ramener une pièce portée dans la grille. La
 silhouette de classe part en femelle, avec bascule F/M, en ombre grise.

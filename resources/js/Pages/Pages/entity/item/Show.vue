@@ -9,7 +9,6 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { usePageTitle } from '@/Composables/layout/usePageTitle';
 import { Item } from '@/Models/Entity/Item';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
-import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityViewFullWrapper from '@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue';
 import ItemViewFull from '@/Pages/Molecules/entity/item/ItemViewFull.vue';
 
@@ -40,17 +39,14 @@ const goEdit = () => {
     <Head :title="`Équipement : ${item?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.items.index">
-            <div class="space-y-6">
-                <div class="flex justify-end gap-2">
-                    <Btn v-if="item?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
-                        Modifier
-                    </Btn>
-                </div>
-
-                <ItemViewFull :item="item" :show-actions="true" />
-            </div>
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.items.index"
+            :entity="item"
+            show-edit
+            @edit="goEdit"
+        >
+            <ItemViewFull :item="item" :show-actions="true" />
         </EntityViewFullWrapper>
     </Container>
 </template>

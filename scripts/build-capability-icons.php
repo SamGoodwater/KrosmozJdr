@@ -7,6 +7,7 @@
  * et renseigne capabilities.image (sans écraser une image hors de ce dossier).
  *
  * Usage : php scripts/build-capability-icons.php
+ * `--missing-only` n’écrit que les fichiers absents, sans régénérer les icônes déjà présentes.
  */
 
 declare(strict_types=1);
@@ -321,6 +322,10 @@ foreach (Capability::query()->orderBy('id')->get(['id', 'name', 'image']) as $ca
     }
 
     $path = $outDir.'/'.$id.'.webp';
+    $missingOnly = in_array('--missing-only', $argv ?? [], true);
+    if ($missingOnly && is_file($path)) {
+        continue;
+    }
     writeCapabilityWebp(capabilityIconSvg($symbol, $color), $path);
     $written++;
 

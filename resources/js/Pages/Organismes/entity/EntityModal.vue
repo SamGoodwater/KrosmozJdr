@@ -20,6 +20,7 @@ import Btn from '@/Pages/Atoms/action/Btn.vue';
 import Dropdown from '@/Pages/Atoms/action/Dropdown.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
 import { useEntityViewFormat } from '@/Composables/store/useEntityViewFormat';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { normalizeEntityType } from '@/Entities/entity-registry';
@@ -96,6 +97,12 @@ const getEntityName = () => {
     // Sinon, accès direct
     return props.entity?.name || props.entity?.title || 'Entité';
 };
+
+const entityState = computed(() => {
+    const entity = props.entity;
+    if (!entity) return null;
+    return entity.state ?? entity._data?.state ?? entity.creature?.state ?? null;
+});
 
 // Handlers pour les actions
 const { downloadPdf } = useDownloadPdf(normalizedEntityType);
@@ -242,6 +249,12 @@ const handleAction = async (actionKey, entity) => {
                 <h3 class="min-w-0 truncate text-lg font-bold text-primary-100">
                     {{ getEntityName() }}
                 </h3>
+                <EntityStateBadge
+                    v-if="entityState"
+                    :state="entityState"
+                    size="sm"
+                    class="shrink-0"
+                />
                 <div class="flex min-w-8 flex-1 items-center justify-end gap-2">
                     <Dropdown
                         v-if="!view && useStoredFormat"

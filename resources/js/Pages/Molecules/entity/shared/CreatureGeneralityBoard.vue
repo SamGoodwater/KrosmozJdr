@@ -134,8 +134,8 @@ function onWakfuCharge(event) {
 </script>
 
 <template>
-    <div class="creature-generality inline-flex w-[22.5rem] max-w-full flex-col gap-1.5">
-        <div class="grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
+    <div class="creature-generality flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5">
+        <div class="creature-generality-main grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
             <div class="col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
                 <CharacteristicHover :view-model="lifeVm">
                     <button
@@ -145,10 +145,10 @@ function onWakfuCharge(event) {
                         @click="onVitalClick('life', $event)"
                         @contextmenu="onVitalContext('life', $event)"
                     >
-                        <span class="flex items-center gap-1.5">
+                        <span class="creature-generality-life flex items-center gap-1.5">
                             <Icon source="icons/caracteristics/life.webp" alt="" size="xl" />
-                            <span class="text-3xl font-bold leading-none tabular-nums text-error">{{ currents.life }}</span>
-                            <span class="text-lg font-semibold leading-none tabular-nums text-base-content/70">/ {{ maxima.life ?? "—" }}</span>
+                            <span class="creature-generality-life-now text-3xl font-bold leading-none tabular-nums text-error">{{ currents.life }}</span>
+                            <span class="creature-generality-life-max text-lg font-semibold leading-none tabular-nums text-base-content/70">/ {{ maxima.life ?? "—" }}</span>
                         </span>
                         <span class="text-[0.65rem] font-semibold uppercase tracking-wide text-base-content/60">Points de vie</span>
                     </button>
@@ -341,5 +341,35 @@ function onWakfuCharge(event) {
     width: 100%;
     height: 100%;
     min-width: 0;
+}
+
+@media (max-width: 379px) {
+    .creature-generality-main {
+        grid-template-columns: minmax(0, 1fr) 5.15rem 6.05rem;
+        gap: 0.3rem;
+    }
+
+    .creature-generality-life {
+        flex-wrap: nowrap;
+        gap: 0.2rem;
+    }
+
+    .creature-generality-life :deep(img),
+    .creature-generality-life :deep(svg) {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .creature-generality-life-now {
+        flex-shrink: 0;
+        font-size: 1.45rem;
+        white-space: nowrap;
+    }
+
+    .creature-generality-life-max {
+        flex-shrink: 0;
+        font-size: 0.9rem;
+        white-space: nowrap;
+    }
 }
 </style>

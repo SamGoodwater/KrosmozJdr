@@ -9,7 +9,6 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { usePageTitle } from '@/Composables/layout/usePageTitle';
 import { Spell } from '@/Models/Entity/Spell';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
-import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityViewFullWrapper from '@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue';
 import SpellViewFull from '@/Pages/Molecules/entity/spell/SpellViewFull.vue';
 
@@ -43,15 +42,14 @@ const goEdit = () => {
     <Head :title="`Sort : ${spell?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.spells.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.spells.index"
+            :entity="spell"
+            show-edit
+            @edit="goEdit"
+        >
             <div class="space-y-6">
-                <div class="flex justify-end gap-2">
-                    <Btn v-if="spell?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
-                        Modifier
-                    </Btn>
-                </div>
-
                 <SpellViewFull
                     :spell="spell"
                     title-tag="h1"

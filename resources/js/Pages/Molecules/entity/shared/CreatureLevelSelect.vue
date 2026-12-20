@@ -3,9 +3,9 @@
  * CreatureLevelSelect — sélecteur de niveau en badge + dropdown coloré.
  *
  * @description
- * Trigger badge (couleur `getLevelColor`) ; menu Dropdown avec pastilles par niveau
- * (le `<select>` natif ne permet pas de styler le fond). « … » = saisie 1–30 ;
- * « Brut » = formules/tables brutes. Lit `provideCreatureLevelSelection`.
+ * Trigger carré (couleur `getLevelColor`, rayon et bordure du thème) ; menu
+ * Dropdown avec pastilles par niveau. « … » = saisie 1–30 ; « Brut » =
+ * formules/tables brutes. Lit `provideCreatureLevelSelection`.
  *
  * @example
  * <CreatureLevelSelect size="sm" hide-label />
@@ -25,7 +25,7 @@ import { getReadableTextColor, isValidColor } from "@/Utils/color/Color";
 const props = defineProps({
     /** Sélection explicite (sinon injectée). */
     selection: { type: Object, default: null },
-    size: { type: String, default: "sm", validator: (v) => ["xs", "sm", "md"].includes(v) },
+    size: { type: String, default: "sm", validator: (v) => ["xs", "sm", "md", "lg"].includes(v) },
     /** Masque le libellé « Niveau ». */
     hideLabel: { type: Boolean, default: false },
 });
@@ -91,6 +91,7 @@ function badgeStyleForLevel(level) {
     }
     return {
         backgroundColor: `var(${cssVar})`,
+        backgroundImage: `linear-gradient(135deg, color-mix(in srgb, var(${cssVar}) 92%, transparent), color-mix(in srgb, var(${cssVar}) 70%, transparent))`,
         color: fg,
         borderColor: `color-mix(in srgb, var(${cssVar}) 55%, transparent)`,
     };
@@ -103,6 +104,7 @@ const triggerBadgeStyle = computed(() =>
 const sizeClass = computed(() => {
     if (props.size === "xs") return "creature-level-select--xs";
     if (props.size === "md") return "creature-level-select--md";
+    if (props.size === "lg") return "creature-level-select--lg";
     return "creature-level-select--sm";
 });
 
@@ -113,7 +115,7 @@ const tooltipContent = computed(() => {
     return displayLevel.value != null ? `Niveau ${displayLevel.value}` : "";
 });
 
-const dropdownSize = computed(() => (props.size === "md" ? "sm" : "xs"));
+const dropdownSize = computed(() => (props.size === "md" || props.size === "lg" ? "sm" : "xs"));
 
 watch(isCustom, async (custom) => {
     if (!custom) return;
@@ -180,7 +182,7 @@ function pick(value) {
                         class="creature-level-select__chevron"
                         aria-label="Ouvrir la liste des niveaux"
                     >
-                        <i class="fa-solid fa-caret-down text-[0.65em]" aria-hidden="true" />
+                        <i class="fa-solid fa-caret-down creature-level-select__caret" aria-hidden="true" />
                     </button>
                 </template>
                 <template #content>
@@ -244,7 +246,6 @@ function pick(value) {
                         data-cy="creature-level-trigger"
                     >
                         <span>{{ triggerLabel }}</span>
-                        <i class="fa-solid fa-caret-down text-[0.65em] opacity-90" aria-hidden="true" />
                     </button>
                 </template>
                 <template #content>
@@ -294,32 +295,40 @@ function pick(value) {
 
 <style scoped>
 .creature-level-select__control {
-    border-radius: var(--radius-selector, 0.5rem);
+    border-radius: var(--radius-box, 0.125rem);
     border-width: 1px;
     border-style: solid;
     font-weight: 700;
     line-height: 1;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+    box-shadow: none;
 }
 
 .creature-level-select--xs .creature-level-select__control {
+    min-width: 1.25rem;
     min-height: 1.25rem;
     font-size: 0.7rem;
 }
 .creature-level-select--sm .creature-level-select__control {
+    min-width: 1.5rem;
     min-height: 1.5rem;
     font-size: 0.8rem;
 }
 .creature-level-select--md .creature-level-select__control {
+    min-width: 1.75rem;
     min-height: 1.75rem;
     font-size: 0.875rem;
+}
+.creature-level-select--lg .creature-level-select__control {
+    min-width: 2.15rem;
+    min-height: 2.15rem;
+    font-size: 1.2rem;
 }
 
 .creature-level-select__trigger {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.15rem 0.45rem;
+    justify-content: center;
+    padding: 0.15rem 0.4rem;
     color: inherit;
     cursor: pointer;
 }
@@ -341,19 +350,24 @@ function pick(value) {
     margin: 0;
 }
 
+.creature-level-select__caret {
+    font-size: 0.55em;
+    opacity: 0.35;
+}
+
 .creature-level-select__chevron {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 0.35rem 0 0.1rem;
+    padding: 0 0.28rem 0 0.05rem;
     color: inherit;
-    opacity: 0.9;
+    opacity: 0.45;
     cursor: pointer;
     background: transparent;
     border: 0;
 }
 .creature-level-select__chevron:hover {
-    opacity: 1;
+    opacity: 0.75;
 }
 
 .creature-level-select__menu {
@@ -373,7 +387,7 @@ function pick(value) {
     justify-content: center;
     min-height: 1.6rem;
     padding: 0.2rem 0.35rem;
-    border-radius: var(--radius-selector, 0.5rem);
+    border-radius: var(--radius-box, 0.125rem);
     border: 1px solid transparent;
     font-size: 0.75rem;
     font-weight: 700;

@@ -10,7 +10,6 @@ import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Specialization } from "@/Models/Entity/Specialization";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
-import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityViewFullWrapper from "@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue";
 import SpecializationViewFull from "@/Pages/Molecules/entity/specialization/SpecializationViewFull.vue";
 import SpecializationShowBody from "@/Pages/Molecules/entity/specialization/SpecializationShowBody.vue";
@@ -43,15 +42,14 @@ const goEdit = () => {
     <Head :title="`Spécialisation : ${specialization?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.specializations.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.specializations.index"
+            :entity="specialization"
+            show-edit
+            @edit="goEdit"
+        >
             <div class="space-y-6">
-                <div class="flex justify-end gap-2">
-                    <Btn v-if="specialization?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
-                        Modifier
-                    </Btn>
-                </div>
-
                 <SpecializationViewFull :specialization="specialization" :show-actions="true" />
 
                 <SpecializationShowBody :specialization="specialization" />

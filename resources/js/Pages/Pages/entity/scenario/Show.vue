@@ -8,7 +8,7 @@
  * @props {Object} scenario - Payload ScenarioResource
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Scenario } from "@/Models/Entity/Scenario";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -31,13 +31,24 @@ const scenario = computed(() => {
 });
 
 setPageTitle(`Scénario : ${scenario.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!scenario.value.id) return;
+    router.visit(route("entities.scenarios.edit", { scenario: scenario.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`Scénario : ${scenario?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.scenarios.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.scenarios.index"
+            :entity="scenario"
+            show-edit
+            @edit="goEdit"
+        >
             <ScenarioViewFull
                 :scenario="scenario"
                 :show-actions="true"

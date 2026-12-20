@@ -1932,7 +1932,7 @@ const handleRowPointer = (row, event) => {
 
 const tableRootRef = ref(null);
 const shortcutsModalOpen = ref(false);
-/** Drawer filtres (conteneur étroit / mobile) */
+/** Tiroir des filtres, ouvert depuis le bouton Filtre. */
 const filtersDrawerOpen = ref(false);
 const selectionBarBottomClass = LAYOUT_FIXED_BANNER_BOTTOM_OFFSET_CLASS;
 
@@ -2263,13 +2263,10 @@ const handleExport = () => {
                 @export="handleExport"
                 @refresh="handleRefresh"
                 @clear-selection="clearSelection"
-            />
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 @md/table:justify-end @md/table:gap-4">
-                <div
-                    v-if="filtersEnabled && hasFilterableColumns"
-                    class="flex items-center gap-2 @lg/table:hidden"
-                >
+            >
+                <template #leading>
                     <Btn
+                        v-if="filtersEnabled && hasFilterableColumns"
                         size="xs"
                         variant="outline"
                         :color="uiColor"
@@ -2278,15 +2275,15 @@ const handleExport = () => {
                         @click="filtersDrawerOpen = true"
                     >
                         <Icon source="fa-solid fa-filter" size="sm" alt="" />
-                        <span>Filtres</span>
+                        <span>Filtre</span>
                         <span
                             v-if="hasActiveFilters"
                             class="badge badge-sm badge-primary"
                             aria-hidden="true"
                         >●</span>
                     </Btn>
-                </div>
-                <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+                </template>
+                <template #trailing>
                     <span class="hidden text-xs text-base-content/70 @md/table:inline">Vue</span>
                     <Btn
                         size="xs"
@@ -2373,8 +2370,8 @@ const handleExport = () => {
                         <Icon source="fa-solid fa-rotate-left" size="sm" alt="" />
                         <span class="hidden @md/table:inline">Réinitialiser</span>
                     </Btn>
-                </div>
-            </div>
+                </template>
+            </TanStackTableToolbar>
         </div>
 
         <TanStackTableShortcutsModal
@@ -2384,10 +2381,10 @@ const handleExport = () => {
             @close="shortcutsModalOpen = false"
         />
 
-        <!-- Filters inline (conteneur large ≥ @lg/table) -->
+        <!-- Presets de filtres. Les filtres eux-mêmes s’ouvrent dans le tiroir. -->
         <div
-            v-if="filtersEnabled && hasFilterableColumns"
-            class="relative hidden px-3 py-2 @lg/table:block"
+            v-if="presetsEnabled && showPresetPanel && filtersEnabled && hasFilterableColumns"
+            class="relative px-3 py-2"
             :class="[bgClass]"
         >
             <div v-if="presetsEnabled && showPresetPanel && activePreset" class="mb-2 flex items-center justify-between gap-2">
@@ -2521,29 +2518,19 @@ const handleExport = () => {
                     Supprimer preset
                 </Btn>
             </div>
-            <TanStackTableFilters
-                :columns="columnsWithoutActions"
-                :filter-values="activeFilters"
-                :filter-options="resolvedFilterOptions"
-                :ui-color="uiColor"
-                :entity-type="entityType"
-                @update:filters="setFilters"
-                @reset="resetFilters"
-            />
         </div>
 
-        <!-- Drawer filtres (conteneur étroit) -->
+        <!-- Drawer filtres, depuis le haut -->
         <Drawer
             v-if="filtersEnabled && hasFilterableColumns"
             v-model="filtersDrawerOpen"
-            side="end"
+            side="top"
             portal
             overlay-only
-            width="w-full max-w-sm"
             aria-label="Filtres du tableau"
         >
             <template #sidebar>
-                <div class="flex h-full min-h-0 w-full max-w-sm flex-col bg-base-100">
+                <div class="flex max-h-[min(80dvh,36rem)] min-h-0 w-full flex-col bg-base-100">
                     <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2">
                         <h2 class="text-sm font-semibold">Filtres</h2>
                         <div class="flex items-center gap-1">
@@ -2612,6 +2599,7 @@ const handleExport = () => {
                             :filter-options="resolvedFilterOptions"
                             :ui-color="uiColor"
                             :entity-type="entityType"
+                            :show-heading="false"
                             @update:filters="setFilters"
                             @reset="resetFilters"
                         />
