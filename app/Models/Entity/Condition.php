@@ -4,6 +4,7 @@ namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\VisibleToViewer;
+use App\Models\SpellDegree;
 use App\Models\User;
 use App\Support\DofusHyperlinkText;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -98,6 +100,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition visibleToUser(?\App\Models\User $user)
  * @property-read int|null $aliases_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCanonicalConditionId($value)
+ * @property-read Collection<int, SpellDegree> $degrees
+ * @property-read int|null $degrees_count
  * @mixin \Eloquent
  */
 class Condition extends Model implements HasMedia
@@ -175,6 +179,18 @@ class Condition extends Model implements HasMedia
     public function creatures()
     {
         return $this->belongsToMany(Creature::class, 'condition_creature');
+    }
+
+    /**
+     * Degrés d’effet natifs (même moteur que les sorts).
+     *
+     * @return MorphMany<SpellDegree, $this>
+     *
+     * @example $condition->degrees()->count();
+     */
+    public function degrees()
+    {
+        return $this->morphMany(SpellDegree::class, 'degreeable')->orderBy('position');
     }
 
     public function spells()

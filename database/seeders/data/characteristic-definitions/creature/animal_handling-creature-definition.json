@@ -28,7 +28,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_wisdom_creature]+[mastery_bonus_creature]*[animal_handling_mastery_profile]+[animal_handling_object]+[animal_handling_consumable]+[animal_handling_spell]",
-            "formula_display": "mod. Sag + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. Sag + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": null,
             "conversion_function": null,

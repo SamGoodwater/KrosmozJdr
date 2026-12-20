@@ -45,4 +45,15 @@ describe('itemBonusEntries', () => {
         const rows = entriesFromFlatBonusEffect(null, '{"chance":2}');
         expect(rows[0].characteristic_key).toBe('chance');
     });
+
+    it('ramène les clés *_creature à la forme courte', () => {
+        const hydrated = hydrateBonusEntries(
+            [{ type: 'characteristic', characteristic_key: 'failure_hit_creature', value: 1 }],
+            null,
+            null,
+        );
+        expect(hydrated[0].characteristic_key).toBe('failure_hit');
+        const submitted = serializeBonusEntriesForSubmit(hydrated);
+        expect(submitted[0].characteristic_key).toBe('failure_hit');
+    });
 });

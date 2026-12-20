@@ -28,7 +28,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_strength_creature]+[mastery_bonus_creature]*[athletics_mastery_profile]+[athletics_object]+[athletics_consumable]+[athletics_spell]",
-            "formula_display": "mod. For + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. For + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": null,
             "conversion_function": null,

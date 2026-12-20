@@ -5,7 +5,7 @@
  * @description
  * Fiche complète d’un PNJ (coquille narrative + kit Creature), sans panneau DofusDB.
  */
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import {
     provideCreatureLevelSelection,
@@ -22,10 +22,12 @@ import CreatureSheetMeta from "@/Pages/Molecules/entity/shared/CreatureSheetMeta
 import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCareer.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
+import CreatureSheetEditLayer from "@/Pages/Organismes/entity/CreatureSheetEditLayer.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
+import { useRefreshCreatureStatsAfterKitSurface } from "@/Composables/entity/useRefreshCreatureStatsAfterKitSurface";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
 import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
@@ -43,6 +45,11 @@ import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonl
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
 import { breedLogoFemaleUrl } from "@/Utils/entity/breedImages";
+import {
+    careerMasterySlotsAtLevel,
+    careerRowsAtPlayLevel,
+    mergeCareerLinkedItems,
+} from "@/Utils/entity/npcCareerSheetLevel";
 
 const props = defineProps({
     npc: {
@@ -194,11 +201,17 @@ const getCell = (fieldKey) => {
 const creatureData = computed(() => props.npc?.creature ?? props.npc?._data?.creature ?? null);
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);
 const { runtime: creatureRuntimeStats, refresh: refreshCreatureStats } = useCreatureResolvedStats(creatureIdForStats, "npc");
+useRefreshCreatureStatsAfterKitSurface({
+    refresh: refreshCreatureStats,
+    reloadOnly: ["npc", "characteristicRuntime"],
+    inModal: () => props.inModal,
+});
 
 const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creatureData.value?.level ?? null,
     creatureId: creatureIdForStats,
     baseRuntime: () => props.characteristicRuntime ?? creatureRuntimeStats.value ?? null,
+    entity: "npc",
 });
 provideCreatureLevelSelection(levelSelection);
 const effectiveRuntime = levelSelection.runtime;
@@ -221,15 +234,29 @@ const hasCreatureCharacteristics = computed(() => !!creatureData.value);
 
 const linkedLanguages = computed(() => {
     const raw = props.npc?._data?.languages ?? props.npc?.languages;
-    return Array.isArray(raw) ? raw : [];
+    const linked = Array.isArray(raw) ? raw : [];
+    return mergeCareerLinkedItems(linked, careerSheet.value?.presented?.languages, levelEffective.value);
 });
 const linkedCreatureTraits = computed(() => {
-    const raw =
-        props.npc?._data?.creature?.creatureTraits ??
-        props.npc?.creature?.creatureTraits ??
-        [];
-    return Array.isArray(raw) ? raw : [];
+    const raw = Array.isArray(traitOverride.value)
+        ? traitOverride.value
+        : (
+            props.npc?._data?.creature?.creatureTraits ??
+            props.npc?.creature?.creatureTraits ??
+            []
+        );
+    const linked = Array.isArray(raw) ? raw : [];
+    return mergeCareerLinkedItems(linked, careerSheet.value?.presented?.traits, levelEffective.value);
 });
+
+/**
+ * @param {object} payload
+ */
+function onSheetStatsChanged(payload) {
+    if (payload?.career_sheet) careerSheetOverride.value = payload.career_sheet;
+    if (Array.isArray(payload?.creature_traits)) traitOverride.value = payload.creature_traits;
+    refreshCreatureStats();
+}
 
 const linkedSpells = computed(() => {
     const fromNpc = props.npc?.spells ?? props.npc?._data?.spells;
@@ -276,25 +303,31 @@ const showCareerInline = computed(() =>
     Boolean(breedData.value?.name || specializationData.value?.name),
 );
 
-const careerSheet = computed(
+const careerSheetOverride = ref(null);
+const traitOverride = ref(null);
+const careerSheet = computed(() => {
+    if (careerSheetOverride.value) return careerSheetOverride.value;
+    return props.npc?.career_sheet || props.npc?._data?.career_sheet || null;
+});
+watch(
     () => props.npc?.career_sheet || props.npc?._data?.career_sheet || null,
+    () => {
+        careerSheetOverride.value = null;
+        traitOverride.value = null;
+    },
 );
 
-const careerMasteryExtras = computed(() => {
-    const active = careerSheet.value?.active?.extras;
-    if (Array.isArray(active)) return active;
-    const presented = careerSheet.value?.presented?.extras;
-    return Array.isArray(presented) ? presented : [];
-});
+const careerMasteryExtras = computed(() =>
+    careerRowsAtPlayLevel(careerSheet.value?.presented?.extras || careerSheet.value?.active?.extras, levelEffective.value),
+);
 
-const careerMasteryNotes = computed(() => {
-    const active = careerSheet.value?.active?.notes;
-    if (Array.isArray(active)) return active;
-    const presented = careerSheet.value?.presented?.notes;
-    return Array.isArray(presented) ? presented : [];
-});
+const careerMasteryNotes = computed(() =>
+    careerRowsAtPlayLevel(careerSheet.value?.presented?.notes || careerSheet.value?.active?.notes, levelEffective.value),
+);
 
-const careerMasterySlots = computed(() => careerSheet.value?.masteries || {});
+const careerMasterySlots = computed(() =>
+    careerMasterySlotsAtLevel(careerSheet.value?.masteries || {}, levelEffective.value),
+);
 
 const linkedPanoplies = computed(() => {
     const raw = props.npc?._data?.panoplies ?? props.npc?.panoplies;
@@ -538,6 +571,13 @@ const handleAction = async (actionKey) => {
             <RichTextReadonlyView :html="temperamentText" class="text-sm text-primary-100" />
         </section>
 
+        <CreatureSheetEditLayer
+            kind="npc"
+            :entity-id="npcEntityId"
+            :can-edit="canEditKit"
+            :level="levelEffective"
+            @changed="onSheetStatsChanged"
+        >
         <section v-if="hasCreatureCharacteristics" class="border-t border-base-300 pt-3">
             <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Caractéristiques
@@ -563,6 +603,7 @@ const handleAction = async (actionKey) => {
                 :level-effective="levelEffective"
             />
         </section>
+        </CreatureSheetEditLayer>
 
         <section
             v-if="hasGrimoireSection"

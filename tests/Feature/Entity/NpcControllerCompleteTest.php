@@ -730,7 +730,8 @@ class NpcControllerCompleteTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $npc->refresh();
-        $this->assertSame('6', (string) $npc->creature?->strong_context);
+        $this->assertNull($npc->creature?->strong_context);
+        $this->assertSame(14, (int) ($npc->career['levels']['1']['scores']['strong'] ?? $npc->career['levels'][1]['scores']['strong'] ?? 0));
 
         $this->actingAs($admin)
             ->patch(route('entities.npcs.update', $npc), [
@@ -769,7 +770,6 @@ class NpcControllerCompleteTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $npc->refresh();
-        $this->assertNotContains('strong', $npc->stat_overrides ?? []);
         $this->assertSame('4', (string) $npc->creature?->fresh()->strong_context);
     }
 }

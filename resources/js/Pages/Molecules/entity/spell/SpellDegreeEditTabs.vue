@@ -20,6 +20,8 @@ const props = defineProps({
     propertiesSource: { type: String, default: "own" },
     saving: { type: Boolean, default: false },
     showPreviousSource: { type: Boolean, default: true },
+    /** Masque Propres / Degré précédent / Sort de base (traits, états). */
+    showPropertySources: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["select", "add", "update:propertiesSource"]);
@@ -94,7 +96,7 @@ function levelAutoLabel(deg, idx) {
             </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div v-if="showPropertySources" class="flex flex-wrap items-center gap-2">
             <span class="shrink-0 text-xs text-base-content/70">Propriétés :</span>
             <div class="join">
                 <button

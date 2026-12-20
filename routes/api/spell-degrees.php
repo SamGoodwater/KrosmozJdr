@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\Entity\ConditionDegreeController;
 use App\Http\Controllers\Api\Entity\ConsumableDegreeController;
+use App\Http\Controllers\Api\Entity\CreatureTraitDegreeController;
 use App\Http\Controllers\Api\Entity\ItemDegreeController;
 use App\Http\Controllers\Api\Spell\SpellDegreeController;
 use Illuminate\Support\Facades\Route;
@@ -77,5 +79,51 @@ Route::prefix('consumables')->group(function () {
             ->name('consumables.degrees.update');
         Route::delete('{consumable}/degrees/{degree}', [ConsumableDegreeController::class, 'destroy'])
             ->name('consumables.degrees.destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| API Trait degrees — même moteur, porteur trait
+|--------------------------------------------------------------------------
+*/
+Route::prefix('creature-traits')->group(function () {
+    Route::middleware('web')->group(function () {
+        Route::get('{creatureTrait}/degrees', [CreatureTraitDegreeController::class, 'index'])
+            ->name('creature-traits.degrees.index');
+    });
+
+    Route::middleware(['web', 'auth'])->group(function () {
+        Route::post('{creatureTrait}/degrees', [CreatureTraitDegreeController::class, 'store'])
+            ->name('creature-traits.degrees.store');
+        Route::put('{creatureTrait}/degrees', [CreatureTraitDegreeController::class, 'syncBulk'])
+            ->name('creature-traits.degrees.sync-bulk');
+        Route::match(['put', 'patch'], '{creatureTrait}/degrees/{degree}', [CreatureTraitDegreeController::class, 'update'])
+            ->name('creature-traits.degrees.update');
+        Route::delete('{creatureTrait}/degrees/{degree}', [CreatureTraitDegreeController::class, 'destroy'])
+            ->name('creature-traits.degrees.destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| API Condition degrees — même moteur, porteur état
+|--------------------------------------------------------------------------
+*/
+Route::prefix('conditions')->group(function () {
+    Route::middleware('web')->group(function () {
+        Route::get('{condition}/degrees', [ConditionDegreeController::class, 'index'])
+            ->name('conditions.degrees.index');
+    });
+
+    Route::middleware(['web', 'auth'])->group(function () {
+        Route::post('{condition}/degrees', [ConditionDegreeController::class, 'store'])
+            ->name('conditions.degrees.store');
+        Route::put('{condition}/degrees', [ConditionDegreeController::class, 'syncBulk'])
+            ->name('conditions.degrees.sync-bulk');
+        Route::match(['put', 'patch'], '{condition}/degrees/{degree}', [ConditionDegreeController::class, 'update'])
+            ->name('conditions.degrees.update');
+        Route::delete('{condition}/degrees/{degree}', [ConditionDegreeController::class, 'destroy'])
+            ->name('conditions.degrees.destroy');
     });
 });

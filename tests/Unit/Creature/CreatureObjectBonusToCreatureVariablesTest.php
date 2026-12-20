@@ -84,4 +84,24 @@ final class CreatureObjectBonusToCreatureVariablesTest extends TestCase
         $this->assertSame(4, $mapped['life_points_creature']);
         $this->assertSame(3, $mapped['wakfu_reserve_creature']);
     }
+
+    public function test_map_accepts_creature_suffixed_equipment_keys(): void
+    {
+        $getter = Mockery::mock(CharacteristicDefinitionLookup::class);
+        $getter->shouldReceive('getDefinition')->andReturnUsing(static function (string $key, string $entity): ?array {
+            return match ($key) {
+                'failure_hit_creature', 'strength_creature' => ['key' => $key],
+                default => null,
+            };
+        });
+
+        $merger = new CreatureObjectBonusToCreatureVariables($getter);
+        $mapped = $merger->mapToCharacteristicKeys('npc', [
+            'failure_hit_creature' => 1,
+            'strength_creature' => 2,
+        ]);
+
+        $this->assertSame(1, $mapped['failure_hit_creature']);
+        $this->assertSame(2, $mapped['strength_creature']);
+    }
 }

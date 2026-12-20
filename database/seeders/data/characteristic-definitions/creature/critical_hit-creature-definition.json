@@ -4,8 +4,8 @@
         "key": "critical_hit_creature",
         "name": "Bonus de critique",
         "short_name": "Crit",
-        "helper": "Abaisse le seuil naturel du critique sur le dé 20.",
-        "descriptions": "À 0, seul un 20 naturel critique ; chaque point ouvre la plage d’un cran supplémentaire.",
+        "helper": "Abaisse le seuil naturel du critique sur le dé 20. Le seuil se lit sur le dé, pas sur le résultat.",
+        "descriptions": "À 0, le critique est 20+ ; chaque point ouvre la plage d’un cran (19+, 18+, 17+).",
         "icon": "critical.webp",
         "icon_false": null,
         "color": "orange",
@@ -14,25 +14,25 @@
                 "value": 0,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "Critique sur un naturel 20."
+                "subtitle": "Critique sur un 20 naturel (20+)."
             },
             {
                 "value": 1,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "Critique sur un 19 ou 20."
+                "subtitle": "Critique sur 19+."
             },
             {
                 "value": 2,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "Critique sur un 18, 19 ou 20."
+                "subtitle": "Critique sur 18+."
             },
             {
                 "value": 3,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "Critique sur un 17 à 20."
+                "subtitle": "Critique sur 17+."
             }
         ],
         "hide_when_empty": false,
@@ -50,7 +50,7 @@
         "*": {
             "dofusdb_characteristic_id": null,
             "db_column": "critical_hit",
-            "min": "-3",
+            "min": "0",
             "max": "3",
             "formula": "[critical_hit_object]+[critical_consumable]+[critical_spell]",
             "formula_display": "équip.",
@@ -184,7 +184,7 @@
         "monster": {
             "dofusdb_characteristic_id": null,
             "db_column": "critical_hit",
-            "min": "-6",
+            "min": "0",
             "max": "6",
             "formula": null,
             "formula_display": null,

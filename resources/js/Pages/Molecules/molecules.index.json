@@ -2102,7 +2102,7 @@
   },
   {
     "name": "CreatureGeneralityBoard",
-    "description": "CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées.",
+    "description": "CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées. Double-clic PV / PV temp. / bouclier : panneau de santé.",
     "props": [
       {
         "name": "runtime",

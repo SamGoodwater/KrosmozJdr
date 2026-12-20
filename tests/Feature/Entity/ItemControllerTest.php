@@ -6,7 +6,10 @@ use App\Http\Middleware\CheckRole;
 use App\Models\Entity\Item;
 use App\Models\Entity\Panoply;
 use App\Models\Entity\Resource;
+use App\Models\Type\ItemType;
 use App\Models\User;
+use Database\Seeders\CharacteristicSeeder;
+use Database\Seeders\ObjectCharacteristicSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -444,6 +447,7 @@ class ItemControllerTest extends TestCase
 
     public function test_admin_can_update_bonus_entries_and_price_formula(): void
     {
+        $this->seedItemBonusCharacteristics();
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $item = Item::factory()->create([
             'level' => '5',
@@ -480,5 +484,98 @@ class ItemControllerTest extends TestCase
         $this->assertCount(2, $item->bonus_entries);
         $this->assertSame('{"strength":4}', $item->bonus);
         $this->assertSame('[calculated_price] * 2', $item->price_formula);
+    }
+
+    public function test_bonus_entries_store_canonical_short_keys(): void
+    {
+        $this->seedItemBonusCharacteristics();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create([
+            'bonus' => null,
+            'effect' => null,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'bonus_entries' => [
+                    [
+                        'type' => 'characteristic',
+                        'characteristic_key' => 'strength_creature',
+                        'value' => 2,
+                    ],
+                ],
+            ]);
+
+        $response->assertRedirect();
+        $item->refresh();
+        $this->assertSame('strength', $item->bonus_entries[0]['characteristic_key']);
+        $this->assertSame('{"strength":2}', $item->bonus);
+        $this->assertSame('{"strength":2}', $item->effect);
+    }
+
+    public function test_bonus_entries_reject_failure_hit_on_non_amulet(): void
+    {
+        $amulet = ItemType::factory()->create([
+            'name' => 'Amulette validation',
+            'dofusdb_type_id' => 1,
+        ]);
+        $ring = ItemType::factory()->create([
+            'name' => 'Anneau validation',
+            'dofusdb_type_id' => 9,
+        ]);
+        $this->seedItemBonusCharacteristics();
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $item = Item::factory()->create([
+            'item_type_id' => $ring->id,
+            'bonus' => null,
+            'effect' => null,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'bonus_entries' => [
+                    [
+                        'type' => 'characteristic',
+                        'characteristic_key' => 'failure_hit',
+                        'value' => 1,
+                    ],
+                ],
+            ]);
+
+        $response->assertSessionHasErrors('bonus_entries');
+        $item->refresh();
+        $this->assertNull($item->bonus);
+
+        $ok = $this->actingAs($admin)
+            ->from(route('entities.items.edit', $item))
+            ->post(route('entities.items.update', $item), [
+                '_method' => 'PATCH',
+                'item_type_id' => $amulet->id,
+                'bonus_entries' => [
+                    [
+                        'type' => 'characteristic',
+                        'characteristic_key' => 'failure_hit_object',
+                        'value' => 1,
+                    ],
+                ],
+            ]);
+
+        $ok->assertRedirect();
+        $item->refresh();
+        $this->assertSame('{"failure_hit":1}', $item->bonus);
+    }
+
+    /**
+     * Catalogue objet requis pour valider les clés de `bonus_entries`.
+     */
+    private function seedItemBonusCharacteristics(): void
+    {
+        $this->seed(CharacteristicSeeder::class);
+        $this->seed(ObjectCharacteristicSeeder::class);
     }
 }

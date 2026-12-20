@@ -58,6 +58,11 @@ export class CreatureTrait extends BaseModel {
         return this._data.creatures || [];
     }
 
+    /** Degrés d’effet sérialisés (`{ degrees, default_degree_id }`). */
+    get spellDegrees() {
+        return this._data.spell_degrees || this._data.spellDegrees || null;
+    }
+
     // ============================================
     // FORMATAGE DES CELLULES (surcharge pour champs spécifiques)
     // ============================================

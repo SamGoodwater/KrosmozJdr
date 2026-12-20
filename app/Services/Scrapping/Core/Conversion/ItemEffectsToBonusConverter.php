@@ -187,6 +187,15 @@ final class ItemEffectsToBonusConverter
                 $val = $from;
             }
             $val = is_numeric($val) ? (int) $val : 0;
+            // Un Critique Dofus négatif devient de l’échec Krosmoz de même magnitude.
+            if ($charId === 18 && $val < 0) {
+                $charKey = 'failure_hit_object';
+                $shortKey = 'failure_hit';
+                $val = abs($val);
+                if (! $this->isCompatibleObjectBonus($shortKey, $entityType, $context)) {
+                    continue;
+                }
+            }
             if ($this->conversionService !== null) {
                 $val = $this->conversionService->convertObjectAttribute($charKey, $val, $entityType, $context);
             }

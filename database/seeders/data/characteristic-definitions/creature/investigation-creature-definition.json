@@ -28,7 +28,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_intelligence_creature]+[mastery_bonus_creature]*[investigation_mastery_profile]+[investigation_object]+[investigation_consumable]+[investigation_spell]",
-            "formula_display": "mod. Int + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. Int + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": null,
             "conversion_function": null,

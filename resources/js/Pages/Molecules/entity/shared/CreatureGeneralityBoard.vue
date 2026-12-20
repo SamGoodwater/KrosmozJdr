@@ -9,8 +9,9 @@
  * plus petit que PA et PM. Ensemble, Wakfu + touche égalent la hauteur
  * PA + PM. En dessous : initiative, portée, invocations et bonus de maîtrise.
  * Chaque case montre l’icône et la valeur côte à côte, le nom en dessous.
- * Survol = détail. Clic −1, clic droit +1. Cliquer une unité de Wakfu
- * remet les PA de Wakfu au max.
+ * Survol = détail. Clic −1, clic droit +1. Double-clic sur les PV, les PV
+ * temporaires ou le bouclier ouvre le panneau de santé. Cliquer une unité
+ * de Wakfu remet les PA de Wakfu au max.
  *
  * @props {Object|null} runtime
  * @props {number|string|null} levelEffective
@@ -18,16 +19,20 @@
  * @props {boolean} [canEdit]
  * @props {number|string|null} creatureId
  */
-import { computed } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicHover from "@/Pages/Molecules/data-display/CharacteristicHover.vue";
 import { useCreaturePlayVitals } from "@/Composables/entity/useCreaturePlayVitals";
+import CreaturePlayHealthModal from "@/Pages/Organismes/entity/CreaturePlayHealthModal.vue";
 import {
     creatureFormulaItem,
     creatureFormulaViewModel,
     creatureStatTotal,
 } from "@/Utils/entity/creatureSheetStats";
 import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay";
+import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
+import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
+import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
 
 const props = defineProps({
     runtime: { type: Object, default: null },
@@ -44,10 +49,46 @@ const maxima = computed(() => ({
     wakfu: creatureStatTotal(props.runtime, props.levelEffective, "wakfu_reserve_creature"),
 }));
 
-const { currents, nudge, chargeWakfu } = useCreaturePlayVitals(
+const {
+    currents,
+    nudge,
+    chargeWakfu,
+    applyHealth,
+    addShield,
+    grantTemp,
+    setLife,
+    setShield,
+    setTemp,
+} = useCreaturePlayVitals(
     () => props.creatureId,
     maxima,
 );
+const sheetEdit = injectCreatureSheetEdit();
+const healthOpen = ref(false);
+let vitalClickTimer = null;
+
+onBeforeUnmount(() => {
+    if (vitalClickTimer) clearTimeout(vitalClickTimer);
+});
+
+/**
+ * @param {MouseEvent} event
+ * @param {string} column
+ */
+function openStatEdit(event, column) {
+    if (!sheetEdit?.canEdit?.value) return;
+    event.preventDefault();
+    event.stopPropagation();
+    sheetEdit.openColumn(column);
+}
+
+/**
+ * @param {string} column
+ */
+function openEdit(column) {
+    if (!sheetEdit?.canEdit?.value) return;
+    sheetEdit.openColumn(column);
+}
 
 /**
  * @param {string} key
@@ -108,7 +149,80 @@ const masteryDisplay = computed(() => {
 function onVitalClick(key, event) {
     if (!props.canEdit) return;
     event.preventDefault();
+    if (key === "life" || key === "temp" || key === "shield") {
+        if (vitalClickTimer) clearTimeout(vitalClickTimer);
+        vitalClickTimer = setTimeout(() => {
+            vitalClickTimer = null;
+            nudge(key, -1);
+        }, 220);
+        return;
+    }
     nudge(key, -1);
+}
+
+/**
+ * Double-clic : panneau dégâts, soin, bouclier et PV temporaires.
+ *
+ * @param {MouseEvent} event
+ */
+function onHealthOpen(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (vitalClickTimer) {
+        clearTimeout(vitalClickTimer);
+        vitalClickTimer = null;
+    }
+    if (!props.canEdit) return;
+    healthOpen.value = true;
+}
+
+/**
+ * @param {{ amount: number, ignoreShield?: boolean }} payload
+ */
+function onHealthDamage(payload) {
+    applyHealth(-Math.abs(Number(payload?.amount) || 0), { ignoreShield: Boolean(payload?.ignoreShield) });
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthHeal(payload) {
+    applyHealth(Math.abs(Number(payload?.amount) || 0));
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthShield(payload) {
+    addShield(Math.abs(Number(payload?.amount) || 0));
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthTemp(payload) {
+    grantTemp(Math.abs(Number(payload?.amount) || 0));
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthSetLife(payload) {
+    setLife(Number(payload?.amount) || 0);
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthSetShield(payload) {
+    setShield(Number(payload?.amount) || 0);
+}
+
+/**
+ * @param {{ amount: number }} payload
+ */
+function onHealthSetTemp(payload) {
+    setTemp(Number(payload?.amount) || 0);
 }
 
 /**
@@ -117,7 +231,21 @@ function onVitalClick(key, event) {
  */
 function onVitalContext(key, event) {
     event.preventDefault();
+    event.stopPropagation();
     if (!props.canEdit) return;
+    nudge(key, 1);
+}
+
+/**
+ * Flèche haut ou Maj+Entrée : +1, pour le clavier.
+ *
+ * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'} key
+ * @param {KeyboardEvent} event
+ */
+function onVitalKey(key, event) {
+    if (!props.canEdit) return;
+    if (event.key !== "ArrowUp" && !(event.key === "Enter" && event.shiftKey)) return;
+    event.preventDefault();
     nudge(key, 1);
 }
 
@@ -136,14 +264,23 @@ function onWakfuCharge(event) {
 <template>
     <div class="creature-generality flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5">
         <div class="creature-generality-main grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
-            <div class="col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
+            <div class="relative col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier le maximum de points de vie"
+                    @edit="openEdit('life')"
+                />
                 <CharacteristicHover :view-model="lifeVm">
                     <button
                         type="button"
                         class="flex w-full flex-col items-center justify-center gap-0.5 py-1"
                         :aria-label="`Points de vie ${currents.life} sur ${maxima.life ?? '—'}`"
+                        title="Double-clic : dégâts, soin, bouclier"
                         @click="onVitalClick('life', $event)"
+                        @dblclick="onHealthOpen"
                         @contextmenu="onVitalContext('life', $event)"
+                        @keydown="onVitalKey('life', $event)"
                     >
                         <span class="creature-generality-life flex items-center gap-1.5">
                             <Icon source="icons/caracteristics/life.webp" alt="" size="xl" />
@@ -158,8 +295,11 @@ function onWakfuCharge(event) {
                     type="button"
                     class="mt-1 flex w-full flex-col items-center rounded-box border border-base-300/80 bg-base-100/40 px-2 py-1"
                     :aria-label="`Points de vie temporaires ${currents.temp}`"
+                    title="Double-clic : dégâts, soin, bouclier"
                     @click="onVitalClick('temp', $event)"
+                    @dblclick="onHealthOpen"
                     @contextmenu="onVitalContext('temp', $event)"
+                    @keydown="onVitalKey('temp', $event)"
                 >
                     <span class="flex items-center gap-1.5">
                         <Icon source="icons/caracteristics/lifeTemp.webp" alt="" size="md" />
@@ -172,8 +312,11 @@ function onWakfuCharge(event) {
                     type="button"
                     class="mt-1 flex w-full flex-col items-center rounded-box border border-base-300/80 bg-base-100/40 px-2 py-1"
                     :aria-label="`Points de bouclier ${currents.shield}`"
+                    title="Double-clic : dégâts, soin, bouclier"
                     @click="onVitalClick('shield', $event)"
+                    @dblclick="onHealthOpen"
                     @contextmenu="onVitalContext('shield', $event)"
+                    @keydown="onVitalKey('shield', $event)"
                 >
                     <span class="flex items-center gap-1.5">
                         <Icon source="icons/caracteristics/shield.webp" alt="" size="md" />
@@ -183,7 +326,13 @@ function onWakfuCharge(event) {
                 </button>
             </div>
 
-            <div class="col-start-2 row-start-1 flex min-h-[4.75rem] rounded-box border border-primary/40 bg-primary/10">
+            <div class="relative col-start-2 row-start-1 flex min-h-[4.75rem] rounded-box border border-primary/40 bg-primary/10">
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier le maximum de points d’action"
+                    @edit="openEdit('pa')"
+                />
                 <CharacteristicHover :view-model="paVm" class="creature-generality-fill">
                     <button
                         type="button"
@@ -191,10 +340,11 @@ function onWakfuCharge(event) {
                         :aria-label="`Points d’action ${currents.pa} sur ${maxima.pa ?? '—'}`"
                         @click="onVitalClick('pa', $event)"
                         @contextmenu="onVitalContext('pa', $event)"
+                        @keydown="onVitalKey('pa', $event)"
                     >
                         <span class="flex items-center gap-1">
                             <Icon source="icons/caracteristics/actionPoints.webp" alt="" size="lg" />
-                            <span class="text-xl font-bold leading-none tabular-nums text-primary">
+                            <span class="whitespace-nowrap text-lg font-bold leading-none tabular-nums text-primary">
                                 {{ currents.pa }}
                                 <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.pa ?? "—" }}</span>
                             </span>
@@ -205,7 +355,16 @@ function onWakfuCharge(event) {
             </div>
 
             <div class="col-start-3 row-span-2 row-start-1 flex min-h-0 flex-col gap-1.5">
-                <div class="flex min-h-0 flex-[1.35] flex-col justify-center gap-0.5 rounded-box border border-warning/40 bg-warning/10 px-1 py-1">
+                <div
+                    class="relative flex min-h-0 flex-[1.35] flex-col justify-center gap-0.5 rounded-box border border-warning/40 bg-warning/10 px-1 py-1"
+                    @contextmenu="openStatEdit($event, 'wakfu_reserve')"
+                >
+                    <CreatureSheetEditButton
+                        v-if="sheetEdit?.canEdit?.value"
+                        class="absolute right-0 top-0 z-10"
+                        label="Modifier la réserve de Wakfu"
+                        @edit="openEdit('wakfu_reserve')"
+                    />
                     <CharacteristicHover :view-model="wakfuVm" class="creature-generality-fill min-h-0 flex-1">
                         <button
                             type="button"
@@ -213,6 +372,7 @@ function onWakfuCharge(event) {
                             :aria-label="`Réserve de Wakfu ${currents.wakfu} sur ${maxima.wakfu ?? '—'}. Cliquer une unité remet les PA de Wakfu au maximum.`"
                             @click="onWakfuCharge"
                             @contextmenu="onVitalContext('wakfu', $event)"
+                            @keydown="onVitalKey('wakfu', $event)"
                         >
                             <span class="flex items-center gap-1">
                                 <Icon source="icons/caracteristics/wakfu.webp" alt="" size="md" />
@@ -233,6 +393,7 @@ function onWakfuCharge(event) {
                                 :aria-label="`Points d’action de Wakfu ${currents.wakfuPa} sur ${maxima.pa ?? '—'}`"
                                 @click="onVitalClick('wakfuPa', $event)"
                                 @contextmenu="onVitalContext('wakfuPa', $event)"
+                                @keydown="onVitalKey('wakfuPa', $event)"
                             >
                                 <span class="flex items-center gap-1">
                                     <Icon source="icons/caracteristics/actionPoints.webp" alt="" size="sm" />
@@ -247,7 +408,16 @@ function onWakfuCharge(event) {
                     </div>
                 </div>
 
-                <div class="flex min-h-0 flex-1 rounded-box border border-base-300 bg-base-200/35">
+                <div
+                    class="relative flex min-h-0 flex-1 rounded-box border border-base-300 bg-base-200/35"
+                    @contextmenu="openStatEdit($event, 'touch')"
+                >
+                    <CreatureSheetEditButton
+                        v-if="sheetEdit?.canEdit?.value"
+                        class="absolute right-0 top-0 z-10"
+                        label="Modifier le bonus de touche"
+                        @edit="openEdit('touch')"
+                    />
                     <CharacteristicHover :view-model="touchVm" class="creature-generality-fill">
                         <div
                             class="flex h-full w-full flex-col items-center justify-center px-1"
@@ -263,7 +433,13 @@ function onWakfuCharge(event) {
                 </div>
             </div>
 
-            <div class="col-start-2 row-start-2 flex min-h-[4.75rem] rounded-box border border-success/40 bg-success/10">
+            <div class="relative col-start-2 row-start-2 flex min-h-[4.75rem] rounded-box border border-success/40 bg-success/10">
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier le maximum de points de mouvement"
+                    @edit="openEdit('pm')"
+                />
                 <CharacteristicHover :view-model="pmVm" class="creature-generality-fill">
                     <button
                         type="button"
@@ -271,10 +447,11 @@ function onWakfuCharge(event) {
                         :aria-label="`Points de mouvement ${currents.pm} sur ${maxima.pm ?? '—'}`"
                         @click="onVitalClick('pm', $event)"
                         @contextmenu="onVitalContext('pm', $event)"
+                        @keydown="onVitalKey('pm', $event)"
                     >
                         <span class="flex items-center gap-1">
                             <Icon source="icons/caracteristics/movementPoints.webp" alt="" size="lg" />
-                            <span class="text-xl font-bold leading-none tabular-nums text-success">
+                            <span class="whitespace-nowrap text-lg font-bold leading-none tabular-nums text-success">
                                 {{ currents.pm }}
                                 <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.pm ?? "—" }}</span>
                             </span>
@@ -286,7 +463,16 @@ function onWakfuCharge(event) {
         </div>
 
         <div class="grid w-full grid-cols-4 gap-1.5">
-            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+            <div
+                class="relative flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35"
+                @contextmenu="openStatEdit($event, 'ini')"
+            >
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier l’initiative"
+                    @edit="openEdit('ini')"
+                />
                 <CharacteristicHover :view-model="iniVm" class="creature-generality-fill">
                     <div class="flex h-full w-full flex-col items-center justify-center">
                         <span class="flex items-center gap-1">
@@ -297,7 +483,16 @@ function onWakfuCharge(event) {
                     </div>
                 </CharacteristicHover>
             </div>
-            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+            <div
+                class="relative flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35"
+                @contextmenu="openStatEdit($event, 'po')"
+            >
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier la portée"
+                    @edit="openEdit('po')"
+                />
                 <CharacteristicHover :view-model="poVm" class="creature-generality-fill">
                     <div class="flex h-full w-full flex-col items-center justify-center">
                         <span class="flex items-center gap-1">
@@ -308,7 +503,16 @@ function onWakfuCharge(event) {
                     </div>
                 </CharacteristicHover>
             </div>
-            <div class="flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35">
+            <div
+                class="relative flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35"
+                @contextmenu="openStatEdit($event, 'invocation')"
+            >
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute right-0 top-0 z-10"
+                    label="Modifier les invocations"
+                    @edit="openEdit('invocation')"
+                />
                 <CharacteristicHover :view-model="invocVm" class="creature-generality-fill">
                     <div class="flex h-full w-full flex-col items-center justify-center">
                         <span class="flex items-center gap-1">
@@ -324,13 +528,30 @@ function onWakfuCharge(event) {
                     <div class="flex h-full w-full flex-col items-center justify-center">
                         <span class="flex items-center gap-1">
                             <Icon source="icons/caracteristics/masterBonus.webp" alt="" size="md" />
-                            <span class="text-lg font-bold leading-none tabular-nums text-warning">{{ masteryDisplay }}</span>
+                            <span
+                                class="text-lg font-bold leading-none tabular-nums"
+                                :style="getCharacteristicColorStyle(masteryVm.color || 'brown') || undefined"
+                            >{{ masteryDisplay }}</span>
                         </span>
                         <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">Maîtrise</span>
                     </div>
                 </CharacteristicHover>
             </div>
         </div>
+
+        <CreaturePlayHealthModal
+            :open="healthOpen"
+            :currents="currents"
+            :max-life="maxima.life"
+            @close="healthOpen = false"
+            @damage="onHealthDamage"
+            @heal="onHealthHeal"
+            @shield="onHealthShield"
+            @temp="onHealthTemp"
+            @set-life="onHealthSetLife"
+            @set-shield="onHealthSetShield"
+            @set-temp="onHealthSetTemp"
+        />
     </div>
 </template>
 

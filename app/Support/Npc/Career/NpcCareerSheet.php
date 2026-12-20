@@ -37,8 +37,7 @@ final class NpcCareerSheet
             $viewer,
             $revealHidden,
         );
-        $level = (int) ($npc->creature?->level ?? 1);
-        $level = $level > 0 ? $level : 1;
+        $level = $this->applier->projectionLevel($npc);
 
         return [
             'presented' => $presented,

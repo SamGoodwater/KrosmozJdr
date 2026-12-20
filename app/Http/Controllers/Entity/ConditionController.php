@@ -9,8 +9,10 @@ use App\Http\Requests\Entity\UpdateConditionRequest;
 use App\Http\Resources\Entity\ConditionResource;
 use App\Models\Entity\Condition;
 use App\Models\User;
+use App\Services\Effect\EffectGroupEditorDataService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\Entity\EntityUpdateRedirect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -111,6 +113,7 @@ class ConditionController extends Controller
         $viewer = request()->user();
         $condition->load([
             'createdBy',
+            'degrees.effects.subEffect',
             'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
         ]);
 
@@ -129,11 +132,14 @@ class ConditionController extends Controller
         $viewer = request()->user();
         $condition->load([
             'createdBy',
+            'degrees.effects.subEffect',
             'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
         ]);
 
         return Inertia::render('Pages/entity/condition/Edit', [
             'condition' => new ConditionResource($condition),
+            'spellDegrees' => app(SpellDegreesSerializer::class)->serializeMorphOwner($condition),
+            'effectFormOptions' => app(EffectGroupEditorDataService::class)->formOptions(),
         ]);
     }
 

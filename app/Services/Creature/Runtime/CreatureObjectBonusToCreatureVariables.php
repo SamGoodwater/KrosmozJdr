@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Creature\Runtime;
 
 use App\Contracts\Characteristic\CharacteristicDefinitionLookup;
+use App\Support\Entity\KrosmozEquipmentBonusKey;
 
 /**
  * Mappe les bonus agrégés d'objets (clés courtes) vers les clés de caractéristiques créature,
@@ -108,7 +109,10 @@ final class CreatureObjectBonusToCreatureVariables
             if ($amount === 0) {
                 continue;
             }
-            $target = $this->resolveTargetVariable((string) $shortKey, $entity);
+            $target = $this->resolveTargetVariable(
+                KrosmozEquipmentBonusKey::canonicalShort((string) $shortKey),
+                $entity
+            );
             if ($target === null) {
                 continue;
             }

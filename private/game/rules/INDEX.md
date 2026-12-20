@@ -14,7 +14,7 @@ Les numéros renvoient aux fichiers du livre. Changelog et historique : [[kref:p
 - **Avantage / désavantage** : 1.2.1
 - **CA** (classe d’armure) : 2.2.2, 3.2.2
 - **Combat non significatif** : 3.3.4
-- **Critique** (nat. 20, dés doublés sauf fiche) : 3.2.2 · rappel 1.2.1
+- **Critique** (20+ par défaut, dés doublés sauf fiche) et **échec** (1- par défaut) : 3.2.2 · rappel 1.2.1
 - **d20 + DD 15** : 1.2.1
 - **Esquiver** (3 PA + 2 PM, unique) : 3.2.2
 - **Fuite** : 3.2.3

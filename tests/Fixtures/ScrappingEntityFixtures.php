@@ -38,10 +38,12 @@ final class ScrappingEntityFixtures
                 'fireResistance' => -25,
                 'airResistance' => 0,
                 'waterResistance' => 75,
+                'criticalHitBonus' => 55,
                 'bonusCharacteristics' => [
                     'tackleBlock' => 12,
                     'tackleEvade' => 8,
                     'criticalHit' => 55,
+                    'criticalHitBonus' => 55,
                     'healBonus' => 30,
                 ],
             ]],

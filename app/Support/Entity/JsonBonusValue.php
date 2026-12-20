@@ -18,16 +18,11 @@ final class JsonBonusValue
     public const META_STEMS = ['name', 'description', 'level', 'rarity', 'price', 'weight'];
 
     /**
-     * Clé JSON courte (`strength_object` → `strength`).
+     * Clé JSON courte (`strength_object` / `strength_creature` → `strength`).
      */
     public static function shortKey(string $key): string
     {
-        $raw = trim($key);
-        if (str_ends_with($raw, '_object')) {
-            return substr($raw, 0, -7);
-        }
-
-        return $raw;
+        return KrosmozEquipmentBonusKey::canonicalShort($key);
     }
 
     /**

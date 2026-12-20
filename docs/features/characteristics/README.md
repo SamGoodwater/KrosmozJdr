@@ -98,7 +98,7 @@ ou égal à la valeur source, ce qui permet de convertir les faiblesses Dofus en
 
 ## Prix des équipements et consommables
 
-`EquipmentPriceCalculator` calcule le prix automatique d’un objet : somme des (valeur JSON `effect` / bonus Krosmoz × `characteristic_object.base_price_per_unit`) + 150 × niveau + 200 × rareté (0–5). Un malus baisse le total ; plancher 0. Les clés courtes du JSON (`strength`) sont résolues comme `strength_object`. `items.bonus` conserve le brut DofusDB.
+`EquipmentPriceCalculator` calcule le prix automatique d’un objet : somme des (valeur JSON `effect` / bonus Krosmoz × `characteristic_object.base_price_per_unit`) + 150 × niveau + 200 × rareté (0–5). Un malus baisse le total ; plancher 0. Les clés courtes du JSON (`strength`) sont résolues comme `strength_object`. Une saisie `strength_creature` ou `failure_hit_object` est ramenée à cette clé courte. `items.bonus` conserve le brut DofusDB.
 
 `ConsumablePriceCalculator` somme les prix d’affichage des ressources de la recette (`consumable_resource.quantity`). `EntityPriceRecalculator` persiste `price_calculated`, remet `price_custom` à null, et synchronise `price` via le trait `HasKamasPrice`.
 
@@ -110,10 +110,10 @@ Hors exclusions (`level_*`, `hostility_*`, `hit_dice_*`, `life_dice_*`, bornes n
 les bornes littérales des groupes **créature / objet / sort** sont symétriques : `min = −|max|`.
 Les six caractéristiques principales vont de `-4` à `+4` sur l'équipement, avec une marge de forgemagie
 de `+2` (total ±6). Les PA vont de `-5` à `+5` (forgemagie `1`) et les PM de `-2` à `+2` (forgemagie `1`).
-Le critique suit la même convention signée (`-3..3`) côté objet et créature (overlay monstre recalculé ±50 %).
+Le critique et l’échec vont de `0` à `3` côté objet et créature PJ ; l’overlay monstre est posé à `0…6`.
 Les libellés FR des dommages fixes utilisent **dommage** (pas « dégât »). Plus de caractéristiques
-`failure_hit_*`, puissance/poussée, DO/résist. sagesse·vitalité, ni compétences Artisanat / Herbaliste /
-Connaissance des créatures. Les bonus de PV et d'initiative restent sans plafond d'équipement ; leur
+puissance/poussée, DO/résist. sagesse·vitalité, ni compétences Artisanat / Herbaliste /
+Connaissance des créatures. L’échec critique (`failure_hit_*`) est distinct du critique. Les bonus de PV et d'initiative restent sans plafond d'équipement ; leur
 forgemagie est limitée respectivement à `20` et `3`.
 
 Les résistances fixes de bouclier sont limitées à `±7` hors forgemagie, avec `±3` supplémentaires en
@@ -135,7 +135,7 @@ maximum.
 
 Les valeurs utilisées par les sous-effets suivent les mêmes unités que les créatures et les objets :
 
-- critique temporaire signé de −3 à +3 ;
+- critique temporaire de 0 à +5, échec temporaire de 0 à +5 ;
 - résistances relatives limitées aux paliers −100, −50, 0, 50 et 100 ;
 - résistances fixes de 0 à 10 ;
 - bonus de portée de 0 à 6 et bonus de soin de 0 à 7 ;
@@ -178,7 +178,7 @@ Plafond ±5, sans passives spell.
 ## Frontend
 
 - Store Pinia : `resources/js/Composables/store/useCharacteristicsPiniaStore.js`.
-- Affichages : composants `Characteristic*` dans les Atoms/Molecules. Fiche Full monstre / PNJ : `CreatureGeneralityBoard` (PV, PA/PM, Wakfu, bonus de touche), `CreatureAbilityCubes`, groupes Résistances, Dommages et Contrôle, assemblés par `CreatureSheetStats` ; compétences `CreatureSkillBoard` : bonus, jeton de maîtrise ou d’expertise, valeur passive (voir [vues d’entités](../../frontend/entity-views/README.md)).
+- Affichages : composants `Characteristic*` dans les Atoms/Molecules. Fiche Full monstre / PNJ : `CreatureGeneralityBoard` (PV, PA/PM, Wakfu, bonus de touche), `CreatureAbilityCubes`, groupes Résistances, Dommages et Contrôle, assemblés par `CreatureSheetStats` ; compétences `CreatureSkillBoard` : jeton de maîtrise à la place de l’icône, bonus, valeur passive. Le Contrôle se place entre la Généralité et les caractéristiques. Le bonus de critique montre le seuil du dé (`19+`) ; le bonus d’échec montre `2-`. Un petit crayon, discret hors survol, sans fond au survol et pleinement visible au tactile, ouvre l’édition : bonus ou total forcé, maîtrise, sauvegarde ou palier de résistance. Le modal montre la formule réelle, le montant de maîtrise ou d’expertise, le sort ou la capacité, et l’origine de la maîtrise. Pour un PNJ, le score vient des choix de carrière ; le champ bonus n’ajoute qu’un bonus de fiche. Une expertise cochée sur la compétence s’applique tout de suite, même avant le niveau 9. Un PNJ a « Scores de carrière » pour les caractéristiques et « Compétences de carrière » pour les maîtrises et expertises, par sélecteurs de palier. L’expertise n’est proposée que pour une compétence déjà maîtrisée à ce palier ou avant. Retirer cette maîtrise retire aussi l’expertise devenue invalide. La réserve de Wakfu se modifie comme les autres caractéristiques (voir [vues d’entités](../../frontend/entity-views/README.md)).
 - Admin : pages `resources/js/Pages/Admin/characteristics/`.
 
 ## Lien avec d'autres features

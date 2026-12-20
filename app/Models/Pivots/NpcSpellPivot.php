@@ -14,9 +14,16 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
  * @property int $character_level
  * @property int $slot_index
  * @property int $id
- *
- * @example
- * $npc->spells()->sync([12 => ['character_level' => 1, 'slot_index' => 2]]);
+ * @example $npc->spells()->sync([12 => ['character_level' => 1, 'slot_index' => 2]]);
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot whereCharacterLevel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot whereNpcId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot whereSlotIndex($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|NpcSpellPivot whereSpellId($value)
+ * @mixin \Eloquent
  */
 class NpcSpellPivot extends Pivot
 {

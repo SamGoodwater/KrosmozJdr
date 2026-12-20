@@ -29,7 +29,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_intelligence_creature]+[mastery_bonus_creature]*[save_intelligence_mastery_profile]+[save_intelligence_object]+[save_intelligence_consumable]+[save_intelligence_spell]",
-            "formula_display": "mod. Int + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. Int + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": "[d]",
             "conversion_function": null,

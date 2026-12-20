@@ -14,7 +14,9 @@ total     = permanent + éphémère
 | Couche | Source | Rôle |
 | --- | --- | --- |
 | **Formule** | `characteristic_creature.formula` | Formule **complète** : intrinsèques (mods, maîtrise…), équipement (`*_object`), consommable (`*_consumable`), sort (`*_spell`). Ex. initiative : `[modifier_intelligence_creature]+[initiative_object]+[initiative_consumable]+[initiative_spell]`. |
-| **Objets** | Somme de `items.effect` (fallback `items.bonus` plat) des équipements portés | Injectée dans les variables `*_object` depuis les **clés courtes** d'agrégation (`strength` → `[strength_object]`, `wakfu_recharge` → `[wakfu_recharge_object]`). Si une formule n'a pas de `*_object`, la couche est ajoutée en repli. |
+| **Objets** | Somme de `items.effect` (fallback `items.bonus` plat) des équipements portés | Injectée dans les variables `*_object` depuis les **clés courtes** d'agrégation (`strength` → `[strength_object]`, `wakfu_recharge` → `[wakfu_recharge_object]`). Une clé `strength_creature` ou `failure_hit_object` est d’abord ramenée à cette forme courte. Si une formule n'a pas de `*_object`, la couche est ajoutée en repli. |
+| **Traits** | Effets `booster` / `retirer` du degré actif des traits portés | Ajoutés après la formule, avant la borne absolue. Un total forcé les ignore. |
+| **États** | Effets `booster` / `retirer` du degré actif des états liés | Même règle que les traits, tant que l’état est posé sur la créature. |
 | **Contexte** | Colonne `<db_column>_context` sur `creatures` | Nombre ou formule saisie pour ce monstre / PNJ (permanent) |
 | **Éphémère** | Termes de nature `buff_debuff` | Buffs de sort / consommable : 0 hors combat ; `resolve($creature, $entity, ['initiative_spell' => 2])` les injecte. |
 
@@ -40,9 +42,11 @@ Si la colonne de total (`ca`, `ini`, `life`…) est **non nulle**, elle est affi
 Si la colonne de total est **null**, le moteur compose les trois couches
 (`source = composed`).
 
+Pour un PNJ, le `[base]` des six scores vient du choix de carrière actif au niveau regardé (niveau 1, plus les points des niveaux 4, 10 et 16 déjà atteints). Le contexte `*_context` reste un bonus de fiche, distinct de ces points.
+
 ### PA, PM, PO et invocations
 
-Ces quatre caractéristiques n’ont pas de formule de progression. Sans saisie, le total est le **défaut** plus l’équipement. Un **bonus** (`*_context`) remplace ce défaut : le total est le bonus plus l’équipement, pas défaut + bonus. Un **total forcé** (colonne non vide et différente de 0) est exactement la saisie : ni le défaut, ni le bonus, ni l’équipement ne s’ajoutent.
+Ces quatre caractéristiques n’ont pas de formule de progression. Sans saisie, le total est le **défaut** plus l’équipement. Pour un monstre, le défaut des PA est 4 et celui des PM est 2. PNJ et personnages gardent 6 PA et 3 PM. Un **bonus** (`*_context`) remplace ce défaut : le total est le bonus plus l’équipement, pas défaut + bonus. Un **total forcé** (colonne non vide et différente de 0) est exactement la saisie : ni le défaut, ni le bonus, ni l’équipement ne s’ajoutent.
 
 L’équipement lié compte seulement quand le niveau de la créature est **supérieur ou égal** au niveau de l’objet. Un anneau de niveau 5 posé sur un monstre 1–7 ne change les totaux qu’à partir du niveau 5. La liste `items.lines` porte `required_level` pour le même filtre à l’affichage.
 
@@ -85,7 +89,10 @@ tronquée) qui recalcule la fiche (`levels[]` de
 public pour les fiches consultables, mais `CreaturePolicy::viewResolvedStats` n’autorise
 que si le **monstre ou le PNJ lié** est `view` pour le visiteur (un brouillon n’est pas
 lisible par id créature). Les bonus d’objets agrégés ne gardent que les équipements
-`visibleToUser`.
+`visibleToUser`. Pour un PNJ, chaque niveau recalcule aussi les scores de carrière,
+les maîtrises de compétences et les traits de carrière. Le sélecteur Full / Minimal / Line
+demande `entity=npc`. Une fourchette de niveau (`1|7`) allume la carrière jusqu’au plus
+haut palier listé ; l’affichage filtre ensuite au niveau lu.
 
 ## Décomposition UI
 
@@ -158,6 +165,11 @@ Migration `2026_08_13_020000_add_creature_do_fixe_multiple_columns` :
 
 - ajoute `do_fixe_multiple` + `do_fixe_multiple_context` (Dommage fixe Multiples / DO mult.) ;
 - relie `fixed_damage_multiple_creature.db_column` sans reseed global.
+
+Migration `2026_12_20_180000_add_wakfu_reserve_to_creatures_table` :
+
+- ajoute `wakfu_reserve` + `wakfu_reserve_context` ;
+- relie `wakfu_reserve_creature.db_column` sans reseed global.
 
 Liste des colonnes : `App\Support\Creature\CreatureComposableColumns`.
 

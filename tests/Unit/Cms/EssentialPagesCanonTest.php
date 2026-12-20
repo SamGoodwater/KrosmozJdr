@@ -66,6 +66,8 @@ final class EssentialPagesCanonTest extends TestCase
         $sorts = $this->flattenHtml($this->pages['sorts-aptitudes']);
 
         $this->assertStringContainsString('dés doublés', $combat);
+        $this->assertStringContainsString('19+', $combat);
+        $this->assertStringContainsString('2-', $combat);
         $this->assertStringContainsString('1d20 + mod (carac du sort)', $combat);
         $this->assertStringNotContainsString('1d20 + mod (carac du sort)', $sorts);
         $this->assertStringContainsString('Combat — Résoudre', $sorts);

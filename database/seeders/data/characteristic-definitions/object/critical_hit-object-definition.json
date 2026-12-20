@@ -4,30 +4,12 @@
         "key": "critical_hit_object",
         "name": "Bonus de coup critique",
         "short_name": "Crit",
-        "helper": "Équipement (amulettes) : modifie la zone de coup critique au dé (2.2.2, 5.3.1).",
+        "helper": "Équipement (amulettes) : élargit la zone de coup critique sur le dé (2.2.2, 5.3.1).",
         "descriptions": "Bonus de coup critique conféré par l’amulette ; chaque palier est décrit dans les sous-textes (2.2.2, 5.3.1).",
         "icon": "critical.webp",
         "icon_false": null,
         "color": "orange",
         "value_overrides": [
-            {
-                "value": -3,
-                "icon": "critical.webp",
-                "color": "orange",
-                "subtitle": "Malus critique maximal (zone critique réduite de trois crans)."
-            },
-            {
-                "value": -2,
-                "icon": "critical.webp",
-                "color": "orange",
-                "subtitle": "Malus critique de deux crans."
-            },
-            {
-                "value": -1,
-                "icon": "critical.webp",
-                "color": "orange",
-                "subtitle": "Malus critique d’un cran."
-            },
             {
                 "value": 0,
                 "icon": "critical.webp",
@@ -38,19 +20,19 @@
                 "value": 1,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "La zone de coup critique s’élargit d’un cran (19)."
+                "subtitle": "La zone de coup critique s’élargit d’un cran (19+)."
             },
             {
                 "value": 2,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "La zone de coup critique s’élargit encore (18)."
+                "subtitle": "La zone de coup critique s’élargit encore (18+)."
             },
             {
                 "value": 3,
                 "icon": "critical.webp",
                 "color": "orange",
-                "subtitle": "La zone de coup critique est la plus large pour cet objet (17)."
+                "subtitle": "La zone de coup critique est la plus large pour cet objet (17+)."
             }
         ],
         "hide_when_empty": true,
@@ -68,26 +50,20 @@
         "*": {
             "dofusdb_characteristic_id": 18,
             "db_column": null,
-            "min": "-3",
+            "min": "0",
             "max": "3",
             "formula": null,
             "formula_display": null,
             "default_value": "0",
-            "conversion_formula": "{\"-100\":-3,\"-14\":-2,\"-9\":-1,\"-4\":0,\"5\":1,\"10\":2,\"15\":3,\"characteristic\":\"d\"}",
+            "conversion_formula": "{\"-100\":0,\"5\":1,\"10\":2,\"15\":3,\"characteristic\":\"d\"}",
             "conversion_function": null,
             "conversion_dofus_sample": {
-                "-15": -15,
-                "-10": -10,
-                "-5": -5,
                 "0": 0,
                 "5": 5,
                 "10": 10,
                 "15": 15
             },
             "conversion_krosmoz_sample": {
-                "-15": -3,
-                "-10": -2,
-                "-5": -1,
                 "0": 0,
                 "5": 1,
                 "10": 2,

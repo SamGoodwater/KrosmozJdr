@@ -235,4 +235,46 @@ class ItemEffectsToBonusConverterTest extends TestCase
         $this->assertTrue($diagnostics->requiresManualReview());
         $this->assertSame(38, $diagnostics->all()[0]['context']['dofusdb_characteristic_id'] ?? null);
     }
+
+    public function test_convert_maps_positive_critical_and_splits_negative_critical_to_failure(): void
+    {
+        $getter = $this->app->make(CharacteristicGetterService::class);
+        $conversion = $this->app->make(DofusConversionService::class);
+        $converter = new ItemEffectsToBonusConverter($getter, $conversion);
+
+        $positive = json_decode((string) $converter->convert(
+            [['characteristic' => 18, 'value' => 15]],
+            [],
+            ['entityType' => 'panoply']
+        ), true);
+        $this->assertSame(3, $positive['critical_hit'] ?? null);
+        $this->assertArrayNotHasKey('failure_hit', $positive ?? []);
+
+        $negative = json_decode((string) $converter->convert(
+            [['characteristic' => 18, 'value' => -15]],
+            [],
+            ['entityType' => 'panoply']
+        ), true);
+        $this->assertSame(3, $negative['failure_hit'] ?? null);
+        $this->assertArrayNotHasKey('critical_hit', $negative ?? []);
+    }
+
+    public function test_convert_maps_critical_miss_and_adds_negative_critical(): void
+    {
+        $getter = $this->app->make(CharacteristicGetterService::class);
+        $conversion = $this->app->make(DofusConversionService::class);
+        $converter = new ItemEffectsToBonusConverter($getter, $conversion);
+
+        $decoded = json_decode((string) $converter->convert(
+            [
+                ['characteristic' => 39, 'value' => 10],
+                ['characteristic' => 18, 'value' => -5],
+            ],
+            [],
+            ['entityType' => 'panoply']
+        ), true);
+
+        $this->assertSame(3, $decoded['failure_hit'] ?? null);
+        $this->assertArrayNotHasKey('critical_hit', $decoded ?? []);
+    }
 }

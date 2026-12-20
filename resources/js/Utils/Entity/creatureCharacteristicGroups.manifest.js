@@ -205,6 +205,7 @@ export const CREATURE_CHARACTERISTIC_GROUPS = Object.freeze([
             "fuite",
             "tacle",
             "critical_hit",
+            "failure_hit",
         ]),
     },
 ]);

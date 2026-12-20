@@ -678,11 +678,25 @@
     "file": "entity/NpcEditFormContent.vue"
   },
   {
+    "name": "NpcCareerSkillModal",
+    "description": "Choix de maîtrises et d’expertises de carrière, palier par palier.",
+    "props": [],
+    "slots": [],
+    "file": "entity/NpcCareerSkillModal.vue"
+  },
+  {
     "name": "NpcCareerEditor",
     "description": "Édition de la carrière d’un PNJ : un niveau à la fois, choix dans les clous puis ajustements.",
     "props": [],
     "slots": [],
     "file": "entity/NpcCareerEditor.vue"
+  },
+  {
+    "name": "NpcCareerAbilityModal",
+    "description": "Choix de caractéristiques de carrière, niveau par niveau.",
+    "props": [],
+    "slots": [],
+    "file": "entity/NpcCareerAbilityModal.vue"
   },
   {
     "name": "MonsterEditFormContent",
@@ -927,11 +941,32 @@
     "file": "entity/CreatureSheetStats.vue"
   },
   {
+    "name": "CreatureSheetEditLayer",
+    "description": "Branche les modals d’édition de caractéristiques sur la fiche Full.",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreatureSheetEditLayer.vue"
+  },
+  {
     "name": "CreatureComposableCharacteristicsEditor",
     "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ). Une catégorie à la fois (onglets collés). Les aides Total / Contexte sont des infobulles. La colonne de droite reprend la vue minimale et suit la saisie.",
     "props": [],
     "slots": [],
     "file": "entity/CreatureComposableCharacteristicsEditor.vue"
+  },
+  {
+    "name": "CreatureCharacteristicEditModal",
+    "description": "Modal Full : bonus, formule ou total forcé d’une caractéristique.",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreatureCharacteristicEditModal.vue"
+  },
+  {
+    "name": "CreaturePlayHealthModal",
+    "description": "Modal Full : dégâts, soins, bouclier et PV temporaires de séance.",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreaturePlayHealthModal.vue"
   },
   {
     "name": "CreateEntityModal",

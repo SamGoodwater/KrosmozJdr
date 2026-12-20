@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Entity;
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\StoreNpcRequest;
+use App\Http\Requests\Entity\UpdateCreatureSheetCharacteristicRequest;
+use App\Http\Requests\Entity\UpdateNpcCareerAbilitiesRequest;
 use App\Http\Requests\Entity\UpdateNpcCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateNpcLanguagesRequest;
 use App\Http\Requests\Entity\UpdateNpcRequest;
@@ -31,12 +34,14 @@ use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Entity\ItemPanoplyPayload;
 use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerAbilityMutator;
 use App\Support\Npc\Career\NpcCareerApplier;
 use App\Support\Npc\Career\NpcCareerPreparer;
 use App\Support\Npc\Career\NpcCareerSheet;
@@ -465,6 +470,111 @@ class NpcController extends Controller
 
         return redirect()->back()
             ->with('success', 'Grimoire du PNJ mis à jour.');
+    }
+
+    /**
+     * Choix de scores, points ou trait, pour l’édition Full.
+     */
+    public function careerAbilities(Request $request, Npc $npc, NpcCareerAbilityMutator $mutator): JsonResponse
+    {
+        $this->authorize('update', $npc);
+
+        return response()->json($mutator->show($npc));
+    }
+
+    /**
+     * Enregistre les choix de caractéristiques de carrière. Réponse JSON.
+     */
+    public function updateCareerAbilities(
+        UpdateNpcCareerAbilitiesRequest $request,
+        Npc $npc,
+        NpcCareerAbilityMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $npc);
+        $mutator->apply($npc, $request->validated());
+        $npc->refresh();
+        $npc->load($this->npcShowRelations($request));
+        $viewer = $request->user();
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Choix de carrière enregistrés.',
+            'career_sheet' => app(NpcCareerSheet::class)->forNpc(
+                $npc,
+                $viewer,
+                $viewer?->can('update', $npc) === true,
+            ),
+            'creature_traits' => CreatureTraitResource::collection($npc->creature?->creatureTraits ?? [])->resolve($request),
+            'choices' => $mutator->show($npc),
+        ]);
+    }
+
+    /**
+     * État d’une caractéristique pour le modal Full.
+     */
+    public function characteristic(
+        ShowCreatureSheetCharacteristicRequest $request,
+        Npc $npc,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $npc);
+        $npc->loadMissing('creature');
+        if ($npc->creature === null) {
+            abort(404);
+        }
+
+        return response()->json($mutator->show(
+            $npc->creature,
+            (string) $request->validated('column'),
+            'npc',
+            null,
+            $npc,
+        ));
+    }
+
+    /**
+     * Bonus, formule ou total forcé depuis la fiche Full. Réponse JSON.
+     */
+    public function updateCharacteristic(
+        UpdateCreatureSheetCharacteristicRequest $request,
+        Npc $npc,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $npc);
+        $npc->loadMissing('creature');
+        if ($npc->creature === null) {
+            abort(404);
+        }
+        $data = $request->validated();
+        $mutator->apply(
+            $npc->creature,
+            (string) $data['column'],
+            (string) $data['mode'],
+            $data['value'] ?? null,
+            'npc',
+            $npc,
+            null,
+            $data['mastery'] ?? null,
+            $data['save_mastery'] ?? null,
+            $data['resistance_percent'] ?? null,
+            (bool) ($data['reset_career'] ?? false),
+        );
+        $npc->refresh();
+        $npc->load($this->npcShowRelations($request));
+        $viewer = $request->user();
+
+        return response()->json([
+            'ok' => true,
+            'message' => ! empty($data['reset_career'])
+                ? 'Choix de carrière réinitialisé.'
+                : 'Caractéristique mise à jour.',
+            'characteristic' => $mutator->show($npc->creature->fresh(), (string) $data['column'], 'npc', null, $npc),
+            'career_sheet' => app(NpcCareerSheet::class)->forNpc(
+                $npc,
+                $viewer,
+                $viewer?->can('update', $npc) === true,
+            ),
+        ]);
     }
 
     /**

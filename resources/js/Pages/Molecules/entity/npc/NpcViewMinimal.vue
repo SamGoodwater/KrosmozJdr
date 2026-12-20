@@ -35,6 +35,7 @@ import BreedViewMinimal from "@/Pages/Molecules/entity/breed/BreedViewMinimal.vu
 import SpecializationViewMinimal from "@/Pages/Molecules/entity/specialization/SpecializationViewMinimal.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
+import { mergeCareerLinkedItems } from "@/Utils/entity/npcCareerSheetLevel";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
@@ -122,6 +123,7 @@ const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creatureData.value?.level ?? null,
     creatureId: creatureIdForStats,
     baseRuntime: () => props.characteristicRuntime ?? fetchedRuntime.value ?? null,
+    entity: "npc",
 });
 provideCreatureLevelSelection(levelSelection);
 const effectiveRuntime = levelSelection.runtime;
@@ -235,13 +237,15 @@ const showSizeCell = computed(
 );
 const linkedLanguages = computed(() => {
     const raw = entity.value?._data?.languages ?? entity.value?.languages;
-    return Array.isArray(raw) ? raw : [];
+    const linked = Array.isArray(raw) ? raw : [];
+    return mergeCareerLinkedItems(linked, careerSheet.value?.presented?.languages, levelEffective.value);
 });
 const hasLinkedLanguages = computed(() => linkedLanguages.value.length > 0);
 
 const linkedCreatureTraits = computed(() => {
     const raw = creatureData.value?.creatureTraits ?? [];
-    return Array.isArray(raw) ? raw : [];
+    const linked = Array.isArray(raw) ? raw : [];
+    return mergeCareerLinkedItems(linked, careerSheet.value?.presented?.traits, levelEffective.value);
 });
 const hasLinkedCreatureTraits = computed(() => linkedCreatureTraits.value.length > 0);
 

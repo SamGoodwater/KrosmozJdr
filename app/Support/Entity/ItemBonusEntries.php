@@ -6,6 +6,12 @@ namespace App\Support\Entity;
 
 /**
  * Liste ordonnée de bonus d’équipement + projection vers bonus/effect plats.
+ *
+ * Les clés caractéristique sont persistées sous forme courte (`failure_hit`).
+ *
+ * @example
+ *   ItemBonusEntries::normalize([['type' => 'characteristic', 'characteristic_key' => 'failure_hit_creature', 'value' => 1]]);
+ *   // [['characteristic_key' => 'failure_hit', ...]]
  */
 final class ItemBonusEntries
 {
@@ -34,7 +40,6 @@ final class ItemBonusEntries
     /**
      * Normalise et filtre une liste d’entrées soumise par le formulaire.
      *
-     * @param  mixed  $raw
      * @return list<array<string, mixed>>
      */
     public static function normalize(mixed $raw): array
@@ -60,7 +65,9 @@ final class ItemBonusEntries
             ];
             switch ($type) {
                 case self::TYPE_CHARACTERISTIC:
-                    $key = trim((string) ($row['characteristic_key'] ?? $row['key'] ?? ''));
+                    $key = KrosmozEquipmentBonusKey::canonicalShort(
+                        (string) ($row['characteristic_key'] ?? $row['key'] ?? ''),
+                    );
                     if ($key === '') {
                         continue 2;
                     }
@@ -117,10 +124,14 @@ final class ItemBonusEntries
             if (! is_numeric($value) && ! is_string($value)) {
                 continue;
             }
+            $canonical = KrosmozEquipmentBonusKey::canonicalShort($key);
+            if ($canonical === '') {
+                continue;
+            }
             $out[] = [
-                'id' => 'legacy_'.$key,
+                'id' => 'legacy_'.$canonical,
                 'type' => self::TYPE_CHARACTERISTIC,
-                'characteristic_key' => $key,
+                'characteristic_key' => $canonical,
                 'value' => is_numeric($value) ? (0 + $value) : (string) $value,
                 'condition' => null,
                 'comment' => null,
@@ -143,12 +154,12 @@ final class ItemBonusEntries
             if (($entry['type'] ?? '') !== self::TYPE_CHARACTERISTIC) {
                 continue;
             }
-            $key = (string) ($entry['characteristic_key'] ?? '');
+            $key = KrosmozEquipmentBonusKey::canonicalShort((string) ($entry['characteristic_key'] ?? ''));
             $value = $entry['value'] ?? null;
             if ($key === '' || ! is_numeric($value)) {
                 continue;
             }
-            $map[$key] = 0 + $value;
+            $map[$key] = ($map[$key] ?? 0) + (0 + $value);
         }
 
         return $map;

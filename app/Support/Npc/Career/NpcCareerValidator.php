@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Npc\Career;
 
 use App\Models\Entity\Aptitude;
+use App\Models\Entity\Breed;
 use App\Models\Entity\Capability;
 use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Language;
@@ -33,6 +34,7 @@ final class NpcCareerValidator
         $languageIds = self::existingIds(Language::class, $ids['languages']);
         $traits = self::traits($ids['traits']);
         $breedSlots = self::breedSlots($breedId);
+        $breed = $breedId !== null ? Breed::query()->find($breedId) : null;
 
         foreach ($career->levels() as $level => $row) {
             self::validateRowSize($level, $row, $errors);
@@ -40,7 +42,7 @@ final class NpcCareerValidator
             self::validateScores($level, $row, $errors);
             self::validateAbility($level, $row, $traits, $errors);
             self::validateStats($level, $row, $errors);
-            self::validateSpecialization($level, $row, $career, $specialization, $capabilityIds, $aptitudeIds, $languageIds, $traits, $errors);
+            self::validateSpecialization($level, $row, $career, $specialization, $capabilityIds, $aptitudeIds, $languageIds, $traits, $breed, $errors);
             self::validateAdditions($level, $row, $spellIds, $capabilityIds, $aptitudeIds, $languageIds, $traits, $errors);
             self::validateRemovals($row, $capabilityIds, $errors);
         }
@@ -189,6 +191,7 @@ final class NpcCareerValidator
         array $aptitudeIds,
         array $languageIds,
         array $traits,
+        ?Breed $breed,
         array &$errors,
     ): void {
         $hasSpecChoices = isset($row['style']) || isset($row['capabilities']) || isset($row['aptitudes'])
@@ -270,8 +273,10 @@ final class NpcCareerValidator
         foreach ($row['expertises'] ?? [] as $column) {
             if (! ($offer['expertise'] ?? false)) {
                 $errors["career.levels.{$level}.expertises"] = 'Pas d’expertise à ce palier.';
-            } elseif (! self::skillMasteredBefore($career, $level, $column)) {
+            } elseif (! self::skillMasteredBefore($career, $level, $column, $breed)) {
                 $errors["career.levels.{$level}.expertises"] = 'L’expertise demande une compétence déjà maîtrisée.';
+            } elseif (self::skillExpertBefore($career, $level, $column, $breed)) {
+                $errors["career.levels.{$level}.expertises"] = 'Cette compétence est déjà experte.';
             }
         }
         if (($row['languages'] ?? []) !== [] && ! ($offer['languages_open'] ?? false)) {
@@ -483,13 +488,33 @@ final class NpcCareerValidator
         }
     }
 
-    private static function skillMasteredBefore(NpcCareer $career, int $level, string $column): bool
+    private static function skillMasteredBefore(NpcCareer $career, int $level, string $column, ?Breed $breed): bool
     {
+        if ($breed !== null && (int) ($breed->{$column} ?? 0) >= 1) {
+            return true;
+        }
         foreach ($career->levels() as $current => $row) {
             if ($current > $level) {
                 continue;
             }
             if (in_array($column, $row['skills'] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function skillExpertBefore(NpcCareer $career, int $level, string $column, ?Breed $breed): bool
+    {
+        if ($breed !== null && (int) ($breed->{$column} ?? 0) >= 2) {
+            return true;
+        }
+        foreach ($career->levels() as $current => $row) {
+            if ($current >= $level) {
+                continue;
+            }
+            if (in_array($column, $row['expertises'] ?? [], true)) {
                 return true;
             }
         }

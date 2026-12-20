@@ -69,7 +69,7 @@ return [
             [
                 'slug' => 'jets',
                 'title' => 'Jets',
-                'html' => '<p><strong>1d20 + mod. + [[kref:characteristic:mastery_bonus_creature|maîtrise]]</strong> (si maîtrisée ; expertise = ×2 <strong>à la place</strong>). DD courant <strong>15</strong> (5 trivial → 30 quasi impossible). 1 = échec auto, 20 = réussite auto. Opposé : le plus haut gagne. Avantage / désavantage : relance le d20.</p>'
+                'html' => '<p><strong>1d20 + mod. + [[kref:characteristic:mastery_bonus_creature|maîtrise]]</strong> (si maîtrisée ; expertise = ×2 <strong>à la place</strong>). DD courant <strong>15</strong> (5 trivial → 30 quasi impossible). Le seuil se lit sur le dé : échec 1- et critique 20+ par défaut ; l’équipement peut élargir ces zones. Opposé : le plus haut gagne. Avantage / désavantage : relance le d20.</p>'
                     .'<p>MJ : base 15, <strong>−5 / +5</strong> selon le contexte ; <strong>pas de jet</strong> si trivial ou impossible. Ajuste au niveau (15 est dur au niv. 1).</p>'
                     .'<p>Maîtrise = <strong>1 + ⌊niveau/4⌋</strong> (+1 → +6). Expertise = double, max 3 (niv. 9 / 15 / 20).</p>'
                     .'<p>→ [[kref:page:regles-1-2-concepts-de-base|Concepts]] · [[kref:page:regles-3-5-competences|Compétences]]</p>',
@@ -115,7 +115,7 @@ return [
                     .'<li><strong>Repos</strong> — court 1 h (dés de vie, un seul entre deux longs) ; long 8 h, [[kref:characteristic:life_points_creature|PV]] et Wakfu au complet.</li>'
                     .'</ul>'
                     .'<p>La maîtrise monte plus lentement : <strong>1 + ⌊niv./4⌋</strong> (+1 aux niv. 1–3, +6 seulement au niv. 20).</p>'
-                    .'<p>Un <strong>20</strong> ou un <strong>1 naturel</strong> réussit ou rate aussi les tests de caractéristique, pas seulement les attaques.</p>',
+                    .'<p>Un critique ou un échec se lit sur le <strong>dé</strong> (20+ / 1- par défaut) pour les attaques, les tests et les sauvegardes. Métiers et forgemagie restent 1 / 20 naturels.</p>',
             ],
             [
                 'slug' => 'personnage',
@@ -181,7 +181,7 @@ return [
                     .'<li><strong>[[kref:characteristic:armor_class_creature|CA]]</strong> — 10 + mod. de [[kref:characteristic:vitality_creature|Vitalité]] + équipement. Pas de Dextérité, pas d’armure légère / intermédiaire / lourde.</li>'
                     .'<li><strong>Éléments</strong> — Feu, Eau, Terre, Air, Neutre. Résistance −100 % (dégâts doublés), −50 %, 0, 50 % (moitié), 100 % (immunité), plus une résistance fixe de 0 à 10.</li>'
                     .'<li><strong>Bouclier</strong> — points qui absorbent avant les [[kref:characteristic:life_points_creature|PV]] temporaires. Le vol de vie ne les atteint pas. Chute et poussée les ignorent.</li>'
-                    .'<li><strong>Critique d’attaque</strong> — 20 naturel, dés doublés. L’équipement peut abaisser le seuil (19, 18, 17).</li>'
+                    .'<li><strong>Critique d’attaque</strong> — 20+ sur le dé, dés doublés. L’équipement peut élargir le critique (19+, 18+, 17+) et l’échec (2-, 3-, 4-).</li>'
                     .'<li><strong>Matos</strong> — chapeau, cape, ceinture, bottes, amulette, deux anneaux, arme, bouclier, panoplies, Dofus, forgemagie. L’arme porte surtout des bonus : on frappe avec les sorts.</li>'
                     .'</ul>'
                     .'<p>PV max = max du dé de vie (d6 à d12 selon la classe) + un gain par niveau après le 1er (dé de vie, ou 6 + un petit dé, selon la méthode choisie pour la table) + (mod. Vitalité × niveau) + équipement.</p>'
@@ -310,7 +310,7 @@ return [
                     .'</tbody></table>'
                     .'<p><strong>Fin</strong> : effets de fin de tour, tour suivant. Un <strong>boss</strong> recharge alors ses <strong>PA légendaires</strong> (pas au début du round, pas comme tes [[kref:characteristic:action_points_creature|PA]] de tour).</p>'
                     .'<p>Grille : 1 [[kref:characteristic:movement_points_creature|PM]] = 1 case = 1,5 m, diagonale OK. Tacle : adjacent <strong>orthogonal</strong> seulement. Mains nues : 1d4 + ⌊niv./4⌋, 2 PA.</p>'
-                    .'<p>Critique d’attaque : 20 = auto, <strong>dés doublés</strong> sauf fiche.</p>',
+                    .'<p>Critique d’attaque : 20+ = auto, <strong>dés doublés</strong> sauf fiche. Échec : 1- par défaut. Un bonus de critique +1 affiche 19+ ; un bonus d’échec +1 affiche 2-.</p>',
             ],
             [
                 'slug' => 'resoudre',

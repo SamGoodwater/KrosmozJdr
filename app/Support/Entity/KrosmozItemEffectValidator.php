@@ -71,14 +71,15 @@ final class KrosmozItemEffectValidator
                 continue;
             }
 
-            $objectKey = str_ends_with($shortKey, '_object') ? $shortKey : "{$shortKey}_object";
+            $canonical = KrosmozEquipmentBonusKey::canonicalShort($shortKey);
+            $objectKey = "{$canonical}_object";
             if ($this->getter->getDefinition($objectKey, 'item') === null) {
                 $errors[] = "{$shortKey} : caractéristique objet inconnue.";
 
                 continue;
             }
 
-            if (! $this->compatibility->isObjectBonusAllowed($shortKey, $itemTypeId)) {
+            if (! $this->compatibility->isObjectBonusAllowed($canonical, $itemTypeId)) {
                 $errors[] = "{$shortKey} : incompatible avec le type d’équipement.";
 
                 continue;

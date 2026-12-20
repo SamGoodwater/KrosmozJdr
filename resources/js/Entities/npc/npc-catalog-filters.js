@@ -23,6 +23,7 @@ const ALREADY_FILTERED = new Set([
     "chance",
     "vitality",
     "critical_hit",
+    "failure_hit",
     "heal_bonus",
     "hostility",
 ]);

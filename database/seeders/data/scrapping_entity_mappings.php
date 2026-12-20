@@ -1346,7 +1346,7 @@ return [
         'source' => 'dofusdb',
         'entity' => 'monster',
         'mapping_key' => 'critical_hit',
-        'from_path' => 'grades.0.bonusCharacteristics.criticalHit',
+        'from_path' => 'grades.0.criticalHitBonus',
         'from_lang_aware' => false,
         'characteristic_key' => 'critical_hit_creature',
         'formatters' => [
@@ -1361,6 +1361,29 @@ return [
             0 => [
                 'target_model' => 'creatures',
                 'target_field' => 'critical_hit',
+                'sort_order' => 0,
+            ],
+        ],
+    ],
+    510 => [
+        'source' => 'dofusdb',
+        'entity' => 'monster',
+        'mapping_key' => 'failure_hit',
+        'from_path' => 'grades.0.bonusCharacteristics.criticalMiss',
+        'from_lang_aware' => false,
+        'characteristic_key' => 'failure_hit_creature',
+        'formatters' => [
+            0 => [
+                'name' => 'convertCharacteristic',
+                'args' => [],
+            ],
+        ],
+        'spell_level_aggregation' => null,
+        'sort_order' => 28,
+        'targets' => [
+            0 => [
+                'target_model' => 'creatures',
+                'target_field' => 'failure_hit',
                 'sort_order' => 0,
             ],
         ],

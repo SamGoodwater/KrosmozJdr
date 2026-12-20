@@ -66,6 +66,17 @@ class ItemBonusEntriesTest extends TestCase
     }
 
     #[Test]
+    public function flat_numeric_map_canonicalizes_creature_keys(): void
+    {
+        $map = ItemBonusEntries::flatNumericMap([
+            ['type' => 'characteristic', 'characteristic_key' => 'failure_hit_creature', 'value' => 1],
+            ['type' => 'characteristic', 'characteristic_key' => 'failure_hit', 'value' => 2],
+        ]);
+
+        $this->assertSame(['failure_hit' => 3], $map);
+    }
+
+    #[Test]
     public function from_flat_bonus_effect_builds_characteristic_rows(): void
     {
         $rows = ItemBonusEntries::fromFlatBonusEffect('{"strength":3}', null);
@@ -73,5 +84,19 @@ class ItemBonusEntriesTest extends TestCase
         $this->assertSame('characteristic', $rows[0]['type']);
         $this->assertSame('strength', $rows[0]['characteristic_key']);
         $this->assertSame(3, $rows[0]['value']);
+    }
+
+    #[Test]
+    public function normalize_canonicalizes_creature_characteristic_keys(): void
+    {
+        $out = ItemBonusEntries::normalize([
+            [
+                'type' => 'characteristic',
+                'characteristic_key' => 'failure_hit_creature',
+                'value' => 1,
+            ],
+        ]);
+
+        $this->assertSame('failure_hit', $out[0]['characteristic_key']);
     }
 }

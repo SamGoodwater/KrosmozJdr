@@ -605,7 +605,7 @@
     {
       "key": "critical_hit",
       "from": {
-        "path": "grades.0.bonusCharacteristics.criticalHit"
+        "path": "grades.0.criticalHitBonus"
       },
       "to": [
         {
@@ -620,6 +620,25 @@
         }
       ],
       "characteristic_key": "critical_hit_creature"
+    },
+    {
+      "key": "failure_hit",
+      "from": {
+        "path": "grades.0.bonusCharacteristics.criticalMiss"
+      },
+      "to": [
+        {
+          "model": "creatures",
+          "field": "failure_hit"
+        }
+      ],
+      "formatters": [
+        {
+          "name": "convertCharacteristic",
+          "args": {}
+        }
+      ],
+      "characteristic_key": "failure_hit_creature"
     },
     {
       "key": "heal_bonus",

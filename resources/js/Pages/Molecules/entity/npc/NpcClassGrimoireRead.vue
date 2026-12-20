@@ -29,6 +29,7 @@ const props = defineProps({
 const rows = computed(() => {
     const raw = Array.isArray(props.spells) ? props.spells : [];
     const filtered = filterEntitiesUsableAtLevel(raw, props.levelEffective);
+    const playLevel = Number(props.levelEffective);
     return filtered
         .map((row) => {
             const spell = row instanceof Spell ? row : new Spell(row);
@@ -51,6 +52,10 @@ const rows = computed(() => {
                 choice: choice ?? 999,
                 title,
             };
+        })
+        .filter((row) => {
+            if (!Number.isFinite(playLevel) || playLevel <= 0) return true;
+            return row.characterLevel <= 0 || row.characterLevel <= playLevel;
         })
         .sort((a, b) => {
             if (a.choice !== b.choice) return a.choice - b.choice;

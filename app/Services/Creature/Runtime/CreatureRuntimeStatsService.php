@@ -8,8 +8,10 @@ use App\Enums\CharacteristicNature;
 use App\Models\Characteristic;
 use App\Models\CharacteristicCreature;
 use App\Models\Entity\Creature;
+use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
+use App\Models\Entity\Npc;
 use App\Services\Characteristic\Domain\LevelDomainResolver;
 use App\Services\Characteristic\Formula\FormulaConfigDecoder;
 use App\Services\Characteristic\Formula\FormulaExpressionParser;
@@ -18,6 +20,11 @@ use App\Services\Characteristic\Formula\FormulaVariableResolver;
 use App\Services\Characteristic\Formula\SafeExpressionEvaluator;
 use App\Services\Characteristic\Getter\CharacteristicGetterService;
 use App\Support\Creature\CreatureComposableColumns;
+use App\Support\Entity\KrosmozEquipmentBonusKey;
+use App\Support\Npc\Career\NpcCareer;
+use App\Support\Npc\Career\NpcCareerApplier;
+use App\Support\Npc\Career\NpcCareerResolver;
+use App\Support\Npc\Career\NpcCareerScoreBase;
 use App\Support\Profile\ProfileMasteryColumns;
 use Illuminate\Support\Collection;
 
@@ -46,7 +53,16 @@ final class CreatureRuntimeStatsService
         private readonly CreatureAggregatedItemBonusLimiter $itemBonusLimiter,
         private readonly CreatureObjectBonusToCreatureVariables $objectBonusMerger,
         private readonly ProfileMasteryResolver $profileMasteryResolver,
+        private readonly NpcCareerScoreBase $careerScores,
+        private readonly CreatureDegreeBonusAggregator $degreeBonusAggregator,
+        private readonly NpcCareerResolver $careerResolver,
+        private readonly NpcCareerApplier $careerApplier,
     ) {}
+
+    /** @var array<string, mixed>|null */
+    private ?array $npcCareerPresentedMemo = null;
+
+    private ?int $npcCareerPresentedId = null;
 
     /** @var list<string>|null */
     private ?array $ephemeralKeysMemo = null;
@@ -85,7 +101,15 @@ final class CreatureRuntimeStatsService
             $entity = 'monster';
         }
 
-        $creature->loadMissing(['items.panoplies.items.itemType']);
+        $this->npcCareerPresentedMemo = null;
+        $this->npcCareerPresentedId = null;
+
+        $creature->loadMissing([
+            'items.panoplies.items.itemType',
+            'creatureTraits.degrees.effects.subEffect',
+            'conditions.degrees.effects.subEffect',
+            'npc',
+        ]);
 
         $levels = $levelOverride !== null
             ? [max(LevelDomainResolver::MIN_PLAYABLE_LEVEL, min(LevelDomainResolver::MAX_PLAYABLE_LEVEL, $levelOverride))]
@@ -102,6 +126,12 @@ final class CreatureRuntimeStatsService
                 $this->mergedEquipmentTotals($creature->items, $level)
             );
             $objectByKey = $this->objectBonusMerger->mapToCharacteristicKeys($entity, $itemTotals);
+            $traitByKey = $this->degreeBonusAggregator->aggregate(
+                $this->traitsAtLevel($creature, $entity, $level),
+                $level,
+                $entity,
+            );
+            $conditionByKey = $this->degreeBonusAggregator->aggregate($creature->conditions, $level, $entity);
             $resolved = $this->resolveAtLevel(
                 $creature,
                 $entity,
@@ -109,7 +139,9 @@ final class CreatureRuntimeStatsService
                 $objectByKey,
                 $dbColumnByKey,
                 $ephemeralValues,
-                $itemTotals
+                $itemTotals,
+                $traitByKey,
+                $conditionByKey
             );
             $levelsPayload[] = [
                 'level' => $level,
@@ -303,7 +335,9 @@ final class CreatureRuntimeStatsService
         array $objectByKey,
         array $dbColumnByKey,
         array $ephemeralValues = [],
-        array $itemTotals = []
+        array $itemTotals = [],
+        array $traitByKey = [],
+        array $conditionByKey = []
     ): array {
         $variables = $this->variableMapBuilder->buildBaseMap($creature, $entity);
         $variables = $this->stripContextColumnsFromVariables($variables);
@@ -322,7 +356,7 @@ final class CreatureRuntimeStatsService
             $variables[$this->objectFormulaVariableKey((string) $shortKey)] = (float) $amount;
         }
 
-        foreach ($this->profileMasteryResolver->resolveForCreature($creature) as $profileKey => $tier) {
+        foreach ($this->profileMasteryResolver->resolveForCreature($creature, $level) as $profileKey => $tier) {
             $variables[$profileKey] = (float) $tier;
         }
 
@@ -333,6 +367,7 @@ final class CreatureRuntimeStatsService
             $permanentVars[$ephemeralKey] = 0.0;
         }
         $hasEphemeral = $ephemeralValues !== [];
+        $careerScores = $entity === 'npc' ? $this->careerScores->scores($creature, $level) : [];
 
         $characteristics = [];
         $resolvedKeys = [];
@@ -368,6 +403,7 @@ final class CreatureRuntimeStatsService
                 $contextRaw,
                 is_numeric(trim((string) $creature->getAttribute($column))) ? null : (string) $creature->getAttribute($column)
             );
+            $this->annotatePassiveLayers($characteristics, $key, $traitByKey, $conditionByKey);
             $resolvedKeys[$key] = true;
         }
         $variables = FormulaVariableResolver::withShortNames('creature', $variables);
@@ -407,7 +443,7 @@ final class CreatureRuntimeStatsService
                 $object = (float) ($objectByKey[$key] ?? 0);
                 $contextRaw = is_string($column) ? $creature->contextBonusRaw($column) : null;
                 $context = $this->evaluateContext($contextRaw, $permanentVars);
-                $intrinsic = $this->intrinsicBaseValue($creature, $column, $def);
+                $intrinsic = $this->intrinsicBaseValue($creature, $column, $def, $careerScores);
                 if ($this->bonusReplacesFixedDefault($key, $contextRaw)) {
                     // PA, PM, PO, invocations : le bonus remplace le défaut, il ne s’y ajoute pas.
                     $intrinsic = 0.0;
@@ -437,9 +473,11 @@ final class CreatureRuntimeStatsService
                     : 0.0;
                 // Si la formule inclut déjà les clés *_object, ne pas recompter la couche objets.
                 $objectAlreadyInFormula = $hasFormula && str_contains((string) $def['formula'], '_object]');
-                $rawPermanent = $objectAlreadyInFormula
+                $trait = (float) ($traitByKey[$key] ?? 0);
+                $condition = (float) ($conditionByKey[$key] ?? 0);
+                $rawPermanent = ($objectAlreadyInFormula
                     ? $baseValue + $context
-                    : $baseValue + $object + $context;
+                    : $baseValue + $object + $context) + $trait + $condition;
                 [$permanent, $capped] = $this->applyAbsoluteLimit($key, $entity, $rawPermanent, $permanentVars);
                 $total = $permanent + $ephemeral;
                 $this->storeResolvedCharacteristic(
@@ -460,6 +498,7 @@ final class CreatureRuntimeStatsService
                     'composed',
                     $contextRaw
                 );
+                $this->annotatePassiveLayers($characteristics, $key, $traitByKey, $conditionByKey);
                 $variables = FormulaVariableResolver::withShortNames('creature', $variables);
                 $permanentVars = FormulaVariableResolver::withShortNames('creature', $permanentVars);
                 $resolvedKeys[$key] = true;
@@ -480,14 +519,16 @@ final class CreatureRuntimeStatsService
                 continue;
             }
             $column = $dbColumnByKey[$key] ?? null;
-            $variables['base'] = $permanentVars['base'] = $this->intrinsicBaseValue($creature, $column, $def);
+            $variables['base'] = $permanentVars['base'] = $this->intrinsicBaseValue($creature, $column, $def, $careerScores);
             $contextRaw = is_string($column) ? $creature->contextBonusRaw($column) : null;
             $context = $this->evaluateContext($contextRaw, $permanentVars);
             $base = $this->evaluateBaseFormula($key, $entity, $permanentVars) ?? 0.0;
             $object = (float) $amount;
             $formula = is_string($def['formula'] ?? null) ? (string) $def['formula'] : '';
             $objectAlreadyInFormula = $formula !== '' && str_contains($formula, '_object]');
-            $rawPermanent = $objectAlreadyInFormula ? $base + $context : $base + $object + $context;
+            $trait = (float) ($traitByKey[$key] ?? 0);
+            $condition = (float) ($conditionByKey[$key] ?? 0);
+            $rawPermanent = ($objectAlreadyInFormula ? $base + $context : $base + $object + $context) + $trait + $condition;
             [$permanent, $capped] = $this->applyAbsoluteLimit($key, $entity, $rawPermanent, $permanentVars);
             $this->storeResolvedCharacteristic(
                 $characteristics,
@@ -507,6 +548,46 @@ final class CreatureRuntimeStatsService
                 'composed',
                 $contextRaw
             );
+            $this->annotatePassiveLayers($characteristics, $key, $traitByKey, $conditionByKey);
+            $resolvedKeys[$key] = true;
+        }
+
+        foreach (array_unique([...array_keys($traitByKey), ...array_keys($conditionByKey)]) as $key) {
+            if (isset($resolvedKeys[$key])) {
+                continue;
+            }
+            $def = $this->getter->getDefinition($key, $entity);
+            if ($def === null) {
+                continue;
+            }
+            $column = $dbColumnByKey[$key] ?? null;
+            $variables['base'] = $permanentVars['base'] = $this->intrinsicBaseValue($creature, $column, $def, $careerScores);
+            $contextRaw = is_string($column) ? $creature->contextBonusRaw($column) : null;
+            $context = $this->evaluateContext($contextRaw, $permanentVars);
+            $base = $this->evaluateBaseFormula($key, $entity, $permanentVars) ?? 0.0;
+            $trait = (float) ($traitByKey[$key] ?? 0);
+            $condition = (float) ($conditionByKey[$key] ?? 0);
+            $rawPermanent = $base + $context + $trait + $condition;
+            [$permanent, $capped] = $this->applyAbsoluteLimit($key, $entity, $rawPermanent, $permanentVars);
+            $this->storeResolvedCharacteristic(
+                $characteristics,
+                $variables,
+                $permanentVars,
+                $key,
+                $entity,
+                [
+                    'basePermanent' => $base,
+                    'object' => 0.0,
+                    'context' => $context,
+                    'ephemeral' => 0.0,
+                    'permanent' => $permanent,
+                    'capped' => $capped,
+                    'total' => $permanent,
+                ],
+                'composed',
+                $contextRaw
+            );
+            $this->annotatePassiveLayers($characteristics, $key, $traitByKey, $conditionByKey);
             $resolvedKeys[$key] = true;
         }
         unset($variables['base'], $permanentVars['base']);
@@ -596,6 +677,28 @@ final class CreatureRuntimeStatsService
         $characteristics[$key]['total_raw'] = $totalRaw;
         $variables[$key] = $layers['total'];
         $permanentVars[$key] = $layers['permanent'];
+    }
+
+    /**
+     * Expose les couches trait / état sans les ajouter une seconde fois au total.
+     *
+     * Un total forcé les affiche mais ne les additionne pas, comme l’équipement.
+     *
+     * @param  array<string, array<string, mixed>>  $characteristics
+     * @param  array<string, float>  $traitByKey
+     * @param  array<string, float>  $conditionByKey
+     */
+    private function annotatePassiveLayers(
+        array &$characteristics,
+        string $key,
+        array $traitByKey,
+        array $conditionByKey,
+    ): void {
+        if (! isset($characteristics[$key])) {
+            return;
+        }
+        $characteristics[$key]['trait'] = (float) ($traitByKey[$key] ?? 0);
+        $characteristics[$key]['condition'] = (float) ($conditionByKey[$key] ?? 0);
     }
 
     /**
@@ -852,18 +955,22 @@ final class CreatureRuntimeStatsService
     }
 
     /**
-     * Valeur intrinsèque exposée à `[base]` : colonne numérique de la créature, sinon `default_value`, sinon 0.
+     * Valeur intrinsèque exposée à `[base]` : colonne numérique, score de carrière PNJ, sinon `default_value`, sinon 0.
      *
      * @param  array<string, mixed>|null  $def
+     * @param  array<string, int>  $careerScores
      *
      * @example $this->intrinsicBaseValue($creature, 'pa', ['default_value' => '6']) // 6.0 si pa est vide
      */
-    private function intrinsicBaseValue(Creature $creature, ?string $column, ?array $def): float
+    private function intrinsicBaseValue(Creature $creature, ?string $column, ?array $def, array $careerScores = []): float
     {
         if (is_string($column) && $column !== '') {
             $raw = $creature->getAttribute($column);
             if (is_numeric($raw)) {
                 return (float) $raw;
+            }
+            if (isset($careerScores[$column])) {
+                return (float) $careerScores[$column];
             }
         }
         $default = $def['default_value'] ?? null;
@@ -1002,7 +1109,7 @@ final class CreatureRuntimeStatsService
      */
     private function objectFormulaVariableKey(string $shortKey): string
     {
-        return str_ends_with($shortKey, '_object') ? $shortKey : $shortKey.'_object';
+        return KrosmozEquipmentBonusKey::canonicalShort($shortKey).'_object';
     }
 
     /**
@@ -1040,5 +1147,72 @@ final class CreatureRuntimeStatsService
         }
 
         return $totals;
+    }
+
+    /**
+     * Traits dont les degrés comptent au niveau lu : carrière du palier, plus les ajouts manuels.
+     *
+     * @return iterable<int, CreatureTrait>
+     */
+    private function traitsAtLevel(Creature $creature, string $entity, int $level): iterable
+    {
+        if ($entity !== 'npc') {
+            return $creature->creatureTraits;
+        }
+
+        $presented = $this->npcCareerPresented($creature);
+        if ($presented === null) {
+            return $creature->creatureTraits;
+        }
+
+        $activeIds = [];
+        foreach ($this->careerResolver->active($presented, $level)['traits'] ?? [] as $row) {
+            if (is_array($row) && isset($row['id'])) {
+                $activeIds[(int) $row['id']] = true;
+            }
+        }
+        $careerIds = [];
+        foreach ($presented['traits'] ?? [] as $row) {
+            if (is_array($row) && isset($row['id'])) {
+                $careerIds[(int) $row['id']] = true;
+            }
+        }
+
+        $manual = $creature->creatureTraits->filter(
+            static fn (CreatureTrait $trait): bool => ! isset($careerIds[(int) $trait->id]),
+        );
+        if ($activeIds === []) {
+            return $manual;
+        }
+
+        $careerTraits = CreatureTrait::query()
+            ->visibleToUser(auth()->user())
+            ->with(['degrees.effects.subEffect'])
+            ->whereIn('id', array_keys($activeIds))
+            ->get();
+
+        return $manual->concat($careerTraits);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function npcCareerPresented(Creature $creature): ?array
+    {
+        $npc = $creature->relationLoaded('npc') ? $creature->npc : $creature->npc()->first();
+        if (! $npc instanceof Npc || ! is_array($npc->career)) {
+            return null;
+        }
+        if ($this->npcCareerPresentedId === (int) $npc->id && is_array($this->npcCareerPresentedMemo)) {
+            return $this->npcCareerPresentedMemo;
+        }
+
+        $this->npcCareerPresentedId = (int) $npc->id;
+        $this->npcCareerPresentedMemo = $this->careerResolver->present(
+            NpcCareer::fromArray($npc->career),
+            $this->careerApplier->context($npc),
+        );
+
+        return $this->npcCareerPresentedMemo;
     }
 }

@@ -4,10 +4,11 @@
 
 ## Fichiers pivots
 
-- **Sorts / équipements (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item`)
+- **Sorts / équipements / traits / états (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item` | `Consumable` | `CreatureTrait` | `Condition`)
   - `app/Models/SpellDegree.php`, `SpellDegreeEffect.php` (+ `pa_from_wakfu_reserve`, `exclude_allies`, `exclude_enemies`)
   - `app/Services/Spell/SpellDegreeResolver.php`, `SpellDegreeService.php`, `SpellDegreesSerializer.php`
   - Équipements : API `/api/items/{item}/degrees` (`ItemDegreeController`) ; UI profil `item` dans `SpellDegreesEditor`
+  - Traits et états : API `/api/creature-traits/{creatureTrait}/degrees` et `/api/conditions/{condition}/degrees` ; édition profil `passive` (effets seuls). `CreatureDegreeBonusAggregator` applique les effets `booster` / `retirer` aux caractéristiques de la créature qui porte le trait ou l’état. Un total forcé ignore ces montants, comme l’équipement. Un dé compte pour sa moyenne.
   - `php artisan spells:migrate-degrees` (+ `--dry-run`, `--spell=`) : legacy `effect_spell` → `spell_degrees`
   - API : `GET/POST /api/spells/{spell}/degrees`, `PUT` bulk (`sync-bulk`), PATCH/DELETE degré,
     `materialize-effects`, sync effets. Mutations : `auth` + `SpellPolicy::update` (auteur|admin),

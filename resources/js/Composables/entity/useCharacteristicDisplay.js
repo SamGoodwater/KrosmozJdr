@@ -109,10 +109,14 @@ export function isPoCac(po) {
 export function getDisplayValue(dbColumn, value, def = {}) {
   if (value === null || value === undefined || value === '') return '—';
 
-  // Bonus critique 0–3 → seuil (0=Nat 20, 1=Dès 19, 2=Dès 18, 3=Dès 17)
+  // Seuils lus sur le dé, pas sur le résultat.
   if (dbColumn === 'critical_hit') {
-    const v = parseInt(value, 10);
-    return v === 0 ? 'Nat 20' : `Dès ${20 - v}`;
+    const v = Math.max(0, parseInt(value, 10) || 0);
+    return `${20 - v}+`;
+  }
+  if (dbColumn === 'failure_hit') {
+    const v = Math.max(0, parseInt(value, 10) || 0);
+    return `${1 + v}-`;
   }
 
   // Portée 1 ou 1-1 → CàC (corps à corps) : pas de nombre affiché, icône CàC, tooltip "corps à corps"

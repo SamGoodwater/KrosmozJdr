@@ -1,11 +1,11 @@
 # Effets
 
-Le système d'effets décrit les effets de sorts et d'objets : degrés, effets (actions), usages et mappings DofusDB.
+Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB.
 
 ## Sorts — progression native
 
 - Modèles : `SpellDegree`, `SpellDegreeEffect` (catalogue technique `SubEffect`). Morph
-  `degreeable` : sort **ou** équipement (`Item`). Vocabulaire UI : **effet** (ex-sous-effet).
+  `degreeable` : sort, équipement (`Item`), consommable, trait (`CreatureTrait`) ou état (`Condition`). Vocabulaire UI : **effet** (ex-sous-effet).
 - Un sort a **une** progression de degrés. Propriétés de lancement (PA, PO, LdV, zone…) :
   défauts sur `Spell` ; surcharge par degré via `properties_source` (`own` | `previous` | `spell`).
   Élément(s), type de ciblage, rituel disponible, mode de résolution et utilisation en réaction
@@ -15,7 +15,8 @@ Le système d'effets décrit les effets de sorts et d'objets : degrés, effets (
   `inherits_effects` reste disponible pour réutiliser les effets du précédent sans duplication.
 - Services : `SpellDegreeResolver`, `SpellDegreeService`, `SpellDegreesSerializer`, `SpellDegreeLegacyMigrator`.
 - Commande : `php artisan spells:migrate-degrees [--dry-run] [--spell=]`.
-- API : `/api/spells/{spell}/degrees` et `/api/items/{item}/degrees` (CRUD + `PUT` bulk).
+- API : `/api/spells/{spell}/degrees`, `/api/items/{item}/degrees`, `/api/consumables/{consumable}/degrees`, `/api/creature-traits/{creatureTrait}/degrees` et `/api/conditions/{condition}/degrees` (CRUD + `PUT` bulk).
+- Traits et états : l’édition ouvre `SpellDegreesEditor` en profil `passive` (degrés et effets, sans propriétés de lancement). La fiche Full affiche `SpellEffectsJournal` quand un degré existe. Sur une créature, les effets **Ajout** et **Retrait** dont la valeur est numérique s’ajoutent aux caractéristiques. Le trait est permanent ; l’état s’applique tant qu’il est lié à la créature.
 - UI édition : containers thématiques (`EntityEditContainer`), `SpellDegreesEditor` (profil
   `spell` | `item`), `SpellCastPropertiesGrid`, `AreaShapePicker`, `SpellEffectEditorRow` ;
   un seul Enregistrer (bulk degrés natifs, puis groupe d’effets legacy en JSON sans visite

@@ -82,6 +82,7 @@ export function buildCreatureCharacteristicGroups(creature, options = {}) {
               };
         return {
             type: "formula",
+            dbColumn,
             def: resolvedDef,
             value: poCac ? "" : String(displayValue),
             formulaResolved: "",
@@ -341,6 +342,7 @@ function buildAbilityStackItems(
             type: "abilityColumn",
             stat,
             saveKey,
+            saveBonusColumn,
             score: {
                 type: "formula",
                 def: { ...scoreDef, key: scoreDef.key || `${stat}_creature`, hide_when_empty: false },
@@ -449,6 +451,7 @@ function buildResistanceItems(creature, getDef, runtime, levelEffective = null) 
             resistancePercentKey: percentKey,
             resistanceFixedValue: fixed,
             resistancePercentValue: percent,
+            dbColumn: fixedDb,
             def: {
                 ...def,
                 key: fixedKey,

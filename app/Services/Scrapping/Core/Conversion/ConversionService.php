@@ -116,7 +116,90 @@ final class ConversionService
             }
         }
 
+        if ($entity === 'monster') {
+            $this->splitMonsterCriticalMalus($raw, $out);
+        }
+
         return $out;
+    }
+
+    /**
+     * Un Critique monstre négatif alimente l’échec ; l’id criticalMiss s’y ajoute.
+     *
+     * @param  array<string, mixed>  $raw
+     * @param  array<string, array<string, mixed>>  $out
+     */
+    private function splitMonsterCriticalMalus(array $raw, array &$out): void
+    {
+        if ($this->conversionService === null) {
+            return;
+        }
+        if (! isset($out['creatures']) || ! is_array($out['creatures'])) {
+            $out['creatures'] = [];
+        }
+
+        $failure = 0;
+        $existing = $out['creatures']['failure_hit'] ?? 0;
+        if (is_numeric($existing)) {
+            $failure = (int) $existing;
+        }
+        // Capturer avant le split : un Critique négatif écrit aussi `failure_hit`.
+        $mappedMiss = array_key_exists('failure_hit', $out['creatures']);
+
+        $rawCrit = $this->firstNumericPath($raw, [
+            'grades.0.criticalHitBonus',
+            'grades.0.bonusCharacteristics.criticalHitBonus',
+            'grades.0.bonusCharacteristics.criticalHit',
+            'grades.0.criticalHit',
+        ]);
+        if (is_numeric($rawCrit) && (float) $rawCrit < 0) {
+            $failure += $this->conversionService->convert(
+                'failure_hit_creature',
+                ['d' => abs((float) $rawCrit)],
+                'monster'
+            );
+            $out['creatures']['critical_hit'] = 0;
+        } elseif (! array_key_exists('critical_hit', $out['creatures']) && is_numeric($rawCrit) && (float) $rawCrit >= 0) {
+            $out['creatures']['critical_hit'] = $this->conversionService->convert(
+                'critical_hit_creature',
+                ['d' => (float) $rawCrit],
+                'monster'
+            );
+        }
+
+        $rawMiss = $this->firstNumericPath($raw, [
+            'grades.0.criticalMiss',
+            'grades.0.criticalMissBonus',
+            'grades.0.bonusCharacteristics.criticalMiss',
+            'grades.0.bonusCharacteristics.criticalMissBonus',
+        ]);
+        if (! $mappedMiss && is_numeric($rawMiss) && (float) $rawMiss > 0) {
+            $failure += $this->conversionService->convert(
+                'failure_hit_creature',
+                ['d' => (float) $rawMiss],
+                'monster'
+            );
+        }
+
+        if ($failure > 0) {
+            $out['creatures']['failure_hit'] = min(6, $failure);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $raw
+     * @param  list<string>  $paths
+     */
+    private function firstNumericPath(array $raw, array $paths): mixed
+    {
+        foreach ($paths as $path) {
+            $value = $this->getByPath($raw, $path);
+            if (is_numeric($value)) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     /**

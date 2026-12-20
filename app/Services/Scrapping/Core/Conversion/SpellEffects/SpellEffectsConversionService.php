@@ -1066,6 +1066,12 @@ final class SpellEffectsConversionService
         if ($d === null) {
             return;
         }
+        $splitNegativeCrit = $characteristicKey === 'critical_spell' && $d < 0;
+        if ($splitNegativeCrit) {
+            $characteristicKey = 'failure_spell';
+            $params['characteristic'] = 'failure';
+            $d = abs($d);
+        }
         $fallback = (float) round($d);
         $context = ['raw' => $instance];
         $converted = $this->dofusConversion->convert(
@@ -1090,6 +1096,10 @@ final class SpellEffectsConversionService
 
         $bounds = $this->computeDofusEffectDiceBounds($instance);
         if ($bounds !== null) {
+            if ($splitNegativeCrit) {
+                $bounds['min'] = abs((float) $bounds['min']);
+                $bounds['max'] = abs((float) $bounds['max']);
+            }
             $kMin = $this->dofusConversion->convert(
                 $characteristicKey,
                 $this->conversionVariablesForSpell($bounds['min'], $spellGrade),

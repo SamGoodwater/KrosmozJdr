@@ -28,7 +28,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_agility_creature]+[mastery_bonus_creature]*[acrobatics_mastery_profile]+[acrobatics_object]+[acrobatics_consumable]+[acrobatics_spell]",
-            "formula_display": "mod. Agi + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. Agi + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": null,
             "conversion_function": null,

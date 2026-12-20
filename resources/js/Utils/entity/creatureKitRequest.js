@@ -35,7 +35,7 @@ export function creatureKitErrorMessage(error) {
         || errors.panoplies?.[0]
         || firstListed?.[0]
         || data?.message;
-    return first ? String(first) : "Action d’inventaire impossible.";
+    return first ? String(first) : "Action impossible.";
 }
 
 /**

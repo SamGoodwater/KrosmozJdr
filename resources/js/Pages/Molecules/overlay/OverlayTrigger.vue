@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onUnmounted, useAttrs, watch } from "vue";
+import { computed, nextTick, onUnmounted, ref, useAttrs, watch } from "vue";
 import { useOverlay } from "@/Composables/overlay/useOverlay";
 import { OVERLAY_MAX_WIDTH_CLASS, OVERLAY_TRIGGER, OVERLAY_Z_INDEX } from "@/Composables/overlay/overlayConstants";
 import { useEntityMinimalCardOverlayHold } from "@/Composables/overlay/entityMinimalCardOverlayHold";
@@ -66,6 +66,7 @@ const { triggerAttrs, panelAttrs } = a11y;
 const cardOverlayHold = useEntityMinimalCardOverlayHold();
 const parentNestHold = useOverlayNestHold();
 const nestHoldCount = provideOverlayNestHold();
+const hoverPanelHot = ref(false);
 let parentHoldsAcquired = false;
 
 /**
@@ -88,6 +89,9 @@ function syncParentHolds(open) {
 watch(
     () => isOpen.value,
     (open) => {
+        if (!open) {
+            hoverPanelHot.value = false;
+        }
         syncParentHolds(open);
     },
 );
@@ -107,7 +111,15 @@ function onHoverTriggerLeave() {
     trigger.onTriggerLeave();
 }
 
+function onHoverPanelEnter() {
+    if (isHoverTrigger.value && !props.interactive) {
+        hoverPanelHot.value = true;
+    }
+    trigger.onPanelEnter();
+}
+
 function onHoverPanelLeave() {
+    hoverPanelHot.value = false;
     if (nestHoldCount.value > 0) {
         return;
     }
@@ -176,11 +188,22 @@ const panelChromeClass = computed(() => {
     }
     return "tooltip-floating-surface color-neutral";
 });
-/** Survol : le panneau capte le pointeur pour rester ouvert (même si `interactive` est false). */
+/**
+ * Survol interactif (fiche minimale) : le panneau capte tout de suite.
+ * Survol lecture seule : le corps laisse passer les clics tant que le pointeur
+ * n’est pas entré dans le panneau, pour ne pas voler un double-clic en dessous.
+ * Le pont CSS (`::before`) reste captant et arme le panneau.
+ */
 const isHoverTrigger = computed(() => trigger.computedTrigger.value === OVERLAY_TRIGGER.HOVER);
-const panelPointerEventsClass = computed(() =>
-    props.interactive || isHoverTrigger.value ? "pointer-events-auto" : "pointer-events-none",
-);
+const panelPointerEventsClass = computed(() => {
+    if (props.interactive) {
+        return "pointer-events-auto";
+    }
+    if (isHoverTrigger.value && hoverPanelHot.value) {
+        return "pointer-events-auto";
+    }
+    return "pointer-events-none";
+});
 const panelStyle = computed(() => ({
     ...(floatingStyles?.value || {}),
     ...(props.panelStyle && typeof props.panelStyle === "object" ? props.panelStyle : {}),
@@ -274,7 +297,7 @@ function handleTriggerKeydown(event) {
             :style="[panelStyle, isPositionReady ? {} : { visibility: 'hidden' }]"
             :aria-hidden="!isPositionReady"
             v-bind="panelAttrs"
-            @mouseenter="trigger.onPanelEnter"
+            @mouseenter="onHoverPanelEnter"
             @mouseleave="onHoverPanelLeave"
             @keydown="handleKeydown"
         >

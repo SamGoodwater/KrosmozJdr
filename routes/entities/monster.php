@@ -23,6 +23,8 @@ Route::prefix('entities/monsters')->name('entities.monsters.')->middleware('auth
     Route::patch('/{monster}/spells', [MonsterController::class, 'updateSpells'])->name('updateSpells');
     Route::patch('/{monster}/capabilities', [MonsterController::class, 'updateCapabilities'])->name('updateCapabilities');
     Route::patch('/{monster}/aptitudes', [MonsterController::class, 'updateAptitudes'])->name('updateAptitudes');
+    Route::get('/{monster}/characteristic', [MonsterController::class, 'characteristic'])->name('characteristic');
+    Route::patch('/{monster}/characteristic', [MonsterController::class, 'updateCharacteristic'])->name('updateCharacteristic');
     Route::patch('/{monster}/items', [MonsterController::class, 'updateItems'])->name('updateItems');
     Route::post('/{monster}/items', [MonsterController::class, 'possessItem'])->name('possessItem');
     Route::patch('/{monster}/items/{item}/equip', [MonsterController::class, 'equipItem'])->name('equipItem');

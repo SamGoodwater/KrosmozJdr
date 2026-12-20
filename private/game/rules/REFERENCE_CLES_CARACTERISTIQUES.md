@@ -41,6 +41,8 @@ Ce document aligne les **noms lisibles** du livre de règles sur les **`characte
 | Fuite (esquive « fuite ») | `dodge_creature` |
 | Esquive PA | `dodge_action_points_creature` |
 | Esquive PM | `dodge_movement_points_creature` |
+| Bonus de critique | `critical_hit_creature` |
+| Bonus d’échec | `failure_hit_creature` |
 
 Les **résistances**, **dommages fixes**, **sauvegardes** et **modificateurs** suivent le même schéma : voir les fichiers `resistance_*`, `fixed_damage_*`, `save_*`, `modifier_*` dans `creature/`.
 

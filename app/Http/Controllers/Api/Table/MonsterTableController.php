@@ -86,6 +86,7 @@ class MonsterTableController extends Controller
             'creature_chance' => 'chance',
             'creature_vitality' => 'vitality',
             'creature_critical_hit' => 'critical_hit',
+            'creature_failure_hit' => 'failure_hit',
             'creature_heal_bonus' => 'heal_bonus',
         ];
         foreach ($creatureRange as $key => $column) {
@@ -250,6 +251,7 @@ class MonsterTableController extends Controller
             'creature_chance' => $this->relatedIntegerColumnBounds($visibleMonsters, 'creature_id', Creature::class, 'chance', 0, 400),
             'creature_vitality' => $this->relatedIntegerColumnBounds($visibleMonsters, 'creature_id', Creature::class, 'vitality', 0, 400),
             'creature_critical_hit' => $this->relatedIntegerColumnBounds($visibleMonsters, 'creature_id', Creature::class, 'critical_hit', 0, 50),
+            'creature_failure_hit' => $this->relatedIntegerColumnBounds($visibleMonsters, 'creature_id', Creature::class, 'failure_hit', 0, 50),
             'creature_heal_bonus' => $this->relatedIntegerColumnBounds($visibleMonsters, 'creature_id', Creature::class, 'heal_bonus', 0, 50),
             'creature_hostility' => $creatureHostilityOptions,
             'state' => $creatureStateOptions,
@@ -315,6 +317,7 @@ class MonsterTableController extends Controller
                         'res_air' => $c->res_air,
                         'res_eau' => $c->res_eau,
                         'critical_hit' => $c->critical_hit ?? 0,
+                        'failure_hit' => $c->failure_hit ?? 0,
                         'heal_bonus' => $c->heal_bonus ?? 0,
                         'save_vitality_bonus' => $c->save_vitality_bonus ?? 0,
                         'save_wisdom_bonus' => $c->save_wisdom_bonus ?? 0,

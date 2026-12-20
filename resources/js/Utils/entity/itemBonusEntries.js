@@ -5,6 +5,7 @@
  */
 
 import { resolveCharacteristicMetaFromCatalog } from '@/Utils/characteristic/collectCharacteristicOptions.js';
+import { shortBonusKey } from '@/Utils/entity/panoplyBonus.js';
 
 export const ITEM_BONUS_ENTRY_TYPES = Object.freeze([
     'characteristic',
@@ -56,7 +57,7 @@ export function entriesFromFlatBonusEffect(bonus, effect) {
         .map(([key, value]) => ({
             id: `legacy_${key}`,
             type: 'characteristic',
-            characteristic_key: key,
+            characteristic_key: shortBonusKey(key),
             value: typeof value === 'number' || typeof value === 'string' ? value : String(value ?? ''),
             condition: null,
             comment: null,
@@ -94,7 +95,7 @@ export function normalizeEntry(row) {
     };
     switch (type) {
         case 'characteristic': {
-            const key = String(row.characteristic_key || row.key || '').trim();
+            const key = shortBonusKey(row.characteristic_key || row.key || '');
             if (!key) return null;
             return { ...base, characteristic_key: key, value: row.value ?? '' };
         }

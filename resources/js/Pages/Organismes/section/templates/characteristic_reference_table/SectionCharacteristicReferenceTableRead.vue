@@ -164,6 +164,7 @@ const DISPLAY_SPEC = [
     { category: "Offensif", label: "Dommage fixe Eau", creatureKey: "fixed_damage_water", objectKey: "fixed_damage_water" },
     { category: "Offensif", label: "Dommage fixe Multiple", creatureKey: "fixed_damage_multiple", objectKey: "fixed_damage_multiple" },
     { category: "Offensif", label: "Bonus critique", creatureKey: "critical_hit", objectKey: "critical_hit" },
+    { category: "Offensif", label: "Bonus d’échec", creatureKey: "failure_hit", objectKey: "failure_hit" },
     { category: "Offensif", label: "Bonus de soin", creatureKey: "heal_bonus", objectKey: "heal_bonus" },
 
     // Défensif

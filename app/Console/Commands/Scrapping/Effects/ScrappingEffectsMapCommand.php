@@ -48,6 +48,7 @@ class ScrappingEffectsMapCommand extends Command
         15 => 'intel',
         16 => 'do_fixe_multiple',
         18 => 'critical',
+        39 => 'failure',
         19 => 'po',
         23 => 'pm',
         26 => 'invocation',
@@ -87,7 +88,7 @@ class ScrappingEffectsMapCommand extends Command
      * @var list<int>
      */
     private const OUT_OF_SCOPE_CHARACTERISTIC_IDS = [
-        20, 21, 24, 38, 39, 48, 52, 71, 72, 73, 74, 75,
+        20, 21, 24, 38, 48, 52, 71, 72, 73, 74, 75,
         99, 100, 101, 103, 106, 110, 121, 124,
         126, 127, 128, 129, 130, 131, 140, 141, 142,
     ];

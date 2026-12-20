@@ -3,11 +3,13 @@
  * CreatureSkillBoard — Compétences condensées par caractéristique.
  *
  * @description
- * Titre de section, légende maîtrise / expertise à l’opposé.
- * Titre coloré avec icône, puis chaque compétence : bonus, jeton
- * (demi-lune maîtrise, disque expertise) et valeur passive entre parenthèses.
+ * Titre de section, légende à l’opposé.
+ * Titre coloré avec icône, puis chaque compétence : jeton à la place
+ * de l’icône (cercle noir, demi-lune blanche, disque blanc), bonus
+ * et valeur passive entre parenthèses.
  * Sur grand format les groupes restent en colonne ; ils passent à la ligne
  * sur les petits écrans. Le survol ouvre le détail de calcul.
+ * Un PNJ éditable a « Choix de carrière » pour les maîtrises et expertises.
  *
  * @props {Array<{ title: string, characteristics: Array }>} groups
  * @props {Object|null} runtime
@@ -30,6 +32,9 @@ import {
 import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
 import { formatCreatureSkillDisplay } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { CREATURE_ABILITY_STAT_DEFS } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
+import { sheetEditColumn } from "@/Utils/entity/creatureSheetEdit";
+import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
 
 const props = defineProps({
     groups: { type: Array, default: () => [] },
@@ -37,6 +42,31 @@ const props = defineProps({
     levelEffective: { type: [Number, String], default: null },
     showFormulas: { type: Boolean, default: false },
 });
+
+const sheetEdit = injectCreatureSheetEdit();
+const showCareer = computed(() => Boolean(sheetEdit?.canEdit?.value) && sheetEdit?.kind?.value === "npc");
+
+/**
+ * @param {MouseEvent} event
+ * @param {Object} item
+ */
+function onEdit(event, item) {
+    if (!sheetEdit?.canEdit?.value) return;
+    const column = sheetEditColumn(item?.def?.key, item?.dbColumn);
+    if (!column) return;
+    event.preventDefault();
+    sheetEdit.openColumn(column);
+}
+
+/**
+ * @param {Object} item
+ */
+function openEdit(item) {
+    if (!sheetEdit?.canEdit?.value) return;
+    const column = sheetEditColumn(item?.def?.key, item?.dbColumn);
+    if (!column) return;
+    sheetEdit.openColumn(column);
+}
 
 const TITLE_TO_STAT = Object.freeze({
     Force: "strong",
@@ -140,19 +170,31 @@ function passiveText(item) {
 
 <template>
     <div class="creature-skill-board flex flex-col gap-1.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Compétences
             </h3>
-            <div class="flex items-center gap-2 text-[0.65rem] text-base-content/70">
+            <div class="flex flex-wrap items-center gap-2 text-[0.65rem] text-base-content/70">
                 <span class="inline-flex items-center gap-1">
-                    <MasteryToken kind="mastery" />
+                    <MasteryToken kind="none" tone="sheet" />
+                    Aucune
+                </span>
+                <span class="inline-flex items-center gap-1">
+                    <MasteryToken kind="mastery" tone="sheet" />
                     Maîtrise
                 </span>
                 <span class="inline-flex items-center gap-1">
-                    <MasteryToken kind="expertise" />
+                    <MasteryToken kind="expertise" tone="sheet" />
                     Expertise
                 </span>
+                <button
+                    v-if="showCareer"
+                    type="button"
+                    class="btn btn-ghost btn-xs"
+                    @click="sheetEdit?.openCareerSkills?.()"
+                >
+                    Compétences de carrière
+                </button>
             </div>
         </div>
         <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
@@ -174,15 +216,23 @@ function passiveText(item) {
                     >{{ group.title }}</h4>
                 </header>
                 <ul>
-                    <li v-for="item in group.characteristics" :key="item.def?.key || item.skillName">
+                    <li
+                        v-for="item in group.characteristics"
+                        :key="item.def?.key || item.skillName"
+                        class="flex items-center gap-1"
+                        @contextmenu="onEdit($event, item)"
+                    >
+                        <CreatureSheetEditButton
+                            v-if="sheetEdit?.canEdit?.value"
+                            :label="`Modifier ${item.skillName}`"
+                            @edit="openEdit(item)"
+                        />
                         <CharacteristicHover :view-model="skillModel(item)" class="flex w-full">
                             <span class="flex w-full items-center justify-between gap-2 text-xs leading-tight">
                                 <span class="flex min-w-0 items-center gap-1">
-                                    <Icon
-                                        v-if="skillModel(item).icon"
-                                        :source="skillModel(item).icon"
-                                        alt=""
-                                        size="xs"
+                                    <MasteryToken
+                                        :kind="skillTier(item) === 2 ? 'expertise' : skillTier(item) === 1 ? 'mastery' : 'none'"
+                                        tone="sheet"
                                     />
                                     <span class="truncate">{{ item.skillName }}</span>
                                 </span>
@@ -191,14 +241,6 @@ function passiveText(item) {
                                         class="font-semibold tabular-nums"
                                         :style="getCharacteristicColorStyle(skillModel(item).color) || undefined"
                                     >{{ skillBonus(item) }}</span>
-                                    <MasteryToken
-                                        v-if="skillTier(item) === 1"
-                                        kind="mastery"
-                                    />
-                                    <MasteryToken
-                                        v-else-if="skillTier(item) === 2"
-                                        kind="expertise"
-                                    />
                                     <CharacteristicHover
                                         v-if="passiveText(item)"
                                         :view-model="passiveModel(item)"

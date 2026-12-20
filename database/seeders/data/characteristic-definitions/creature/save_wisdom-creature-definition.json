@@ -29,7 +29,7 @@
             "min": "-15",
             "max": "15",
             "formula": "[modifier_wisdom_creature]+[mastery_bonus_creature]*[save_wisdom_mastery_profile]+[save_wisdom_object]+[save_wisdom_consumable]+[save_wisdom_spell]",
-            "formula_display": "mod. Sag + bonus maîtrise × maîtrise + équip.",
+            "formula_display": "mod. Sag + maîtrise ou expertise + équip.",
             "default_value": "0",
             "conversion_formula": "[d]",
             "conversion_function": null,

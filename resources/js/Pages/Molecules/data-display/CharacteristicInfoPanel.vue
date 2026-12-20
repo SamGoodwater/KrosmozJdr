@@ -183,6 +183,9 @@ function inferGroupFromKey(key) {
             </div>
         </div>
 
+        <p v-if="vm.critDetail" class="text-xs leading-relaxed" :class="softClass">
+            {{ vm.critDetail }}
+        </p>
         <p v-if="vm.helper" class="text-xs leading-relaxed" :class="softClass">
             {{ vm.helper }}
         </p>

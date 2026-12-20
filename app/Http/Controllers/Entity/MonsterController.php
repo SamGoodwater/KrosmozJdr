@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Entity;
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\StoreMonsterRequest;
+use App\Http\Requests\Entity\UpdateCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\UpdateMonsterCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateMonsterLanguagesRequest;
 use App\Http\Requests\Entity\UpdateMonsterRequest;
@@ -31,6 +33,7 @@ use App\Models\Type\MonsterRace;
 use App\Models\User;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
@@ -466,6 +469,66 @@ class MonsterController extends Controller
 
         return redirect()->back()
             ->with('success', 'Capacités du monstre mises à jour.');
+    }
+
+    /**
+     * État d’une caractéristique pour le modal Full.
+     */
+    public function characteristic(
+        ShowCreatureSheetCharacteristicRequest $request,
+        Monster $monster,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $monster);
+        $monster->loadMissing('creature');
+        if ($monster->creature === null) {
+            abort(404);
+        }
+
+        return response()->json($mutator->show(
+            $monster->creature,
+            (string) $request->validated('column'),
+            'monster',
+            $monster,
+        ));
+    }
+
+    /**
+     * Bonus, formule ou total forcé depuis la fiche Full. Réponse JSON.
+     */
+    public function updateCharacteristic(
+        UpdateCreatureSheetCharacteristicRequest $request,
+        Monster $monster,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $monster);
+        $monster->loadMissing('creature');
+        if ($monster->creature === null) {
+            abort(404);
+        }
+        $data = $request->validated();
+        $mutator->apply(
+            $monster->creature,
+            (string) $data['column'],
+            (string) $data['mode'],
+            $data['value'] ?? null,
+            'monster',
+            null,
+            $monster,
+            $data['mastery'] ?? null,
+            $data['save_mastery'] ?? null,
+            $data['resistance_percent'] ?? null,
+        );
+        $monster->refresh();
+        $characteristic = $mutator->show($monster->creature->fresh(), (string) $data['column'], 'monster', $monster);
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Caractéristique mise à jour.',
+            'characteristic' => $characteristic,
+            'mastery_column' => $characteristic['mastery_column'],
+            'mastery' => $characteristic['mastery'],
+        ]);
     }
 
     /**

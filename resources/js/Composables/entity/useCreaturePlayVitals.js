@@ -14,6 +14,12 @@
  *   currents: import('vue').ComputedRef<{ life: number, pa: number, pm: number, wakfu: number, wakfuPa: number, temp: number, shield: number }>,
  *   nudge: (key: 'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield', delta: number) => void,
  *   chargeWakfu: () => boolean,
+ *   applyHealth: (amount: number, options?: { ignoreShield?: boolean }) => { life: number, temp: number, shield: number },
+ *   addShield: (amount: number) => number,
+ *   grantTemp: (amount: number) => number,
+ *   setLife: (amount: number) => number,
+ *   setShield: (amount: number) => number,
+ *   setTemp: (amount: number) => number,
  * }}
  *
  * @example
@@ -21,6 +27,13 @@
  */
 import { computed, ref, toValue, watch } from "vue";
 import { clampPool, clampVital } from "@/Utils/entity/creatureSheetStats";
+import {
+    addShieldPoints,
+    applyHealthDelta,
+    keepHigherTemp,
+    setLifeValue,
+    setPoolValue,
+} from "@/Utils/entity/creaturePlayHealth";
 
 const STORAGE_PREFIX = "krosmoz.creature-play-vitals.";
 
@@ -166,10 +179,134 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         return true;
     }
 
+    /**
+     * Applique dégâts ou soins selon les règles de santé.
+     *
+     * @param {number} amount
+     * @param {{ ignoreShield?: boolean }} [options]
+     * @returns {{ life: number, temp: number, shield: number }}
+     */
+    function applyHealth(amount, options = {}) {
+        const next = applyHealthDelta(
+            {
+                life: currents.value.life,
+                temp: currents.value.temp,
+                shield: currents.value.shield,
+            },
+            amount,
+            { ignoreShield: Boolean(options.ignoreShield), maxLife: caps.value.life },
+        );
+        storedLife.value = next.life;
+        storedTemp.value = next.temp;
+        storedShield.value = next.shield;
+        persist();
+        return next;
+    }
+
+    /**
+     * Ajoute des points de bouclier.
+     *
+     * @param {number} amount
+     * @returns {number}
+     */
+    function addShield(amount) {
+        storedShield.value = addShieldPoints(currents.value.shield, amount);
+        persist();
+        return storedShield.value;
+    }
+
+    /**
+     * Pose des PV temporaires : le plus haut reste.
+     *
+     * @param {number} amount
+     * @returns {number}
+     */
+    function grantTemp(amount) {
+        storedTemp.value = keepHigherTemp(currents.value.temp, amount);
+        persist();
+        return storedTemp.value;
+    }
+
+    /**
+     * Remplace les PV actuels.
+     *
+     * @param {number} amount
+     * @returns {number}
+     */
+    function setLife(amount) {
+        storedLife.value = setLifeValue(amount, caps.value.life);
+        persist();
+        return storedLife.value;
+    }
+
+    /**
+     * Remplace les points de bouclier.
+     *
+     * @param {number} amount
+     * @returns {number}
+     */
+    function setShield(amount) {
+        storedShield.value = setPoolValue(amount);
+        persist();
+        return storedShield.value;
+    }
+
+    /**
+     * Remplace les PV temporaires, même s’ils baissent.
+     *
+     * @param {number} amount
+     * @returns {number}
+     */
+    function setTemp(amount) {
+        storedTemp.value = setPoolValue(amount);
+        persist();
+        return storedTemp.value;
+    }
+
+    let previousMaxima = null;
+    let previousCreatureId = toValue(creatureId);
+
+    /**
+     * Suit le nouveau maximum : un actuel au plafond monte avec lui, un actuel trop haut est borné.
+     *
+     * @param {import('vue').Ref<number|null>} stored
+     * @param {number|null} previousMax
+     * @param {number} nextMax
+     * @returns {boolean}
+     */
+    function followMaximum(stored, previousMax, nextMax) {
+        if (stored.value == null || previousMax == null) return false;
+        if (stored.value === previousMax && nextMax > previousMax) {
+            stored.value = nextMax;
+            return true;
+        }
+        if (stored.value > nextMax) {
+            stored.value = nextMax;
+            return true;
+        }
+        return false;
+    }
+
     watch(
         () => [toValue(creatureId), caps.value.life, caps.value.pa, caps.value.pm, caps.value.wakfu],
         () => {
+            const id = toValue(creatureId);
+            if (id !== previousCreatureId) {
+                previousMaxima = null;
+                previousCreatureId = id;
+            }
             hydrate();
+            const next = { ...caps.value };
+            let changed = false;
+            if (previousMaxima) {
+                changed = followMaximum(storedLife, previousMaxima.life, next.life) || changed;
+                changed = followMaximum(storedPa, previousMaxima.pa, next.pa) || changed;
+                changed = followMaximum(storedPm, previousMaxima.pm, next.pm) || changed;
+                changed = followMaximum(storedWakfu, previousMaxima.wakfu, next.wakfu) || changed;
+                changed = followMaximum(storedWakfuPa, previousMaxima.pa, next.pa) || changed;
+            }
+            previousMaxima = next;
+            if (changed) persist();
         },
         { immediate: true },
     );
@@ -178,5 +315,11 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         currents,
         nudge,
         chargeWakfu,
+        applyHealth,
+        addShield,
+        grantTemp,
+        setLife,
+        setShield,
+        setTemp,
     };
 }

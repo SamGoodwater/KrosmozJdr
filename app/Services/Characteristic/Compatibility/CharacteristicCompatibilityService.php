@@ -3,6 +3,7 @@
 namespace App\Services\Characteristic\Compatibility;
 
 use App\Services\Characteristic\Getter\CharacteristicGetterService;
+use App\Support\Entity\KrosmozEquipmentBonusKey;
 
 /**
  * Vérifie si une caractéristique peut être portée par un type d'équipement.
@@ -41,7 +42,8 @@ final class CharacteristicCompatibilityService
      */
     private function objectDefinition(string $shortKey): ?array
     {
-        $key = str_ends_with($shortKey, '_object') ? $shortKey : "{$shortKey}_object";
+        $canonical = KrosmozEquipmentBonusKey::canonicalShort($shortKey);
+        $key = "{$canonical}_object";
         $definition = $this->getter->getDefinition($key, 'item');
 
         return is_array($definition) ? $definition : null;

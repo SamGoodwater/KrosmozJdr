@@ -119,15 +119,20 @@ class CharacteristicGetterServiceTest extends TestCase
         $this->assertSame([], $def['allowed_item_type_ids']);
     }
 
-    public function test_critical_hit_object_is_amulet_scoped_and_failure_hit_removed(): void
+    public function test_critical_hit_object_is_amulet_scoped_and_failure_hit_exists(): void
     {
-        $this->assertNull($this->getter->getDefinition('failure_hit_object', 'item'));
+        $fail = $this->getter->getDefinition('failure_hit_object', 'item');
+        $this->assertNotNull($fail);
+        $this->assertSame(0, (int) $fail['min']);
+        $this->assertSame(3, (int) $fail['max']);
+        $this->assertTrue($fail['allowed_item_type_restricted']);
+        $this->assertNotSame([], $fail['allowed_item_type_ids']);
 
         $crit = $this->getter->getDefinition('critical_hit_object', 'item');
         $this->assertNotNull($crit);
-        $this->assertFalse($crit['allowed_item_type_restricted']);
-        $this->assertSame([], $crit['allowed_item_type_ids']);
-        $this->assertSame(-3, (int) $crit['min']);
+        $this->assertTrue($crit['allowed_item_type_restricted']);
+        $this->assertSame($crit['allowed_item_type_ids'], $fail['allowed_item_type_ids']);
+        $this->assertSame(0, (int) $crit['min']);
         $this->assertSame(3, (int) $crit['max']);
     }
 

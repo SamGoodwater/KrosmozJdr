@@ -24,6 +24,7 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getConditionFieldDescriptors } from "@/Entities/condition/condition-descriptors";
 import ConditionMechanicalFlags from "@/Pages/Molecules/entity/condition/ConditionMechanicalFlags.vue";
 import ConditionDissipableHighlight from "@/Pages/Molecules/entity/condition/ConditionDissipableHighlight.vue";
+import SpellEffectsJournal from "@/Pages/Molecules/entity/spell/SpellEffectsJournal.vue";
 
 const props = defineProps({
     condition: {
@@ -124,6 +125,14 @@ const getCell = (fieldKey) =>
     });
 
 const descriptionCell = computed(() => getCell("description"));
+const spellDegrees = computed(
+    () =>
+        props.condition?.spellDegrees
+        || props.condition?.spell_degrees
+        || props.condition?._data?.spell_degrees
+        || null,
+);
+const hasSpellDegrees = computed(() => Array.isArray(spellDegrees.value?.degrees) && spellDegrees.value.degrees.length > 0);
 const hasDescription = computed(() => {
     const v = descriptionCell.value?.value;
     if (v == null) return false;
@@ -231,6 +240,11 @@ const handleAction = async (actionKey) => {
                 </div>
             </template>
         </EntityViewHeader>
+
+        <div v-if="hasSpellDegrees" class="space-y-2">
+            <h3 class="text-sm font-semibold text-primary-200">Effets</h3>
+            <SpellEffectsJournal :spell-degrees="spellDegrees" />
+        </div>
 
         <div
             v-if="metaFields.length > 0"
