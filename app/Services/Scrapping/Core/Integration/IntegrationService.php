@@ -27,6 +27,7 @@ use App\Services\Condition\ConditionCanonicalMapper;
 use App\Services\Effect\SpellElementInferenceService;
 use App\Services\Scrapping\Catalog\DofusDbItemSuperTypeMappingService;
 use App\Services\Scrapping\Catalog\DofusDbItemTypesCatalogService;
+use App\Services\Spell\SpellDegreeLegacyMigrator;
 use App\Support\DofusHyperlinkText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -461,7 +462,7 @@ final class IntegrationService
             'created_by' => $createdBy,
         ];
 
-        $optional = ['pa', 'pm', 'po', 'dodge_pa', 'dodge_pm', 'tacle', 'fuite', 'ini', 'vitality', 'res_neutre', 'res_terre', 'res_feu', 'res_air', 'res_eau', 'critical_hit', 'heal_bonus'];
+        $optional = ['pa', 'pm', 'po', 'dodge_pa', 'dodge_pm', 'tacle', 'fuite', 'ini', 'vitality', 'res_neutre', 'res_terre', 'res_feu', 'res_air', 'res_eau', 'critical_hit', 'failure_hit', 'heal_bonus'];
         foreach ($optional as $key) {
             if (array_key_exists($key, $creatureData) && $creatureData[$key] !== null) {
                 $attrs[$key] = (string) $creatureData[$key];
@@ -973,7 +974,7 @@ final class IntegrationService
         }
 
         // Miroir natif SpellDegree (progression unique) pour édition / affichage.
-        app(\App\Services\Spell\SpellDegreeLegacyMigrator::class)
+        app(SpellDegreeLegacyMigrator::class)
             ->rebuildFromLegacy($spell->fresh(['effects.degrees.effectSubEffects', 'degrees']) ?? $spell);
     }
 

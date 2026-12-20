@@ -12,6 +12,7 @@ import {
 describe("panoplyBonus", () => {
     it("raccourcit les clés *_object", () => {
         expect(shortBonusKey("strength_object")).toBe("strength");
+        expect(shortBonusKey("failure_hit_creature")).toBe("failure_hit");
         expect(shortBonusKey("vitality")).toBe("vitality");
     });
 

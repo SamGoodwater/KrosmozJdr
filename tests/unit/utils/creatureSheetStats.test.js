@@ -8,6 +8,7 @@ import {
     saveMasteryProfileKey,
     skillMasteryProfileKey,
     skillPassiveKey,
+    withCriticalThreshold,
 } from "@/Utils/entity/creatureSheetStats";
 
 describe("creatureSheetStats", () => {
@@ -53,5 +54,27 @@ describe("creatureSheetStats", () => {
         expect(creatureMasteryTier(runtime, 4, "athletics_mastery_profile")).toBe(2);
         expect(creatureMasteryTier(runtime, 4, "save_intelligence_mastery_profile")).toBe(1);
         expect(creatureMasteryTier(runtime, 4, "save_strength_mastery_profile")).toBe(0);
+    });
+
+    it("affiche le seuil de critique et d’échec sur le dé", () => {
+        const crit = withCriticalThreshold({
+            key: "critical_hit",
+            name: "Bonus de critique",
+            mediumName: "Critique",
+            shortName: "Crit",
+            total: 1,
+        });
+        expect(crit.shortName).toBe("Crit : 19+");
+        expect(crit.critDetail).toContain("19+");
+
+        const fail = withCriticalThreshold({
+            key: "failure_hit",
+            name: "Bonus d’échec",
+            mediumName: "Échec",
+            shortName: "Échec",
+            total: 1,
+        });
+        expect(fail.shortName).toBe("Échec : 2-");
+        expect(fail.critDetail).toContain("2-");
     });
 });

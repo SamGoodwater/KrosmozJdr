@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Creature\Runtime;
 
 use App\Services\Characteristic\Limit\CharacteristicLimitService;
+use App\Support\Entity\KrosmozEquipmentBonusKey;
 
 /**
  * Plafonds runtime sur les bonus objets agrégés avant mapping créature.
@@ -33,8 +34,9 @@ final class CreatureAggregatedItemBonusLimiter
             if ($key === 'wakfu_recharge') {
                 $intAmount = max(0, min(self::WAKFU_RECHARGE_OBJECT_CAP, $intAmount));
             }
-            $objectKey = str_ends_with($key, '_object') ? $key : "{$key}_object";
-            $out[$key] = $this->limitService->clamp($objectKey, $intAmount, 'item');
+            $canonical = KrosmozEquipmentBonusKey::canonicalShort($key);
+            $objectKey = "{$canonical}_object";
+            $out[$canonical] = ($out[$canonical] ?? 0) + $this->limitService->clamp($objectKey, $intAmount, 'item');
         }
 
         return $out;

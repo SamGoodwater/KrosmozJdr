@@ -56,6 +56,7 @@ const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creature.value?.level ?? null,
     creatureId: creatureIdForStats,
     baseRuntime: () => props.tableMeta?.characteristicRuntime ?? fetchedRuntime.value ?? null,
+    entity: "npc",
 });
 provideCreatureLevelSelection(levelSelection);
 const characteristicRuntime = levelSelection.runtime;

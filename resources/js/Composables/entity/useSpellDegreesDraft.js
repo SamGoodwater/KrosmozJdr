@@ -191,7 +191,7 @@ export function serializeEffectRowForApi(row, index) {
 /**
  * @param {object} options
  * @param {import('vue').MaybeRefOrGetter<number>} [options.spellId]
- * @param {'spell'|'item'|'consumable'} [options.ownerType='spell']
+ * @param {'spell'|'item'|'consumable'|'creature-trait'|'condition'} [options.ownerType='spell']
  * @param {import('vue').MaybeRefOrGetter<number>} [options.ownerId]
  * @param {import('vue').MaybeRefOrGetter<object>} options.spellDegrees
  * @param {import('vue').MaybeRefOrGetter<object|null|undefined>} [options.spell]
@@ -208,10 +208,16 @@ export function useSpellDegreesDraft(options) {
         const raw = unrefMaybe(options.ownerType) || 'spell';
         if (raw === 'item') return 'item';
         if (raw === 'consumable') return 'consumable';
+        if (raw === 'creature-trait') return 'creature-trait';
+        if (raw === 'condition') return 'condition';
         return 'spell';
     });
     const usesItemLikeDegrees = computed(
-        () => ownerType.value === 'item' || ownerType.value === 'consumable',
+        () =>
+            ownerType.value === 'item'
+            || ownerType.value === 'consumable'
+            || ownerType.value === 'creature-trait'
+            || ownerType.value === 'condition',
     );
     const ownerId = computed(() => {
         if (usesItemLikeDegrees.value) {
@@ -226,6 +232,12 @@ export function useSpellDegreesDraft(options) {
         }
         if (ownerType.value === 'consumable') {
             return `/api/consumables/${ownerId.value}/degrees`;
+        }
+        if (ownerType.value === 'creature-trait') {
+            return `/api/creature-traits/${ownerId.value}/degrees`;
+        }
+        if (ownerType.value === 'condition') {
+            return `/api/conditions/${ownerId.value}/degrees`;
         }
         return `/api/spells/${ownerId.value}/degrees`;
     });

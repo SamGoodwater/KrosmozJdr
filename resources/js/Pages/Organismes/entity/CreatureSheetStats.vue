@@ -22,6 +22,7 @@ import CreatureAbilityCubes from "@/Pages/Molecules/entity/shared/CreatureAbilit
 import CharacteristicGroup from "@/Pages/Molecules/data-display/CharacteristicGroup.vue";
 import { injectCreatureLevelSelection } from "@/Composables/entity/creatureLevelSelection";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
 
 const props = defineProps({
     entity: { type: Object, default: null },
@@ -49,12 +50,17 @@ const creatureId = computed(() => props.entity?.id ?? null);
 const classicDensity = computed(() =>
     props.inModal ? CHARACTERISTIC_CARD_DENSITY.labeled : CHARACTERISTIC_CARD_DENSITY.spacious,
 );
+const sheetEdit = injectCreatureSheetEdit();
+const canEditStats = computed(() => Boolean(sheetEdit?.canEdit?.value));
+const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value === "npc");
 </script>
 
 <template>
     <div class="creature-sheet-stats flex w-full min-w-0 flex-col items-stretch gap-2">
         <section class="w-full min-w-0" aria-label="Généralité">
-            <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Généralité</h4>
+            <div class="mb-1 flex items-center justify-between gap-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Généralité</h4>
+            </div>
             <CreatureGeneralityBoard
                 :runtime="runtime"
                 :level-effective="levelEffective"
@@ -64,8 +70,33 @@ const classicDensity = computed(() =>
             />
         </section>
 
+        <section v-if="controlGroup" class="w-full" aria-label="Contrôle">
+            <CharacteristicGroup
+                :title="controlGroup.title || 'Contrôle'"
+                :kind="controlGroup.kind || 'db'"
+                :spread="true"
+                :characteristics="controlGroup.characteristics"
+                :level-effective="levelEffective"
+                :show-formulas="showFormulas"
+                :density="classicDensity"
+                :runtime="runtime"
+                align="center"
+                :can-edit="canEditStats"
+            />
+        </section>
+
         <section v-if="abilityGroup" class="w-full min-w-0" aria-label="Caractéristiques">
-            <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Caractéristiques</h4>
+            <div class="mb-1 flex items-center justify-between gap-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractéristiques</h4>
+                <button
+                    v-if="showCareer"
+                    type="button"
+                    class="btn btn-ghost btn-xs"
+                    @click="sheetEdit?.openCareer()"
+                >
+                    Scores de carrière
+                </button>
+            </div>
             <CreatureAbilityCubes
                 :columns="abilityGroup.characteristics"
                 :runtime="runtime"
@@ -85,6 +116,7 @@ const classicDensity = computed(() =>
                 :density="classicDensity"
                 :runtime="runtime"
                 align="center"
+                :can-edit="canEditStats"
             />
         </section>
 
@@ -99,20 +131,7 @@ const classicDensity = computed(() =>
                 :density="classicDensity"
                 :runtime="runtime"
                 align="center"
-            />
-        </section>
-
-        <section v-if="controlGroup" class="w-full" aria-label="Contrôle">
-            <CharacteristicGroup
-                :title="controlGroup.title || 'Contrôle'"
-                :kind="controlGroup.kind || 'db'"
-                :spread="true"
-                :characteristics="controlGroup.characteristics"
-                :level-effective="levelEffective"
-                :show-formulas="showFormulas"
-                :density="classicDensity"
-                :runtime="runtime"
-                align="center"
+                :can-edit="canEditStats"
             />
         </section>
     </div>

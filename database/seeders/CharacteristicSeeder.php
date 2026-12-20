@@ -45,6 +45,7 @@ class CharacteristicSeeder extends Seeder
         'soin_spell' => 'heal_bonus_creature',
         'vol_vie_spell' => 'life_points_creature',
         'critical_spell' => 'critical_hit_creature',
+        'failure_spell' => 'failure_hit_creature',
         'spell_range_max_spell' => 'range_creature',
         'spell_range_min_spell' => 'range_creature',
     ];

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Spell;
 
 use App\Models\Entity\Condition;
+use App\Models\Entity\Consumable;
 use App\Models\Entity\Creature;
+use App\Models\Entity\CreatureTrait;
 use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Spell;
@@ -119,13 +121,13 @@ final class SpellDegreesSerializer
      *
      * @return array{degrees: list<array<string, mixed>>, default_degree_id: int|null}
      */
-    public function serializeConsumable(\App\Models\Entity\Consumable $consumable): array
+    public function serializeConsumable(Consumable $consumable): array
     {
         return $this->serializeMorphOwner($consumable);
     }
 
     /**
-     * @param  Item|\App\Models\Entity\Consumable  $owner
+     * @param  Item|Consumable|CreatureTrait|Condition  $owner
      * @return array{degrees: list<array<string, mixed>>, default_degree_id: int|null}
      */
     public function serializeMorphOwner(Model $owner): array

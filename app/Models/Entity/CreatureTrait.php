@@ -4,10 +4,12 @@ namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\VisibleToViewer;
+use App\Models\SpellDegree;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -60,6 +62,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTrait visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTrait whereAvailableForCharacters($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTrait whereLevel($value)
+ * @property-read Collection<int, SpellDegree> $degrees
+ * @property-read int|null $degrees_count
  * @mixin \Eloquent
  */
 class CreatureTrait extends Model implements HasMedia
@@ -118,5 +122,17 @@ class CreatureTrait extends Model implements HasMedia
     public function specializations()
     {
         return $this->belongsToMany(Specialization::class, 'creature_trait_specialization')->withPivot('level')->withTimestamps();
+    }
+
+    /**
+     * Degrés d’effet natifs (même moteur que les sorts).
+     *
+     * @return MorphMany<SpellDegree, $this>
+     *
+     * @example $trait->degrees()->count();
+     */
+    public function degrees()
+    {
+        return $this->morphMany(SpellDegree::class, 'degreeable')->orderBy('position');
     }
 }

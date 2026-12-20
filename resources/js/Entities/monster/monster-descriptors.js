@@ -353,10 +353,20 @@ export function getMonsterFieldDescriptors(ctx = {}) {
     },
     creature_critical_hit: {
       key: 'creature_critical_hit',
-      general: { label: 'Bonus critique', icon: 'fa-solid fa-crosshairs', tooltip: 'Seuil de critique (0=nat 20, 3=dès 17)' },
+      general: { label: 'Bonus critique', icon: 'fa-solid fa-crosshairs', tooltip: 'Seuil de critique sur le dé (0=20+, 3=17+)' },
       table: {
         sortable: true,
         filterable: { id: 'creature_critical_hit', type: 'range', defaultVisible: false, ui: { min: 0, max: 50, step: 1 } },
+        defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
+        cell: { sizes: { xs: { mode: 'text' }, sm: { mode: 'text' }, md: { mode: 'text' }, lg: { mode: 'text' }, xl: { mode: 'text' } } },
+      },
+    },
+    creature_failure_hit: {
+      key: 'creature_failure_hit',
+      general: { label: 'Bonus d’échec', icon: 'fa-solid fa-heart-crack', tooltip: 'Seuil d’échec sur le dé (0=1-, 3=4-)' },
+      table: {
+        sortable: true,
+        filterable: { id: 'creature_failure_hit', type: 'range', defaultVisible: false, ui: { min: 0, max: 50, step: 1 } },
         defaultVisible: { xs: false, sm: false, md: false, lg: false, xl: false },
         cell: { sizes: { xs: { mode: 'text' }, sm: { mode: 'text' }, md: { mode: 'text' }, lg: { mode: 'text' }, xl: { mode: 'text' } } },
       },

@@ -11,6 +11,6 @@ describe("creatureKitErrorMessage", () => {
     });
 
     it("retombe sur un message générique", () => {
-        expect(creatureKitErrorMessage({})).toBe("Action d’inventaire impossible.");
+        expect(creatureKitErrorMessage({})).toBe("Action impossible.");
     });
 });

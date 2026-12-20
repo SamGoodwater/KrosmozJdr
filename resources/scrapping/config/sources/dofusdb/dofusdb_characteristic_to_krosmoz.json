@@ -17,6 +17,7 @@
     "15": "intelligence_object",
     "16": "fixed_damage_multiple_object",
     "18": "critical_hit_object",
+    "39": "failure_hit_object",
     "23": "movement_points_object",
     "26": "summoning_object",
     "27": "dodge_action_points_object",
@@ -169,7 +170,6 @@
     "199": "StopDrop"
   },
   "out_of_scope_ids": {
-    "39": "Échecs critiques (retiré ; utiliser critical_hit signé)",
     "84": "Dommages de poussée (caractéristique retirée)",
     "85": "Résistance poussée (caractéristique retirée)",
     "158": "Dommages de poussée % (caractéristique retirée)"

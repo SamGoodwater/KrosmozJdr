@@ -39,13 +39,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, Specialization> $specializations
  * @property-read Collection<int, Creature> $creatures
  * @property-read MediaCollection<int, Media> $media
- *
  * @method static \Database\Factories\Entity\AptitudeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude visibleToUser(?\App\Models\User $user)
- *
  * @property-read int|null $media_count
  * @property-read int|null $specializations_count
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude onlyTrashed()
@@ -67,7 +64,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude whereWriteLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Aptitude withoutTrashed()
- *
+ * @property-read int|null $creatures_count
  * @mixin \Eloquent
  */
 class Aptitude extends Model implements HasMedia

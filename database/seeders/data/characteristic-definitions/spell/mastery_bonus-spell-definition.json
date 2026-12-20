@@ -8,7 +8,7 @@
         "descriptions": "Bonus de maîtrise accordé temporairement par un sort. Il s’ajoute comme le bonus de maîtrise habituel, sans dépasser la limite globale (2.2.2).",
         "icon": "masterBonus.webp",
         "icon_false": null,
-        "color": "stone",
+        "color": "brown",
         "value_overrides": null,
         "hide_when_empty": false,
         "hide_when_false": false,

@@ -20,7 +20,8 @@ final class CreatureComposableColumns
     public const COLUMNS = [
         // Combat / ressources
         'life', 'pa', 'pm', 'po', 'ini', 'invocation', 'touch', 'ca',
-        'dodge_pa', 'dodge_pm', 'fuite', 'tacle', 'critical_hit', 'heal_bonus',
+        'dodge_pa', 'dodge_pm', 'fuite', 'tacle', 'critical_hit', 'failure_hit', 'heal_bonus',
+        'wakfu_reserve',
         // Scores
         'vitality', 'sagesse', 'strong', 'intel', 'agi', 'chance',
         // Dommages fixes

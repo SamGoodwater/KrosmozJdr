@@ -1,5 +1,33 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Santé de séance et niveau de fiche
+
+Sur la fiche Full, un double-clic sur les points de vie, les PV temporaires ou le bouclier ouvre un panneau rapide, même lorsque l’infobulle de survol est affichée. On y inscrit des dégâts, déjà précédés d’un moins, ou un soin, un nombre ou une formule de dés. Les raccourcis et les boutons − / + s’additionnent dans le champ ; une formule reçoit seulement ±n à la suite. Les dégâts passent d’abord par le bouclier, puis les PV temporaires, puis les PV. Un interrupteur peut laisser le bouclier intact. Un soin ne rend que des PV. On peut aussi ajouter du bouclier, ou poser des PV temporaires : le plus haut reste. En bas, « Fixer les valeurs » remplace les PV, les PV temporaires ou le bouclier au lieu de les modifier. Changer le niveau lu, y compris avec le champ personnalisé ou une fiche à plusieurs niveaux, recalcule les scores, les maîtrises, le grimoire, les langues, les traits et le reste de la carrière.
+
+## Décembre 2026 — Wakfu, carrière et compétences
+
+Sur la fiche Full, la réserve de Wakfu se modifie comme les autres caractéristiques : un bonus, ou un total forcé. Les boutons PV, PA et PM à côté de Généralité ont disparu ; le crayon de chaque case suffit. Un PNJ a deux boutons de carrière : « Scores de carrière » et « Compétences de carrière ». À chaque palier, les maîtrises et les expertises se prennent dans des sélecteurs, autant qu’il y a de places. L’expertise ne propose que les compétences déjà maîtrisées, y compris celles de la classe. Retirer une maîtrise plus tôt retire aussi l’expertise qui s’y appuyait, pour que l’enregistrement ne bloque plus. Le clic droit sur Wakfu règle la séance sans ouvrir l’édition. Échap ferme les modals. Enregistrer seulement les compétences de carrière conserve un bonus de score déjà posé sur la fiche.
+
+## Décembre 2026 — Critique et échec sur le dé
+
+Le bonus de critique et le bonus d’échec sont deux caractéristiques. Un +1 de critique affiche 19+ ; un +1 d’échec affiche 2-. Les seuils se lisent sur le dé, pour les attaques, les tests et les sauvegardes. Les métiers restent sur 1 et 20 naturels. Un ancien malus de critique devient de l’échec. Un bonus d’échec ajouté sur un équipement compte ensuite dans les stats de la créature qui le porte. L’échec d’équipement reste réservé aux amulettes, comme le critique. Fermer le modal d’une pièce depuis la fiche recharge le kit et les totaux.
+
+## Décembre 2026 — Expertise posée depuis la fiche
+
+Sur la fiche d’un PNJ, cocher Expertise sur une compétence affiche le jeton et ajoute deux fois le bonus de maîtrise, même avant le niveau 9. Le choix de carrière peut encore ranger l’expertise à son palier ; la fiche, elle, l’applique tout de suite. Si le budget de carrière refuse ce choix, la fiche le garde quand même. Reprendre la compétence dans « Choix de carrière » enlève cet écart.
+
+## Décembre 2026 — Effets des traits et des états
+
+Un trait ou un état peut maintenant porter des effets, comme un sort. Sur la fiche d’édition, on ajoute des degrés et des effets. Un effet « Ajout » ou « Retrait » chiffré change la caractéristique correspondante de la créature : le trait tant qu’il est possédé, l’état tant qu’il est posé. Si la caractéristique est forcée, le total forcé reste celui qui s’affiche.
+
+## Décembre 2026 — Maîtrises, critique et ordre de la fiche
+
+Sur la fiche Full, le crayon d’édition redevient seulement plus opaque au survol, sans fond. Les compétences montrent un cercle noir, une demi-lune blanche ou un rond blanc selon la maîtrise. Le modal ajoute le bonus de maîtrise, ou deux fois ce bonus pour une expertise, et dit d’où vient la maîtrise quand la spécialisation, le style, la classe, un équipement, un sort, une capacité ou un trait permet de le savoir. « Choix de carrière » reprend chaque palier : ce que la classe fixe, ce que la spécialisation et le style offrent, et les sauvegardes imposées. Le bonus de critique affiche le seuil entre parenthèses. Le Contrôle passe entre la Généralité et les caractéristiques. Le bonus de maîtrise est brun. Un monstre sans PA ni PM saisis part de 4 PA et 2 PM.
+
+## Décembre 2026 — Édition des caractéristiques sur la fiche
+
+Sur la fiche Full d’un PNJ ou d’un monstre, un petit crayon ouvre la modification d’une caractéristique. Le modal montre la valeur calculée. Sans forcer, le champ ajoute un bonus, un malus ou une formule. Le total forcé reste disponible. L’aide de la caractéristique donne les limites, la moyenne par niveau et le graphique. Une compétence peut être maîtrisée ou expertisée, une sauvegarde maîtrisée, une résistance passer en faiblesse, vulnérabilité, résistance ou invulnérabilité. Si un choix de carrière a déjà fixé la valeur, le modal l’indique et permet de l’enlever pour le reprendre plus tard. Pour un PNJ, « Choix de carrière » liste les scores, les points ou un trait, et les maîtrises de compétence. Les niveaux plus hauts sont grisés mais restent modifiables, et ne s’appliquent qu’au niveau atteint. Les choix de scores s’appliquent même si les caractéristiques étaient forcées. Ces choix forment le calcul automatique : le champ bonus ne reprend plus les points de carrière. Le modal écrit la formule et les valeurs, et grise un choix pas encore atteint. Le crayon reste discret tant qu’on ne le survole pas. Ajouter de la Vitalité recalcule les points de vie.
+
 ## Décembre 2026 — Bibliothèque d’ajout
 
 La bibliothèque d’ajout tient sur deux lignes, plus le pied de sélection.

@@ -13,7 +13,7 @@ Les autres conversions propres aux monstres suivent ces principes :
 - les six caractéristiques principales utilisent une courbe non linéaire entre 6 et 30 ;
 - PA, PM, PO, esquives, Tacle et Fuite conservent leur valeur, avec des limites plus larges que les personnages ;
 - les résistances Dofus deviennent des paliers relatifs `-100`, `-50`, `0`, `50` ou `100` ; elles n'alimentent pas les résistances fixes ;
-- le bonus critique Dofus devient un bonus Krosmoz rare de 0 à 3 et le soin est ramené linéairement de 5–40 vers 0–7 ;
+- le bonus critique Dofus (`criticalHitBonus`) devient un bonus Krosmoz rare de 0 à 3 ; un Critique négatif et l’Échec critique (`criticalMiss`, s’il est présent) alimentent le bonus d’échec 0 à 3 ; le soin est ramené linéairement de 5–40 vers 0–7 ;
 - les Kamas ne sont pas importés depuis un monstre ;
 - l’image vient du champ `img`, sinon de `gfxId` (`https://api.dofusdb.fr/img/monsters/{gfxId}.png`). Le PNG n’est pas indexé par l’id de fiche. Si le téléchargement Media Library échoue (ou `--noimage`), l’URL DofusDB est tout de même écrite sur `creatures.image`.
 
@@ -102,7 +102,7 @@ l'intégration le résout vers la clé locale et crée une race brouillon si ell
 Le niveau de sort provient du niveau minimal Dofus et non du grade : il est divisé par 10 puis borné à
 1–20. Les paramètres globaux sont bornés aux plafonds Krosmoz (portée 20, 6 lancers/tour, 4/cible,
 10 tours de relance). Les bonus utilisés par les sous-effets sont convertis par leurs définitions
-`*_spell` : critique signé, résistances relatives par paliers, résistances fixes, soins, initiative et
+`*_spell` : critique et échec de 0 à 5 (un Critique négatif devient de l’échec), résistances relatives par paliers, résistances fixes, soins, initiative et
 dégâts fixes.
 
 L'identifiant DofusDB `16` alimente les dégâts fixes multi-éléments ; `103` désigne la puissance d'arme

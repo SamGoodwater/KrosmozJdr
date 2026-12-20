@@ -650,7 +650,9 @@ erDiagram
     fuite : text
     tacle : text
     critical_hit : text
+    failure_hit : text
     heal_bonus : text
+    wakfu_reserve : text
     vitality : text
     sagesse : text
     strong : text
@@ -724,7 +726,9 @@ erDiagram
     fuite_context : text
     tacle_context : text
     critical_hit_context : text
+    failure_hit_context : text
     heal_bonus_context : text
+    wakfu_reserve_context : text
     vitality_context : text
     sagesse_context : text
     strong_context : text
@@ -1193,6 +1197,7 @@ erDiagram
     specialization_id : bigint(20) unsigned
     career : longtext
     stat_overrides : longtext
+    sheet_mastery : longtext
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)

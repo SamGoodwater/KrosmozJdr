@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Log;
 final class CharacteristicMetaByDbColumnService
 {
     /** Clé de cache pour le share Inertia `characteristics` (invalidée à la sauvegarde des pivots / masters). */
-    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v13';
+    public const FRONTEND_CACHE_KEY = 'characteristics:frontend:v14';
 
     /**
      * Mapping db_column → définition pour PJ / PNJ (entity `*` uniquement).
@@ -121,7 +121,7 @@ final class CharacteristicMetaByDbColumnService
 
     /**
      * Mapping characteristic_key (et forme courte) → définition pour une entité objet.
-     * Permet de résoudre les effets items dont les clés sont "vitality", "agility", "critical_hit"
+     * Permet de résoudre les effets items dont les clés sont "vitality", "agility", "critical_hit", "failure_hit"
      * (sortie de mapDofusdbEffectsToKrosmozBonuses qui utilise les clés courtes = key sans suffixe _object).
      *
      * @param  string  $entity  Une des constantes CharacteristicObject::ENTITY_*

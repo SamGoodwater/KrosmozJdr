@@ -49,6 +49,7 @@ class ScrappingEntityMappingSeeder extends Seeder
         'res_air' => 'resistance_air_creature',
         'res_eau' => 'resistance_water_creature',
         'critical_hit' => 'critical_hit_creature',
+        'failure_hit' => 'failure_hit_creature',
         'heal_bonus' => 'heal_bonus_creature',
     ];
 

@@ -27,6 +27,8 @@ class JsonBonusValueTest extends TestCase
     public function test_sanitize_and_meta_keys(): void
     {
         $this->assertSame('strength', JsonBonusValue::sanitizeKey('strength_object'));
+        $this->assertSame('failure_hit', JsonBonusValue::sanitizeKey('failure_hit_creature'));
+        $this->assertSame(1, JsonBonusValue::numericForKey('{"failure_hit_creature":1}', 'failure_hit'));
         $this->assertNull(JsonBonusValue::sanitizeKey('foo-bar'));
         $this->assertTrue(JsonBonusValue::isMetaKey('name'));
         $this->assertTrue(JsonBonusValue::isMetaKey('level_object'));

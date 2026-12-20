@@ -9,7 +9,7 @@
  * @props {Monster} monster - Instance du modèle Monster
  * @props {Boolean} showActions - Afficher les actions (défaut: true)
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import { router } from '@inertiajs/vue3';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
@@ -23,11 +23,13 @@ import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCa
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
+import CreatureSheetEditLayer from "@/Pages/Organismes/entity/CreatureSheetEditLayer.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { creatureWithMonsterSkillMasteries } from "@/Support/Creature/creatureSkillMasteryMap";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
+import { useRefreshCreatureStatsAfterKitSurface } from "@/Composables/entity/useRefreshCreatureStatsAfterKitSurface";
 import {
     provideCreatureLevelSelection,
     useCreatureLevelSelection,
@@ -258,6 +260,11 @@ const creatureData = computed(() => {
 
 const creatureIdForStats = computed(() => creatureData.value?.id ?? null);
 const { runtime: baseRuntimeStats, refresh: refreshCreatureStats } = useCreatureResolvedStats(creatureIdForStats);
+useRefreshCreatureStatsAfterKitSurface({
+    refresh: refreshCreatureStats,
+    reloadOnly: ["monster", "characteristicRuntime"],
+    inModal: () => props.inModal,
+});
 
 const levelSelection = useCreatureLevelSelection({
     levelRaw: () => creatureData.value?.level ?? null,
@@ -540,6 +547,13 @@ const handleAction = async (actionKey) => {
             :monster-id="monsterEntityId"
         />
 
+        <CreatureSheetEditLayer
+            kind="monster"
+            :entity-id="monsterEntityId"
+            :can-edit="canEditKit"
+            :level="levelEffective"
+            @changed="refreshCreatureStats"
+        >
         <section v-if="hasCreatureCharacteristics" class="pt-3 border-t border-base-300">
             <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
                 Caractéristiques
@@ -581,6 +595,7 @@ const handleAction = async (actionKey) => {
                 :level-effective="levelEffective"
             />
         </section>
+        </CreatureSheetEditLayer>
 
         <section
             v-if="hasLinkedItems || hasLinkedConsumables || hasLinkedResources || canEditKit"

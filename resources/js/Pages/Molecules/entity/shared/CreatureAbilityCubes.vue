@@ -26,6 +26,9 @@ import {
 } from "@/Utils/entity/creatureSheetStats";
 import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
 import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay";
+import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
+import { CAREER_ABILITY_LABELS, sheetEditColumn } from "@/Utils/entity/creatureSheetEdit";
+import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
 
 const props = defineProps({
     columns: { type: Array, default: () => [] },
@@ -35,6 +38,29 @@ const props = defineProps({
 });
 
 const list = computed(() => (Array.isArray(props.columns) ? props.columns : []));
+const sheetEdit = injectCreatureSheetEdit();
+
+/**
+ * @param {MouseEvent} event
+ * @param {string|null|undefined} key
+ * @param {string|null|undefined} [dbColumn]
+ */
+function onEdit(event, key, dbColumn = null) {
+    const column = sheetEditColumn(key, dbColumn);
+    if (!sheetEdit?.canEdit?.value || !column) return;
+    event.preventDefault();
+    sheetEdit.openColumn(column);
+}
+
+/**
+ * @param {string|null|undefined} key
+ * @param {string|null|undefined} [dbColumn]
+ */
+function openEdit(key, dbColumn = null) {
+    const column = sheetEditColumn(key, dbColumn);
+    if (!sheetEdit?.canEdit?.value || !column) return;
+    sheetEdit.openColumn(column);
+}
 
 /**
  * @param {Object} item
@@ -54,7 +80,7 @@ function vm(item) {
  */
 function scoreName(column) {
     const model = vm(column.score);
-    return model.shortName || model.name || column.stat;
+    return model.shortName || model.name || CAREER_ABILITY_LABELS[column.stat] || column.stat;
 }
 
 /**
@@ -108,7 +134,17 @@ function saveMastered(column) {
             class="flex w-[5.4rem] shrink-0 flex-col gap-1 rounded-box border border-base-300 bg-base-200/35 p-1"
             role="listitem"
         >
-            <CharacteristicHover :view-model="vm(column.modifier)" class="creature-ability-fill">
+            <div class="relative" @contextmenu="onEdit($event, column.score?.def?.key, column.stat)">
+            <CreatureSheetEditButton
+                v-if="sheetEdit?.canEdit?.value"
+                class="absolute -right-1 -top-1 z-10"
+                :label="`Modifier ${scoreName(column)}`"
+                @edit="openEdit(column.score?.def?.key, column.stat)"
+            />
+            <CharacteristicHover
+                :view-model="vm(column.modifier)"
+                class="creature-ability-fill"
+            >
                 <span
                     class="flex w-full items-center justify-center gap-1"
                     :aria-label="`${scoreName(column)} modificateur ${signedShown(column.modifier)}`"
@@ -125,7 +161,10 @@ function saveMastered(column) {
                 </span>
             </CharacteristicHover>
 
-            <CharacteristicHover :view-model="vm(column.score)" class="creature-ability-fill">
+            <CharacteristicHover
+                :view-model="vm(column.score)"
+                class="creature-ability-fill"
+            >
                 <span
                     class="w-full text-center text-[0.65rem] font-semibold uppercase tracking-wide"
                     :style="colorStyle(column.score)"
@@ -134,14 +173,27 @@ function saveMastered(column) {
                     {{ scoreName(column) }} ({{ shown(column.score) }})
                 </span>
             </CharacteristicHover>
+            </div>
 
-            <div class="relative flex rounded-box border border-base-300/80 bg-base-100/40 px-1 py-1">
+            <div
+                class="relative flex rounded-box border border-base-300/80 bg-base-100/40 px-1 py-1"
+                @contextmenu="onEdit($event, column.save?.def?.key, column.saveBonusColumn)"
+            >
+                <CreatureSheetEditButton
+                    v-if="sheetEdit?.canEdit?.value"
+                    class="absolute -right-1 -top-1 z-10"
+                    :label="`Modifier la sauvegarde ${scoreName(column)}`"
+                    @edit="openEdit(column.save?.def?.key, column.saveBonusColumn)"
+                />
                 <MasteryToken
                     v-if="saveMastered(column)"
                     kind="mastery"
-                    class="absolute right-0.5 top-0.5 text-base-content/70"
+                    class="absolute left-0.5 top-0.5 text-base-content/70"
                 />
-                <CharacteristicHover :view-model="vm(column.save)" class="creature-ability-fill">
+                <CharacteristicHover
+                    :view-model="vm(column.save)"
+                    class="creature-ability-fill"
+                >
                     <span
                         class="flex w-full flex-col items-center"
                         :aria-label="`Sauvegarde ${scoreName(column)} ${signedShown(column.save)}`"

@@ -38,6 +38,10 @@ import {
     CHARACTERISTIC_PROPERTY_LAYOUT,
 } from "@/Utils/Entity/Constants";
 import { CHARACTERISTIC_CARD_DENSITY } from "@/Utils/Entity/creatureCharacteristicGroups.manifest";
+import { withCriticalThreshold } from "@/Utils/entity/creatureSheetStats";
+import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
+import { sheetEditColumn } from "@/Utils/entity/creatureSheetEdit";
+import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
 
 const props = defineProps({
     characteristics: { type: Array, default: () => [] },
@@ -63,6 +67,8 @@ const props = defineProps({
         default: "start",
         validator: (v) => ["start", "center"].includes(v),
     },
+    /** Clic droit pour modifier la colonne sur la fiche Full. */
+    canEdit: { type: Boolean, default: false },
 });
 
 const isAbilityStack = computed(() => props.kind === "abilityStack");
@@ -73,6 +79,29 @@ const useDecompositionPopover = computed(
 );
 
 const list = computed(() => (Array.isArray(props.characteristics) ? props.characteristics : []));
+const sheetEdit = injectCreatureSheetEdit();
+
+/**
+ * @param {MouseEvent} event
+ * @param {Object} item
+ */
+function onEdit(event, item) {
+    if (!props.canEdit) return;
+    const column = sheetEditColumn(item?.def?.key, item?.dbColumn);
+    if (!column || !sheetEdit) return;
+    event.preventDefault();
+    sheetEdit.openColumn(column);
+}
+
+/**
+ * @param {Object} item
+ */
+function openEdit(item) {
+    if (!props.canEdit) return;
+    const column = sheetEditColumn(item?.def?.key, item?.dbColumn);
+    if (!column || !sheetEdit) return;
+    sheetEdit.openColumn(column);
+}
 
 const resolvedDensity = computed(() => {
     if (props.density && Object.values(CHARACTERISTIC_CARD_DENSITY).includes(props.density)) {
@@ -205,7 +234,7 @@ function formulaViewModel(item) {
         vm.levelTable = table;
     }
     vm.itemContributions = itemContributionsForKey(key);
-    return vm;
+    return withCriticalThreshold(vm);
 }
 </script>
 
@@ -230,7 +259,13 @@ function formulaViewModel(item) {
                 <template
                     v-if="item.type === 'formula' && !shouldHideCharacteristicLine(item.def, formulaViewModel(item).rawValue ?? item.value)"
                 >
-                    <div v-if="spread" :class="spreadCellClass">
+                    <div v-if="spread" :class="[spreadCellClass, 'relative']" @contextmenu="onEdit($event, item)">
+                        <CreatureSheetEditButton
+                            v-if="canEdit"
+                            class="absolute right-0 top-0 z-10"
+                            :label="`Modifier ${formulaViewModel(item).name || 'la caractéristique'}`"
+                            @edit="openEdit(item)"
+                        />
                         <DegreeValueFlash :name="item.def?.key ?? String(i)" :block="isCardLayout">
                             <CharacteristicProperty
                                 :view-model="formulaViewModel(item)"
@@ -244,7 +279,7 @@ function formulaViewModel(item) {
                             />
                         </DegreeValueFlash>
                     </div>
-                    <DegreeValueFlash v-else :name="item.def?.key ?? String(i)">
+                    <DegreeValueFlash v-else :name="item.def?.key ?? String(i)" @contextmenu="onEdit($event, item)">
                         <CharacteristicProperty
                             :view-model="formulaViewModel(item)"
                             :density="propertyDensity"

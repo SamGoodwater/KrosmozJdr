@@ -45,6 +45,7 @@ final class CreatureCatalogSort
             'creature_chance' => 'chance',
             'creature_vitality' => 'vitality',
             'creature_critical_hit' => 'critical_hit',
+            'creature_failure_hit' => 'failure_hit',
             'creature_heal_bonus' => 'heal_bonus',
         ];
     }

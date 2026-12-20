@@ -49,7 +49,8 @@ Une clé **`_comment_limits`** (préfixe `_`, ignorée au seed) rappelle cette c
 | **Résistances fixes** | ±7 par bouclier, ±3 forgem. (2.6.1) | `fixed_resistance_*_object` : `min` -7, `max` 7, `forgemagie_max` 3 | Le plafond de définition décrit l'objet seul, avant forgemagie. |
 | **Dommages fixes** | +10 équip., +5 forgem. (2.2.2) | `fixed_damage_*` (éléments) : `max` 10 | Ancien `max` 5 + `forgemagie_max` 5 = total OK mais `max` sous-plafonnait l’équipement. |
 | **Bonus de soins** | 7 au total, dont +2 forgem. (2.2.2) | `heal_bonus_object` : `max` 5, `forgemagie_max` 2 | Ancien `max` 7 incluait la forgemagie. |
-| **Critique** | critique ±3 ; sans forgem. (2.2.2 / fiche) | `critical_hit_object` / `critical_hit_creature` : `min` -3, `max` 3 ; `forgemagie_max` 0 | Un malus relève le seuil ; plus de caractéristique d’échec critique séparée. |
+| **Critique** | critique 0…3 ; sans forgem. (2.2.2 / fiche) | `critical_hit_object` / `critical_hit_creature` : `min` 0, `max` 3 ; `forgemagie_max` 0 | Seuil `20 − bonus` et plus, lu sur le dé. |
+| **Échec** | échec 0…3 ; sans forgem. (2.2.2 / fiche) | `failure_hit_object` / `failure_hit_creature` : `min` 0, `max` 3 ; `forgemagie_max` 0 | Seuil `1 + bonus` et moins, lu sur le dé. Un Critique Dofus négatif et l’id 39 alimentent l’échec. |
 | **PV d'objet** | bonus/malus non plafonné, forgem. ±20 (2.2.2) | `life_points_max_object` : `min` -∞, `max` ∞, `forgemagie_max` 20 | L'ID technique DofusDB 0 reste exclu de la conversion. |
 
 ---
@@ -61,7 +62,8 @@ Une clé **`_comment_limits`** (préfixe `_`, ignorée au seed) rappelle cette c
 | **Niveau** | 1–20 | niveau minimal Dofus ÷ 10, borné à 1–20 |
 | **Portée de fiche** | 0–20 cases | portée min/max bornée à 20 |
 | **Cadence** | 0 = illimité ; 6/tour, 4/cible, délai 10 max | valeurs Dofus conservées puis bornées |
-| **Critique temporaire** | bonus ou malus de seuil −3 à +3 | paliers Dofus signés, indépendants du niveau du sort |
+| **Critique temporaire** | bonus de seuil 0 à +5 | paliers Dofus positifs ; un malus devient de l’échec |
+| **Échec temporaire** | bonus de seuil 0 à +5 | id 39 et Critique négatif, indépendants du niveau du sort |
 | **Résistance relative** | −100/−50/0/50/100 | conversion dans les cinq paliers Krosmoz |
 | **Résistance fixe** | réduction 0–10 | conversion compressée, bornée à 10 |
 | **Initiative** | pas de plafond | valeur Dofus conservée directement |

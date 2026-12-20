@@ -21,30 +21,42 @@ const props = defineProps({
     effectFormOptions: { type: Object, default: () => ({}) },
     embeddedInModal: { type: Boolean, default: false },
     /**
-     * Profil UI : `spell` (complet) ou `item` (zone, durée, délai, PA Wakfu, exclusions, sous-effets).
-     * @type {'spell'|'item'}
+     * Profil UI : `spell` (complet), `item` (zone, durée…) ou `passive` (effets seuls).
+     * @type {'spell'|'item'|'consumable'|'passive'}
      */
     profile: {
         type: String,
         default: 'spell',
-        validator: (v) => ['spell', 'item', 'consumable'].includes(v),
+        validator: (v) => ['spell', 'item', 'consumable', 'passive'].includes(v),
     },
-    /** Porteur API (`spell` par défaut, `item` / `consumable` pour le profil objet). */
+    /** Porteur API. */
     ownerType: {
         type: String,
         default: 'spell',
-        validator: (v) => ['spell', 'item', 'consumable'].includes(v),
+        validator: (v) => ['spell', 'item', 'consumable', 'creature-trait', 'condition'].includes(v),
     },
 });
 
 const emit = defineEmits(['changed', 'dirty-change', 'degree-added', 'degree-removed']);
 
+const isPassiveProfile = computed(
+    () =>
+        props.profile === 'passive'
+        || props.ownerType === 'creature-trait'
+        || props.ownerType === 'condition',
+);
+
+const hidesSpellInheritance = computed(() => isItemProfile.value || isPassiveProfile.value);
+
 const isItemProfile = computed(
     () =>
-        props.profile === 'item'
-        || props.profile === 'consumable'
-        || props.ownerType === 'item'
-        || props.ownerType === 'consumable',
+        !isPassiveProfile.value
+        && (
+            props.profile === 'item'
+            || props.profile === 'consumable'
+            || props.ownerType === 'item'
+            || props.ownerType === 'consumable'
+        ),
 );
 
 const draft = useSpellDegreesDraft({
@@ -53,6 +65,9 @@ const draft = useSpellDegreesDraft({
     ownerType: () => {
         if (props.ownerType === 'consumable' || props.profile === 'consumable') {
             return 'consumable';
+        }
+        if (props.ownerType === 'creature-trait' || props.ownerType === 'condition') {
+            return props.ownerType;
         }
         return isItemProfile.value ? 'item' : props.ownerType;
     },
@@ -124,7 +139,7 @@ const propertySources = computed(() => {
 });
 
 function propertySummary(deg) {
-    if (!deg) return '';
+    if (!deg || isPassiveProfile.value) return '';
     const p = draft.resolvedFor(deg);
     const parts = [];
     if (p.pa != null && p.pa !== '') {
@@ -268,7 +283,12 @@ defineExpose({
 <template>
     <div class="space-y-3" data-cy="spell-degrees-editor" :data-profile="profile">
         <p class="text-sm text-base-content/70 max-w-2xl">
-            <template v-if="isItemProfile">
+            <template v-if="isPassiveProfile">
+                Un onglet = un degré (niveau requis). Les effets « Ajout » et « Retrait » modifient
+                les caractéristiques de la créature qui porte ce trait ou cet état.
+                « + Degré » copie le précédent.
+            </template>
+            <template v-else-if="isItemProfile">
                 Un onglet = un degré (niveau requis). Zone, durée, délai, PA (réserve de Wakfu) et
                 sous-effets — timings de l’effet complexe, distincts de l’accès général du
                 consommable / équipement. « + Degré » copie le précédent.
@@ -282,7 +302,10 @@ defineExpose({
         <p v-if="errorMessage" class="text-sm text-error">{{ errorMessage }}</p>
 
         <div v-if="!degrees.length" class="rounded-box border border-dashed border-base-300 p-4 text-sm">
-            <template v-if="isItemProfile">
+            <template v-if="isPassiveProfile">
+                Aucun degré d’effet. Ajoutez un premier degré pour incruster des effets.
+            </template>
+            <template v-else-if="isItemProfile">
                 Aucun degré d’effet. Ajoutez un premier degré pour définir zone, durée et sous-effets.
             </template>
             <template v-else>
@@ -309,7 +332,8 @@ defineExpose({
                 :dirty-ids="dirtyDegreeIds"
                 :properties-source="active?.properties_source || 'own'"
                 :saving="saving"
-                :show-previous-source="!isItemProfile && activeIndex > 0"
+                :show-previous-source="!hidesSpellInheritance && activeIndex > 0"
+                :show-property-sources="!isPassiveProfile"
                 @select="selectDegree"
                 @add="handleAdd"
                 @update:properties-source="onPropertiesSource"
@@ -430,7 +454,7 @@ defineExpose({
                     </div>
                 </template>
 
-                <template v-else>
+                <template v-else-if="!isPassiveProfile">
                     <SpellCastPropertiesGrid
                         :model-value="displayProperties"
                         :readonly="propertiesReadonly"
@@ -472,7 +496,7 @@ defineExpose({
                         </h4>
                         <div class="flex flex-wrap gap-2">
                             <label
-                                v-if="!isItemProfile && activeIndex > 0"
+                                v-if="!hidesSpellInheritance && activeIndex > 0"
                                 class="flex items-center gap-2 text-xs cursor-pointer"
                             >
                                 <input
@@ -484,7 +508,7 @@ defineExpose({
                                 Reprendre les sous-effets du degré précédent
                             </label>
                             <button
-                                v-if="!isItemProfile && active.inherits_effects"
+                                v-if="!hidesSpellInheritance && active.inherits_effects"
                                 type="button"
                                 class="btn btn-outline btn-xs"
                                 :disabled="saving"
@@ -504,7 +528,7 @@ defineExpose({
                     </div>
 
                     <p
-                        v-if="!isItemProfile && active.inherits_effects"
+                        v-if="!hidesSpellInheritance && active.inherits_effects"
                         class="text-xs text-base-content/70"
                     >
                         Ce degré réutilise les sous-effets du niveau précédent. Personnalisez pour

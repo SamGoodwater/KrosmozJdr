@@ -95,6 +95,10 @@ export class Creature extends BaseModel {
         return this._data.critical_hit ?? null;
     }
 
+    get failureHit() {
+        return this._data.failure_hit ?? null;
+    }
+
     get healBonus() {
         return this._data.heal_bonus ?? null;
     }
@@ -194,7 +198,9 @@ export class Creature extends BaseModel {
             'fuite',
             'tacle',
             'critical_hit',
+            'failure_hit',
             'heal_bonus',
+            'wakfu_reserve',
             'vitality',
             'sagesse',
             'strong',
@@ -237,6 +243,7 @@ export class Creature extends BaseModel {
             case 'fuite':
             case 'tacle':
             case 'critical_hit':
+            case 'failure_hit':
             case 'heal_bonus':
             case 'vitality':
             case 'sagesse':
@@ -535,6 +542,7 @@ export class Creature extends BaseModel {
             fuite: this.fuite,
             tacle: this.tacle,
             critical_hit: this.criticalHit,
+            failure_hit: this.failureHit,
             heal_bonus: this.healBonus,
             vitality: this.vitality,
             sagesse: this.sagesse,

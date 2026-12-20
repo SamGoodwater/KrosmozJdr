@@ -27,4 +27,90 @@ describe("useCreaturePlayVitals", () => {
 
         scope.stop();
     });
+
+    it("suit le nouveau maximum et borne un actuel trop haut", async () => {
+        const scope = effectScope();
+        const maxima = ref({ life: 31, pa: 4, pm: 3, wakfu: 2 });
+        const vitals = scope.run(() => useCreaturePlayVitals(() => 4773, maxima));
+
+        vitals.nudge("life", -5);
+        expect(vitals.currents.value.life).toBe(26);
+
+        maxima.value = { life: 36, pa: 5, pm: 3, wakfu: 3 };
+        await Promise.resolve();
+        expect(vitals.currents.value.life).toBe(26);
+        expect(vitals.currents.value.pa).toBe(5);
+        expect(vitals.currents.value.wakfu).toBe(3);
+
+        maxima.value = { life: 20, pa: 3, pm: 2, wakfu: 1 };
+        await Promise.resolve();
+        expect(vitals.currents.value.life).toBe(20);
+        expect(vitals.currents.value.pa).toBe(3);
+        expect(vitals.currents.value.pm).toBe(2);
+        expect(vitals.currents.value.wakfu).toBe(1);
+
+        scope.stop();
+    });
+
+    it("ne reporte pas le plafond d’une autre créature", async () => {
+        const scope = effectScope();
+        const creatureId = ref(4773);
+        const maxima = ref({ life: 31, pa: 4, pm: 3, wakfu: 2 });
+        const vitals = scope.run(() => useCreaturePlayVitals(creatureId, maxima));
+
+        expect(vitals.currents.value.life).toBe(31);
+
+        creatureId.value = 12;
+        maxima.value = { life: 31, pa: 4, pm: 3, wakfu: 2 };
+        await Promise.resolve();
+        vitals.nudge("life", -11);
+        expect(vitals.currents.value.life).toBe(20);
+
+        creatureId.value = 4773;
+        maxima.value = { life: 31, pa: 4, pm: 3, wakfu: 2 };
+        await Promise.resolve();
+        expect(vitals.currents.value.life).toBe(31);
+
+        scope.stop();
+    });
+
+    it("applique dégâts, soin, bouclier et PV temporaires", () => {
+        const scope = effectScope();
+        const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2 });
+        const vitals = scope.run(() => useCreaturePlayVitals(() => 88, maxima));
+
+        vitals.addShield(5);
+        vitals.grantTemp(4);
+        vitals.applyHealth(-7);
+        expect(vitals.currents.value.shield).toBe(0);
+        expect(vitals.currents.value.temp).toBe(2);
+        expect(vitals.currents.value.life).toBe(10);
+
+        vitals.applyHealth(-5, { ignoreShield: true });
+        expect(vitals.currents.value.temp).toBe(0);
+        expect(vitals.currents.value.life).toBe(7);
+
+        vitals.applyHealth(8);
+        expect(vitals.currents.value.life).toBe(10);
+
+        scope.stop();
+    });
+
+    it("fixe PV, PV temporaires et bouclier sans les additionner", () => {
+        const scope = effectScope();
+        const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2 });
+        const vitals = scope.run(() => useCreaturePlayVitals(() => 89, maxima));
+
+        vitals.addShield(8);
+        vitals.grantTemp(6);
+        vitals.setLife(3);
+        vitals.setShield(2);
+        vitals.setTemp(1);
+
+        expect(vitals.currents.value.life).toBe(3);
+        expect(vitals.currents.value.shield).toBe(2);
+        expect(vitals.currents.value.temp).toBe(1);
+
+        scope.stop();
+    });
 });

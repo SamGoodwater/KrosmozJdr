@@ -7,6 +7,7 @@ namespace App\Services\Characteristic\Pricing;
 use App\Models\CharacteristicObject;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Item;
+use App\Support\Entity\KrosmozEquipmentBonusKey;
 use App\Support\Entity\KrosmozItemBonusDecoder;
 use Illuminate\Support\Facades\Log;
 
@@ -201,7 +202,7 @@ final class EntityPriceRecalculator
      */
     private function assignUnit(array &$units, string $key, float $price, bool $prefer): void
     {
-        $short = str_ends_with($key, '_object') ? substr($key, 0, -7) : $key;
+        $short = KrosmozEquipmentBonusKey::canonicalShort($key);
         if ($prefer || ! array_key_exists($key, $units)) {
             $units[$key] = $price;
         }

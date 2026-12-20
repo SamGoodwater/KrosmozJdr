@@ -25,6 +25,7 @@ import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionD
 import { getCreatureTraitFieldDescriptors } from "@/Entities/creature-trait/creature-trait-descriptors";
 import ConfirmModal from "@/Pages/Molecules/action/ConfirmModal.vue";
 import CreatureTraitMarks from "@/Pages/Molecules/entity/creature-trait/CreatureTraitMarks.vue";
+import SpellEffectsJournal from "@/Pages/Molecules/entity/spell/SpellEffectsJournal.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 
@@ -136,6 +137,14 @@ const getCell = (fieldKey) =>
     });
 
 const descriptionCell = computed(() => getCell("description"));
+const spellDegrees = computed(
+    () =>
+        props.creatureTrait?.spellDegrees
+        || props.creatureTrait?.spell_degrees
+        || props.creatureTrait?._data?.spell_degrees
+        || null,
+);
+const hasSpellDegrees = computed(() => Array.isArray(spellDegrees.value?.degrees) && spellDegrees.value.degrees.length > 0);
 const hasDescription = computed(() => {
     const v = descriptionCell.value?.value;
     if (v == null) return false;
@@ -240,6 +249,11 @@ const handleAction = async (actionKey) => {
                 </div>
             </template>
         </EntityViewHeader>
+
+        <div v-if="hasSpellDegrees" class="space-y-2">
+            <h3 class="text-sm font-semibold text-primary-200">Effets</h3>
+            <SpellEffectsJournal :spell-degrees="spellDegrees" />
+        </div>
 
         <div
             v-if="metaFields.length > 0"

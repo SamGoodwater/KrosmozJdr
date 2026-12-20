@@ -47,6 +47,11 @@ export class Condition extends BaseModel {
         return this._data.createdBy || null;
     }
 
+    /** Degrés d’effet sérialisés (`{ degrees, default_degree_id }`). */
+    get spellDegrees() {
+        return this._data.spell_degrees || this._data.spellDegrees || null;
+    }
+
     get creatures() {
         return this._data.creatures || [];
     }

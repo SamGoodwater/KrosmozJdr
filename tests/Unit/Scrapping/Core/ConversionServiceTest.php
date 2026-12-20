@@ -87,6 +87,7 @@ class ConversionServiceTest extends TestCase
         $this->assertSame(12, $creatures['tacle'] ?? null);
         $this->assertSame(8, $creatures['fuite'] ?? null);
         $this->assertSame(2, $creatures['critical_hit'] ?? null);
+        $this->assertSame(0, $creatures['failure_hit'] ?? 0);
         $this->assertSame(5, $creatures['heal_bonus'] ?? null);
         $this->assertSame(0, $creatures['res_neutre'] ?? null);
         $this->assertSame(50, $creatures['res_terre'] ?? null);
@@ -221,5 +222,20 @@ class ConversionServiceTest extends TestCase
         $this->assertSame(0, $creatures['res_feu'] ?? null);
         $this->assertSame(0, $creatures['res_air'] ?? null);
         $this->assertSame(0, $creatures['res_eau'] ?? null);
+    }
+
+    public function test_convert_monster_splits_negative_critical_and_maps_critical_miss(): void
+    {
+        $raw = ScrappingEntityFixtures::monster();
+        $raw['grades'][0]['criticalHitBonus'] = -50;
+        $raw['grades'][0]['bonusCharacteristics']['criticalHit'] = -50;
+        $raw['grades'][0]['bonusCharacteristics']['criticalHitBonus'] = -50;
+        $raw['grades'][0]['bonusCharacteristics']['criticalMiss'] = 30;
+
+        $out = $this->service->convert('dofusdb', 'monster', $raw, ['entityType' => 'monster', 'lang' => 'fr']);
+        $creatures = $out['creatures'] ?? [];
+
+        $this->assertSame(0, $creatures['critical_hit'] ?? null);
+        $this->assertSame(3, $creatures['failure_hit'] ?? null);
     }
 }

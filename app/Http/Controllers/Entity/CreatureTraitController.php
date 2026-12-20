@@ -9,8 +9,10 @@ use App\Http\Requests\Entity\UpdateCreatureTraitRequest;
 use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Models\Entity\CreatureTrait;
 use App\Models\User;
+use App\Services\Effect\EffectGroupEditorDataService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
+use App\Services\Spell\SpellDegreesSerializer;
 use App\Support\Entity\EntityUpdateRedirect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -109,6 +111,7 @@ class CreatureTraitController extends Controller
         $viewer = request()->user();
         $creatureTrait->load([
             'createdBy',
+            'degrees.effects.subEffect',
             'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
         ]);
 
@@ -127,11 +130,14 @@ class CreatureTraitController extends Controller
         $viewer = request()->user();
         $creatureTrait->load([
             'createdBy',
+            'degrees.effects.subEffect',
             'creatures' => fn ($q) => $q->visibleToUser($viewer)->orderBy('name'),
         ]);
 
         return Inertia::render('Pages/entity/creature-trait/Edit', [
             'creatureTrait' => new CreatureTraitResource($creatureTrait),
+            'spellDegrees' => app(SpellDegreesSerializer::class)->serializeMorphOwner($creatureTrait),
+            'effectFormOptions' => app(EffectGroupEditorDataService::class)->formOptions(),
         ]);
     }
 

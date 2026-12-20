@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Services\Spell\SpellDegreesSerializer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -39,6 +40,10 @@ class ConditionResource extends JsonResource
             // Relations (chargées uniquement si incluses)
             'createdBy' => $this->whenLoaded('createdBy'),
             'creatures' => $this->whenLoaded('creatures'),
+            'spell_degrees' => $this->when(
+                $this->resource->relationLoaded('degrees'),
+                fn () => app(SpellDegreesSerializer::class)->serializeMorphOwner($this->resource),
+            ),
 
             // Droits d'accès pour l'utilisateur courant
             'can' => [

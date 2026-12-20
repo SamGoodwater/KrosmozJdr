@@ -6,6 +6,7 @@ namespace App\Support\Npc\Career;
 
 use App\Models\Entity\Language;
 use App\Models\Entity\Npc;
+use App\Services\Characteristic\Domain\LevelDomainResolver;
 use App\Support\Creature\CreatureComposableColumns;
 use App\Support\Npc\NpcStatOverrides;
 
@@ -19,6 +20,7 @@ final class NpcCareerApplier
     public function __construct(
         private readonly NpcCareerResolver $resolver,
         private readonly SpecializationProgressionCatalog $specializations,
+        private readonly LevelDomainResolver $levelDomain,
     ) {}
 
     public function apply(Npc $npc): void
@@ -29,8 +31,7 @@ final class NpcCareerApplier
 
         $career = NpcCareer::fromArray($npc->career);
         $presented = $this->resolver->present($career, $this->context($npc));
-        $level = (int) ($npc->creature?->level ?? 1);
-        $active = $this->resolver->active($presented, $level > 0 ? $level : 1);
+        $active = $this->resolver->active($presented, $this->projectionLevel($npc));
 
         $this->syncClassSpells($npc, $active['class_spells']);
         $this->syncCreatureSpells($npc, $active['creature_spells']);
@@ -159,20 +160,48 @@ final class NpcCareerApplier
                 continue;
             }
             $context = CreatureComposableColumns::contextColumn($ability);
-            if (NpcStatOverrides::isOverridden($npc, $ability) || NpcStatOverrides::isOverridden($npc, $context)) {
+            if (NpcStatOverrides::isOverridden($npc, $ability)) {
                 continue;
             }
             if (($cell['forced'] ?? false) === true) {
                 $payload[$ability] = (string) $cell['value'];
-                $payload[$context] = null;
             } else {
                 $payload[$ability] = null;
-                $delta = (int) $cell['value'] - 8;
-                $payload[$context] = $delta === 0 ? null : (string) $delta;
+            }
+            if (! NpcStatOverrides::isOverridden($npc, $context) && $this->contextIsCareerDelta($creature->{$context}, (int) $cell['value'])) {
+                $payload[$context] = null;
             }
         }
         if ($payload !== []) {
             $creature->update($payload);
         }
+    }
+
+    /**
+     * L’ancien encodage rangeait le score de carrière dans le contexte (score − 8).
+     */
+    private function contextIsCareerDelta(mixed $context, int $score): bool
+    {
+        if ($context === null || $context === '') {
+            return false;
+        }
+        if (! is_numeric($context)) {
+            return false;
+        }
+
+        return (int) $context === $score - 8;
+    }
+
+    /**
+     * Plus haut niveau listé par la créature, borné à la carrière 1–20.
+     *
+     * Une fourchette `1|7` projette le palier 7 ; la fiche filtre ensuite au niveau lu.
+     */
+    public function projectionLevel(Npc $npc): int
+    {
+        $levels = $this->levelDomain->resolve($npc->creature?->level ?? '1');
+        $max = $levels === [] ? 1 : max($levels);
+
+        return max(1, min(20, $max));
     }
 }

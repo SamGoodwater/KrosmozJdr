@@ -127,12 +127,10 @@ final class NpcStatOverrides
             }
             if (($cell['forced'] ?? false) === true) {
                 $payload[$ability] = (string) $cell['value'];
-                $payload[$context] = null;
             } else {
                 $payload[$ability] = null;
-                $delta = (int) $cell['value'] - 8;
-                $payload[$context] = $delta === 0 ? null : (string) $delta;
             }
+            $payload[$context] = null;
         }
 
         return $payload;

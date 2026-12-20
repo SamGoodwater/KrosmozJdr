@@ -129,8 +129,8 @@ final class KrosmozItemBonusDecoder
             if (! is_numeric($rawValue)) {
                 continue;
             }
-            $short = str_ends_with($key, '_object') ? substr($key, 0, -7) : $key;
-            $out[$short] = (float) $rawValue;
+            $short = KrosmozEquipmentBonusKey::canonicalShort($key);
+            $out[$short] = ($out[$short] ?? 0.0) + (float) $rawValue;
         }
 
         return $out;
@@ -153,11 +153,14 @@ final class KrosmozItemBonusDecoder
             $elementId = isset($effect['elementId']) && is_numeric($effect['elementId'])
                 ? (int) $effect['elementId']
                 : null;
-            $shortKey = $this->shortKeyFromDofus($charId, $elementId);
+            $value = $this->dofusEffectValue($effect);
+            $shortKey = $this->shortKeyFromDofus($charId, $elementId, $value);
             if ($shortKey === null) {
                 continue;
             }
-            $value = $this->dofusEffectValue($effect);
+            if ($charId === 18 && $value < 0) {
+                $value = abs($value);
+            }
             if ($value === 0.0) {
                 continue;
             }
@@ -167,7 +170,7 @@ final class KrosmozItemBonusDecoder
         return $out;
     }
 
-    private function shortKeyFromDofus(?int $characteristicId, ?int $elementId): ?string
+    private function shortKeyFromDofus(?int $characteristicId, ?int $elementId, float $value = 0.0): ?string
     {
         return match ($characteristicId) {
             10 => 'strength',
@@ -177,6 +180,8 @@ final class KrosmozItemBonusDecoder
             14 => 'agility',
             15 => 'intelligence',
             16 => 'fixed_damage_multiple',
+            18 => $value < 0 ? 'failure_hit' : 'critical_hit',
+            39 => 'failure_hit',
             88 => 'fixed_damage_earth',
             89 => 'fixed_damage_fire',
             90 => 'fixed_damage_water',

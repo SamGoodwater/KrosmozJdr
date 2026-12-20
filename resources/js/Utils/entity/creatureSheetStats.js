@@ -293,6 +293,40 @@ export function creatureFormulaViewModel(item, options = {}) {
         vm.displayValue = String(vm.total);
     }
     vm.itemContributions = itemContributionsForKey(runtime, levelEffective, key);
+    return withCriticalThreshold(vm);
+}
+
+/**
+ * Seuils de dé affichés après le nom : critique `19+`, échec `2-`.
+ *
+ * @param {Object} vm
+ * @returns {Object}
+ *
+ * @example
+ * withCriticalThreshold({ key: "critical_hit", name: "Crit", total: 1 }).name // "Crit : 19+"
+ */
+export function withCriticalThreshold(vm) {
+    const key = String(vm?.key || "");
+    const isCrit = key.includes("critical_hit");
+    const isFail = key.includes("failure_hit");
+    if (!isCrit && !isFail) {
+        return vm;
+    }
+    const bonus = Number(vm.total ?? vm.rawValue);
+    if (!Number.isFinite(bonus)) {
+        return vm;
+    }
+    const safeBonus = Math.max(0, bonus);
+    const suffix = isCrit ? ` : ${20 - safeBonus}+` : ` : ${1 + safeBonus}-`;
+    for (const field of ["name", "mediumName", "shortName"]) {
+        const current = vm[field];
+        if (typeof current === "string" && current !== "" && !current.endsWith(suffix)) {
+            vm[field] = `${current}${suffix}`;
+        }
+    }
+    vm.critDetail = isCrit
+        ? `Critique si le dé montre ${20 - safeBonus} ou plus (${20 - safeBonus}+).`
+        : `Échec critique si le dé montre ${1 + safeBonus} ou moins (${1 + safeBonus}-).`;
     return vm;
 }
 

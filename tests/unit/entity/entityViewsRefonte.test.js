@@ -160,6 +160,7 @@ describe("buildCreatureCharacteristicGroups", () => {
             "fuite",
             "tacle",
             "critical_hit",
+            "failure_hit",
             "heal_bonus",
             "res_fixe_terre",
             "res_terre",

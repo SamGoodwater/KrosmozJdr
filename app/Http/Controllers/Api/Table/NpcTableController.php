@@ -181,6 +181,7 @@ class NpcTableController extends Controller
             'creature_chance' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'chance', 0, 400),
             'creature_vitality' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'vitality', 0, 400),
             'creature_critical_hit' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'critical_hit', 0, 50),
+            'creature_failure_hit' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'failure_hit', 0, 50),
             'creature_heal_bonus' => $this->relatedIntegerColumnBounds($visibleNpcs, 'creature_id', Creature::class, 'heal_bonus', 0, 50),
             'state' => EntityState::options(),
             'size' => Npc::query()
@@ -551,6 +552,7 @@ class NpcTableController extends Controller
             'creature_chance' => 'chance',
             'creature_vitality' => 'vitality',
             'creature_critical_hit' => 'critical_hit',
+            'creature_failure_hit' => 'failure_hit',
             'creature_heal_bonus' => 'heal_bonus',
         ];
         foreach (CreatureComposableColumns::COLUMNS as $column) {

@@ -27,7 +27,10 @@
     "bonusCharacteristics.bonusFireDamage": "fixed_damage_fire_creature",
     "bonusCharacteristics.bonusWaterDamage": "fixed_damage_water_creature",
     "bonusCharacteristics.bonusAirDamage": "fixed_damage_air_creature",
+    "criticalHitBonus": "critical_hit_creature",
     "bonusCharacteristics.criticalHit": "critical_hit_creature",
+    "bonusCharacteristics.criticalMiss": "failure_hit_creature",
+    "criticalMiss": "failure_hit_creature",
     "bonusCharacteristics.healBonus": "heal_bonus_creature"
   }
 }

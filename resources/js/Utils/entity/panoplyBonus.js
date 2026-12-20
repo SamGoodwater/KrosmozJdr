@@ -7,13 +7,21 @@
  */
 
 /**
+ * Ramène une clé de bonus d’équipement à la forme courte.
+ *
  * @param {string} key
  * @returns {string}
+ *
+ * @example
+ * shortBonusKey('failure_hit_creature'); // 'failure_hit'
  */
 export function shortBonusKey(key) {
     const raw = String(key || "").trim();
     if (raw.endsWith("_object")) {
         return raw.slice(0, -7);
+    }
+    if (raw.endsWith("_creature")) {
+        return raw.slice(0, -9);
     }
     return raw;
 }

@@ -36,6 +36,20 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'dirty-change']);
 
 const characteristicsStore = useCharacteristicsPiniaStore();
+/** Équipement : bonus objet. Consommable : buffs / valeurs d’action. */
+const characteristicSearchGroups = computed(() =>
+    props.ownerType === 'consumable' ? ['consumable'] : ['item'],
+);
+const characteristicSearchNatures = computed(() =>
+    props.ownerType === 'consumable'
+        ? ['buff_debuff', 'action_value']
+        : ['bonus_malus'],
+);
+const characteristicSearchHelper = computed(() =>
+    props.ownerType === 'consumable'
+        ? 'Filtre possible : nature:buff_debuff,action_value&state:validee&group:consumable=texte'
+        : 'Filtre possible : nature:bonus_malus&state:validee&group:item=texte',
+);
 const degreesEditorRef = ref(null);
 /** Snapshot serveur — jamais égal à degreesPayload du draft (sinon boucle changed ↔ prop). */
 const localDegrees = ref(cloneSpellDegrees(props.spellDegrees));
@@ -414,9 +428,10 @@ defineExpose({
                 v-if="draftType === 'characteristic'"
                 v-model="draft.characteristic_key"
                 label="Caractéristique"
-                :default-groups="['creature']"
-                :default-natures="['intrinsic', 'descriptif']"
+                :default-groups="characteristicSearchGroups"
+                :default-natures="characteristicSearchNatures"
                 :default-statuses="['validee']"
+                :helper="characteristicSearchHelper"
                 placeholder="Rechercher…"
             />
             <label v-if="draftType === 'characteristic'" class="form-control w-full max-w-xs">

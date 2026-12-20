@@ -115,7 +115,8 @@ class DofusConversionServiceTest extends TestCase
     public function test_convert_object_critical_and_tactical_bonuses_are_symmetric(): void
     {
         $this->assertSame(3, $this->service->convertObjectAttribute('critical_hit_object', 15, 'item'));
-        $this->assertSame(-3, $this->service->convertObjectAttribute('critical_hit_object', -15, 'item'));
+        $this->assertSame(0, $this->service->convertObjectAttribute('critical_hit_object', -15, 'item'));
+        $this->assertSame(3, $this->service->convertObjectAttribute('failure_hit_object', 15, 'item'));
         $this->assertSame(4, $this->service->convertObjectAttribute('heal_bonus_object', 22, 'item'));
         $this->assertSame(-4, $this->service->convertObjectAttribute('heal_bonus_object', -22, 'item'));
         $this->assertSame(10, $this->service->convertObjectAttribute('tackle_object', 50, 'item'));

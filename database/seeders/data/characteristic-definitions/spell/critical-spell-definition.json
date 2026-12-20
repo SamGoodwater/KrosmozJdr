@@ -5,7 +5,7 @@
         "name": "Critiques",
         "short_name": "Crit.",
         "helper": "Critiques appliqués par les sous-effets de sort.",
-        "descriptions": "Bonus ou malus temporaire appliqué au seuil du jet critique, de −5 à +5.",
+        "descriptions": "Bonus temporaire appliqué au seuil du jet critique, de 0 à +5. Un ancien malus devient de l’échec.",
         "icon": "critical.webp",
         "icon_false": null,
         "color": "orange",
@@ -25,12 +25,12 @@
         "*": {
             "dofusdb_characteristic_id": 18,
             "db_column": "critical",
-            "min": "-5",
+            "min": "0",
             "max": "5",
             "formula": null,
             "formula_display": null,
             "default_value": "0",
-            "conversion_formula": "{\"-100\":-5,\"-14\":-4,\"-9\":-3,\"-4\":-2,\"0\":0,\"5\":1,\"10\":2,\"15\":3,\"20\":4,\"25\":5,\"characteristic\":\"d\"}",
+            "conversion_formula": "{\"-100\":0,\"5\":1,\"10\":2,\"15\":3,\"20\":4,\"25\":5,\"characteristic\":\"d\"}",
             "conversion_function": null,
             "conversion_dofus_sample": null,
             "conversion_krosmoz_sample": null,
@@ -155,7 +155,7 @@
                 "very_strong": 1
             },
             "norms_conditions": null,
-            "norms_description": "Bonus ou malus temporaire au seuil critique, de −3 à +3 ; 0 conserve le critique sur 20 naturel.",
+            "norms_description": "Bonus temporaire au seuil critique, de 0 à +5 ; 0 conserve le critique sur 20+.",
             "norms_help_section_id": null,
             "value_available": null
         }

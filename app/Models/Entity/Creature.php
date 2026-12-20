@@ -140,7 +140,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $resources_count
  * @property-read Collection<int, Spell> $spells
  * @property-read int|null $spells_count
- *
  * @method static \Database\Factories\Entity\CreatureFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature newQuery()
@@ -238,12 +237,11 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereVitality($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature withoutTrashed()
- *
  * @property string $critical_hit
+ * @property string|null $failure_hit
  * @property string $heal_bonus
  * @property-read MediaCollection<int, Media> $media
  * @property-read int|null $media_count
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereCriticalHit($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoSagesse($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoVitalite($value)
@@ -262,7 +260,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveVitalityMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveWisdomBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereSaveWisdomMastery($value)
- *
  * @property-read Collection<int, CreatureTrait> $creatureTraits
  * @property-read int|null $creature_traits_count
  * @property string|null $life_context
@@ -278,6 +275,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $fuite_context
  * @property string|null $tacle_context
  * @property string|null $critical_hit_context
+ * @property string|null $failure_hit_context
  * @property string|null $heal_bonus_context
  * @property string|null $vitality_context
  * @property string|null $sagesse_context
@@ -325,7 +323,6 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $save_intelligence_bonus_context
  * @property string|null $save_chance_bonus_context
  * @property string|null $save_agility_bonus_context
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereAcrobatieBonusContext($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereAgiContext($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArcaneBonusContext($value)
@@ -392,9 +389,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoFixeMultiple($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereDoFixeMultipleContext($value)
- *
  * @property string $intimidation_ability
- *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArtisanatBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereArtisanatMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereConnaissanceCreaturesBonus($value)
@@ -403,7 +398,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereHerbalisteMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereIntimidationAbility($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereLifeDiceTotal($value)
- *
+ * @property string|null $wakfu_reserve
+ * @property string|null $wakfu_reserve_context
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereFailureHit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereFailureHitContext($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereWakfuReserve($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereWakfuReserveContext($value)
  * @mixin \Eloquent
  */
 class Creature extends Model implements HasMedia
@@ -453,7 +453,9 @@ class Creature extends Model implements HasMedia
         'fuite',
         'tacle',
         'critical_hit',
+        'failure_hit',
         'heal_bonus',
+        'wakfu_reserve',
         'vitality',
         'sagesse',
         'strong',

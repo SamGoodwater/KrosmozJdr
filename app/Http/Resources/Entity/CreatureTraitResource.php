@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Entity;
 
+use App\Services\Spell\SpellDegreesSerializer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -44,6 +45,10 @@ class CreatureTraitResource extends JsonResource
             'creatures' => $this->whenLoaded('creatures'),
             'breeds' => $this->whenLoaded('breeds'),
             'specializations' => $this->whenLoaded('specializations'),
+            'spell_degrees' => $this->when(
+                $this->resource->relationLoaded('degrees'),
+                fn () => app(SpellDegreesSerializer::class)->serializeMorphOwner($this->resource),
+            ),
 
             // Droits d'accès pour l'utilisateur courant
             'can' => [

@@ -157,6 +157,8 @@ final class SpellEffectConversionFormulaResolver
         'agi' => 'agi_spell',
         'intel' => 'intel_spell',
         'critical' => 'critical_spell',
+        'failure' => 'failure_spell',
+        'failure_hit' => 'failure_spell',
         'res_terre' => 'res_terre_spell',
         'res_feu' => 'res_feu_spell',
         'res_eau' => 'res_eau_spell',

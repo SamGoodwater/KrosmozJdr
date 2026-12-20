@@ -214,7 +214,7 @@
             "max": "30",
             "formula": null,
             "formula_display": null,
-            "default_value": "3",
+            "default_value": "2",
             "conversion_formula": "[d]",
             "conversion_function": null,
             "conversion_dofus_sample": {

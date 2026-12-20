@@ -323,6 +323,7 @@ export function buildCreatureCompetenceGroupsByPrimary(creature, options = {}) {
 
             characteristics.push({
                 type: "formula",
+                dbColumn: skillDef.db_column || null,
                 /** Empêche le runtime d’écraser le libellé « Nom +N (M|E) ». */
                 lockSkillDisplay: true,
                 skillName,

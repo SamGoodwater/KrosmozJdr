@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "La bibliothèque d’ajout tient sur deux lignes, plus le pied de sélection."
+    "description": "Sur la fiche Full, la réserve de Wakfu se modifie comme les autres caractéristiques : un bonus, ou un total forcé. Les boutons PV, PA et PM à côté de Généralité ont disparu ; le crayon de chaque case suffit. Un PNJ a deux « Choix de carrière » : un pour les scores, un pour les compétences. À chaque palier, les maîtrises et les expertises se prennent dans des sélecteurs, autant qu’il y a de places. L’expertise ne propose que les compétences déjà maîtrisées, y compris celles de la classe. Retirer une maîtrise plus tôt retire aussi l’expertise qui s’y appuyait, pour que l’enregistrement ne bloque plus."
   },
   {
     "path": "backend/_ai.md",
@@ -117,7 +117,7 @@
   {
     "path": "features/effects/_ai.md",
     "title": "Effets — IA",
-    "description": "**Sorts / équipements (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item`)"
+    "description": "**Sorts / équipements / traits / états (canal natif)** : `SpellDegree` / `SpellDegreeEffect` — morph `degreeable` (`Spell` | `Item` | `Consumable` | `CreatureTrait` | `Condition`)"
   },
   {
     "path": "features/effects/MAPPINGS_HORS_PERIMETRE.md",
@@ -127,7 +127,7 @@
   {
     "path": "features/effects/README.md",
     "title": "Effets",
-    "description": "Le système d'effets décrit les effets de sorts et d'objets : degrés, effets (actions), usages et mappings DofusDB."
+    "description": "Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB."
   },
   {
     "path": "features/entities/_ai.md",

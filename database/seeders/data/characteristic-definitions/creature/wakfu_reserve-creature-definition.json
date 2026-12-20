@@ -24,7 +24,7 @@
     "entities": {
         "*": {
             "dofusdb_characteristic_id": null,
-            "db_column": null,
+            "db_column": "wakfu_reserve",
             "min": "0",
             "max": "9",
             "formula": "[mastery_bonus_creature]+min([wakfu_recharge_object],3)+[wakfu_reserve_consumable]+[wakfu_reserve_spell]",
@@ -165,7 +165,7 @@
         },
         "monster": {
             "dofusdb_characteristic_id": null,
-            "db_column": null,
+            "db_column": "wakfu_reserve",
             "min": "-18",
             "max": "18",
             "formula": null,

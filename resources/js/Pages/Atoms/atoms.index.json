@@ -1842,7 +1842,12 @@
     "props": [
       {
         "name": "kind",
-        "type": "'mastery'|'expertise'",
+        "type": "'none'|'mastery'|'expertise'",
+        "desc": ""
+      },
+      {
+        "name": "tone",
+        "type": "'current'|'sheet'",
         "desc": ""
       }
     ],
@@ -2899,6 +2904,13 @@
       }
     ],
     "file": "action/Dropdown.vue"
+  },
+  {
+    "name": "CreatureSheetEditButton",
+    "description": "Petit bouton d’édition d’une caractéristique sur la fiche Full.",
+    "props": [],
+    "slots": [],
+    "file": "action/CreatureSheetEditButton.vue"
   },
   {
     "name": "Btn",

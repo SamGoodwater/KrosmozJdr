@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import OverlayTrigger from "@/Pages/Molecules/overlay/OverlayTrigger.vue";
@@ -59,4 +59,44 @@ describe("OverlayTrigger", () => {
 
         wrapper.unmount();
     });
+
+    it("laisse passer les clics d’une infobulle de survol tant que le pointeur n’y est pas entré", async () => {
+        vi.stubGlobal(
+            "matchMedia",
+            vi.fn(() => ({
+                matches: true,
+                media: "",
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            })),
+        );
+        isPositioned.value = true;
+        const wrapper = mount(OverlayTrigger, {
+            attachTo: document.body,
+            props: { content: "Points de vie", trigger: "hover", lazy: false },
+            slots: { default: "<button type='button'>PV</button>" },
+        });
+
+        await wrapper.get("span").trigger("mouseenter");
+        await new Promise((resolve) => {
+            setTimeout(resolve, 120);
+        });
+        await flushPromises();
+
+        const panel = document.body.querySelector("[aria-hidden='false']");
+        expect(panel).not.toBeNull();
+        expect(panel.classList.contains("pointer-events-none")).toBe(true);
+        expect(panel.classList.contains("pointer-events-auto")).toBe(false);
+
+        panel.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+        await flushPromises();
+        expect(panel.classList.contains("pointer-events-auto")).toBe(true);
+
+        wrapper.unmount();
+        vi.unstubAllGlobals();
+    });
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
 });
