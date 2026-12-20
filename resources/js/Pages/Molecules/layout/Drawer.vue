@@ -6,9 +6,11 @@ defineOptions({ inheritAttrs: false });
  *
  * @description
  * Molécule Drawer stylée DaisyUI, conforme Atomic Design et KrosmozJDR.
- * - Props : modelValue (v-model), side ('start'|'end'), overlay, id, width, closeOnOverlay, portal, overlayOnly
+ * - Props : modelValue (v-model), side ('start'|'end'|'top'), overlay, id, width, closeOnOverlay, portal, overlayOnly, contained
  * - Mode `portal` + `overlayOnly` : panneau flottant téléporté sur `body` (filtres, sous-menus…)
  *   sans envelopper le contenu de page dans `.drawer-content`.
+ * - `side="top"` : le panneau descend du haut. DaisyUI 5 n’a que les côtés ; le placement haut est ajouté ici.
+ * - `contained` : le panneau reste dans le parent `relative` (utile dans un modal, qui est déjà en top layer).
  *
  * @see https://daisyui.com/components/drawer/
  *
@@ -31,7 +33,7 @@ const props = defineProps({
     ...getCommonProps(),
     ...getCustomUtilityProps(),
     modelValue: { type: Boolean, default: false },
-    side: { type: String, default: 'start', validator: (v) => ['start', 'end'].includes(v) },
+    side: { type: String, default: 'start', validator: (v) => ['start', 'end', 'top'].includes(v) },
     overlay: { type: Boolean, default: true },
     width: { type: String, default: 'w-80' },
     closeOnOverlay: { type: Boolean, default: true },
@@ -43,6 +45,10 @@ const props = defineProps({
      * Panneau seul (pas de wrapper autour du contenu page). Idéal pour filtres / options.
      */
     overlayOnly: { type: Boolean, default: false },
+    /**
+     * Ancre le panneau dans le parent plutôt que sur la fenêtre.
+     */
+    contained: { type: Boolean, default: false },
 });
 
 const drawerId = computed(() => props.id || `drawer-${Math.random().toString(36).substr(2, 9)}`);
@@ -61,11 +67,13 @@ const moleculeClasses = computed(() =>
         [
             'drawer',
             props.side === 'end' && 'drawer-end',
+            props.side === 'top' && 'drawer-top',
             props.modelValue && 'drawer-open',
             props.overlayOnly && 'drawer-overlay-only',
             props.portal && 'drawer-portal',
+            props.contained && 'drawer-contained',
             props.class,
-        ],
+        ].filter(Boolean),
         getCustomUtilityClasses(props)
     )
 );
@@ -75,7 +83,16 @@ const sidebarClasses = computed(() =>
     mergeClasses([
         'drawer-side',
         props.overlayOnly && 'z-[80]',
-        props.width,
+        props.side === 'top' ? 'drawer-side-top' : props.width,
+    ])
+);
+
+const panelClasses = computed(() =>
+    mergeClasses([
+        'drawer-panel flex flex-col overflow-hidden bg-base-100 shadow-xl',
+        props.side === 'top'
+            ? 'drawer-panel-top h-auto max-h-[min(80dvh,36rem)] w-full'
+            : `h-full min-h-full max-h-dvh ${props.width}`,
     ])
 );
 
@@ -115,10 +132,7 @@ function closeFromOverlay() {
                     tabindex="-1"
                     @click="closeFromOverlay"
                 />
-                <div
-                    class="drawer-panel flex h-full min-h-full max-h-dvh flex-col overflow-hidden bg-base-100 shadow-xl"
-                    :class="width"
-                >
+                <div :class="panelClasses">
                     <slot name="sidebar" />
                 </div>
             </div>
@@ -147,5 +161,62 @@ function closeFromOverlay() {
 .drawer-panel {
     position: relative;
     z-index: 1;
+}
+
+.drawer-contained.drawer-overlay-only {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.drawer-contained.drawer-overlay-only.drawer-open {
+    pointer-events: auto;
+}
+
+.drawer-top :deep(.drawer-side),
+.drawer-side-top {
+    place-items: start stretch;
+    height: 100%;
+}
+
+/* DaisyUI, dès lg, passe un drawer ouvert en panneau sticky de largeur auto. */
+.drawer-overlay-only.drawer-top > :deep(.drawer-side),
+.drawer-overlay-only > .drawer-side-top {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.drawer-portal.drawer-overlay-only.drawer-top > :deep(.drawer-side),
+.drawer-contained.drawer-overlay-only > :deep(.drawer-side) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+}
+
+.drawer-top :deep(.drawer-side > :not(.drawer-overlay)) {
+    translate: 0 -100%;
+}
+
+.drawer-top.drawer-open :deep(.drawer-side > :not(.drawer-overlay)) {
+    translate: 0 0;
+}
+
+.drawer-top :deep(.drawer-panel-top) {
+    width: 100%;
+    max-width: none;
+}
+
+.drawer-contained :deep(.drawer-side) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
 </style>

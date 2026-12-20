@@ -1837,6 +1837,19 @@
     "file": "data-display/Row.vue"
   },
   {
+    "name": "MasteryToken",
+    "description": "MasteryToken — Jeton de maîtrise ou d’expertise.",
+    "props": [
+      {
+        "name": "kind",
+        "type": "'mastery'|'expertise'",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "data-display/MasteryToken.vue"
+  },
+  {
     "name": "List",
     "description": "List Atom (DaisyUI)",
     "props": [
@@ -2285,25 +2298,12 @@
       },
       {
         "name": "align",
-        "type": "string",
-        "desc": "— start | center"
+        "type": "'start'|'center'",
+        "desc": "— Alignement de la carte (libellé, icône, valeur)"
       }
     ],
     "slots": [],
     "file": "data-display/CharacteristicProperty.vue"
-  },
-  {
-    "name": "MasteryToken",
-    "description": "MasteryToken — Jeton de maîtrise (demi-lune) ou d’expertise (disque).",
-    "props": [
-      {
-        "name": "kind",
-        "type": "string",
-        "desc": "mastery | expertise"
-      }
-    ],
-    "slots": [],
-    "file": "data-display/MasteryToken.vue"
   },
   {
     "name": "CharacteristicChip",

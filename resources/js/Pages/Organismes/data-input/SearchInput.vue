@@ -8,6 +8,7 @@
  * résultats groupés par type avec extrait (titre + subtitle). API `api.global-search`.
  * Overlay via `<dialog showModal>` (top layer) pour rester au-dessus des modals ouverts.
  * Si la saisie est une formule de dés (dé, tranche, combinaison), une bande min/moy/max s’affiche sous le champ.
+ * Le gabarit a une seule racine, pour que `class` et `aria-hidden` posés par le parent s’appliquent.
  *
  * @props {String} placeholder - Placeholder du champ (défaut: 'Rechercher')
  * @props {String} shortcut - Raccourci clavier pour focus (défaut: 'alt+k')
@@ -318,6 +319,7 @@ watch([loading, groupedResults], () => {
 </script>
 
 <template>
+    <div class="global-search-host contents">
     <div
         v-if="!isFocused && compactVisible"
         class="global-search-root global-search-root--compact relative"
@@ -554,6 +556,7 @@ watch([loading, groupedResults], () => {
             </div>
         </dialog>
     </Teleport>
+    </div>
 </template>
 
 <style scoped>

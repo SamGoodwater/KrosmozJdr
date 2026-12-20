@@ -52,8 +52,8 @@ const classicDensity = computed(() =>
 </script>
 
 <template>
-    <div class="creature-sheet-stats flex flex-col items-start gap-2">
-        <section aria-label="Généralité">
+    <div class="creature-sheet-stats flex w-full min-w-0 flex-col items-stretch gap-2">
+        <section class="w-full min-w-0" aria-label="Généralité">
             <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Généralité</h4>
             <CreatureGeneralityBoard
                 :runtime="runtime"
@@ -64,7 +64,7 @@ const classicDensity = computed(() =>
             />
         </section>
 
-        <section v-if="abilityGroup" aria-label="Caractéristiques">
+        <section v-if="abilityGroup" class="w-full min-w-0" aria-label="Caractéristiques">
             <h4 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">Caractéristiques</h4>
             <CreatureAbilityCubes
                 :columns="abilityGroup.characteristics"

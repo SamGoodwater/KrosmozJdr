@@ -11,7 +11,6 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { usePageTitle } from '@/Composables/layout/usePageTitle';
 import { Resource } from '@/Models/Entity/Resource';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
-import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityViewFullWrapper from '@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue';
 import ResourceViewFull from '@/Pages/Molecules/entity/resource/ResourceViewFull.vue';
 
@@ -44,19 +43,16 @@ const goEdit = () => {
         <EntityViewFullWrapper
             :show-back-button="true"
             back-route="entities.resources.index"
+            :entity="resource"
+            show-edit
+            @edit="goEdit"
         >
             <div class="space-y-6">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <h1 class="text-3xl font-bold text-primary-100">{{ resource.name }}</h1>
-                        <p class="text-primary-300 mt-1">
-                            {{ resource.resourceType?.name || '—' }}
-                        </p>
-                    </div>
-                    <Btn v-if="resource?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2"></i>
-                        Modifier
-                    </Btn>
+                <div>
+                    <h1 class="text-3xl font-bold text-primary-100">{{ resource.name }}</h1>
+                    <p class="text-primary-300 mt-1">
+                        {{ resource.resourceType?.name || '—' }}
+                    </p>
                 </div>
 
                 <ResourceViewFull

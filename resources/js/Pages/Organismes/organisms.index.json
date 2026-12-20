@@ -895,7 +895,7 @@
   },
   {
     "name": "CreatureSheetStats",
-    "description": "CreatureSheetStats — Assemble les blocs condensés de caractéristiques.",
+    "description": "CreatureSheetStats — Assemble les blocs de caractéristiques de la fiche Full.",
     "props": [
       {
         "name": "entity",
@@ -914,6 +914,11 @@
       },
       {
         "name": "canEditVitals",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "inModal",
         "type": "boolean",
         "desc": ""
       }

@@ -1554,6 +1554,16 @@
         "name": "backLabel",
         "type": "String",
         "desc": "- Libellé (défaut : « Liste »)"
+      },
+      {
+        "name": "entity",
+        "type": "Object|null",
+        "desc": "- Entité affichée (état + droits)"
+      },
+      {
+        "name": "showEdit",
+        "type": "Boolean",
+        "desc": "- Affiche Modifier si l’entité est éditable"
       }
     ],
     "slots": [],
@@ -1834,7 +1844,7 @@
   },
   {
     "name": "CreatureSkillBoard",
-    "description": "CreatureSkillBoard — Compétences condensées : bonus, jeton de maîtrise ou d’expertise, valeur passive.",
+    "description": "CreatureSkillBoard — Compétences condensées par caractéristique.",
     "props": [
       {
         "name": "groups",
@@ -1861,6 +1871,158 @@
     "file": "entity/shared/CreatureSkillBoard.vue"
   },
   {
+    "name": "CreatureSheetMeta",
+    "description": "CreatureSheetMeta — Pastille d’info de l’en-tête Full.",
+    "props": [
+      {
+        "name": "fieldKey",
+        "type": "string",
+        "desc": "- Clé du champ."
+      },
+      {
+        "name": "cell",
+        "type": "Object",
+        "desc": "- Cellule à afficher."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "desc": "- Libellé (infobulle de repli)."
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "desc": "- Icône du champ."
+      },
+      {
+        "name": "iconStyle",
+        "type": "Object|string|null",
+        "desc": "- Style d’icône."
+      },
+      {
+        "name": "tooltip",
+        "type": "string",
+        "desc": "- Infobulle."
+      },
+      {
+        "name": "emphasis",
+        "type": "boolean",
+        "desc": "- Mise en avant (ligne d’identité)."
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureSheetMeta.vue"
+  },
+  {
+    "name": "CreatureSheetHeader",
+    "description": "CreatureSheetHeader — En-tête condensé de la fiche Full PNJ / monstre.",
+    "props": [
+      {
+        "name": "hasDescription",
+        "type": "boolean",
+        "desc": "- Affiche la 3e ligne (description)."
+      },
+      {
+        "name": "hasHistory",
+        "type": "boolean",
+        "desc": "- Affiche la 4e ligne (historique)."
+      },
+      {
+        "name": "historyLabel",
+        "type": "string",
+        "desc": "- Titre de l’historique."
+      }
+    ],
+    "slots": [
+      {
+        "name": "media",
+        "desc": "- Image de la créature."
+      },
+      {
+        "name": "title",
+        "desc": "- Nom."
+      },
+      {
+        "name": "level",
+        "desc": "- Niveau, juste avant le nom."
+      },
+      {
+        "name": "actions",
+        "desc": "- Actions de fiche."
+      },
+      {
+        "name": "career",
+        "desc": "- Classe / spécialisation / style, ou race, à côté du nom."
+      },
+      {
+        "name": "secondary",
+        "desc": "- Infos secondaires (taille, poids, âge, lieu)."
+      },
+      {
+        "name": "description",
+        "desc": "- Description, à droite de l’image."
+      },
+      {
+        "name": "history",
+        "desc": "- Historique, pleine largeur."
+      }
+    ],
+    "file": "entity/shared/CreatureSheetHeader.vue"
+  },
+  {
+    "name": "CreatureSheetCareer",
+    "description": "CreatureSheetCareer — Identité de voie en ligne sur la fiche Full.",
+    "props": [
+      {
+        "name": "kind",
+        "type": "string",
+        "desc": "- `npc` ou `monster`."
+      },
+      {
+        "name": "breedName",
+        "type": "string",
+        "desc": "- Nom de la classe."
+      },
+      {
+        "name": "breedIcon",
+        "type": "string",
+        "desc": "- Visuel de la classe."
+      },
+      {
+        "name": "specializationName",
+        "type": "string",
+        "desc": "- Nom de la spécialisation."
+      },
+      {
+        "name": "specializationIcon",
+        "type": "string",
+        "desc": "- Visuel de la spécialisation."
+      },
+      {
+        "name": "styleKey",
+        "type": "string",
+        "desc": "- Clé du style."
+      },
+      {
+        "name": "specializationSlug",
+        "type": "string",
+        "desc": "- Slug de spécialisation pour le style."
+      },
+      {
+        "name": "raceName",
+        "type": "string",
+        "desc": "- Race du monstre."
+      },
+      {
+        "name": "raceIcon",
+        "type": "string",
+        "desc": "- Icône de race."
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureSheetCareer.vue"
+  },
+  {
     "name": "CreatureMasteriesRead",
     "description": "Bloc compact des maîtrises d’une créature, hors compétences et sauvegardes.",
     "props": [],
@@ -1876,7 +2038,7 @@
   },
   {
     "name": "CreatureKitPaperdoll",
-    "description": "Inventaire DofusBook : paperdoll au centre, grille à onglets à droite.",
+    "description": "Inventaire DofusBook : paperdoll, grille à onglets à droite dès md, empilés et centrés en dessous.",
     "props": [],
     "slots": [],
     "file": "entity/shared/CreatureKitPaperdoll.vue"
@@ -1940,7 +2102,7 @@
   },
   {
     "name": "CreatureGeneralityBoard",
-    "description": "CreatureGeneralityBoard — Bloc condensé de généralité, réutilisable.",
+    "description": "CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées.",
     "props": [
       {
         "name": "runtime",
@@ -3652,11 +3814,6 @@
         "name": "density",
         "type": "'icon'|'labeled'|'spacious'|boolean",
         "desc": "- Densité d’affichage (boolean compact BC)"
-      },
-      {
-        "name": "align",
-        "type": "string",
-        "desc": "- start | center (center sur la fiche Full)"
       }
     ],
     "slots": [],

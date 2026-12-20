@@ -186,7 +186,7 @@ export class Npc extends BaseModel {
             case 'temperament':
                 return this._toStoryCell(format, size, options);
             case 'weight':
-                return this._toAgeCell(format, size, options);
+                return this._toWeightCell(format, size, options);
             case 'age':
                 return this._toAgeCell(format, size, options);
             case 'size':
@@ -678,32 +678,51 @@ export class Npc extends BaseModel {
     }
 
     /**
-     * Génère une cellule pour la taille
+     * Génère une cellule pour le poids (texte libre).
+     *
      * @private
+     * @param {Object} _format
+     * @param {string} _size
+     * @param {Object} _options
+     * @returns {Object}
      */
-    _toSizeCell(format, size, options) {
-        const sizeValue = this.size ?? this._data.size ?? null;
-        const sizeLabels = {
-            0: 'Minuscule',
-            1: 'Petit',
-            2: 'Moyen',
-            3: 'Grand',
-            4: 'Colossal',
-            5: 'Gigantesque',
-        };
-        const numeric = sizeValue === null || sizeValue === '' ? null : Number(sizeValue);
-        const label =
-            numeric !== null && Number.isFinite(numeric) && sizeLabels[numeric]
-                ? sizeLabels[numeric]
-                : sizeValue
-                  ? String(sizeValue)
-                  : '-';
+    _toWeightCell(_format, _size, _options) {
+        const weight = this.weight || '-';
 
         return {
-            type: 'badge',
+            type: 'text',
+            value: weight,
+            params: {
+                sortValue: weight === '-' ? '' : weight,
+                searchValue: weight === '-' ? '' : weight,
+            },
+        };
+    }
+
+    /**
+     * Génère une cellule pour la taille (texte libre, ex. 1m80).
+     *
+     * @description
+     * Contrairement au monstre, la taille d’un PNJ n’est pas une catégorie
+     * Minuscule / Moyen / Gigantesque.
+     *
+     * @private
+     * @param {Object} _format
+     * @param {string} _size
+     * @param {Object} _options
+     * @returns {Object}
+     */
+    _toSizeCell(_format, _size, _options) {
+        const sizeValue = this.size ?? this._data.size ?? null;
+        const label = sizeValue !== null && String(sizeValue).trim() !== ''
+            ? String(sizeValue).trim()
+            : '-';
+
+        return {
+            type: 'text',
             value: label,
             params: {
-                sortValue: label,
+                sortValue: label === '-' ? '' : label,
                 searchValue: label === '-' ? '' : label,
                 filterValue: label === '-' ? '' : label,
             },

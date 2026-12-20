@@ -17,8 +17,10 @@ import Badge from '@/Pages/Atoms/data-display/Badge.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
-import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
-import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import CreatureSheetHeader from "@/Pages/Molecules/entity/shared/CreatureSheetHeader.vue";
+import CreatureSheetMeta from "@/Pages/Molecules/entity/shared/CreatureSheetMeta.vue";
+import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCareer.vue";
+import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
@@ -38,7 +40,7 @@ import EntityDofusdbRefreshPanel from '@/Pages/Molecules/entity/EntityDofusdbRef
 import { getEntityRouteConfig, resolveEntityRouteUrl } from '@/Composables/entity/entityRouteRegistry';
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getMonsterFieldDescriptors } from "@/Entities/monster/monster-descriptors";
-import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
+import { resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
 import MonsterBossMark from "@/Pages/Molecules/entity/monster/MonsterBossMark.vue";
 import CreatureMasteriesRead from "@/Pages/Molecules/entity/shared/CreatureMasteriesRead.vue";
 import MonsterCreatureKitList from "@/Pages/Molecules/entity/monster/MonsterCreatureKitList.vue";
@@ -76,7 +78,6 @@ const actionsContext = computed(() =>
         : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' },
 );
 
-const headerMode = computed(() => (props.inModal ? 'compact' : 'full'));
 
 provideCharacteristicRuntime(computed(() => props.characteristicRuntime));
 
@@ -126,12 +127,6 @@ const canShowField = (fieldKey) => {
 /** Sélecteur de niveau (badge) à côté du titre — un seul emplacement. */
 const showLevelSelect = computed(() => canShowField("creature_level"));
 
-const headlineFields = computed(() =>
-    ["monster_race", "size"].filter(canShowField),
-);
-
-const entityState = computed(() => props.monster?.state ?? props.monster?._data?.state ?? null);
-
 const isBoss = computed(() =>
     Boolean(props.monster?.isBoss ?? props.monster?._data?.is_boss),
 );
@@ -140,9 +135,24 @@ const legendaryPa = computed(
     () => props.monster?.bossPa ?? props.monster?._data?.boss_pa ?? null,
 );
 
-const metaFields = computed(() =>
-    ["creature_hostility"].filter(canShowField).filter((k) => !headlineFields.value.includes(k)),
+const detailFields = computed(() =>
+    ["size", "creature_location", "creature_hostility"].filter(
+        (key) => canShowField(key) && !isEmptyMetaCell(getCell(key)),
+    ),
 );
+
+const monsterRaceData = computed(
+    () => props.monster?.monsterRace ?? props.monster?._data?.monsterRace ?? null,
+);
+const monsterRaceName = computed(() => {
+    const race = monsterRaceData.value;
+    return String(race?.name || race?.label || "").trim();
+});
+const monsterRaceIcon = computed(() => {
+    const race = monsterRaceData.value;
+    return race?.image || race?.icon || race?._data?.image || "fa-solid fa-dragon";
+});
+const showCareerInline = computed(() => Boolean(monsterRaceName.value));
 
 /**
  * Cellule meta à plat : le libellé court est déjà affiché à gauche, on ne garde que la valeur
@@ -152,8 +162,15 @@ const getMetaCell = (fieldKey) => {
     const cell = getCell(fieldKey);
     const items = cell?.type === "chips" ? cell?.params?.items : null;
     if (Array.isArray(items) && items.length === 1) {
-        const v = items[0]?.value ?? items[0]?.label ?? "";
+        const v = creatureHeaderUnknownToDash(items[0]?.value ?? items[0]?.label ?? "");
         return { type: "text", value: String(v), params: { tooltip: cell?.params?.tooltip } };
+    }
+    if (cell?.type === "badge") {
+        return { type: "text", value: String(cell.value ?? ""), params: { tooltip: cell?.params?.tooltip } };
+    }
+    const display = creatureHeaderUnknownToDash(cell?.value);
+    if (display && display !== String(cell?.value ?? "").trim()) {
+        return { ...cell, type: "text", value: display };
     }
     return cell;
 };
@@ -165,11 +182,10 @@ const isEmptyMetaCell = (cell) => {
     return v === null || v === undefined || ["", "-", "—"].includes(String(v).trim());
 };
 
-const displayMetaFields = computed(() =>
-    [...headlineFields.value, ...metaFields.value].filter(
-        (k) => !isEmptyMetaCell(getMetaCell(k)),
-    ),
-);
+const monsterDescription = computed(() => {
+    const value = props.monster?.creature?.description ?? props.monster?._data?.creature?.description;
+    return value && String(value).trim() ? String(value) : "";
+});
 
 const userCanEditFields = computed(() =>
     ["read_level", "write_level", "dofus_version", "auto_update"].filter(canShowField),
@@ -420,10 +436,13 @@ const handleAction = async (actionKey) => {
 
 <template>
     <div class="space-y-3">
-        <EntityViewHeader :mode="headerMode">
+        <CreatureSheetHeader
+            :has-description="Boolean(monsterDescription)"
+            :has-history="false"
+        >
             <template #media>
                 <div
-                    class="group relative size-24 shrink-0 sm:size-28 md:size-32"
+                    class="group relative size-full overflow-hidden rounded-lg"
                     data-cy="monster-full-media"
                 >
                     <ImageViewer
@@ -433,10 +452,9 @@ const handleAction = async (actionKey) => {
                         :caption="monster.creature?.name || ''"
                         preload="hover"
                         :image-props="{
-                            size: 'lg',
                             rounded: 'lg',
                             fit: 'cover',
-                            class: 'w-full h-full',
+                            class: 'h-full w-full',
                         }"
                     />
                     <div
@@ -449,78 +467,58 @@ const handleAction = async (actionKey) => {
             </template>
 
             <template #title>
-                <div class="flex w-full min-w-0 items-start gap-3">
+                <div class="flex min-w-0 items-center gap-2">
                     <MonsterBossMark
                         v-if="isBoss && canShowField('is_boss')"
                         :tooltip="getFieldTooltip('is_boss')"
                         :legendary-pa="legendaryPa"
-                        size-class="h-10 w-10"
-                        class="mt-1 shrink-0"
+                        size-class="h-8 w-8"
+                        class="shrink-0"
                     />
-                    <h2 class="min-w-0 flex-1 break-words text-xl font-bold text-primary-100 md:text-2xl">
+                    <h2 class="min-w-0 break-words text-xl font-bold text-primary-100 md:text-2xl">
                         <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
                     </h2>
-                    <CreatureLevelSelect
-                        v-if="showLevelSelect"
-                        size="md"
-                        hide-label
-                        class="mt-1 shrink-0"
-                    />
                 </div>
             </template>
 
-            <template #mainInfos>
-                <div v-if="displayMetaFields.length > 0" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                    <template v-for="fieldKey in displayMetaFields" :key="fieldKey">
-                        <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
-                            <div class="flex min-w-0 items-center gap-2 text-sm leading-5">
-                                <Icon :source="getFieldIcon(fieldKey)" :alt="getFieldLabel(fieldKey)" size="xs" class="text-primary-300 flex-shrink-0" :style="getFieldIconStyle(fieldKey)" />
-                                <span
-                                    v-if="!shouldOmitLabelInMeta(fieldKey)"
-                                    class="text-xs uppercase font-semibold text-primary-300 truncate"
-                                >
-                                    {{ getEntityFieldShortLabel(fieldKey, getFieldLabel(fieldKey)) }}
-                                </span>
-                                <CellRenderer
-                                    :cell="getMetaCell(fieldKey)"
-                                    ui-color="primary"
-                                    class="min-w-0 max-w-[18rem] whitespace-normal break-words text-sm text-primary-100 [&_.inline-flex]:min-w-0"
-                                />
-                            </div>
-                        </Tooltip>
-                    </template>
-                </div>
-                <div
-                    v-if="canShowField('monster_summary_relations') && hasRelationsChips"
-                    class="mt-3 rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
-                >
-                    <p class="text-[11px] font-semibold uppercase tracking-wide text-primary-400 mb-2">
-                        Relations & contenus
-                    </p>
-                    <CellRenderer
-                        :cell="getCell('monster_summary_relations')"
-                        ui-color="primary"
-                        class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
-                    />
-                </div>
+            <template v-if="showLevelSelect" #level>
+                <CreatureLevelSelect
+                    size="lg"
+                    hide-label
+                    class="shrink-0"
+                />
             </template>
 
-            <template v-if="monster.creature?.description" #subtitle>
-                <p class="text-sm leading-relaxed whitespace-pre-wrap break-words text-primary-200 md:text-base">
-                    {{ monster.creature.description }}
+            <template v-if="showCareerInline" #career>
+                <CreatureSheetCareer
+                    kind="monster"
+                    :race-name="monsterRaceName"
+                    :race-icon="monsterRaceIcon"
+                />
+            </template>
+
+            <template v-if="detailFields.length" #secondary>
+                <CreatureSheetMeta
+                    v-for="fieldKey in detailFields"
+                    :key="fieldKey"
+                    :field-key="fieldKey"
+                    :cell="getMetaCell(fieldKey)"
+                    :label="getFieldLabel(fieldKey)"
+                    :icon="getFieldIcon(fieldKey)"
+                    :icon-style="getFieldIconStyle(fieldKey)"
+                    :tooltip="getFieldTooltip(fieldKey)"
+                />
+            </template>
+
+            <template v-if="monsterDescription" #description>
+                <p class="text-sm leading-snug whitespace-pre-wrap break-words text-primary-200">
+                    {{ monsterDescription }}
                 </p>
             </template>
 
             <template #actions>
-                <div v-if="showActions || entityState" class="flex items-center gap-1.5">
-                    <EntityStateBadge
-                        v-if="entityState"
-                        :state="entityState"
-                        size="sm"
-                        class="shrink-0"
-                    />
+                <div v-if="showActions" class="flex items-center gap-1.5">
                     <EntityActions
-                        v-if="showActions"
                         entity-type="monsters"
                         :entity="monster"
                         format="buttons"
@@ -532,7 +530,7 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
             </template>
-        </EntityViewHeader>
+        </CreatureSheetHeader>
 
         <CreatureMasteriesRead
             :languages="linkedLanguages"
@@ -634,6 +632,20 @@ const handleAction = async (actionKey) => {
                 section-class="rounded-box border border-base-300 bg-base-100/40 p-4"
             />
         </section>
+
+        <div
+            v-if="canShowField('monster_summary_relations') && hasRelationsChips"
+            class="rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
+        >
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
+                Relations & contenus
+            </p>
+            <CellRenderer
+                :cell="getCell('monster_summary_relations')"
+                ui-color="primary"
+                class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
+            />
+        </div>
 
         <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">
             <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">

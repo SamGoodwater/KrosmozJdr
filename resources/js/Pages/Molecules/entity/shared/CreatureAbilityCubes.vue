@@ -7,8 +7,8 @@
  * en grand côte à côte, nom en dessous avec le score entre parenthèses.
  * Sauvegarde et DD ont chacun leur case, icône + valeur. Une demi-lune
  * en haut à droite de la sauvegarde indique la maîtrise. Icône, valeur
- * et nom sont centrés. La rangée ne change pas selon l’écran.
- * Le survol reprend le calcul.
+ * et nom sont centrés. Sur un écran étroit, les cases passent à la ligne
+ * pour rester toutes visibles. Le survol reprend le calcul.
  *
  * @props {Array} columns
  * @props {Object|null} runtime
@@ -101,7 +101,7 @@ function saveMastered(column) {
 </script>
 
 <template>
-    <div class="creature-ability-cubes inline-flex w-max max-w-full gap-1.5 overflow-x-auto" role="list" aria-label="Caractéristiques">
+    <div class="creature-ability-cubes flex w-full min-w-0 max-w-full flex-wrap gap-1.5" role="list" aria-label="Caractéristiques">
         <article
             v-for="column in list"
             :key="column.stat"

@@ -9,7 +9,7 @@
  * <AptitudeViewFull :aptitude="aptitude" />
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Aptitude } from "@/Models/Entity/Aptitude";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -32,13 +32,24 @@ const aptitude = computed(() => {
 });
 
 setPageTitle(`Aptitude : ${aptitude.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!aptitude.value.id) return;
+    router.visit(route("entities.aptitudes.edit", { aptitude: aptitude.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`Aptitude : ${aptitude?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.aptitudes.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.aptitudes.index"
+            :entity="aptitude"
+            show-edit
+            @edit="goEdit"
+        >
             <AptitudeViewFull :aptitude="aptitude" :show-actions="true" />
         </EntityViewFullWrapper>
     </Container>

@@ -9,7 +9,7 @@
  * <ConditionViewFull :condition="condition" />
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Condition } from "@/Models/Entity/Condition";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -32,13 +32,24 @@ const condition = computed(() => {
 });
 
 setPageTitle(`État : ${condition.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!condition.value.id) return;
+    router.visit(route("entities.conditions.edit", { condition: condition.value.id }));
+};
 </script>
 
 <template>
     <Head :title="`État : ${condition?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.conditions.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.conditions.index"
+            :entity="condition"
+            show-edit
+            @edit="goEdit"
+        >
             <ConditionViewFull
                 :condition="condition"
                 :show-actions="true"

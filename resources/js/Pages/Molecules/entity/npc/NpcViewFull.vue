@@ -17,7 +17,9 @@ import Badge from "@/Pages/Atoms/data-display/Badge.vue";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
-import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import CreatureSheetHeader from "@/Pages/Molecules/entity/shared/CreatureSheetHeader.vue";
+import CreatureSheetMeta from "@/Pages/Molecules/entity/shared/CreatureSheetMeta.vue";
+import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCareer.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
@@ -31,15 +33,16 @@ import EntityDofusdbRefreshPanel from "@/Pages/Molecules/entity/EntityDofusdbRef
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getNpcFieldDescriptors } from "@/Entities/npc/npc-descriptors";
-import { getEntityFieldShortLabel, shouldOmitLabelInMeta, resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
+import { resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
 import CreatureLevelSelect from "@/Pages/Molecules/entity/shared/CreatureLevelSelect.vue";
 import CreatureMasteriesRead from "@/Pages/Molecules/entity/shared/CreatureMasteriesRead.vue";
 import NpcGrimoireRead from "@/Pages/Molecules/entity/npc/NpcGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
-import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
 import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonlyView.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
+import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
+import { breedLogoFemaleUrl } from "@/Utils/entity/breedImages";
 
 const props = defineProps({
     npc: {
@@ -71,8 +74,6 @@ const actionsContext = computed(() =>
         ? { inPanel: false, inModal: true, surface: "modal", viewMode: "full", modalMode: "view" }
         : { inPanel: false, inPage: true, surface: "page", viewMode: "full" },
 );
-
-const headerMode = computed(() => (props.inModal ? "compact" : "full"));
 
 const emit = defineEmits(["edit", "copy-link", "download-pdf", "refresh", "view", "quick-view", "delete", "action"]);
 
@@ -115,17 +116,17 @@ const canShowField = (fieldKey) => {
 /** Sélecteur de niveau (badge) à côté du titre — un seul emplacement. */
 const showLevelSelect = computed(() => canShowField("creature_level"));
 
-const headlineFields = computed(() =>
-    ["breed", "size", "state"].filter(canShowField),
-);
+const isEmptyMetaCell = (cell) => {
+    if (!cell) return true;
+    if (cell.type === "chips") return !(cell.params?.items?.length > 0);
+    const v = cell.value;
+    return v === null || v === undefined || ["", "-", "—"].includes(String(v).trim());
+};
 
-const metaFields = computed(() =>
-    ["creature_location", "age", "specialization"]
-        .filter(canShowField)
-        .filter((k) => !headlineFields.value.includes(k)),
+const detailFields = computed(() =>
+    ["size", "weight", "age", "creature_location"]
+        .filter((key) => canShowField(key) && !isEmptyMetaCell(getCell(key))),
 );
-
-const displayMetaFields = computed(() => [...headlineFields.value, ...metaFields.value]);
 
 const userCanEditFields = computed(() =>
     ["read_level", "write_level"].filter(canShowField),
@@ -158,6 +159,29 @@ const getFieldIcon = (fieldKey) => getFieldUi(fieldKey).icon;
 const getFieldIconStyle = (fieldKey) => {
     const color = getFieldUi(fieldKey).color;
     return color ? { color } : undefined;
+};
+
+/**
+ * Cellule secondaire à plat : icône + valeur, sans badge qui alourdit la 2e ligne.
+ *
+ * @param {string} fieldKey
+ * @returns {Object}
+ */
+const getMetaCell = (fieldKey) => {
+    const cell = getCell(fieldKey);
+    const items = cell?.type === "chips" ? cell?.params?.items : null;
+    if (Array.isArray(items) && items.length === 1) {
+        const v = creatureHeaderUnknownToDash(items[0]?.value ?? items[0]?.label ?? "");
+        return { type: "text", value: String(v), params: { tooltip: cell?.params?.tooltip } };
+    }
+    if (cell?.type === "badge") {
+        return { type: "text", value: String(cell.value ?? ""), params: { tooltip: cell?.params?.tooltip } };
+    }
+    const display = creatureHeaderUnknownToDash(cell?.value);
+    if (display && display !== String(cell?.value ?? "").trim()) {
+        return { ...cell, type: "text", value: display };
+    }
+    return cell;
 };
 
 const getCell = (fieldKey) => {
@@ -242,6 +266,14 @@ const specializationStyleKey = computed(() => {
 });
 const specializationSlug = computed(() =>
     specializationSlugFromName(specializationData.value?.name),
+);
+const breedIcon = computed(() => breedLogoFemaleUrl(breedData.value) || "");
+const specializationIcon = computed(() => {
+    const spec = specializationData.value;
+    return spec?.image || spec?._data?.image || "";
+});
+const showCareerInline = computed(() =>
+    Boolean(breedData.value?.name || specializationData.value?.name),
 );
 
 const careerSheet = computed(
@@ -387,10 +419,13 @@ const handleAction = async (actionKey) => {
 
 <template>
     <div class="space-y-3">
-        <EntityViewHeader :mode="headerMode">
+        <CreatureSheetHeader
+            :has-description="Boolean(physicalDescription)"
+            :has-history="Boolean(storyText)"
+        >
             <template #media>
                 <div
-                    class="group relative size-24 shrink-0 sm:size-28 md:size-32"
+                    class="group relative size-full overflow-hidden rounded-lg"
                     data-cy="npc-full-media"
                 >
                     <ImageViewer
@@ -400,10 +435,9 @@ const handleAction = async (actionKey) => {
                         :caption="npc.creature?.name || ''"
                         preload="hover"
                         :image-props="{
-                            size: 'lg',
                             rounded: 'lg',
                             fit: 'cover',
-                            class: 'w-full h-full',
+                            class: 'h-full w-full',
                         }"
                     />
                     <div
@@ -416,80 +450,56 @@ const handleAction = async (actionKey) => {
             </template>
 
             <template #title>
-                <div class="flex w-full min-w-0 items-start gap-3">
-                    <component
-                        :is="titleTag"
-                        class="min-w-0 flex-1 break-words text-xl font-bold text-primary-100 md:text-2xl"
-                    >
-                        <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
-                    </component>
-                    <CreatureLevelSelect
-                        v-if="showLevelSelect"
-                        size="md"
-                        hide-label
-                        class="mt-1 shrink-0"
-                    />
-                </div>
-            </template>
-
-            <template #mainInfos>
-                <div v-if="displayMetaFields.length > 0" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    <template v-for="fieldKey in displayMetaFields" :key="fieldKey">
-                        <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
-                            <div class="flex min-w-0 items-start justify-between gap-2">
-                                <div class="flex min-w-0 items-center gap-2">
-                                    <Icon
-                                        :source="getFieldIcon(fieldKey)"
-                                        :alt="getFieldLabel(fieldKey)"
-                                        size="xs"
-                                        class="flex-shrink-0 text-primary-300"
-                                        :style="getFieldIconStyle(fieldKey)"
-                                    />
-                                    <span
-                                        v-if="!shouldOmitLabelInMeta(fieldKey)"
-                                        class="truncate text-xs font-semibold uppercase text-primary-300"
-                                    >
-                                        {{ getEntityFieldShortLabel(fieldKey, getFieldLabel(fieldKey)) }}
-                                    </span>
-                                </div>
-                                <div class="flex max-w-[18rem] min-w-0 flex-wrap items-center justify-end gap-1.5">
-                                    <CellRenderer
-                                        :cell="getCell(fieldKey)"
-                                        ui-color="primary"
-                                        class="whitespace-normal break-words [&_.inline-flex]:min-w-0"
-                                    />
-                                    <SpecializationStyleChip
-                                        v-if="fieldKey === 'specialization' && specializationStyleKey"
-                                        :style-key="specializationStyleKey"
-                                        :specialization-slug="specializationSlug"
-                                        appearance="badge"
-                                        size="sm"
-                                    />
-                                </div>
-                            </div>
-                        </Tooltip>
-                    </template>
-                </div>
-                <div
-                    v-if="canShowField('npc_summary_relations') && hasRelationsChips"
-                    class="mt-3 rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
+                <component
+                    :is="titleTag"
+                    class="min-w-0 break-words text-xl font-bold text-primary-100 md:text-2xl"
                 >
-                    <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
-                        Relations & contenus
-                    </p>
-                    <CellRenderer
-                        :cell="getCell('npc_summary_relations')"
-                        ui-color="primary"
-                        class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
-                    />
-                </div>
+                    <CellRenderer :cell="getCell('creature_name')" ui-color="primary" />
+                </component>
             </template>
 
-            <template v-if="physicalDescription" #subtitle>
+            <template v-if="showLevelSelect" #level>
+                <CreatureLevelSelect
+                    size="lg"
+                    hide-label
+                    class="shrink-0"
+                />
+            </template>
+
+            <template v-if="showCareerInline" #career>
+                <CreatureSheetCareer
+                    kind="npc"
+                    :breed-name="breedData?.name || ''"
+                    :breed-icon="breedIcon"
+                    :specialization-name="specializationData?.name || ''"
+                    :specialization-icon="specializationIcon"
+                    :style-key="specializationStyleKey"
+                    :specialization-slug="specializationSlug"
+                />
+            </template>
+
+            <template v-if="detailFields.length" #secondary>
+                <CreatureSheetMeta
+                    v-for="fieldKey in detailFields"
+                    :key="fieldKey"
+                    :field-key="fieldKey"
+                    :cell="getMetaCell(fieldKey)"
+                    :label="getFieldLabel(fieldKey)"
+                    :icon="getFieldIcon(fieldKey)"
+                    :icon-style="getFieldIconStyle(fieldKey)"
+                    :tooltip="getFieldTooltip(fieldKey)"
+                />
+            </template>
+
+            <template v-if="physicalDescription" #description>
                 <RichTextReadonlyView
                     :html="physicalDescription"
-                    class="text-sm leading-relaxed text-primary-200 md:text-base"
+                    class="text-sm leading-snug text-primary-200"
                 />
+            </template>
+
+            <template v-if="storyText" #history>
+                <RichTextReadonlyView :html="storyText" class="text-sm text-primary-100" />
             </template>
 
             <template #actions>
@@ -506,7 +516,7 @@ const handleAction = async (actionKey) => {
                     />
                 </div>
             </template>
-        </EntityViewHeader>
+        </CreatureSheetHeader>
 
         <CreatureMasteriesRead
             :languages="linkedLanguages"
@@ -523,10 +533,6 @@ const handleAction = async (actionKey) => {
             :npc-id="npcEntityId"
         />
 
-        <section v-if="storyText" class="space-y-2 border-t border-base-300 pt-3" aria-label="Histoire">
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Histoire</h3>
-            <RichTextReadonlyView :html="storyText" class="text-sm text-primary-100" />
-        </section>
         <section v-if="temperamentText" class="space-y-2" aria-label="Caractère">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractère</h3>
             <RichTextReadonlyView :html="temperamentText" class="text-sm text-primary-100" />
@@ -605,6 +611,20 @@ const handleAction = async (actionKey) => {
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Boutique</h3>
             <ShopViewText :shop="linkedShop" />
         </section>
+
+        <div
+            v-if="canShowField('npc_summary_relations') && hasRelationsChips"
+            class="rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
+        >
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
+                Relations & contenus
+            </p>
+            <CellRenderer
+                :cell="getCell('npc_summary_relations')"
+                ui-color="primary"
+                class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
+            />
+        </div>
 
         <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="border-t border-base-300 pt-3">
             <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">

@@ -1,6 +1,6 @@
 <script setup>
 /**
- * Inventaire DofusBook : paperdoll au centre, grille à onglets à droite.
+ * Inventaire DofusBook : paperdoll, grille à onglets à droite dès md, empilés et centrés en dessous.
  *
  * @description
  * Silhouette de classe (femelle par défaut, bascule F/M) ou image monstre,
@@ -1048,9 +1048,9 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="creature-kit-paperdoll space-y-2" data-cy="creature-kit-paperdoll">
-        <div class="grid gap-3 md:grid-cols-[minmax(20.75rem,22rem)_auto] md:justify-start">
-            <div ref="paperdollColumnRef" class="space-y-1.5">
-                <div v-if="showGenderToggle" class="flex items-center justify-end gap-2">
+        <div class="grid justify-items-center gap-2 md:grid-cols-[minmax(20.75rem,22rem)_auto] md:justify-start md:justify-items-stretch md:gap-3">
+            <div ref="paperdollColumnRef" class="flex w-full max-w-[22rem] flex-col items-center gap-1.5 md:max-w-none md:items-stretch">
+                <div v-if="showGenderToggle" class="flex w-full max-w-[20.75rem] items-center justify-end gap-2">
                     <div
                         class="join"
                         role="group"
@@ -1077,24 +1077,25 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <div class="creature-paperdoll-board" role="list" aria-label="Emplacements portés">
-                    <div class="creature-paperdoll-body" aria-hidden="true">
+                <div class="creature-paperdoll-fit">
+                    <div class="creature-paperdoll-board" role="list" aria-label="Emplacements portés">
+                        <div class="creature-paperdoll-body" aria-hidden="true">
                         <Image
                             v-if="silhouetteUrl"
                             :src="silhouetteUrl"
                             :alt="isNpc ? 'Silhouette de classe' : 'Silhouette du monstre'"
                             fit="contain"
-                            class="creature-paperdoll-silhouette h-full w-full"
-                        />
-                    </div>
-                    <div
-                        v-for="box in PAPERDOLL_SLOTS"
-                        :key="box.key"
-                        class="creature-paperdoll-slot"
-                        :class="SLOT_AREA_CLASS[box.area]"
-                        role="listitem"
-                        :aria-label="box.label"
-                    >
+                                class="creature-paperdoll-silhouette h-full w-full"
+                            />
+                        </div>
+                        <div
+                            v-for="box in PAPERDOLL_SLOTS"
+                            :key="box.key"
+                            class="creature-paperdoll-slot"
+                            :class="SLOT_AREA_CLASS[box.area]"
+                            role="listitem"
+                            :aria-label="box.label"
+                        >
                         <Tooltip
                             v-if="isPlaceholderSlot(box.slot)"
                             class="h-full w-full"
@@ -1148,6 +1149,7 @@ onBeforeUnmount(() => {
                         >
                             <Icon :source="box.emptyIcon" :alt="box.label" size="sm" class="h-6 w-6 opacity-35" />
                         </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1176,8 +1178,8 @@ onBeforeUnmount(() => {
                 </TransitionGroup>
             </div>
 
-            <div class="space-y-1.5">
-                <div ref="inventoryToolbarRef" class="flex items-center justify-between gap-2">
+            <div class="flex w-full min-w-0 max-w-full flex-col items-center gap-1.5 md:items-start">
+                <div ref="inventoryToolbarRef" class="flex w-full items-center justify-center gap-2 md:justify-between">
                     <div class="tabs tabs-boxed tabs-xs" role="tablist" aria-label="Inventaire">
                         <button
                             v-for="tab in TABS"
@@ -1569,11 +1571,33 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.creature-kit-paperdoll {
+    container-type: inline-size;
+}
+
+.creature-paperdoll-fit {
+    container-type: inline-size;
+    display: flex;
+    width: min(20.75rem, 100%);
+    justify-content: center;
+}
+
 .creature-paperdoll-board {
     position: relative;
     width: 20.75rem;
     height: 25.6rem;
     margin-inline: auto;
+}
+
+@container (max-width: 20.74rem) {
+    .creature-paperdoll-fit {
+        height: calc(25.6rem * 100cqw / 20.75rem);
+    }
+
+    .creature-paperdoll-board {
+        transform: scale(calc(100cqw / 20.75rem));
+        transform-origin: top center;
+    }
 }
 
 .creature-paperdoll-body {
@@ -1657,6 +1681,22 @@ onBeforeUnmount(() => {
     justify-content: start;
     width: max-content;
     max-width: 100%;
+    margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+    .creature-inventory-grid {
+        margin-inline: 0;
+    }
+}
+
+@container (max-width: 20.5rem) {
+    .creature-inventory-grid:not(.creature-inventory-grid--panoplies):not(.creature-inventory-grid--picker) {
+        width: 100%;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 0.12rem;
+        justify-content: stretch;
+    }
 }
 
 .creature-inventory-grid--panoplies,

@@ -7,7 +7,6 @@ import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Monster } from "@/Models/Entity/Monster";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
-import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityViewFullWrapper from "@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue";
 import MonsterViewFull from "@/Pages/Molecules/entity/monster/MonsterViewFull.vue";
 
@@ -43,15 +42,14 @@ const goEdit = () => {
     <Head :title="`Monstre : ${creatureName}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.monsters.index">
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.monsters.index"
+            :entity="monster"
+            show-edit
+            @edit="goEdit"
+        >
             <div class="space-y-6">
-                <div class="flex justify-end gap-2">
-                    <Btn v-if="monster?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
-                        Modifier
-                    </Btn>
-                </div>
-
                 <MonsterViewFull
                     :monster="monster"
                     :show-actions="true"

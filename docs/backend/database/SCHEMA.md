@@ -40,6 +40,10 @@ erDiagram
     created_at : timestamp
     updated_at : timestamp
   }
+  APTITUDE_CREATURE {
+    aptitude_id : bigint(20) unsigned
+    creature_id : bigint(20) unsigned
+  }
   APTITUDE_SPECIALIZATION {
     aptitude_id : bigint(20) unsigned
     specialization_id : bigint(20) unsigned
@@ -588,6 +592,9 @@ erDiagram
     creature_id : bigint(20) unsigned
     item_id : bigint(20) unsigned
     quantity : int(10) unsigned
+    equipped : tinyint(1)
+    slot : varchar(32)
+    slot_index : tinyint(3) unsigned
   }
   CREATURE_RESOURCE {
     creature_id : bigint(20) unsigned
@@ -1774,6 +1781,8 @@ erDiagram
   }
   ADMIN_ACTIVITY_LOGS }o--|| USERS : "FK actor_id"
   AI_GENERATION_RUNS }o--|| USERS : "FK user_id"
+  APTITUDE_CREATURE }o--|| APTITUDES : "FK aptitude_id"
+  APTITUDE_CREATURE }o--|| CREATURES : "FK creature_id"
   APTITUDE_SPECIALIZATION }o--|| APTITUDES : "FK aptitude_id"
   APTITUDE_SPECIALIZATION }o--|| SPECIALIZATIONS : "FK specialization_id"
   APTITUDES }o--|| USERS : "FK created_by"

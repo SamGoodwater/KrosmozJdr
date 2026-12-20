@@ -6,7 +6,7 @@
  * <LanguageViewFull :language="language" />
  */
 import { computed } from "vue";
-import { Head, usePage } from "@inertiajs/vue3";
+import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Language } from "@/Models/Entity/Language";
 import Container from "@/Pages/Atoms/data-display/Container.vue";
@@ -26,6 +26,11 @@ const language = computed(() => {
 });
 
 setPageTitle(`Langue : ${language.value.name || "-"}`);
+
+const goEdit = () => {
+    if (!language.value.id) return;
+    router.visit(route("entities.languages.edit", { language: language.value.id }));
+};
 </script>
 
 <template>
@@ -37,6 +42,9 @@ setPageTitle(`Langue : ${language.value.name || "-"}`);
             back-route="pages.show"
             :back-route-params="{ page: 'bibliotheque-language' }"
             back-label="Langues"
+            :entity="language"
+            show-edit
+            @edit="goEdit"
         >
             <LanguageViewFull :language="language" :show-actions="true" />
         </EntityViewFullWrapper>

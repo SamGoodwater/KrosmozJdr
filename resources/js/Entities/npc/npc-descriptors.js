@@ -715,15 +715,15 @@ export function getNpcFieldDescriptors(ctx = {}) {
           defaultVisible: false,
         },
         defaultVisible: { xs: false, sm: false, md: true, lg: true, xl: true },
-        cell: { sizes: { xs: { mode: "badge" }, sm: { mode: "badge" }, md: { mode: "badge" }, lg: { mode: "badge" }, xl: { mode: "badge" } } },
+        cell: { sizes: { xs: { mode: "text" }, sm: { mode: "text" }, md: { mode: "text" }, lg: { mode: "text" }, xl: { mode: "text" } } },
       },
       display: {
         sizes: {
-          xs: { mode: "badge" },
-          sm: { mode: "badge" },
-          md: { mode: "badge" },
-          lg: { mode: "badge" },
-          xl: { mode: "badge" },
+          xs: { mode: "text" },
+          sm: { mode: "text" },
+          md: { mode: "text" },
+          lg: { mode: "text" },
+          xl: { mode: "text" },
         },
       },
       edit: {

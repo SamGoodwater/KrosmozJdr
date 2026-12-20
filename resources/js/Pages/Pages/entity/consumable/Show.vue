@@ -9,7 +9,6 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { usePageTitle } from '@/Composables/layout/usePageTitle';
 import { Consumable } from '@/Models/Entity/Consumable';
 import Container from '@/Pages/Atoms/data-display/Container.vue';
-import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityViewFullWrapper from '@/Pages/Molecules/entity/shared/EntityViewFullWrapper.vue';
 import ConsumableViewFull from '@/Pages/Molecules/entity/consumable/ConsumableViewFull.vue';
 
@@ -40,17 +39,14 @@ const goEdit = () => {
     <Head :title="`Consommable : ${consumable?.name || '-'}`" />
 
     <Container class="space-y-6 pb-8">
-        <EntityViewFullWrapper :show-back-button="true" back-route="entities.consumables.index">
-            <div class="space-y-6">
-                <div class="flex justify-end gap-2">
-                    <Btn v-if="consumable?.can?.update" color="primary" @click="goEdit">
-                        <i class="fa-solid fa-pen mr-2" aria-hidden="true"></i>
-                        Modifier
-                    </Btn>
-                </div>
-
-                <ConsumableViewFull :consumable="consumable" :show-actions="true" />
-            </div>
+        <EntityViewFullWrapper
+            :show-back-button="true"
+            back-route="entities.consumables.index"
+            :entity="consumable"
+            show-edit
+            @edit="goEdit"
+        >
+            <ConsumableViewFull :consumable="consumable" :show-actions="true" />
         </EntityViewFullWrapper>
     </Container>
 </template>

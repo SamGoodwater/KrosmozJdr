@@ -32,6 +32,7 @@ describe('npc-descriptors', () => {
             const descriptors = getNpcFieldDescriptors();
             expect(descriptors.npc_role.edit.form.type).toBe('richtext');
             expect(descriptors.size.edit.form.type).toBe('text');
+            expect(descriptors.size.display.sizes.md.mode).toBe('text');
             expect(descriptors.weight.key).toBe('weight');
             expect(descriptors.temperament.edit.form.type).toBe('richtext');
             expect(descriptors.size.table.filterable.id).toBe('size');
