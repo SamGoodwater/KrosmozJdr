@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur la fiche Full, la réserve de Wakfu se modifie comme les autres caractéristiques : un bonus, ou un total forcé. Les boutons PV, PA et PM à côté de Généralité ont disparu ; le crayon de chaque case suffit. Un PNJ a deux « Choix de carrière » : un pour les scores, un pour les compétences. À chaque palier, les maîtrises et les expertises se prennent dans des sélecteurs, autant qu’il y a de places. L’expertise ne propose que les compétences déjà maîtrisées, y compris celles de la classe. Retirer une maîtrise plus tôt retire aussi l’expertise qui s’y appuyait, pour que l’enregistrement ne bloque plus."
+    "description": "Sur la fiche Full, le bloc Généralité montre les dés de vie, l’épuisement et, pour un PNJ, les jets contre la mort. Un double-clic sur les dés de vie permet de lancer une récupération et d’ajouter le résultat aux points de vie, sans dépasser le maximum. L’épuisement va de 0 à 6 ; au survol, les six malus s’affichent centrés sous la case ou au-dessus, sans recouvrir le bloc, grisés s’ils ne s’appliquent pas encore. Les jets contre la mort se notent avec trois succès et trois têtes, sans lancer le dé pour l’instant."
   },
   {
     "path": "backend/_ai.md",

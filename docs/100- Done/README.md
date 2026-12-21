@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Dés de vie, épuisement et jets contre la mort
+
+Sur la fiche Full, le bloc Généralité montre aussi les dés de vie, l’épuisement et, pour un PNJ, les jets contre la mort. Un double-clic sur les dés de vie ouvre un panneau : on dit combien de dés on dépense, on écrit ce qu’on récupère (par exemple trois pains `1d4+1d6+1d8`, plus une valeur fixe), on lance, puis on ajoute le résultat aux points de vie sans dépasser le maximum. L’épuisement se règle de 0 à 6. Au survol, les six malus apparaissent centrés sous la case, ou au-dessus s’il manque de place, sans recouvrir le bloc. Ceux qui ne concernent pas encore le personnage restent visibles, en grisé. Les jets contre la mort se notent avec trois succès et trois têtes : un clic change l’état. Le jet lui-même viendra plus tard. Un monstre n’a pas ces jets.
+
 ## Décembre 2026 — Santé de séance et niveau de fiche
 
 Sur la fiche Full, un double-clic sur les points de vie, les PV temporaires ou le bouclier ouvre un panneau rapide, même lorsque l’infobulle de survol est affichée. On y inscrit des dégâts, déjà précédés d’un moins, ou un soin, un nombre ou une formule de dés. Les raccourcis et les boutons − / + s’additionnent dans le champ ; une formule reçoit seulement ±n à la suite. Les dégâts passent d’abord par le bouclier, puis les PV temporaires, puis les PV. Un interrupteur peut laisser le bouclier intact. Un soin ne rend que des PV. On peut aussi ajouter du bouclier, ou poser des PV temporaires : le plus haut reste. En bas, « Fixer les valeurs » remplace les PV, les PV temporaires ou le bouclier au lieu de les modifier. Changer le niveau lu, y compris avec le champ personnalisé ou une fiche à plusieurs niveaux, recalcule les scores, les maîtrises, le grimoire, les langues, les traits et le reste de la carrière.

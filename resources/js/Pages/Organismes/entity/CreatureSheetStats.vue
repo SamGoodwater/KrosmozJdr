@@ -12,6 +12,8 @@
  * @props {Object|null} runtime
  * @props {boolean} [canEditVitals]
  * @props {boolean} [inModal]
+ * @props {'npc'|'monster'|string|null} [creatureKind]
+ * @props {number|string|null} [hitDie]
  *
  * @example
  * <CreatureSheetStats :entity="creature" :groups="groups" :runtime="runtime" can-edit-vitals />
@@ -30,6 +32,8 @@ const props = defineProps({
     runtime: { type: Object, default: null },
     canEditVitals: { type: Boolean, default: false },
     inModal: { type: Boolean, default: false },
+    creatureKind: { type: String, default: null },
+    hitDie: { type: [Number, String], default: null },
 });
 
 const selection = injectCreatureLevelSelection();
@@ -67,6 +71,8 @@ const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value =
                 :show-formulas="showFormulas"
                 :can-edit="canEditVitals"
                 :creature-id="creatureId"
+                :creature-kind="creatureKind"
+                :hit-die="hitDie"
             />
         </section>
 

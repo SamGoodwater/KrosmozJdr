@@ -2102,7 +2102,7 @@
   },
   {
     "name": "CreatureGeneralityBoard",
-    "description": "CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées. Double-clic PV / PV temp. / bouclier : panneau de santé.",
+    "description": "CreatureGeneralityBoard — Bloc principal de généralité, en cases bordées.",
     "props": [
       {
         "name": "runtime",
@@ -2128,10 +2128,33 @@
         "name": "creatureId",
         "type": "number|string|null",
         "desc": ""
+      },
+      {
+        "name": "creatureKind",
+        "type": "string|null",
+        "desc": ""
       }
     ],
     "slots": [],
     "file": "entity/shared/CreatureGeneralityBoard.vue"
+  },
+  {
+    "name": "CreatureExhaustionMeter",
+    "description": "Niveau d’épuisement 0–6. Au survol, les six malus s’affichent centrés sous la case ou au-dessus, sans recouvrir le bloc.",
+    "props": [
+      {
+        "name": "level",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "canEdit",
+        "type": "boolean",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureExhaustionMeter.vue"
   },
   {
     "name": "CreatureAbilityCubes",

@@ -564,6 +564,7 @@ const handleAction = async (actionKey) => {
                 :runtime="creatureRuntimeStats"
                 :can-edit-vitals="canEditKit"
                 :in-modal="inModal"
+                creature-kind="monster"
             />
         </section>
 
