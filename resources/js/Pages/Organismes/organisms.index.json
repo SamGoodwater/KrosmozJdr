@@ -948,6 +948,67 @@
     "file": "entity/CreatureSheetEditLayer.vue"
   },
   {
+    "name": "CreaturePlayHealthModal",
+    "description": "Modal de séance : dégâts, soins, bouclier et PV temporaires.",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "currents",
+        "type": "{ life: number, temp: number, shield: number }",
+        "desc": ""
+      },
+      {
+        "name": "maxLife",
+        "type": "number|null",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/CreaturePlayHealthModal.vue"
+  },
+  {
+    "name": "CreaturePlayHitDiceModal",
+    "description": "Modal de séance : dépenser des dés de vie ou lancer une récupération.",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "remaining",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "dieSides",
+        "type": "number|null",
+        "desc": ""
+      },
+      {
+        "name": "life",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "maxLife",
+        "type": "number|null",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/CreaturePlayHitDiceModal.vue"
+  },
+  {
     "name": "CreatureComposableCharacteristicsEditor",
     "description": "Éditeur Inertia des totaux / contextes composables d’une créature liée (monstre ou PNJ). Une catégorie à la fois (onglets collés). Les aides Total / Contexte sont des infobulles. La colonne de droite reprend la vue minimale et suit la saisie.",
     "props": [],
@@ -960,13 +1021,6 @@
     "props": [],
     "slots": [],
     "file": "entity/CreatureCharacteristicEditModal.vue"
-  },
-  {
-    "name": "CreaturePlayHealthModal",
-    "description": "Modal Full : dégâts, soins, bouclier et PV temporaires de séance.",
-    "props": [],
-    "slots": [],
-    "file": "entity/CreaturePlayHealthModal.vue"
   },
   {
     "name": "CreateEntityModal",

@@ -11,19 +11,25 @@
  * Chaque case montre l’icône et la valeur côte à côte, le nom en dessous.
  * Survol = détail. Clic −1, clic droit +1. Double-clic sur les PV, les PV
  * temporaires ou le bouclier ouvre le panneau de santé. Cliquer une unité
- * de Wakfu remet les PA de Wakfu au max.
+ * de Wakfu remet les PA de Wakfu au max. En dessous : dés de vie (double-clic
+ * pour récupérer), épuisement 0–6, et jets contre la mort hors monstre.
  *
  * @props {Object|null} runtime
  * @props {number|string|null} levelEffective
  * @props {boolean} [showFormulas]
  * @props {boolean} [canEdit]
  * @props {number|string|null} creatureId
+ * @props {'npc'|'monster'|string|null} [creatureKind]
+ * @props {number|string|null} [hitDie]
  */
 import { computed, onBeforeUnmount, ref } from "vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicHover from "@/Pages/Molecules/data-display/CharacteristicHover.vue";
 import { useCreaturePlayVitals } from "@/Composables/entity/useCreaturePlayVitals";
 import CreaturePlayHealthModal from "@/Pages/Organismes/entity/CreaturePlayHealthModal.vue";
+import CreaturePlayHitDiceModal from "@/Pages/Organismes/entity/CreaturePlayHitDiceModal.vue";
+import CreatureExhaustionMeter from "@/Pages/Molecules/entity/shared/CreatureExhaustionMeter.vue";
+import { parseHitDieSides } from "@/Utils/entity/creaturePlaySurvival";
 import {
     creatureFormulaItem,
     creatureFormulaViewModel,
@@ -40,6 +46,8 @@ const props = defineProps({
     showFormulas: { type: Boolean, default: false },
     canEdit: { type: Boolean, default: false },
     creatureId: { type: [Number, String], default: null },
+    creatureKind: { type: String, default: null },
+    hitDie: { type: [Number, String], default: null },
 });
 
 const maxima = computed(() => ({
@@ -47,7 +55,14 @@ const maxima = computed(() => ({
     pa: creatureStatTotal(props.runtime, props.levelEffective, "pa"),
     pm: creatureStatTotal(props.runtime, props.levelEffective, "pm"),
     wakfu: creatureStatTotal(props.runtime, props.levelEffective, "wakfu_reserve_creature"),
+    hitDice: Math.max(0, Math.round(Number(props.levelEffective) || 0)),
 }));
+
+const hitDieSides = computed(() =>
+    parseHitDieSides(props.hitDie)
+        ?? parseHitDieSides(creatureStatTotal(props.runtime, props.levelEffective, "hit_dice")),
+);
+const showDeathSaves = computed(() => props.creatureKind !== "monster");
 
 const {
     currents,
@@ -59,12 +74,16 @@ const {
     setLife,
     setShield,
     setTemp,
+    recoverWithHitDice,
+    toggleDeathSuccess,
+    toggleDeathFailure,
 } = useCreaturePlayVitals(
     () => props.creatureId,
     maxima,
 );
 const sheetEdit = injectCreatureSheetEdit();
 const healthOpen = ref(false);
+const hitDiceOpen = ref(false);
 let vitalClickTimer = null;
 
 onBeforeUnmount(() => {
@@ -143,13 +162,13 @@ const masteryDisplay = computed(() => {
 });
 
 /**
- * @param {'life'|'pa'|'pm'|'wakfuPa'|'temp'|'shield'} key
+ * @param {'life'|'pa'|'pm'|'wakfuPa'|'temp'|'shield'|'hitDice'} key
  * @param {MouseEvent} event
  */
 function onVitalClick(key, event) {
     if (!props.canEdit) return;
     event.preventDefault();
-    if (key === "life" || key === "temp" || key === "shield") {
+    if (key === "life" || key === "temp" || key === "shield" || key === "hitDice") {
         if (vitalClickTimer) clearTimeout(vitalClickTimer);
         vitalClickTimer = setTimeout(() => {
             vitalClickTimer = null;
@@ -174,6 +193,57 @@ function onHealthOpen(event) {
     }
     if (!props.canEdit) return;
     healthOpen.value = true;
+}
+
+/**
+ * Double-clic : récupération par dés de vie ou consommables.
+ *
+ * @param {MouseEvent} event
+ */
+function onHitDiceOpen(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (vitalClickTimer) {
+        clearTimeout(vitalClickTimer);
+        vitalClickTimer = null;
+    }
+    if (!props.canEdit) return;
+    hitDiceOpen.value = true;
+}
+
+/**
+ * @param {{ spent: number, amount: number }} payload
+ */
+function onHitDiceRecover(payload) {
+    recoverWithHitDice(Number(payload?.spent) || 0, Number(payload?.amount) || 0);
+}
+
+/**
+ * @param {number} delta
+ */
+function onExhaustionNudge(delta) {
+    if (!props.canEdit) return;
+    nudge("exhaustion", delta);
+}
+
+/**
+ * @param {number} index
+ * @param {MouseEvent} event
+ */
+function onDeathSuccess(index, event) {
+    event.preventDefault();
+    if (!props.canEdit) return;
+    toggleDeathSuccess(index);
+}
+
+/**
+ * @param {number} index
+ * @param {MouseEvent} event
+ */
+function onDeathFailure(index, event) {
+    event.preventDefault();
+    if (!props.canEdit) return;
+    toggleDeathFailure(index);
 }
 
 /**
@@ -226,7 +296,7 @@ function onHealthSetTemp(payload) {
 }
 
 /**
- * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'} key
+ * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'|'hitDice'} key
  * @param {MouseEvent} event
  */
 function onVitalContext(key, event) {
@@ -239,7 +309,7 @@ function onVitalContext(key, event) {
 /**
  * Flèche haut ou Maj+Entrée : +1, pour le clavier.
  *
- * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'} key
+ * @param {'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'|'hitDice'} key
  * @param {KeyboardEvent} event
  */
 function onVitalKey(key, event) {
@@ -262,7 +332,7 @@ function onWakfuCharge(event) {
 </script>
 
 <template>
-    <div class="creature-generality flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5">
+    <div class="creature-generality relative flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5 overflow-visible">
         <div class="creature-generality-main grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
             <div class="relative col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
                 <CreatureSheetEditButton
@@ -539,6 +609,78 @@ function onWakfuCharge(event) {
             </div>
         </div>
 
+        <div
+            class="grid w-full gap-1.5 overflow-visible"
+            :class="showDeathSaves ? 'grid-cols-3' : 'grid-cols-2'"
+        >
+            <button
+                type="button"
+                class="flex min-h-[3.75rem] w-full flex-col items-center justify-center rounded-box border border-base-300 bg-base-200/35 px-1"
+                :aria-label="`Dés de vie ${currents.hitDice} sur ${maxima.hitDice}${hitDieSides ? `, d${hitDieSides}` : ''}`"
+                title="Double-clic : récupérer des points de vie"
+                @click="onVitalClick('hitDice', $event)"
+                @dblclick="onHitDiceOpen"
+                @contextmenu="onVitalContext('hitDice', $event)"
+                @keydown="onVitalKey('hitDice', $event)"
+            >
+                <span class="flex items-center gap-1">
+                    <Icon source="fa-solid fa-dice-d20" size="md" aria-hidden="true" />
+                    <span class="text-lg font-bold leading-none tabular-nums">
+                        {{ currents.hitDice }}
+                        <span class="text-xs font-semibold text-base-content/70">/ {{ maxima.hitDice }}</span>
+                    </span>
+                </span>
+                <span class="text-[0.6rem] font-semibold uppercase tracking-wide text-base-content/60">
+                    Dés de vie<span v-if="hitDieSides"> · d{{ hitDieSides }}</span>
+                </span>
+            </button>
+
+            <CreatureExhaustionMeter
+                :level="currents.exhaustion"
+                :can-edit="canEdit"
+                @nudge="onExhaustionNudge"
+            />
+
+            <div
+                v-if="showDeathSaves"
+                class="flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-box border border-base-300 bg-base-200/35 px-1 py-1"
+            >
+                <div class="flex items-center gap-1" role="group" aria-label="Succès contre la mort">
+                    <button
+                        v-for="(filled, index) in currents.deathSuccesses"
+                        :key="`death-success-${index}`"
+                        type="button"
+                        class="flex size-5 items-center justify-center rounded-full border text-[0.65rem]"
+                        :class="filled
+                            ? 'border-success bg-success text-success-content'
+                            : 'border-base-300 bg-base-100/50 text-base-content/40'"
+                        :aria-pressed="filled"
+                        :aria-label="`Succès ${index + 1} contre la mort`"
+                        @click="onDeathSuccess(index, $event)"
+                    >
+                        <Icon source="fa-solid fa-heart" size="xs" aria-hidden="true" />
+                    </button>
+                </div>
+                <div class="flex items-center gap-1" role="group" aria-label="Échecs contre la mort">
+                    <button
+                        v-for="(filled, index) in currents.deathFailures"
+                        :key="`death-failure-${index}`"
+                        type="button"
+                        class="flex size-5 items-center justify-center rounded-full border"
+                        :class="filled
+                            ? 'border-error bg-error text-error-content'
+                            : 'border-base-300 bg-base-100/50 text-base-content/35'"
+                        :aria-pressed="filled"
+                        :aria-label="`Échec ${index + 1} contre la mort`"
+                        @click="onDeathFailure(index, $event)"
+                    >
+                        <Icon source="fa-solid fa-skull" size="xs" aria-hidden="true" />
+                    </button>
+                </div>
+                <span class="text-[0.55rem] font-semibold uppercase tracking-wide text-base-content/60">Contre la mort</span>
+            </div>
+        </div>
+
         <CreaturePlayHealthModal
             :open="healthOpen"
             :currents="currents"
@@ -551,6 +693,16 @@ function onWakfuCharge(event) {
             @set-life="onHealthSetLife"
             @set-shield="onHealthSetShield"
             @set-temp="onHealthSetTemp"
+        />
+        <CreaturePlayHitDiceModal
+            :open="hitDiceOpen"
+            :remaining="currents.hitDice"
+            :max="maxima.hitDice"
+            :die-sides="hitDieSides"
+            :life="currents.life"
+            :max-life="maxima.life"
+            @close="hitDiceOpen = false"
+            @recover="onHitDiceRecover"
         />
     </div>
 </template>

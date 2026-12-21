@@ -588,6 +588,8 @@ const handleAction = async (actionKey) => {
                 :runtime="effectiveRuntime"
                 :can-edit-vitals="canEditKit"
                 :in-modal="inModal"
+                creature-kind="npc"
+                :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
             />
         </section>
 

@@ -113,4 +113,37 @@ describe("useCreaturePlayVitals", () => {
 
         scope.stop();
     });
+
+    it("dépense des dés de vie et soigne sans dépasser le maximum", () => {
+        const scope = effectScope();
+        const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2, hitDice: 4 });
+        const vitals = scope.run(() => useCreaturePlayVitals(() => 90, maxima));
+
+        expect(vitals.currents.value.hitDice).toBe(4);
+        vitals.setLife(6);
+        const recovered = vitals.recoverWithHitDice(2, 8);
+        expect(recovered.ok).toBe(true);
+        expect(vitals.currents.value.hitDice).toBe(2);
+        expect(vitals.currents.value.life).toBe(10);
+
+        scope.stop();
+    });
+
+    it("règle l’épuisement et bascule les jets contre la mort", () => {
+        const scope = effectScope();
+        const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2, hitDice: 3 });
+        const vitals = scope.run(() => useCreaturePlayVitals(() => 91, maxima));
+
+        vitals.nudge("exhaustion", 2);
+        expect(vitals.currents.value.exhaustion).toBe(2);
+        vitals.nudge("exhaustion", 10);
+        expect(vitals.currents.value.exhaustion).toBe(6);
+
+        vitals.toggleDeathFailure(0);
+        vitals.toggleDeathSuccess(2);
+        expect(vitals.currents.value.deathFailures).toEqual([true, false, false]);
+        expect(vitals.currents.value.deathSuccesses).toEqual([false, false, true]);
+
+        scope.stop();
+    });
 });
