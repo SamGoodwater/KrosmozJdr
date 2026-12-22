@@ -36,6 +36,7 @@ import { CREATURE_ABILITY_STAT_DEFS } from "@/Utils/Entity/creatureCharacteristi
 import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
 import { sheetEditColumn } from "@/Utils/entity/creatureSheetEdit";
 import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
+import { useSheetPlayRoll } from "@/Composables/entity/useSheetPlayRoll";
 
 const props = defineProps({
     groups: { type: Array, default: () => [] },
@@ -45,6 +46,7 @@ const props = defineProps({
 });
 
 const sheetEdit = injectCreatureSheetEdit();
+const { onPlayRollDblClick } = useSheetPlayRoll();
 const showCareer = computed(() => Boolean(sheetEdit?.canEdit?.value) && sheetEdit?.kind?.value === "npc");
 
 /**
@@ -222,6 +224,11 @@ function passiveText(item) {
                         :key="item.def?.key || item.skillName"
                         class="flex items-center gap-1"
                         @contextmenu="onEdit($event, item)"
+                        @dblclick="onPlayRollDblClick($event, {
+                            source: 'skill',
+                            key: item.def?.key,
+                            body: item.skillName || 'Compétence',
+                        })"
                     >
                         <CreatureSheetEditButton
                             v-if="sheetEdit?.canEdit?.value"

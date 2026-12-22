@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Journal de table
+
+Un panneau à droite, comme un chat, garde les messages et les jets. Sans scénario, c’est le journal personnel. Avec un scénario, le créateur et les membres de la table le partagent. On tape un texte ou `/r 1d20`. Sur la fiche, un double-clic lance Perception, une sauvegarde, l’initiative. L’avantage lance deux fois et garde le meilleur. On peut épingler le panneau pour que la page se décale.
+
 ## Décembre 2026 — Historique de fiche
 
 Sur la fiche Full d’un PNJ ou d’un monstre, **Historique** se place à côté de l’état et de Modifier. On y retrouve les actions notables : un soin consommé, une bière, un sort, les PV, les dés, un changement de fiche. Un effet Instantané s’applique tout de suite et n’encombre plus le bloc des effets temporaires. L’historique reste après rechargement, et se lit même sans droit de modifier.

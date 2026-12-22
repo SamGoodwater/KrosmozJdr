@@ -34,6 +34,7 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import { useFavoritesUiStore } from "@/Composables/store/useFavoritesUiStore";
+import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 import {
     ensureFavoritesLoaded,
     invalidateFavoritesCache,
@@ -45,6 +46,7 @@ import { usePage } from "@inertiajs/vue3";
 const { pageTitle, hasPageHeader } = usePageTitle();
 const { isAuthenticated } = usePermissions();
 const favoritesUi = useFavoritesUiStore();
+const playLog = usePlayLogStore();
 const page = usePage();
 
 function openFavorites() {
@@ -112,6 +114,20 @@ defineProps({
                             alt=""
                             class="transition-colors duration-200"
                         />
+                    </Btn>
+                </Tooltip>
+                <Tooltip v-if="isAuthenticated" content="Journal de table" placement="bottom">
+                    <Btn
+                        variant="link"
+                        color="neutral"
+                        square
+                        class="header-favorites-btn text-base-content/45 hover:text-base-content transition-colors duration-200"
+                        aria-label="Journal de table"
+                        title="Journal de table"
+                        data-cy="header-play-log-btn"
+                        @click="playLog.togglePanel()"
+                    >
+                        <i class="fa-solid fa-dice-d20 text-lg" aria-hidden="true"></i>
                     </Btn>
                 </Tooltip>
                 <LoggedHeaderContainer v-if="isAuthenticated" />

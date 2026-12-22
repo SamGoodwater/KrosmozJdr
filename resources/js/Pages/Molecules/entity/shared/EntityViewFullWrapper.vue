@@ -4,7 +4,7 @@
  *
  * @description
  * Enveloppe une fiche Full avec un bouton retour liste optionnel,
- * l’état de l’entité, Historique sur PNJ / monstre, et Modifier
+ * l’état de l’entité, Historique et Journal sur PNJ / monstre, et Modifier
  * lorsque l’écriture est autorisée.
  *
  * @example
@@ -34,6 +34,8 @@ import EntityListBackButton from "@/Pages/Atoms/action/EntityListBackButton.vue"
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityStateBadge from "@/Pages/Atoms/data-display/EntityStateBadge.vue";
 import CreatureActionHistoryModal from "@/Pages/Molecules/entity/shared/CreatureActionHistoryModal.vue";
+import { usePermissions } from "@/Composables/permissions/usePermissions";
+import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 
 const props = defineProps({
     showBackButton: { type: Boolean, default: false },
@@ -49,6 +51,8 @@ const props = defineProps({
 const emit = defineEmits(["edit"]);
 
 const historyOpen = ref(false);
+const { isAuthenticated } = usePermissions();
+const playLog = usePlayLogStore();
 
 const entityState = computed(() => {
     const entity = props.entity;
@@ -70,7 +74,9 @@ const creatureId = computed(() => {
         ?? null;
 });
 
-const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value || props.showHistory);
+const showToolbar = computed(() =>
+    Boolean(entityState.value) || canUpdate.value || props.showHistory || (isAuthenticated.value && props.showHistory),
+);
 </script>
 
 <template>
@@ -86,6 +92,15 @@ const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value
                 :href="backHref"
                 :label="backLabel"
             />
+            <Btn
+                v-if="isAuthenticated && showHistory"
+                variant="ghost"
+                data-cy="entity-full-play-log"
+                @click="playLog.openPanel()"
+            >
+                <i class="fa-solid fa-dice-d20 mr-2" aria-hidden="true"></i>
+                Journal
+            </Btn>
 
             <div v-if="showToolbar" class="ml-auto flex items-center gap-2">
                 <EntityStateBadge

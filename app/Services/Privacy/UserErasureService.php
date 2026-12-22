@@ -168,6 +168,9 @@ class UserErasureService
         if (Schema::hasTable('user_favorites')) {
             DB::table('user_favorites')->where('user_id', $userId)->delete();
         }
+        if (Schema::hasTable('play_log_messages')) {
+            DB::table('play_log_messages')->where('user_id', $userId)->delete();
+        }
         if (Schema::hasTable('scrapping_jobs')) {
             DB::table('scrapping_jobs')->where('requested_by', $userId)->update(['requested_by' => null]);
         }

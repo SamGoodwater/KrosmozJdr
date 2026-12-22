@@ -48,6 +48,8 @@ import {
     LAYOUT_MAIN_CONTENT_MOBILE_BOTTOM_PAD_CLASS,
 } from "@/Composables/layout/viewport-breakpoints";
 import OverlayHostContainer from "@/Pages/Organismes/overlay/OverlayHostContainer.vue";
+import PlayLogPanel from "@/Pages/Organismes/play/PlayLogPanel.vue";
+import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 
 // Centralisation des classes Tailwind pour le layout
 const HEADER_HEIGHT_CLASS = 'h-18'    // 
@@ -58,6 +60,11 @@ const FLOATING_TOGGLE_HIDDEN_ON_MOBILE = LAYOUT_FLOATING_TOGGLE_HIDDEN_ON_MOBILE
 const MAIN_CONTENT_MOBILE_BOTTOM_PAD = LAYOUT_MAIN_CONTENT_MOBILE_BOTTOM_PAD_CLASS
 
 const { isHeaderOpen, toggleHeader } = useHeader();
+const playLog = usePlayLogStore();
+const page = usePage();
+const playLogPinned = computed(() =>
+    Boolean(page.props.auth?.isLogged && playLog.isOpen && playLog.pinned),
+);
 const { isMobile, isTablet, isDesktop } = useDevice();
 const { isSidebarOpen, toggleSidebar, closeSidebar } = useSidebar();
 
@@ -75,7 +82,8 @@ const mainClasses = computed(() => {
     const baseClasses = [
         // overflow-y seul sur le scrollport : overflow-x-clip ici cassait position:sticky
         // des enfants (entête d’édition d’entité, pieds de formulaire).
-        'right-0 bottom-0 top-0 overflow-y-auto fixed scrollbar-hide',
+        'bottom-0 top-0 overflow-y-auto fixed scrollbar-hide',
+        playLogPinned.value ? 'right-80' : 'right-0',
     ];
     
     // Ajouter le padding-top seulement si le header est ouvert ET qu'on n'est pas en mobile
@@ -254,6 +262,7 @@ onUnmounted(() => {
         <PinnedEntitiesHost />
         <EntitySurfaceHost />
         <FavoritesModal />
+        <PlayLogPanel />
         <SiteShortcutsModal />
         <CookieConsentBanner />
     </div>

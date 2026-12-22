@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur la fiche Full, les PV sont centrés, l’inventaire défile à la hauteur du paperdoll, un double-clic équipe ou consomme, et les effets temporaires restent sur la créature."
+    "description": "Un panneau de table garde les messages et les jets, personnels ou de scénario. Double-clic sur la fiche pour Perception, sauvegarde ou initiative."
   },
   {
     "path": "backend/_ai.md",
@@ -113,6 +113,16 @@
     "path": "features/dice/README.md",
     "title": "Dés et formules",
     "description": "Le moteur de formules de dés sert la barre de recherche et l’outil **Lanceur de dés**. Il restera le point d’entrée pour d’autres calculs JDR (stats de créatures, plus tard)."
+  },
+  {
+    "path": "features/play-log/_ai.md",
+    "title": "Journal de table — IA",
+    "description": "Chat persisté : messages et jets, personnel ou de scénario."
+  },
+  {
+    "path": "features/play-log/README.md",
+    "title": "Journal de table",
+    "description": "Le journal de table est un panneau latéral façon chat. Il garde les messages et les jets, pour un compte ou pour un scénario."
   },
   {
     "path": "features/effects/_ai.md",

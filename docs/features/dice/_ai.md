@@ -26,3 +26,4 @@
 - Conversion moyenne → dés : `diceEquivalents.js` (`suggestDice`, critique = dés ×2) ; UI barèmes : `CharacteristicScalesTool` / `SpellReferenceScalesModal`
 - Reconnu : dé, tranche **ou** opérateur (`50-17`). Un nombre seul (`12`) n’est pas une formule de recherche.
 - Historique : props `history` `{ formula, value }[]`, pas de localStorage / cookie.
+- Journal de table (persistant, `/r`, jets de fiche) : [../play-log/_ai.md](../play-log/_ai.md).
