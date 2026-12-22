@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
 use App\Models\Entity\Npc;
+use App\Models\User;
 use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Creature\CreatureKitSnapshot;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,9 @@ use Illuminate\Validation\ValidationException;
  * Mutations d’inventaire d’équipement (posséder, porter, retirer, supprimer).
  *
  * Chaque pièce touchée doit être `view` pour l’utilisateur : on n’ajoute
- * ni ne révèle un objet que la fiche lecture masquerait.
+ * ni ne révèle un objet que la fiche lecture masquerait. Un `sync()` de
+ * consommables / ressources réinjecte les lignes invisibles, sinon le
+ * paperdoll (ids visibles seulement) les détacherait.
  */
 trait MutatesCreatureEquipmentKit
 {
@@ -236,6 +239,81 @@ trait MutatesCreatureEquipmentKit
         }
 
         return redirect()->back()->withErrors([$errorKey => $message]);
+    }
+
+    /**
+     * Réinjecte les lignes du pivot que le visiteur ne voit pas.
+     *
+     * Le paperdoll Full n’envoie que les ids `visibleToUser`. Sans cette
+     * fusion, `sync()` détacherait une potion `read_level` admin quand un
+     * MJ change la quantité du pain. Les ids du payload invisibles sont
+     * ignorés : on n’ajoute pas une fiche masquée.
+     *
+     * @param  object  $relation  BelongsToMany consumables ou resources
+     * @param  array<int, array<string, mixed>>  $sync  Payload déjà validé
+     * @param  User  $viewer  Visiteur de la mutation
+     * @return array<int, array<string, mixed>>
+     *
+     * @example
+     * $sync = $this->syncPayloadPreservingHidden($creature->consumables(), $sync, $request->user());
+     */
+    protected function syncPayloadPreservingHidden(object $relation, array $sync, ?User $viewer): array
+    {
+        $related = $relation->getRelated();
+        $keyName = $related->getKeyName();
+
+        $incomingIds = array_map('intval', array_keys($sync));
+        if ($incomingIds !== []) {
+            $visibleIncoming = $related->newQuery()
+                ->whereIn($keyName, $incomingIds)
+                ->visibleToUser($viewer)
+                ->pluck($keyName)
+                ->map(fn ($id) => (int) $id)
+                ->all();
+            $sync = array_intersect_key($sync, array_flip($visibleIncoming));
+        }
+
+        $current = $relation->get();
+        if ($current->isEmpty()) {
+            return $sync;
+        }
+
+        $visibleAttached = $related->newQuery()
+            ->whereIn($keyName, $current->modelKeys())
+            ->visibleToUser($viewer)
+            ->pluck($keyName)
+            ->map(fn ($id) => (int) $id)
+            ->all();
+        $visibleLookup = array_fill_keys($visibleAttached, 1);
+
+        foreach ($current as $row) {
+            $id = (int) $row->getKey();
+            if (isset($visibleLookup[$id])) {
+                continue;
+            }
+            $sync[$id] = $this->hiddenKitPivotAttributes($row);
+        }
+
+        return $sync;
+    }
+
+    /**
+     * Pivot d’une ligne masquée, pour la réécrire à l’identique.
+     *
+     * @param  object  $row  Consommable ou ressource déjà liée
+     * @return array<string, mixed>
+     */
+    private function hiddenKitPivotAttributes(object $row): array
+    {
+        $pivot = $row->pivot;
+        $quantity = (int) ($pivot->quantity ?? 1);
+        $attributes = ['quantity' => max(1, $quantity)];
+        $raw = $pivot->getAttributes();
+        if (array_key_exists('drop_rate', $raw)) {
+            $attributes['drop_rate'] = $pivot->drop_rate;
+        }
+
+        return $attributes;
     }
 
     private function syncNpcKitPanoplies(?Npc $npc, CreatureEquipmentKit $kit): void

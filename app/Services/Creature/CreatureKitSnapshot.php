@@ -13,7 +13,8 @@ use App\Support\Entity\ItemPanoplyPayload;
  * Instantané JSON du kit (pièces, consommables, ressources, panoplies).
  *
  * Ne sérialise que les entités `visibleToUser` : une mutation ne doit pas
- * révéler une pièce que la fiche lecture masque déjà.
+ * révéler une pièce que la fiche lecture masque déjà. L’inverse est vrai
+ * aussi : un `sync()` ne doit pas détacher une ligne masquée.
  *
  * @example
  * $payload = app(CreatureKitSnapshot::class)->payload($npc->creature, $npc);

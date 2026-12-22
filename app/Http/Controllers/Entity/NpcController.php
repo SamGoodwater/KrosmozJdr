@@ -699,6 +699,9 @@ class NpcController extends Controller
 
     /**
      * Synchronise les consommables de la créature du PNJ (quantité pivot).
+     *
+     * Les lignes que le visiteur ne voit pas restent liées : le paperdoll
+     * n’envoie que les ids visibles, un `sync()` brut les détacherait.
      */
     public function updateConsumables(Request $request, Npc $npc): RedirectResponse|JsonResponse
     {
@@ -735,6 +738,7 @@ class NpcController extends Controller
             }
         }
 
+        $sync = $this->syncPayloadPreservingHidden($creature->consumables(), $sync, $request->user());
         $creature->consumables()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, $npc, 'Consommables du PNJ mis à jour.');
@@ -784,6 +788,7 @@ class NpcController extends Controller
             }
         }
 
+        $sync = $this->syncPayloadPreservingHidden($creature->resources(), $sync, $request->user());
         $creature->resources()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, $npc, 'Ressources du PNJ mises à jour.');
