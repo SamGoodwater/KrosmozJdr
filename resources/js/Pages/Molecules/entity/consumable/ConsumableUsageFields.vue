@@ -56,8 +56,8 @@ const areaModel = computed({
 <template>
     <div class="consumable-usage-fields space-y-3 border-t border-base-300 pt-3" data-cy="consumable-usage-fields">
         <p class="text-xs text-base-content/70">
-            Conditions d’accès du consommable (où / combien de temps il donne son effet ou l’usage
-            d’une capacité). Une capacité ou un effet complexe liés gardent leurs propres timings.
+            Accès du consommable : où il s’applique, combien de temps l’effet dure une fois consommé,
+            et le délai avant application. Une capacité ou un effet complexe liés gardent leurs propres timings.
             Par défaut portée 0 (individuel) et zone unique.
         </p>
 
@@ -83,13 +83,13 @@ const areaModel = computed({
                 characteristic-key="duration"
                 label="Durée"
                 icon="fa-solid fa-hourglass-half"
-                helper="Combien de temps le consommable donne accès à son bonus / sa capacité (ex. 2 jours, jusqu’au repos long)."
+                helper="Durée de l’effet une fois consommé (ex. Instantané, Jusqu’au prochain repos long (8 h max), 3 tours)."
             >
                 <input
                     :value="modelValue.duration ?? ''"
                     type="text"
                     class="input input-bordered input-sm w-full"
-                    placeholder="ex. 2 jours, 8 h, jusqu’au repos long"
+                    placeholder="ex. Instantané, jusqu’au repos long, 3 tours"
                     data-cy="consumable-duration"
                     @input="patch({ duration: $event.target.value })"
                 />

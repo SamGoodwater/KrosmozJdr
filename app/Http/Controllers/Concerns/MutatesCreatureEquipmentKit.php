@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Models\CreatureActionLog;
 use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
 use App\Models\Entity\Npc;
+use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Creature\CreatureKitSnapshot;
 use Illuminate\Http\JsonResponse;
@@ -206,6 +208,16 @@ trait MutatesCreatureEquipmentKit
         ?Npc $npc,
         string $message,
     ): RedirectResponse|JsonResponse {
+        if ($creature !== null) {
+            app(CreatureActionLogService::class)->record(
+                $creature,
+                $request->user(),
+                CreatureActionLog::KIND_SHEET,
+                $message,
+                ['source' => 'inventory'],
+            );
+        }
+
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => true,

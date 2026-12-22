@@ -1,6 +1,6 @@
 # Effets
 
-Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB.
+Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB. Sur une fiche Full de PNJ ou de monstre, un consommable, un sort ou une capacité peut aussi poser un effet temporaire persisté sur la créature cible. La durée affichée reprend celle de la source : un palier de sort ou de capacité, ou la durée du consommable (`Instantané`, jusqu’au prochain repos long…). Si la durée stockée est vide, l’affichage relit la source ; **En cours** seulement s’il n’y a toujours rien.
 
 ## Sorts — progression native
 

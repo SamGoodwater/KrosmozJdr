@@ -17,13 +17,13 @@
  *   currents: import('vue').ComputedRef<{ life: number, pa: number, pm: number, wakfu: number, wakfuPa: number, temp: number, shield: number, hitDice: number, exhaustion: number, deathSuccesses: [boolean, boolean, boolean], deathFailures: [boolean, boolean, boolean] }>,
  *   nudge: (key: 'life'|'pa'|'pm'|'wakfu'|'wakfuPa'|'temp'|'shield'|'hitDice'|'exhaustion', delta: number) => void,
  *   chargeWakfu: () => boolean,
- *   applyHealth: (amount: number, options?: { ignoreShield?: boolean }) => { life: number, temp: number, shield: number },
+ *   applyHealth: (amount: number, options?: { ignoreShield?: boolean, silent?: boolean }) => { life: number, temp: number, shield: number },
  *   addShield: (amount: number) => number,
  *   grantTemp: (amount: number) => number,
  *   setLife: (amount: number) => number,
  *   setShield: (amount: number) => number,
  *   setTemp: (amount: number) => number,
- *   recoverWithHitDice: (spent: number, healAmount: number) => { ok: boolean, life: number, hitDice: number },
+ *   recoverWithHitDice: (spent: number, healAmount: number, extra?: { formula?: string }) => { ok: boolean, life: number, hitDice: number },
  *   toggleDeathSuccess: (index: number) => [boolean, boolean, boolean],
  *   toggleDeathFailure: (index: number) => [boolean, boolean, boolean],
  * }}
@@ -31,7 +31,7 @@
  * @example
  * const vitals = useCreaturePlayVitals(() => creature.id, () => ({ life: 31, pa: 4, pm: 3, wakfu: 2, hitDice: 4 }))
  */
-import { computed, ref, toValue, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, toValue, watch } from "vue";
 import { clampPool, clampVital } from "@/Utils/entity/creatureSheetStats";
 import {
     addShieldPoints,
@@ -46,6 +46,19 @@ import {
     normalizeDeathMarks,
     toggleDeathMark,
 } from "@/Utils/entity/creaturePlaySurvival";
+import { postCreatureActionLog } from "@/Utils/entity/creatureActionLog";
+
+const VITAL_LABELS = Object.freeze({
+    life: "PV",
+    pa: "PA",
+    pm: "PM",
+    wakfu: "Wakfu",
+    wakfuPa: "PA de Wakfu",
+    temp: "PV temporaires",
+    shield: "Bouclier",
+    hitDice: "Dés de vie",
+    exhaustion: "Épuisement",
+});
 
 const STORAGE_PREFIX = "krosmoz.creature-play-vitals.";
 
@@ -96,6 +109,8 @@ function maxOrZero(value) {
     const n = Number(value);
     return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
 }
+
+const VITALS_EVENT = "krosmoz:creature-play-vitals";
 
 export function useCreaturePlayVitals(creatureId, maxima) {
     const storedLife = ref(null);
@@ -152,7 +167,28 @@ export function useCreaturePlayVitals(creatureId, maxima) {
             deathSuccesses: currents.value.deathSuccesses,
             deathFailures: currents.value.deathFailures,
         });
+        if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(VITALS_EVENT, { detail: { key } }));
+        }
     }
+
+    /**
+     * Relit la séance quand un autre bloc de la même fiche l’a modifiée.
+     *
+     * @param {CustomEvent} event
+     */
+    function onVitalsSync(event) {
+        const key = storageKey(toValue(creatureId));
+        if (!key || event?.detail?.key !== key) return;
+        hydrate();
+    }
+
+    onMounted(() => {
+        window.addEventListener(VITALS_EVENT, onVitalsSync);
+    });
+    onBeforeUnmount(() => {
+        window.removeEventListener(VITALS_EVENT, onVitalsSync);
+    });
 
     const currents = computed(() => ({
         life: clampVital(storedLife.value ?? caps.value.life, caps.value.life),
@@ -175,6 +211,7 @@ export function useCreaturePlayVitals(creatureId, maxima) {
     function nudge(key, delta) {
         const step = Number(delta);
         if (!Number.isFinite(step) || step === 0) return;
+        const before = currents.value[key];
         const next = { ...currents.value };
         if (key === "pa" || key === "wakfuPa") {
             next[key] = clampVital(next[key] + step, caps.value.pa);
@@ -197,6 +234,11 @@ export function useCreaturePlayVitals(creatureId, maxima) {
             return;
         }
         persist();
+        logSession(key === "hitDice" ? "dice" : "vitals", `${VITAL_LABELS[key] || key} : ${before} → ${currents.value[key]}`, {
+            key,
+            before,
+            after: currents.value[key],
+        });
     }
 
     /**
@@ -206,9 +248,17 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      */
     function chargeWakfu() {
         if (currents.value.wakfu < 1 || caps.value.pa <= 0) return false;
+        const beforeWakfu = currents.value.wakfu;
+        const beforePa = currents.value.wakfuPa;
         storedWakfu.value = currents.value.wakfu - 1;
         storedWakfuPa.value = caps.value.pa;
         persist();
+        logSession("vitals", `Wakfu chargé : réserve ${beforeWakfu} → ${storedWakfu.value}, PA ${beforePa} → ${storedWakfuPa.value}`, {
+            wakfu_before: beforeWakfu,
+            wakfu_after: storedWakfu.value,
+            wakfu_pa_before: beforePa,
+            wakfu_pa_after: storedWakfuPa.value,
+        });
         return true;
     }
 
@@ -216,16 +266,17 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * Applique dégâts ou soins selon les règles de santé.
      *
      * @param {number} amount
-     * @param {{ ignoreShield?: boolean }} [options]
+     * @param {{ ignoreShield?: boolean, silent?: boolean }} [options]
      * @returns {{ life: number, temp: number, shield: number }}
      */
     function applyHealth(amount, options = {}) {
+        const before = {
+            life: currents.value.life,
+            temp: currents.value.temp,
+            shield: currents.value.shield,
+        };
         const next = applyHealthDelta(
-            {
-                life: currents.value.life,
-                temp: currents.value.temp,
-                shield: currents.value.shield,
-            },
+            before,
             amount,
             { ignoreShield: Boolean(options.ignoreShield), maxLife: caps.value.life },
         );
@@ -233,6 +284,15 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         storedTemp.value = next.temp;
         storedShield.value = next.shield;
         persist();
+        if (!options.silent) {
+            const verb = amount < 0 ? "Dégâts" : "Soin";
+            logSession("vitals", `${verb} ${Math.abs(Math.round(Number(amount) || 0))} : PV ${before.life} → ${next.life}`, {
+                amount,
+                before,
+                after: next,
+                ignore_shield: Boolean(options.ignoreShield),
+            });
+        }
         return next;
     }
 
@@ -243,8 +303,14 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {number}
      */
     function addShield(amount) {
+        const before = currents.value.shield;
         storedShield.value = addShieldPoints(currents.value.shield, amount);
         persist();
+        logSession("vitals", `Bouclier : ${before} → ${storedShield.value}`, {
+            before,
+            after: storedShield.value,
+            amount,
+        });
         return storedShield.value;
     }
 
@@ -255,8 +321,14 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {number}
      */
     function grantTemp(amount) {
+        const before = currents.value.temp;
         storedTemp.value = keepHigherTemp(currents.value.temp, amount);
         persist();
+        logSession("vitals", `PV temporaires : ${before} → ${storedTemp.value}`, {
+            before,
+            after: storedTemp.value,
+            amount,
+        });
         return storedTemp.value;
     }
 
@@ -267,8 +339,13 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {number}
      */
     function setLife(amount) {
+        const before = currents.value.life;
         storedLife.value = setLifeValue(amount, caps.value.life);
         persist();
+        logSession("vitals", `PV fixés : ${before} → ${storedLife.value}`, {
+            before,
+            after: storedLife.value,
+        });
         return storedLife.value;
     }
 
@@ -279,8 +356,13 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {number}
      */
     function setShield(amount) {
+        const before = currents.value.shield;
         storedShield.value = setPoolValue(amount);
         persist();
+        logSession("vitals", `Bouclier fixé : ${before} → ${storedShield.value}`, {
+            before,
+            after: storedShield.value,
+        });
         return storedShield.value;
     }
 
@@ -291,8 +373,13 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {number}
      */
     function setTemp(amount) {
+        const before = currents.value.temp;
         storedTemp.value = setPoolValue(amount);
         persist();
+        logSession("vitals", `PV temporaires fixés : ${before} → ${storedTemp.value}`, {
+            before,
+            after: storedTemp.value,
+        });
         return storedTemp.value;
     }
 
@@ -303,13 +390,26 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @param {number} healAmount
      * @returns {{ ok: boolean, life: number, hitDice: number }}
      */
-    function recoverWithHitDice(spent, healAmount) {
+    function recoverWithHitDice(spent, healAmount, extra = {}) {
         const spend = Math.max(0, Math.round(Number(spent) || 0));
         if (spend > currents.value.hitDice) {
             return { ok: false, life: currents.value.life, hitDice: currents.value.hitDice };
         }
+        const beforeDice = currents.value.hitDice;
+        const beforeLife = currents.value.life;
         storedHitDice.value = currents.value.hitDice - spend;
-        const healed = applyHealth(Math.max(0, Math.round(Number(healAmount) || 0)));
+        const heal = Math.max(0, Math.round(Number(healAmount) || 0));
+        const healed = applyHealth(heal, { silent: true });
+        const formula = extra?.formula ? String(extra.formula) : "";
+        logSession("dice", `Dés de vie : ${spend} dépensé${spend > 1 ? "s" : ""}${formula ? ` (${formula} = ${heal})` : ""}, PV ${beforeLife} → ${healed.life}`, {
+            spent: spend,
+            hit_dice_before: beforeDice,
+            hit_dice_after: storedHitDice.value,
+            formula: formula || null,
+            heal,
+            life_before: beforeLife,
+            life_after: healed.life,
+        });
         return { ok: true, life: healed.life, hitDice: storedHitDice.value };
     }
 
@@ -320,8 +420,15 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {[boolean, boolean, boolean]}
      */
     function toggleDeathSuccess(index) {
+        const before = currents.value.deathSuccesses[index];
         storedDeathSuccesses.value = toggleDeathMark(currents.value.deathSuccesses, index);
         persist();
+        logSession("vitals", `Succès contre la mort ${index + 1} : ${storedDeathSuccesses.value[index] ? "marqué" : "retiré"}`, {
+            kind: "success",
+            index,
+            before,
+            after: storedDeathSuccesses.value[index],
+        });
         return storedDeathSuccesses.value;
     }
 
@@ -332,8 +439,15 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      * @returns {[boolean, boolean, boolean]}
      */
     function toggleDeathFailure(index) {
+        const before = currents.value.deathFailures[index];
         storedDeathFailures.value = toggleDeathMark(currents.value.deathFailures, index);
         persist();
+        logSession("vitals", `Échec contre la mort ${index + 1} : ${storedDeathFailures.value[index] ? "marqué" : "retiré"}`, {
+            kind: "failure",
+            index,
+            before,
+            after: storedDeathFailures.value[index],
+        });
         return storedDeathFailures.value;
     }
 
@@ -385,6 +499,15 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         },
         { immediate: true },
     );
+
+    /**
+     * @param {"dice"|"vitals"} kind
+     * @param {string} summary
+     * @param {object} payload
+     */
+    function logSession(kind, summary, payload) {
+        void postCreatureActionLog(toValue(creatureId), { kind, summary, payload });
+    }
 
     return {
         currents,

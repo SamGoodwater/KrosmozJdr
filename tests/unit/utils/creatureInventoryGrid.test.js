@@ -10,8 +10,9 @@ describe("creatureInventoryGrid", () => {
         expect(inventoryFilledCellCount(2, INVENTORY_COLS, 9)).toBe(72);
     });
 
-    it("ajoute des rangées si les objets dépassent le paperdoll", () => {
+    it("ne dépasse pas le rectangle visible si les objets sont trop nombreux", () => {
         expect(inventoryFilledCellCount(20, 8, 4)).toBe(32);
+        expect(inventoryFilledCellCount(40, 8, 4)).toBe(40);
     });
 
     it("calcule les rangées à partir de la hauteur du paperdoll", () => {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
+use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
@@ -18,6 +19,8 @@ use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\MonsterResource;
 use App\Http\Resources\Entity\SpellResource;
+use App\Models\CreatureActionLog;
+use App\Models\CreatureTemporaryEffect;
 use App\Models\Entity\Aptitude;
 use App\Models\Entity\Campaign;
 use App\Models\Entity\Capability;
@@ -31,9 +34,11 @@ use App\Models\Entity\Scenario;
 use App\Models\Entity\Spell;
 use App\Models\Type\MonsterRace;
 use App\Models\User;
+use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
+use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
@@ -49,6 +54,7 @@ use Inertia\Response;
 class MonsterController extends Controller
 {
     use MutatesCreatureEquipmentKit;
+    use MutatesCreatureTemporaryEffects;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -149,6 +155,7 @@ class MonsterController extends Controller
                         ...ItemPanoplyPayload::eagerLoad($request->user()),
                     ]),
                 ...$this->creatureKitRelations($request),
+                'temporaryEffects.caster',
             ]),
             'monsterRace',
             'scenarios',
@@ -521,6 +528,22 @@ class MonsterController extends Controller
         );
         $monster->refresh();
         $characteristic = $mutator->show($monster->creature->fresh(), (string) $data['column'], 'monster', $monster);
+        $kind = ($data['mastery'] ?? null) !== null || ($data['save_mastery'] ?? null) !== null
+            ? CreatureActionLog::KIND_SKILL
+            : CreatureActionLog::KIND_SHEET;
+        app(CreatureActionLogService::class)->record(
+            $monster->creature,
+            $request->user(),
+            $kind,
+            'Caractéristique '.$data['column'].' mise à jour.',
+            [
+                'column' => $data['column'],
+                'mode' => $data['mode'],
+                'value' => $data['value'] ?? null,
+                'mastery' => $data['mastery'] ?? null,
+                'save_mastery' => $data['save_mastery'] ?? null,
+            ],
+        );
 
         return response()->json([
             'ok' => true,
@@ -677,6 +700,47 @@ class MonsterController extends Controller
         $creature->consumables()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, null, 'Consommables du monstre mis à jour.');
+    }
+
+    /**
+     * Consomme une unité et pose les effets temporaires.
+     */
+    public function consumeConsumable(
+        Request $request,
+        Monster $monster,
+        Consumable $consumable,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $monster);
+
+        return $this->consumeCreatureConsumable($request, $monster->creature, $consumable, $effects);
+    }
+
+    /**
+     * Pose un sort ou une capacité sur ce monstre.
+     */
+    public function applyTemporaryEffect(
+        Request $request,
+        Monster $monster,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $monster);
+
+        return $this->applyCreatureTemporaryEffect($request, $monster->creature, $effects);
+    }
+
+    /**
+     * Retire un effet temporaire de ce monstre.
+     */
+    public function removeTemporaryEffect(
+        Request $request,
+        Monster $monster,
+        CreatureTemporaryEffect $temporaryEffect,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $monster);
+
+        return $this->removeCreatureTemporaryEffect($request, $monster->creature, $temporaryEffect, $effects);
     }
 
     /**
@@ -980,6 +1044,21 @@ class MonsterController extends Controller
             ]),
         ]);
         $creature = $monster->creature;
+        if ($creature !== null) {
+            $action = (string) $request->input('action', '');
+            $kind = str_contains($action, 'aptitude')
+                ? CreatureActionLog::KIND_APTITUDE
+                : (str_contains($action, 'capability')
+                    ? CreatureActionLog::KIND_CAPABILITY
+                    : CreatureActionLog::KIND_SPELL);
+            app(CreatureActionLogService::class)->record(
+                $creature,
+                $request->user(),
+                $kind,
+                $message,
+                ['action' => $action],
+            );
+        }
         $spells = [];
         foreach ($creature?->spells ?? [] as $spell) {
             if ($spell instanceof Spell) {

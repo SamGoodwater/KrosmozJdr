@@ -15,6 +15,7 @@
  * // payload.creature.items[0].pivot.equipped === false
  */
 import axios from "axios";
+import { notifyActionLogsChanged } from "@/Utils/entity/creatureActionLog";
 
 const JSON_HEADERS = Object.freeze({
     Accept: "application/json",
@@ -49,8 +50,10 @@ export async function creatureKitRequest(method, url, data) {
     const config = { headers: JSON_HEADERS };
     if (verb === "delete" || verb === "get") {
         const response = await axios[verb](url, config);
+        if (verb !== "get") notifyActionLogsChanged(response.data?.creature?.id ?? null);
         return response.data;
     }
     const response = await axios[verb](url, data ?? {}, config);
+    notifyActionLogsChanged(response.data?.creature?.id ?? null);
     return response.data;
 }

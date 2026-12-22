@@ -212,10 +212,12 @@ function onHitDiceOpen(event) {
 }
 
 /**
- * @param {{ spent: number, amount: number }} payload
+ * @param {{ spent: number, amount: number, formula?: string }} payload
  */
 function onHitDiceRecover(payload) {
-    recoverWithHitDice(Number(payload?.spent) || 0, Number(payload?.amount) || 0);
+    recoverWithHitDice(Number(payload?.spent) || 0, Number(payload?.amount) || 0, {
+        formula: payload?.formula,
+    });
 }
 
 /**
@@ -332,7 +334,7 @@ function onWakfuCharge(event) {
 </script>
 
 <template>
-    <div class="creature-generality relative mx-auto flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5 overflow-visible">
+    <div class="creature-generality relative mx-auto flex w-full min-w-0 flex-col gap-1.5 overflow-visible">
         <div class="creature-generality-main grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
             <div class="relative col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
                 <CreatureSheetEditButton
@@ -341,10 +343,10 @@ function onWakfuCharge(event) {
                     label="Modifier le maximum de points de vie"
                     @edit="openEdit('life')"
                 />
-                <CharacteristicHover :view-model="lifeVm">
+                <CharacteristicHover :view-model="lifeVm" class="creature-generality-fill min-h-0 flex-1">
                     <button
                         type="button"
-                        class="flex w-full flex-col items-center justify-center gap-0.5 py-1"
+                        class="flex h-full w-full flex-col items-center justify-center gap-0.5 py-1"
                         :aria-label="`Points de vie ${currents.life} sur ${maxima.life ?? '—'}`"
                         title="Double-clic : dégâts, soin, bouclier"
                         @click="onVitalClick('life', $event)"

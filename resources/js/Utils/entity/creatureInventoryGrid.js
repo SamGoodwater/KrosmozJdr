@@ -1,5 +1,6 @@
 /**
- * Grille d’inventaire créature : colonnes fixes, cases jusqu’au bas du paperdoll.
+ * Grille d’inventaire créature : colonnes fixes, cases jusqu’au bas visible.
+ * Si les objets dépassent, la grille défile au lieu d’ajouter des rangées.
  *
  * @example
  * inventoryFilledCellCount(2, 8, 9); // 72
@@ -11,7 +12,8 @@ export const INVENTORY_GAP_REM = 0.2;
 export const INVENTORY_FALLBACK_ROWS = 8;
 
 /**
- * Nombre total de cases (objets + vides) pour une grille rectangulaire.
+ * Nombre de cases vides à ajouter pour remplir le rectangle visible.
+ * Les objets au-delà de ce rectangle restent dans la grille, qui défile.
  *
  * @param {number} itemCount
  * @param {number} [cols]
@@ -24,9 +26,8 @@ export const INVENTORY_FALLBACK_ROWS = 8;
 export function inventoryFilledCellCount(itemCount, cols = INVENTORY_COLS, minRows = INVENTORY_FALLBACK_ROWS) {
     const safeCols = Math.max(1, Number(cols) || INVENTORY_COLS);
     const n = Math.max(0, Number(itemCount) || 0);
-    const rowsForItems = Math.ceil(Math.max(n, 1) / safeCols);
-    const rows = Math.max(Number(minRows) || 1, rowsForItems, 1);
-    return rows * safeCols;
+    const visible = Math.max(1, Number(minRows) || 1) * safeCols;
+    return Math.max(visible, n);
 }
 
 /**

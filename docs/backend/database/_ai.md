@@ -10,6 +10,8 @@
 - Tables `aptitudes` + `aptitude_specialization` (palier) + `aptitude_creature` (aptitudes ajoutées à un monstre) ; commande `entities:migrate-specialization-aptitudes` pour basculer d’anciennes Capability spé passives.
 - `npcs.official_id` / `auto_update` : upsert seeder `jdr:npc:incarnam:…`, `auto_update = false`. `npcs.sheet_mastery` : écarts de maîtrise ou d’expertise posés depuis la fiche, appliqués avant le palier de carrière. `creatures.failure_hit` / `failure_hit_context` : bonus d’échec critique (0 = 1-), distinct du bonus de critique. `creatures.wakfu_reserve` / `wakfu_reserve_context` : total forcé ou bonus de la réserve de Wakfu.
 - Pivot `creature_item` : `quantity`, `equipped`, `slot`, `slot_index` (inventaire vs kit porté).
+- Table `creature_temporary_effects` : effets temporaires d’une créature (source consommable, sort ou capacité, lanceur éventuel, durée affichée copiée depuis la source, bonus et soin dans `payload`). Une durée `Instantané` n’y est plus posée. Consommables jouables : `consumables.duration` renseigné (`Instantané` ou jusqu’au prochain repos long).
+- Table `creature_action_logs` : historique d’une créature (`kind`, `summary`, `payload`, `actor_user_id` nullable). Lecture avec la fiche ; écriture séance si la coquille est éditable.
 - Favoris user : table `user_favorites` (`user_id`, `entity_type`, `entity_id`)
 - Jobs console admin : table `project_console_jobs` (domaine, %, sortie filtrée)
 - Réglages IA métier : table `ia_generation_settings` (JSON `payload`, surcharge de `resources/ia/generation.json`)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
+use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
@@ -16,6 +17,8 @@ use App\Http\Resources\Entity\CreatureTraitResource;
 use App\Http\Resources\Entity\LanguageResource;
 use App\Http\Resources\Entity\NpcResource;
 use App\Http\Resources\Entity\SpellResource;
+use App\Models\CreatureActionLog;
+use App\Models\CreatureTemporaryEffect;
 use App\Models\Entity\Aptitude;
 use App\Models\Entity\Breed;
 use App\Models\Entity\Campaign;
@@ -32,9 +35,11 @@ use App\Models\Entity\Scenario;
 use App\Models\Entity\Specialization;
 use App\Models\Entity\Spell;
 use App\Models\User;
+use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
+use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
@@ -63,6 +68,7 @@ use Inertia\Response as InertiaResponse;
 class NpcController extends Controller
 {
     use MutatesCreatureEquipmentKit;
+    use MutatesCreatureTemporaryEffects;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -562,6 +568,23 @@ class NpcController extends Controller
         $npc->refresh();
         $npc->load($this->npcShowRelations($request));
         $viewer = $request->user();
+        $kind = ($data['mastery'] ?? null) !== null || ($data['save_mastery'] ?? null) !== null
+            ? CreatureActionLog::KIND_SKILL
+            : CreatureActionLog::KIND_SHEET;
+        app(CreatureActionLogService::class)->record(
+            $npc->creature,
+            $viewer,
+            $kind,
+            'Caractéristique '.$data['column'].' mise à jour.',
+            [
+                'column' => $data['column'],
+                'mode' => $data['mode'],
+                'value' => $data['value'] ?? null,
+                'mastery' => $data['mastery'] ?? null,
+                'save_mastery' => $data['save_mastery'] ?? null,
+                'reset_career' => (bool) ($data['reset_career'] ?? false),
+            ],
+        );
 
         return response()->json([
             'ok' => true,
@@ -587,6 +610,15 @@ class NpcController extends Controller
         $npc->refresh();
         $npc->load($this->npcShowRelations($request));
         $viewer = $request->user();
+        if ($npc->creature !== null) {
+            app(CreatureActionLogService::class)->record(
+                $npc->creature,
+                $viewer,
+                $this->grimoireLogKind((string) $request->input('action', '')),
+                $message,
+                ['action' => $request->input('action')],
+            );
+        }
 
         return response()->json([
             'ok' => true,
@@ -611,6 +643,15 @@ class NpcController extends Controller
         $npc->refresh();
         $npc->load($this->npcShowRelations($request));
         $viewer = $request->user();
+        if ($npc->creature !== null) {
+            app(CreatureActionLogService::class)->record(
+                $npc->creature,
+                $viewer,
+                CreatureActionLog::KIND_SKILL,
+                $message,
+                ['action' => $request->input('action')],
+            );
+        }
 
         return response()->json([
             'ok' => true,
@@ -738,6 +779,47 @@ class NpcController extends Controller
         $creature->consumables()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, $npc, 'Consommables du PNJ mis à jour.');
+    }
+
+    /**
+     * Consomme une unité et pose les effets temporaires.
+     */
+    public function consumeConsumable(
+        Request $request,
+        Npc $npc,
+        Consumable $consumable,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $npc);
+
+        return $this->consumeCreatureConsumable($request, $npc->creature, $consumable, $effects, $npc);
+    }
+
+    /**
+     * Pose un sort ou une capacité sur ce PNJ.
+     */
+    public function applyTemporaryEffect(
+        Request $request,
+        Npc $npc,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $npc);
+
+        return $this->applyCreatureTemporaryEffect($request, $npc->creature, $effects, $npc);
+    }
+
+    /**
+     * Retire un effet temporaire de ce PNJ.
+     */
+    public function removeTemporaryEffect(
+        Request $request,
+        Npc $npc,
+        CreatureTemporaryEffect $temporaryEffect,
+        CreatureTemporaryEffectService $effects,
+    ): RedirectResponse|JsonResponse {
+        $this->authorize('update', $npc);
+
+        return $this->removeCreatureTemporaryEffect($request, $npc->creature, $temporaryEffect, $effects, $npc);
     }
 
     /**
@@ -937,6 +1019,24 @@ class NpcController extends Controller
     }
 
     /**
+     * Kind d’historique selon l’action du grimoire.
+     *
+     * @example
+     * $this->grimoireLogKind('add_aptitude') // 'aptitude'
+     */
+    private function grimoireLogKind(string $action): string
+    {
+        if (str_contains($action, 'aptitude')) {
+            return CreatureActionLog::KIND_APTITUDE;
+        }
+        if (str_contains($action, 'capability') || str_contains($action, 'capacity')) {
+            return CreatureActionLog::KIND_CAPABILITY;
+        }
+
+        return CreatureActionLog::KIND_SPELL;
+    }
+
+    /**
      * Relations de la fiche lecture : classe / spé / sorts / stuff / traits filtrés `visibleToUser`.
      *
      * @return array<string, mixed>
@@ -964,6 +1064,7 @@ class NpcController extends Controller
                 'resources' => fn ($rq) => $rq
                     ->visibleToUser($request->user())
                     ->orderBy('name'),
+                'temporaryEffects.caster',
             ]),
             'spells' => fn ($sq) => $sq
                 ->visibleToUser($request->user())

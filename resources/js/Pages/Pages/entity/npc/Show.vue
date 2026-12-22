@@ -47,6 +47,7 @@ const goEdit = () => {
             back-route="entities.npcs.index"
             :entity="npc"
             show-edit
+            show-history
             @edit="goEdit"
         >
             <div class="space-y-6">

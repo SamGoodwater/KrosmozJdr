@@ -121,7 +121,7 @@ final class UtilityConsumableCatalog
     /**
      * @param  mixed  $bonus
      */
-    private function inferDuration(string $effect, mixed $bonus): ?string
+    private function inferDuration(string $effect, mixed $bonus): string
     {
         $lower = mb_strtolower($effect);
         if (str_contains($lower, 'repos long') || str_contains($lower, '8 h')) {
@@ -135,7 +135,7 @@ final class UtilityConsumableCatalog
             }
         }
 
-        return null;
+        return 'Instantané';
     }
 
     private function inferCastingTime(string $effect): ?string

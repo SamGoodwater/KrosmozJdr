@@ -86,6 +86,19 @@
 - Invisibilité Dofus 150 → `appliquer-etat` (state 250)
 - `database/seeders/DofusdbEffectMappingSeeder.php`
 
+## Effets temporaires de fiche
+
+- Table `creature_temporary_effects` : cible, source (`consumable` / `spell` / `capability`), lanceur éventuel, libellé, texte, icône, durée affichée, `payload` (bonus éphémères, états, soin).
+- Service `CreatureTemporaryEffectService`. Consommer : `POST …/consumables/{consumable}/consume`. Poser un sort ou une capacité : `POST …/temporary-effects`. Retirer : `DELETE …/temporary-effects/{temporaryEffect}`. Liste : `GET /entities/creatures/{creature}/temporary-effects`.
+- Durée posée : palier de la source, puis `consumables.duration` / durée capacité, puis `duration_formula` de l’effet. Une durée **Instantané** s’applique tout de suite (soin, bouclier, PV temporaires) et n’entre pas dans `creature_temporary_effects` ; les lignes déjà posées avec cette durée sont masquées. Un buff (`1 tour`, jusqu’au prochain repos long) reste un effet temporaire. À l’affichage, une durée stockée vide relit la source ; `En cours` seulement s’il n’y a toujours rien. `resolved-stats` injecte les bonus persistés dans `ephemeralValues`. Pas de décompte automatique : on retire l’effet à la main si la fiche est éditable.
+- UI : `CreatureTemporaryEffects.vue`. L’épuisement de séance reste affiché en plus.
+
+## Historique de fiche
+
+- Table `creature_action_logs` : `creature_id`, `actor_user_id` nullable, `kind` (`consumable` / `spell` / `capability` / `aptitude` / `skill` / `dice` / `vitals` / `sheet` / `effect`), `summary`, `payload` JSON, `created_at`.
+- Service `CreatureActionLogService`. Liste : `GET /entities/creatures/{creature}/action-logs` (même visibilité que la fiche, filtre `all|effects|session|sheet`). Séance : `POST` authentifié, droit `update` de la coquille PNJ ou monstre (`logPlayAction`).
+- UI : bouton **Historique** sur les fiches Full PNJ et monstre (`EntityViewFullWrapper` `showHistory`), panneau `CreatureActionHistoryModal`.
+
 ## Hors périmètre
 
 - Page contenu : `/admin/content/dofusdb-effect-mappings`

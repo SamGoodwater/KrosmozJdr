@@ -28,6 +28,7 @@ final class UtilityConsumableSeederImporterTest extends TestCase
         $rappel = Consumable::query()->where('dofusdb_id', '548')->first();
         $this->assertNotNull($rappel);
         $this->assertSame('Potion de Rappel', $rappel->name);
+        $this->assertSame('Instantané', $rappel->duration);
         $this->assertSame(800, $rappel->totalPriceKamas());
         $this->assertSame(1, $rappel->rarity);
         $this->assertSame('6', $rappel->level);
@@ -42,6 +43,7 @@ final class UtilityConsumableSeederImporterTest extends TestCase
         $shield = Consumable::query()->where('official_id', 'jdr:shield-potion:5')->first();
         $this->assertNotNull($shield);
         $this->assertSame('{"shield_points":5}', $shield->bonus);
+        $this->assertSame('Jusqu’au prochain repos long (8 h max)', $shield->duration);
 
         $candy = Consumable::query()->where('dofusdb_id', '12196')->first();
         $this->assertNotNull($candy);
