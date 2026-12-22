@@ -13,6 +13,7 @@
  * Un équipement de niveau supérieur à la créature a un fond rouge. Consommables et ressources restent utilisables à tout niveau.
  * Les mutations partent en JSON (axios) : la fiche ne se recharge pas.
  * Les totaux listent les caractéristiques, puis les traits, sorts et textes accordés.
+ * Ils se placent à droite du paperdoll et de la grille s’il y a la place, sinon en dessous.
  *
  * @example
  * <CreatureKitPaperdoll :creature="creature" entity-kind="npc" :entity-id="12" :breed="breed" can-edit />
@@ -1047,8 +1048,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="creature-kit-paperdoll space-y-2" data-cy="creature-kit-paperdoll">
-        <div class="grid justify-items-center gap-2 md:grid-cols-[minmax(20.75rem,22rem)_auto] md:justify-start md:justify-items-stretch md:gap-3">
+    <div class="creature-kit-paperdoll" data-cy="creature-kit-paperdoll">
+        <div class="creature-kit-layout">
+        <div class="grid justify-items-center gap-2 md:grid-cols-[minmax(20.75rem,22rem)_auto] md:justify-center md:justify-items-stretch md:gap-3">
             <div ref="paperdollColumnRef" class="flex w-full max-w-[22rem] flex-col items-center gap-1.5 md:max-w-none md:items-stretch">
                 <div v-if="showGenderToggle" class="flex w-full max-w-[20.75rem] items-center justify-end gap-2">
                     <div
@@ -1290,7 +1292,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div v-if="hasEquipmentBonuses" class="border-t border-base-300/70 pt-2">
+        <div v-if="hasEquipmentBonuses" class="creature-kit-totals">
             <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
                 Totaux d’équipement
             </p>
@@ -1332,6 +1334,7 @@ onBeforeUnmount(() => {
                     <p v-if="grant.comment" class="text-[11px] italic text-base-content/55">{{ grant.comment }}</p>
                 </li>
             </ul>
+        </div>
         </div>
 
         <Teleport to="body">
@@ -1573,6 +1576,36 @@ onBeforeUnmount(() => {
 <style scoped>
 .creature-kit-paperdoll {
     container-type: inline-size;
+}
+
+.creature-kit-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.creature-kit-totals {
+    width: 100%;
+    border-top: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent);
+    padding-top: 0.5rem;
+}
+
+@container (min-width: 56rem) {
+    .creature-kit-layout {
+        flex-direction: row;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .creature-kit-totals {
+        width: 16rem;
+        flex: 0 0 16rem;
+        border-top: 0;
+        border-left: 1px solid color-mix(in oklab, var(--color-base-300) 70%, transparent);
+        padding-top: 0;
+        padding-left: 0.75rem;
+    }
 }
 
 .creature-paperdoll-fit {

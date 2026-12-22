@@ -935,6 +935,16 @@
         "name": "inModal",
         "type": "boolean",
         "desc": ""
+      },
+      {
+        "name": "creatureKind",
+        "type": "'npc'|'monster'|string|null",
+        "desc": ""
+      },
+      {
+        "name": "hitDie",
+        "type": "number|string|null",
+        "desc": ""
       }
     ],
     "slots": [],
@@ -946,29 +956,6 @@
     "props": [],
     "slots": [],
     "file": "entity/CreatureSheetEditLayer.vue"
-  },
-  {
-    "name": "CreaturePlayHealthModal",
-    "description": "Modal de séance : dégâts, soins, bouclier et PV temporaires.",
-    "props": [
-      {
-        "name": "open",
-        "type": "boolean",
-        "desc": ""
-      },
-      {
-        "name": "currents",
-        "type": "{ life: number, temp: number, shield: number }",
-        "desc": ""
-      },
-      {
-        "name": "maxLife",
-        "type": "number|null",
-        "desc": ""
-      }
-    ],
-    "slots": [],
-    "file": "entity/CreaturePlayHealthModal.vue"
   },
   {
     "name": "CreaturePlayHitDiceModal",
@@ -1007,6 +994,29 @@
     ],
     "slots": [],
     "file": "entity/CreaturePlayHitDiceModal.vue"
+  },
+  {
+    "name": "CreaturePlayHealthModal",
+    "description": "Modal de séance : dégâts, soins, bouclier et PV temporaires.",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "currents",
+        "type": "{ life: number, temp: number, shield: number }",
+        "desc": ""
+      },
+      {
+        "name": "maxLife",
+        "type": "number|null",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/CreaturePlayHealthModal.vue"
   },
   {
     "name": "CreatureComposableCharacteristicsEditor",

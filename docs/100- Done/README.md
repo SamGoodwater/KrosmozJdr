@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Disposition de la fiche Full
+
+Sur la fiche Full d’un PNJ ou d’un monstre, les infos généralistes restent en haut à gauche. Dès la tablette, l’histoire se place à droite et prend la place restante ; sur mobile, elle passe dessous. Dès un écran assez large, la zone des caractéristiques tient sur trois lignes : la Généralité en haut à gauche, un emplacement vide en dessous, les maîtrises sur la troisième ligne sur deux colonnes, les autres caractéristiques au milieu sur deux lignes, l’ensemble centré dans la colonne. Les mots Généralité et Caractéristiques ne s’affichent plus. La Généralité est centrée dans son bloc. L’inventaire est centré dans son bloc, avec les totaux à droite s’il y a la place, sinon en dessous, et les compétences à droite sur trois lignes, en une colonne seulement sur grand écran. En dessous, les sorts puis les capacités sont à gauche, et les aptitudes prennent le quart droit. S’il manque de la place, sorts, capacités et aptitudes s’empilent. L’inventaire suit. En bas, les métadonnées sont à gauche et les relations à droite.
+
 ## Décembre 2026 — Dés de vie, épuisement et jets contre la mort
 
 Sur la fiche Full, le bloc Généralité montre aussi les dés de vie, l’épuisement et, pour un PNJ, les jets contre la mort. Un double-clic sur les dés de vie ouvre un panneau : on dit combien de dés on dépense, on écrit ce qu’on récupère (par exemple trois pains `1d4+1d6+1d8`, plus une valeur fixe), on lance, puis on ajoute le résultat aux points de vie sans dépasser le maximum. L’épuisement se règle de 0 à 6. Au survol, les six malus apparaissent centrés sous la case, ou au-dessus s’il manque de place, sans recouvrir le bloc. Ceux qui ne concernent pas encore le personnage restent visibles, en grisé. Les jets contre la mort se notent avec trois succès et trois têtes : un clic change l’état. Le jet lui-même viendra plus tard. Un monstre n’a pas ces jets.

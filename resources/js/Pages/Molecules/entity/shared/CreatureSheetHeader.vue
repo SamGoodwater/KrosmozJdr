@@ -8,8 +8,9 @@
  * suivent sur la même ligne. Sur un écran étroit, la classe et la
  * spécialisation sont côte à côte sous le nom, et le style passe sous
  * la spécialisation.
- * Ensuite les infos secondaires, puis la description. L’historique prend
- * la ligne suivante, replié s’il est trop long.
+ * Ensuite les infos secondaires, puis la description. Dès `md`, l’historique
+ * se place à droite et prend la place restante. Sur mobile, il passe dessous.
+ * Il se replie s’il est trop long.
  *
  * @props {boolean} [hasDescription=false] - Affiche la 3e ligne (description).
  * @props {boolean} [hasHistory=false] - Affiche la 4e ligne (historique).
@@ -22,7 +23,7 @@
  * @slot career - Classe / spécialisation / style, ou race, à côté du nom.
  * @slot secondary - Infos secondaires (taille, poids, âge, lieu).
  * @slot description - Description, à droite de l’image.
- * @slot history - Historique, pleine largeur.
+ * @slot history - Historique, à droite dès `md`, dessous sur mobile.
  *
  * @example
  * <CreatureSheetHeader :has-description="true" :has-history="true">
@@ -142,9 +143,12 @@ watch(
 </script>
 
 <template>
-    <header class="creature-sheet-header space-y-2" data-cy="creature-sheet-header">
+    <header
+        class="creature-sheet-header flex w-full min-w-0 flex-col gap-3 md:flex-row md:items-start"
+        data-cy="creature-sheet-header"
+    >
         <div
-            class="creature-sheet-header__grid grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch gap-x-3 gap-y-1.5"
+            class="creature-sheet-header__grid grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-stretch gap-x-3 gap-y-1.5 md:w-fit md:max-w-full md:shrink-0"
             :class="areasClass"
         >
             <div class="creature-sheet-header__media aspect-square h-24 w-24 shrink-0 self-start sm:h-full sm:w-auto sm:min-h-[7.5rem] sm:self-stretch">
@@ -181,7 +185,7 @@ watch(
             </div>
         </div>
 
-        <section v-if="hasHistory" class="min-w-0" :aria-label="historyLabel">
+        <section v-if="hasHistory" class="min-w-0 md:flex-1" :aria-label="historyLabel">
             <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
                 {{ historyLabel }}
             </h3>

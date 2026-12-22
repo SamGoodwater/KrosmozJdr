@@ -7,8 +7,9 @@
  * Titre coloré avec icône, puis chaque compétence : jeton à la place
  * de l’icône (cercle noir, demi-lune blanche, disque blanc), bonus
  * et valeur passive entre parenthèses.
- * Sur grand format les groupes restent en colonne ; ils passent à la ligne
- * sur les petits écrans. Le survol ouvre le détail de calcul.
+ * Dès `xl`, les groupes restent en une colonne, à droite des caractéristiques.
+ * En dessous, les groupes passent à la ligne et peuvent être côte à côte.
+ * Le survol ouvre le détail de calcul.
  * Un PNJ éditable a « Choix de carrière » pour les maîtrises et expertises.
  *
  * @props {Array<{ title: string, characteristics: Array }>} groups
@@ -197,11 +198,11 @@ function passiveText(item) {
                 </button>
             </div>
         </div>
-        <div class="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div class="flex flex-wrap items-start gap-x-3 gap-y-2 xl:flex-col">
             <section
                 v-for="group in list"
                 :key="group.title"
-                class="min-w-36"
+                class="min-w-36 xl:w-full"
             >
                 <header class="mb-0.5 flex items-center gap-1">
                     <Icon

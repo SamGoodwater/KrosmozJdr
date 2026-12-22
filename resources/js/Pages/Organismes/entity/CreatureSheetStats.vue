@@ -6,6 +6,10 @@
  * Généralité et scores en cases. Résistances, dommages et contrôle
  * reprennent l’affichage habituel des groupes. Les compétences restent
  * hors de cet assemblage (`CreatureSkillBoard`).
+ * `section="generality"` n’affiche que le bloc Généralité.
+ * `section="details"` affiche le contrôle, les scores, les résistances
+ * et les dommages. `section="all"` garde l’assemblage complet.
+ * `fit` réduit le bloc à la largeur de son contenu.
  *
  * @props {Object|null} entity
  * @props {Array} groups
@@ -14,9 +18,12 @@
  * @props {boolean} [inModal]
  * @props {'npc'|'monster'|string|null} [creatureKind]
  * @props {number|string|null} [hitDie]
+ * @props {'all'|'generality'|'details'} [section]
+ * @props {boolean} [fit]
  *
  * @example
  * <CreatureSheetStats :entity="creature" :groups="groups" :runtime="runtime" can-edit-vitals />
+ * <CreatureSheetStats :entity="creature" :groups="groups" :runtime="runtime" section="details" fit />
  */
 import { computed } from "vue";
 import CreatureGeneralityBoard from "@/Pages/Molecules/entity/shared/CreatureGeneralityBoard.vue";
@@ -34,6 +41,12 @@ const props = defineProps({
     inModal: { type: Boolean, default: false },
     creatureKind: { type: String, default: null },
     hitDie: { type: [Number, String], default: null },
+    section: {
+        type: String,
+        default: "all",
+        validator: (value) => ["all", "generality", "details"].includes(value),
+    },
+    fit: { type: Boolean, default: false },
 });
 
 const selection = injectCreatureLevelSelection();
@@ -57,14 +70,20 @@ const classicDensity = computed(() =>
 const sheetEdit = injectCreatureSheetEdit();
 const canEditStats = computed(() => Boolean(sheetEdit?.canEdit?.value));
 const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value === "npc");
+const showGenerality = computed(() => props.section !== "details");
+const showDetails = computed(() => props.section !== "generality");
+const rootClass = computed(() =>
+    props.fit
+        ? "creature-sheet-stats flex w-fit max-w-full min-w-0 flex-col items-stretch gap-2"
+        : "creature-sheet-stats flex w-full min-w-0 flex-col items-stretch gap-2",
+);
+const sectionClass = computed(() => (props.fit ? "w-fit max-w-full min-w-0" : "w-full min-w-0"));
+const blockClass = computed(() => (props.fit ? "w-fit max-w-full" : "w-full"));
 </script>
 
 <template>
-    <div class="creature-sheet-stats flex w-full min-w-0 flex-col items-stretch gap-2">
-        <section class="w-full min-w-0" aria-label="Généralité">
-            <div class="mb-1 flex items-center justify-between gap-2">
-                <h4 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Généralité</h4>
-            </div>
+    <div :class="rootClass">
+        <section v-if="showGenerality" :class="sectionClass" aria-label="Généralité">
             <CreatureGeneralityBoard
                 :runtime="runtime"
                 :level-effective="levelEffective"
@@ -76,7 +95,7 @@ const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value =
             />
         </section>
 
-        <section v-if="controlGroup" class="w-full" aria-label="Contrôle">
+        <section v-if="showDetails && controlGroup" :class="blockClass" aria-label="Contrôle">
             <CharacteristicGroup
                 :title="controlGroup.title || 'Contrôle'"
                 :kind="controlGroup.kind || 'db'"
@@ -91,11 +110,9 @@ const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value =
             />
         </section>
 
-        <section v-if="abilityGroup" class="w-full min-w-0" aria-label="Caractéristiques">
-            <div class="mb-1 flex items-center justify-between gap-2">
-                <h4 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractéristiques</h4>
+        <section v-if="showDetails && abilityGroup" :class="sectionClass" aria-label="Caractéristiques">
+            <div v-if="showCareer" class="mb-1 flex items-center justify-end gap-2">
                 <button
-                    v-if="showCareer"
                     type="button"
                     class="btn btn-ghost btn-xs"
                     @click="sheetEdit?.openCareer()"
@@ -111,7 +128,7 @@ const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value =
             />
         </section>
 
-        <section v-if="resistanceGroup" class="w-full" aria-label="Résistances">
+        <section v-if="showDetails && resistanceGroup" :class="blockClass" aria-label="Résistances">
             <CharacteristicGroup
                 :title="resistanceGroup.title || 'Résistances'"
                 :kind="resistanceGroup.kind || 'resistances'"
@@ -126,7 +143,7 @@ const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value =
             />
         </section>
 
-        <section v-if="damageGroup" class="w-full" aria-label="Dommages">
+        <section v-if="showDetails && damageGroup" :class="blockClass" aria-label="Dommages">
             <CharacteristicGroup
                 :title="damageGroup.title || 'Dommages'"
                 :kind="damageGroup.kind || 'damages'"

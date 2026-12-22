@@ -551,21 +551,6 @@ const handleAction = async (actionKey) => {
             </template>
         </CreatureSheetHeader>
 
-        <CreatureMasteriesRead
-            :languages="linkedLanguages"
-            :traits="linkedCreatureTraits"
-            :extras="careerMasteryExtras"
-            :notes="careerMasteryNotes"
-            :language-origins="careerSheet?.presented?.languages || []"
-            :trait-origins="careerSheet?.presented?.traits || []"
-            :language-slots="careerMasterySlots.language_slots || []"
-            :job-slots="careerMasterySlots.job_slots || []"
-            :job-limit="careerMasterySlots.job_limit || 6"
-            :level="levelEffective"
-            :can-edit="canEditKit"
-            :npc-id="npcEntityId"
-        />
-
         <section v-if="temperamentText" class="space-y-2" aria-label="Caractère">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractère</h3>
             <RichTextReadonlyView :html="temperamentText" class="text-sm text-primary-100" />
@@ -578,38 +563,76 @@ const handleAction = async (actionKey) => {
             :level="levelEffective"
             @changed="onSheetStatsChanged"
         >
-        <section v-if="hasCreatureCharacteristics" class="border-t border-base-300 pt-3">
-            <h3 class="mb-1 text-xs font-semibold uppercase tracking-wide text-primary-300">
-                Caractéristiques
-            </h3>
-            <CreatureSheetStats
-                :entity="creatureData"
-                :groups="creatureCharacteristicsGroups"
-                :runtime="effectiveRuntime"
-                :can-edit-vitals="canEditKit"
-                :in-modal="inModal"
-                creature-kind="npc"
-                :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
-            />
-        </section>
-
-        <section
-            v-if="competenceGroups.length"
-            class="border-t border-base-300 pt-3"
-            role="region"
-            aria-label="Compétences"
-        >
-            <CreatureSkillBoard
-                :groups="competenceGroups"
-                :runtime="effectiveRuntime"
-                :level-effective="levelEffective"
-            />
-        </section>
-        </CreatureSheetEditLayer>
+        <div class="grid grid-cols-1 gap-2 border-t border-base-300 pt-3 xl:grid-cols-[auto_minmax(0,1fr)_14rem] xl:items-start">
+            <section
+                v-if="hasCreatureCharacteristics"
+                class="order-1 flex w-full min-w-0 justify-center xl:col-start-1 xl:row-start-1 xl:w-auto"
+            >
+                <CreatureSheetStats
+                    :entity="creatureData"
+                    :groups="creatureCharacteristicsGroups"
+                    :runtime="effectiveRuntime"
+                    :can-edit-vitals="canEditKit"
+                    :in-modal="inModal"
+                    creature-kind="npc"
+                    :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
+                    section="generality"
+                />
+            </section>
+            <section
+                class="order-4 min-h-32 rounded-box border border-dashed border-base-300/70 bg-base-100/20 xl:col-start-1 xl:row-start-2"
+                aria-label="Emplacement réservé"
+            ></section>
+            <section
+                v-if="hasCreatureCharacteristics"
+                class="order-2 flex w-full min-w-0 flex-col items-center xl:col-start-2 xl:row-span-2 xl:row-start-1"
+                aria-label="Caractéristiques"
+            >
+                <CreatureSheetStats
+                    :entity="creatureData"
+                    :groups="creatureCharacteristicsGroups"
+                    :runtime="effectiveRuntime"
+                    :can-edit-vitals="canEditKit"
+                    :in-modal="inModal"
+                    creature-kind="npc"
+                    :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
+                    section="details"
+                    fit
+                />
+            </section>
+            <section
+                v-if="competenceGroups.length"
+                class="order-3 w-full min-w-0 xl:col-start-3 xl:row-span-3 xl:row-start-1 xl:w-56"
+                role="region"
+                aria-label="Compétences"
+            >
+                <CreatureSkillBoard
+                    :groups="competenceGroups"
+                    :runtime="effectiveRuntime"
+                    :level-effective="levelEffective"
+                />
+            </section>
+            <div class="order-5 min-w-0 xl:col-span-2 xl:col-start-1 xl:row-start-3">
+                <CreatureMasteriesRead
+                    :languages="linkedLanguages"
+                    :traits="linkedCreatureTraits"
+                    :extras="careerMasteryExtras"
+                    :notes="careerMasteryNotes"
+                    :language-origins="careerSheet?.presented?.languages || []"
+                    :trait-origins="careerSheet?.presented?.traits || []"
+                    :language-slots="careerMasterySlots.language_slots || []"
+                    :job-slots="careerMasterySlots.job_slots || []"
+                    :job-limit="careerMasterySlots.job_limit || 6"
+                    :level="levelEffective"
+                    :can-edit="canEditKit"
+                    :npc-id="npcEntityId"
+                />
+            </div>
+        </div>
 
         <section
             v-if="hasGrimoireSection"
-            class="space-y-3 border-t border-base-300 pt-3"
+            class="border-t border-base-300 pt-3"
             role="region"
             aria-label="Sorts, capacités et aptitudes"
         >
@@ -620,6 +643,7 @@ const handleAction = async (actionKey) => {
                 :table-meta="tableMeta"
                 :characteristic-runtime="effectiveRuntime"
                 :level-effective="levelEffective"
+                layout="sheet"
             />
         </section>
 
@@ -644,6 +668,7 @@ const handleAction = async (actionKey) => {
                 @kit-changed="refreshCreatureStats"
             />
         </section>
+        </CreatureSheetEditLayer>
 
         <section
             v-if="linkedShop"
@@ -656,44 +681,12 @@ const handleAction = async (actionKey) => {
         </section>
 
         <div
-            v-if="canShowField('npc_summary_relations') && hasRelationsChips"
-            class="rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
+            v-if="(technicalFields.length > 0 || userCanEditFields.length > 0) || (canShowField('npc_summary_relations') && hasRelationsChips)"
+            class="grid grid-cols-1 gap-3 border-t border-base-300 pt-3 xl:grid-cols-2 xl:items-start"
         >
-            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
-                Relations & contenus
-            </p>
-            <CellRenderer
-                :cell="getCell('npc_summary_relations')"
-                ui-color="primary"
-                class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
-            />
-        </div>
-
-        <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="border-t border-base-300 pt-3">
-            <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
-                <template v-for="fieldKey in technicalFields" :key="fieldKey">
-                    <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
-                        <div class="inline-flex min-w-0 items-center gap-2">
-                            <Icon
-                                :source="getFieldIcon(fieldKey)"
-                                :alt="getFieldLabel(fieldKey)"
-                                size="xs"
-                                class="flex-shrink-0 text-primary-300"
-                                :style="getFieldIconStyle(fieldKey)"
-                            />
-                            <span class="uppercase tracking-wide text-primary-300">{{ getFieldLabel(fieldKey) }}</span>
-                            <span class="min-w-0 break-words">
-                                <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
-                            </span>
-                        </div>
-                    </Tooltip>
-                </template>
-            </div>
-
-            <div v-if="userCanEditFields.length > 0" class="mt-4">
-                <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-300">Paramètres</div>
-                <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
-                    <template v-for="fieldKey in userCanEditFields" :key="fieldKey">
+            <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="min-w-0">
+                <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
+                    <template v-for="fieldKey in technicalFields" :key="fieldKey">
                         <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
                             <div class="inline-flex min-w-0 items-center gap-2">
                                 <Icon
@@ -705,20 +698,57 @@ const handleAction = async (actionKey) => {
                                 />
                                 <span class="uppercase tracking-wide text-primary-300">{{ getFieldLabel(fieldKey) }}</span>
                                 <span class="min-w-0 break-words">
-                                    <Badge
-                                        :color="getBadgeColor(fieldKey)"
-                                        :auto-label="getBadgeAutoParams(fieldKey).autoLabel"
-                                        :auto-scheme="getBadgeAutoParams(fieldKey).autoScheme"
-                                        :auto-tone="getBadgeAutoParams(fieldKey).autoTone"
-                                        size="sm"
-                                    >
-                                        <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
-                                    </Badge>
+                                    <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
                                 </span>
                             </div>
                         </Tooltip>
                     </template>
                 </div>
+
+                <div v-if="userCanEditFields.length > 0" class="mt-4">
+                    <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary-300">Paramètres</div>
+                    <div class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
+                        <template v-for="fieldKey in userCanEditFields" :key="fieldKey">
+                            <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
+                                <div class="inline-flex min-w-0 items-center gap-2">
+                                    <Icon
+                                        :source="getFieldIcon(fieldKey)"
+                                        :alt="getFieldLabel(fieldKey)"
+                                        size="xs"
+                                        class="flex-shrink-0 text-primary-300"
+                                        :style="getFieldIconStyle(fieldKey)"
+                                    />
+                                    <span class="uppercase tracking-wide text-primary-300">{{ getFieldLabel(fieldKey) }}</span>
+                                    <span class="min-w-0 break-words">
+                                        <Badge
+                                            :color="getBadgeColor(fieldKey)"
+                                            :auto-label="getBadgeAutoParams(fieldKey).autoLabel"
+                                            :auto-scheme="getBadgeAutoParams(fieldKey).autoScheme"
+                                            :auto-tone="getBadgeAutoParams(fieldKey).autoTone"
+                                            size="sm"
+                                        >
+                                            <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
+                                        </Badge>
+                                    </span>
+                                </div>
+                            </Tooltip>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                v-if="canShowField('npc_summary_relations') && hasRelationsChips"
+                class="min-w-0 rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
+            >
+                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
+                    Relations & contenus
+                </p>
+                <CellRenderer
+                    :cell="getCell('npc_summary_relations')"
+                    ui-color="primary"
+                    class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
+                />
             </div>
         </div>
     </div>
