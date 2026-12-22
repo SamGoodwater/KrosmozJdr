@@ -24,6 +24,7 @@ import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
 import CreatureSheetEditLayer from "@/Pages/Organismes/entity/CreatureSheetEditLayer.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
+import CreatureTemporaryEffects from "@/Pages/Molecules/entity/shared/CreatureTemporaryEffects.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
 import { buildCreatureCompetenceGroupsByPrimary } from "@/Utils/Entity/buildCreatureCompetenceGroups";
 import { useCreatureResolvedStats } from "@/Composables/entity/useCreatureResolvedStats";
@@ -563,10 +564,10 @@ const handleAction = async (actionKey) => {
             :level="levelEffective"
             @changed="onSheetStatsChanged"
         >
-        <div class="grid grid-cols-1 gap-2 border-t border-base-300 pt-3 xl:grid-cols-[auto_minmax(0,1fr)_14rem] xl:items-start">
+        <div class="grid grid-cols-1 gap-2 border-t border-base-300 pt-3 xl:grid-cols-[minmax(22.5rem,1fr)_auto_14rem] xl:items-start">
             <section
                 v-if="hasCreatureCharacteristics"
-                class="order-1 flex w-full min-w-0 justify-center xl:col-start-1 xl:row-start-1 xl:w-auto"
+                class="order-1 flex w-full min-w-0 justify-center xl:col-start-1 xl:row-start-1"
             >
                 <CreatureSheetStats
                     :entity="creatureData"
@@ -579,13 +580,20 @@ const handleAction = async (actionKey) => {
                     section="generality"
                 />
             </section>
-            <section
-                class="order-4 min-h-32 rounded-box border border-dashed border-base-300/70 bg-base-100/20 xl:col-start-1 xl:row-start-2"
-                aria-label="Emplacement réservé"
-            ></section>
+            <div class="order-4 min-w-0 xl:col-start-1 xl:row-start-2">
+                <CreatureTemporaryEffects
+                    :creature-id="creatureIdForStats"
+                    :can-edit="canEditKit"
+                    entity-kind="npc"
+                    :entity-id="npcEntityId"
+                    :runtime="effectiveRuntime"
+                    :level-effective="levelEffective"
+                    @changed="refreshCreatureStats"
+                />
+            </div>
             <section
                 v-if="hasCreatureCharacteristics"
-                class="order-2 flex w-full min-w-0 flex-col items-center xl:col-start-2 xl:row-span-2 xl:row-start-1"
+                class="order-2 flex w-full min-w-0 flex-col items-center xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:w-fit xl:max-w-full"
                 aria-label="Caractéristiques"
             >
                 <CreatureSheetStats

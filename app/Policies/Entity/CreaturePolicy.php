@@ -59,6 +59,28 @@ class CreaturePolicy extends BaseEntityPolicy
         return parent::view($user, $model);
     }
 
+    /**
+     * Écriture de séance (historique) : même droit que Modifier la coquille PNJ ou monstre.
+     *
+     * @example Gate::forUser($user)->allows('logPlayAction', $creature)
+     */
+    public function logPlayAction(?User $user, Model $model): bool
+    {
+        if (! $model instanceof Creature || $user === null) {
+            return false;
+        }
+
+        $model->loadMissing(['monster', 'npc']);
+        if ($model->monster !== null && Gate::forUser($user)->allows('update', $model->monster)) {
+            return true;
+        }
+        if ($model->npc !== null && Gate::forUser($user)->allows('update', $model->npc)) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function create(User $user): bool
     {
         return false;

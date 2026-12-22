@@ -4,8 +4,8 @@
         "key": "duration_consumable",
         "name": "Durée",
         "short_name": "Durée",
-        "helper": "Durée pendant laquelle le sort ou la capacité reste actif ou produit son effet.",
-        "descriptions": "Durée de l'effet. Valeur texte : « 3 tours », « 24h », « concentration », « permanent ».",
+        "helper": "Durée de l’effet une fois le consommable utilisé : Instantané, jusqu’au prochain repos long, nombre de tours…",
+        "descriptions": "Durée de l’effet du consommable. Valeur texte : « Instantané », « Jusqu’au prochain repos long (8 h max) », « 3 tours », « 24h », « permanent ».",
         "icon": "duration.webp",
         "icon_false": null,
         "color": "cyan",
@@ -39,7 +39,7 @@
             "norms_formula": null,
             "norms_power_coefficients": null,
             "norms_conditions": null,
-            "norms_description": "Durée textuelle : instantané, nombre de tours, concentration, minutes, heures ou permanent.",
+            "norms_description": "Durée textuelle : Instantané (soin, antidote, téléportation), jusqu’au prochain repos long pour un buff, sinon tours, minutes ou heures.",
             "norms_help_section_id": null,
             "value_available": null
         }

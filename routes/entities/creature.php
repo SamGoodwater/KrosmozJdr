@@ -8,6 +8,8 @@ Route::prefix('entities/creatures')->name('entities.creatures.')->group(function
     Route::get('/', [CreatureController::class, 'index'])->name('index');
     // Avant /{creature} pour éviter que « resolved-stats » soit pris pour un id.
     Route::get('/{creature}/resolved-stats', [CreatureController::class, 'resolvedStats'])->name('resolvedStats');
+    Route::get('/{creature}/temporary-effects', [CreatureController::class, 'temporaryEffects'])->name('temporaryEffects');
+    Route::get('/{creature}/action-logs', [CreatureController::class, 'actionLogs'])->name('actionLogs');
     Route::get('/{creature}', [CreatureController::class, 'show'])->name('show');
 });
 
@@ -17,6 +19,7 @@ Route::prefix('entities/creatures')->name('entities.creatures.')->middleware('au
     Route::post('/', [CreatureController::class, 'store'])->name('store');
     Route::get('/{creature}/edit', [CreatureController::class, 'edit'])->name('edit');
     Route::post('/{creature}/resolved-stats-preview', [CreatureController::class, 'previewResolvedStats'])->name('resolvedStatsPreview');
+    Route::post('/{creature}/action-logs', [CreatureController::class, 'storeActionLog'])->name('storeActionLog');
     // Routes spécifiques pour les relations (doivent être avant la route update générique)
     Route::patch('/{creature}/items', [CreatureController::class, 'updateItems'])->name('updateItems');
     Route::patch('/{creature}/resources', [CreatureController::class, 'updateResources'])->name('updateResources');

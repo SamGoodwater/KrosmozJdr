@@ -18,7 +18,7 @@ total     = permanent + éphémère
 | **Traits** | Effets `booster` / `retirer` du degré actif des traits portés | Ajoutés après la formule, avant la borne absolue. Un total forcé les ignore. |
 | **États** | Effets `booster` / `retirer` du degré actif des états liés | Même règle que les traits, tant que l’état est posé sur la créature. |
 | **Contexte** | Colonne `<db_column>_context` sur `creatures` | Nombre ou formule saisie pour ce monstre / PNJ (permanent) |
-| **Éphémère** | Termes de nature `buff_debuff` | Buffs de sort / consommable : 0 hors combat ; `resolve($creature, $entity, ['initiative_spell' => 2])` les injecte. |
+| **Éphémère** | Termes de nature `buff_debuff` | Buffs de sort / consommable. `resolved-stats` injecte les bonus des effets temporaires persistés (`CreatureTemporaryEffectService::ephemeralValues`). |
 
 ### Limites absolues et limites souples
 
@@ -195,6 +195,6 @@ Sans `--clear-total`, le total reste prioritaire à l’affichage.
 
 ## Hors périmètre
 
-- Buffs / effets temporaires de combat (4ᵉ couche).
+- Décompte automatique de la durée des effets temporaires. La durée affichée vient de la source ; **En cours** n’apparaît que si aucune durée n’est connue.
 - Modèle joueur dédié.
 - Renommage physique des colonnes de total.

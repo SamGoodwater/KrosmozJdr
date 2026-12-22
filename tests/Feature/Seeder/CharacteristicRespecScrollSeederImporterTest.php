@@ -33,6 +33,7 @@ final class CharacteristicRespecScrollSeederImporterTest extends TestCase
             CharacteristicRespecScrollCatalog::effectText(1, 'de Chance'),
             $petitChance->effect
         );
+        $this->assertSame('Instantané', $petitChance->duration);
         $this->assertFalse($petitChance->auto_update);
         $this->assertSame(1000, $petitChance->totalPriceKamas());
         $this->assertSame(1000, $petitChance->price_custom);

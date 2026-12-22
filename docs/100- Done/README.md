@@ -1,8 +1,20 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Historique de fiche
+
+Sur la fiche Full d’un PNJ ou d’un monstre, **Historique** se place à côté de l’état et de Modifier. On y retrouve les actions notables : un soin consommé, une bière, un sort, les PV, les dés, un changement de fiche. Un effet Instantané s’applique tout de suite et n’encombre plus le bloc des effets temporaires. L’historique reste après rechargement, et se lit même sans droit de modifier.
+
+## Décembre 2026 — Durée des consommables
+
+Les consommables jouables ont maintenant une durée claire. Un soin, un antidote, une téléportation ou un parchemin de caractéristique est Instantané. Un buff dure jusqu’au prochain repos long, huit heures au plus. Cette durée apparaît sur la fiche du consommable et se retrouve sous l’icône de l’effet temporaire. Si un effet avait été posé sans durée, la fiche relit celle de la source. **En cours** ne reste que s’il n’y a vraiment aucune durée.
+
+## Décembre 2026 — Effets temporaires, PV et inventaire
+
+Sur la fiche Full, les points de vie sont centrés dans leur case. La grille d’inventaire garde la hauteur du paperdoll et défile s’il y a trop d’objets, y compris dans l’onglet Consommables. Un double-clic équipe une pièce ou consomme un consommable. Consommer retire une unité et pose un effet temporaire sur la créature. L’effet reste après rechargement, peut modifier un total, et le survol dit d’où il vient. On le retire à la main si la fiche est éditable. L’épuisement de séance reste dans le même bloc.
+
 ## Décembre 2026 — Disposition de la fiche Full
 
-Sur la fiche Full d’un PNJ ou d’un monstre, les infos généralistes restent en haut à gauche. Dès la tablette, l’histoire se place à droite et prend la place restante ; sur mobile, elle passe dessous. Dès un écran assez large, la zone des caractéristiques tient sur trois lignes : la Généralité en haut à gauche, un emplacement vide en dessous, les maîtrises sur la troisième ligne sur deux colonnes, les autres caractéristiques au milieu sur deux lignes, l’ensemble centré dans la colonne. Les mots Généralité et Caractéristiques ne s’affichent plus. La Généralité est centrée dans son bloc. L’inventaire est centré dans son bloc, avec les totaux à droite s’il y a la place, sinon en dessous, et les compétences à droite sur trois lignes, en une colonne seulement sur grand écran. En dessous, les sorts puis les capacités sont à gauche, et les aptitudes prennent le quart droit. S’il manque de la place, sorts, capacités et aptitudes s’empilent. L’inventaire suit. En bas, les métadonnées sont à gauche et les relations à droite.
+Sur la fiche Full d’un PNJ ou d’un monstre, les infos généralistes restent en haut à gauche. Dès la tablette, l’histoire se place à droite et prend la place restante ; sur mobile, elle passe dessous. Dès un écran assez large, la zone des caractéristiques tient sur trois lignes : la Généralité en haut à gauche et prend la largeur restante, les effets temporaires en dessous sur la même largeur, les maîtrises sur la troisième ligne sur deux colonnes, les autres caractéristiques au milieu sur deux lignes, à la largeur de leur contenu. Un effet montre une icône, sa durée et son texte ; le survol dit d’où il vient. L’épuisement s’y affiche dès le niveau 1. Les mots Généralité et Caractéristiques ne s’affichent plus. La Généralité est centrée dans son bloc. L’inventaire est centré dans son bloc, avec les totaux à droite s’il y a la place, sinon en dessous, et les compétences à droite sur trois lignes, en une colonne seulement sur grand écran. En dessous, les sorts puis les capacités sont à gauche, et les aptitudes prennent le quart droit. S’il manque de la place, sorts, capacités et aptitudes s’empilent. L’inventaire suit. En bas, les métadonnées sont à gauche et les relations à droite.
 
 ## Décembre 2026 — Dés de vie, épuisement et jets contre la mort
 

@@ -46,5 +46,10 @@ final class UtilityConsumableCatalogTest extends TestCase
         $this->assertSame('{"investigation":1}', $byName['Café']['bonus']);
         $this->assertSame('{"wakfu_recharge":2}', $byName['Élixir de réserve de Wakfu']['bonus']);
         $this->assertNull($byName['Potion de Rappel']['bonus']);
+        $this->assertSame('Instantané', $byName['Potion de Rappel']['duration']);
+        $this->assertSame('Instantané', $byName['Antidote']['duration']);
+        $this->assertSame('Jusqu’au prochain repos long (8 h max)', $byName['Bière d\'Amakna']['duration']);
+        $this->assertSame('Instantané', $byName['Élixir de réserve de Wakfu']['duration']);
+        $this->assertSame('Jusqu’au prochain repos long (8 h max)', $byName['Potion de bouclier']['duration']);
     }
 }

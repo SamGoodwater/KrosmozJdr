@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\StoreCreatureActionLogRequest;
 use App\Http\Requests\Entity\StoreCreatureRequest;
 use App\Http\Requests\Entity\UpdateCreatureCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateCreatureRequest;
@@ -15,7 +17,9 @@ use App\Models\Entity\Item;
 use App\Models\Entity\Resource;
 use App\Models\Entity\Spell;
 use App\Models\User;
+use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
+use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Creature\Runtime\CreatureRuntimeStatsService;
 use App\Services\Entity\EntityDeletionService;
 use App\Services\PdfService;
@@ -27,6 +31,8 @@ use Inertia\Inertia;
 
 class CreatureController extends Controller
 {
+    use MutatesCreatureTemporaryEffects;
+
     /**
      * Display a listing of the resource.
      */
@@ -97,8 +103,12 @@ class CreatureController extends Controller
      * Query : entity=monster|class|npc (défaut monster) — aligné sur les surcharges characteristic_creature ;
      * level=1–30 (optionnel) calcule ce seul niveau, même hors du domaine de la créature.
      */
-    public function resolvedStats(Request $request, Creature $creature, CreatureRuntimeStatsService $runtimeStats): JsonResponse
-    {
+    public function resolvedStats(
+        Request $request,
+        Creature $creature,
+        CreatureRuntimeStatsService $runtimeStats,
+        CreatureTemporaryEffectService $temporaryEffects,
+    ): JsonResponse {
         $this->authorize('viewResolvedStats', $creature);
 
         $validated = $request->validate([
@@ -110,7 +120,81 @@ class CreatureController extends Controller
         ]);
         $level = isset($validated['level']) ? (int) $validated['level'] : null;
 
-        return response()->json($runtimeStats->resolve($creature, $entity, [], $level));
+        return response()->json($runtimeStats->resolve(
+            $creature,
+            $entity,
+            $temporaryEffects->ephemeralValues($creature),
+            $level,
+        ));
+    }
+
+    /**
+     * Effets temporaires persistés de la créature.
+     */
+    public function temporaryEffects(
+        Creature $creature,
+        CreatureTemporaryEffectService $temporaryEffects,
+    ): JsonResponse {
+        $this->authorize('viewResolvedStats', $creature);
+
+        return $this->listCreatureTemporaryEffects($creature, $temporaryEffects);
+    }
+
+    /**
+     * Historique des actions notables, plus récent d’abord.
+     *
+     * Query : filter=all|effects|session|sheet, page, per_page.
+     *
+     * @example GET /entities/creatures/12/action-logs?filter=effects
+     */
+    public function actionLogs(
+        Request $request,
+        Creature $creature,
+        CreatureActionLogService $logs,
+    ): JsonResponse {
+        $this->authorize('viewResolvedStats', $creature);
+
+        $validated = $request->validate([
+            'filter' => ['sometimes', 'nullable', 'string', 'in:all,effects,session,sheet'],
+            'per_page' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:80'],
+        ]);
+
+        return response()->json($logs->listFor(
+            $creature,
+            (string) ($validated['filter'] ?? 'all'),
+            isset($validated['per_page']) ? (int) $validated['per_page'] : 40,
+        ));
+    }
+
+    /**
+     * Journalise un geste de séance (PV, dés, épuisement…).
+     *
+     * @example POST /entities/creatures/12/action-logs
+     */
+    public function storeActionLog(
+        StoreCreatureActionLogRequest $request,
+        Creature $creature,
+        CreatureActionLogService $logs,
+    ): JsonResponse {
+        $data = $request->validated();
+        $log = $logs->record(
+            $creature,
+            $request->user(),
+            (string) $data['kind'],
+            (string) $data['summary'],
+            is_array($data['payload'] ?? null) ? $data['payload'] : [],
+        );
+
+        return response()->json([
+            'ok' => true,
+            'log' => [
+                'id' => $log->id,
+                'kind' => $log->kind,
+                'summary' => $log->summary,
+                'payload' => $log->payload ?? [],
+                'created_at' => $log->created_at?->toIso8601String(),
+            ],
+        ], 201);
     }
 
     /**

@@ -7,6 +7,8 @@
  * en ombre grise CSS, plus grande que les emplacements qui peuvent la recouvrir.
  * Six emplacements Dofus / trophée ; monture et familier encore en chantier.
  * Onglets Équipement / Consommables / Ressources en grille.
+ * La grille reste à la hauteur du paperdoll et défile s’il y a trop d’objets.
+ * Double-clic : équiper une pièce, ou consommer un consommable.
  * Clic sur un slot vide : pièces compatibles de l’inventaire. Clic droit :
  * équiper, consommer, voir la fiche, voir la panoplie, modifier la quantité, jeter.
  * Glisser-déposer : inventaire → emplacement pour équiper (les slots compatibles se mettent en avant), paperdoll → grille pour déséquiper.
@@ -62,6 +64,7 @@ import {
     inventoryRowsForHeight,
 } from "@/Utils/entity/creatureInventoryGrid";
 import { creatureKitErrorMessage, creatureKitRequest } from "@/Utils/entity/creatureKitRequest";
+import { notifyTemporaryEffectsChanged } from "@/Utils/entity/creatureTemporaryEffects";
 import { inventoryPickerInitialTypes, kitPickerInitialFilters } from "@/Utils/entity/npcGrimoireGrid";
 import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
 
@@ -71,9 +74,9 @@ const TABS = Object.freeze([
     { id: "resources", label: "Ressources" },
 ]);
 
-const paperdollColumnRef = ref(null);
-const inventoryToolbarRef = ref(null);
+const paperdollFitRef = ref(null);
 const inventoryMinRows = ref(INVENTORY_FALLBACK_ROWS);
+const inventoryMaxHeightPx = ref(0);
 const dragPayload = ref(null);
 const dropHighlight = ref(null);
 let inventoryResizeObserver = null;
@@ -494,6 +497,9 @@ function applyKitPayload(payload) {
         livePanoplies.value = payload.panoplies;
     }
     emit("kit-changed", payload);
+    if (payload?.temporary_effects || payload?.immediate_heal || payload?.immediate_temp || payload?.immediate_shield) {
+        notifyTemporaryEffectsChanged(creatureState.value?.id ?? props.creature?.id, payload);
+    }
 }
 
 /**
@@ -628,11 +634,30 @@ function requestUnequip(item) {
     );
 }
 
-function requestConsume() {
+/**
+ * Double-clic sur une pièce de la grille : équipe si elle n’est pas portée.
+ *
+ * @param {object} item
+ */
+function onInventoryItemDblClick(item) {
+    if (!props.canEdit || isItemEquipped(item)) return;
+    requestEquip(item);
+}
+
+/**
+ * Consomme une unité et applique les effets sur la créature.
+ *
+ * @param {object} [consumable]
+ */
+function requestConsume(consumable) {
     closeMenu();
-    notificationStore.info("La consommation arrivera plus tard.", {
-        duration: 3500,
-    });
+    const target = consumable || menu.value?.entity;
+    if (!props.canEdit || busy.value || !target?.id) return;
+    runKitMutation(
+        "post",
+        route(`${routePrefix()}.consumeConsumable`, routeParams({ consumable: target.id })),
+        {},
+    );
 }
 
 /**
@@ -903,14 +928,18 @@ function onWindowKeydown(event) {
 }
 
 function measureInventoryRows() {
-    const column = paperdollColumnRef.value;
-    if (!column) return;
+    const paperdoll = paperdollFitRef.value;
+    if (!paperdoll) return;
     const rootFontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const toolbarH = inventoryToolbarRef.value?.getBoundingClientRect().height ?? 0;
-    const gapPx = 0.375 * rootFontPx;
-    const available = column.getBoundingClientRect().height - toolbarH - gapPx;
-    inventoryMinRows.value = inventoryRowsForHeight(available, rootFontPx);
+    const paperdollH = paperdoll.getBoundingClientRect().height;
+    inventoryMaxHeightPx.value = paperdollH;
+    inventoryMinRows.value = inventoryRowsForHeight(paperdollH, rootFontPx);
 }
+
+const inventoryGridStyle = computed(() => {
+    if (!(inventoryMaxHeightPx.value > 0)) return {};
+    return { maxHeight: `${inventoryMaxHeightPx.value}px` };
+});
 
 /**
  * @returns {object|null}
@@ -1035,8 +1064,7 @@ onMounted(() => {
     window.addEventListener("click", onWindowClick);
     window.addEventListener("keydown", onWindowKeydown);
     inventoryResizeObserver = new ResizeObserver(() => measureInventoryRows());
-    if (paperdollColumnRef.value) inventoryResizeObserver.observe(paperdollColumnRef.value);
-    if (inventoryToolbarRef.value) inventoryResizeObserver.observe(inventoryToolbarRef.value);
+    if (paperdollFitRef.value) inventoryResizeObserver.observe(paperdollFitRef.value);
     measureInventoryRows();
 });
 onBeforeUnmount(() => {
@@ -1051,7 +1079,7 @@ onBeforeUnmount(() => {
     <div class="creature-kit-paperdoll" data-cy="creature-kit-paperdoll">
         <div class="creature-kit-layout">
         <div class="grid justify-items-center gap-2 md:grid-cols-[minmax(20.75rem,22rem)_auto] md:justify-center md:justify-items-stretch md:gap-3">
-            <div ref="paperdollColumnRef" class="flex w-full max-w-[22rem] flex-col items-center gap-1.5 md:max-w-none md:items-stretch">
+            <div class="flex w-full max-w-[22rem] flex-col items-center gap-1.5 md:max-w-none md:items-stretch">
                 <div v-if="showGenderToggle" class="flex w-full max-w-[20.75rem] items-center justify-end gap-2">
                     <div
                         class="join"
@@ -1079,7 +1107,7 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <div class="creature-paperdoll-fit">
+                <div ref="paperdollFitRef" class="creature-paperdoll-fit">
                     <div class="creature-paperdoll-board" role="list" aria-label="Emplacements portés">
                         <div class="creature-paperdoll-body" aria-hidden="true">
                         <Image
@@ -1181,7 +1209,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="flex w-full min-w-0 max-w-full flex-col items-center gap-1.5 md:items-start">
-                <div ref="inventoryToolbarRef" class="flex w-full items-center justify-center gap-2 md:justify-between">
+                <div class="flex w-full items-center justify-center gap-2 md:justify-between">
                     <div class="tabs tabs-boxed tabs-xs" role="tablist" aria-label="Inventaire">
                         <button
                             v-for="tab in TABS"
@@ -1201,8 +1229,9 @@ onBeforeUnmount(() => {
                 <TransitionGroup
                     name="kit-tile"
                     tag="div"
-                    class="creature-inventory-grid"
+                    class="creature-inventory-grid creature-inventory-grid--scroll"
                     :class="{ 'creature-inventory-grid--drop': dropHighlight === 'inventory' }"
+                    :style="inventoryGridStyle"
                     role="list"
                     :aria-label="activeTab === 'consumables' ? 'Consommables' : activeTab === 'resources' ? 'Ressources' : 'Équipement'"
                     @dragover="onInventoryDragOver"
@@ -1222,6 +1251,7 @@ onBeforeUnmount(() => {
                             :draggable="canEdit"
                             @dragstart="onItemDragStart($event, item, 'inventory')"
                             @dragend="clearDrag"
+                            @dblclick.stop="onInventoryItemDblClick(item)"
                             @contextmenu="openMenu($event, { kind: 'item', entity: item })"
                         >
                             <ItemViewSquare
@@ -1241,6 +1271,7 @@ onBeforeUnmount(() => {
                             :key="`consumable-${consumable.id}`"
                             class="creature-kit-cell creature-inventory-cell"
                             role="listitem"
+                            @dblclick.stop="requestConsume(consumable)"
                             @contextmenu="openMenu($event, { kind: 'consumable', entity: consumable })"
                         >
                             <ConsumableViewSquare
@@ -1351,8 +1382,8 @@ onBeforeUnmount(() => {
                 <li v-if="canEdit && menu.kind === 'item' && isItemEquipped(menu.entity)">
                     <button type="button" @click="requestUnequip(menu.entity)">Déséquiper</button>
                 </li>
-                <li v-if="menu.kind === 'consumable'">
-                    <button type="button" @click="requestConsume">Consommer</button>
+                <li v-if="canEdit && menu.kind === 'consumable'">
+                    <button type="button" @click="requestConsume(menu.entity)">Consommer</button>
                 </li>
                 <li>
                     <button type="button" @click="requestViewSheet(menu)">Voir la fiche</button>
@@ -1715,6 +1746,12 @@ onBeforeUnmount(() => {
     width: max-content;
     max-width: 100%;
     margin-inline: auto;
+}
+
+.creature-inventory-grid--scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+    align-content: start;
 }
 
 @media (min-width: 768px) {

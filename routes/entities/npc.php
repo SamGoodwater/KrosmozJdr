@@ -34,6 +34,9 @@ Route::prefix('entities/npcs')->name('entities.npcs.')->middleware('auth')->grou
     Route::patch('/{npc}/items/{item}/quantity', [NpcController::class, 'updateItemQuantity'])->name('updateItemQuantity');
     Route::delete('/{npc}/items/{item}', [NpcController::class, 'removeItem'])->name('removeItem');
     Route::patch('/{npc}/consumables', [NpcController::class, 'updateConsumables'])->name('updateConsumables');
+    Route::post('/{npc}/consumables/{consumable}/consume', [NpcController::class, 'consumeConsumable'])->name('consumeConsumable');
+    Route::post('/{npc}/temporary-effects', [NpcController::class, 'applyTemporaryEffect'])->name('applyTemporaryEffect');
+    Route::delete('/{npc}/temporary-effects/{temporaryEffect}', [NpcController::class, 'removeTemporaryEffect'])->name('removeTemporaryEffect');
     Route::patch('/{npc}/resources', [NpcController::class, 'updateResources'])->name('updateResources');
     Route::get('/{npc}/pdf', [NpcController::class, 'downloadPdf'])->name('pdf');
     Route::patch('/{npc}', [NpcController::class, 'update'])->name('update');

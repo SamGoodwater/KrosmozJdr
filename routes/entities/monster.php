@@ -32,6 +32,9 @@ Route::prefix('entities/monsters')->name('entities.monsters.')->middleware('auth
     Route::patch('/{monster}/items/{item}/quantity', [MonsterController::class, 'updateItemQuantity'])->name('updateItemQuantity');
     Route::delete('/{monster}/items/{item}', [MonsterController::class, 'removeItem'])->name('removeItem');
     Route::patch('/{monster}/consumables', [MonsterController::class, 'updateConsumables'])->name('updateConsumables');
+    Route::post('/{monster}/consumables/{consumable}/consume', [MonsterController::class, 'consumeConsumable'])->name('consumeConsumable');
+    Route::post('/{monster}/temporary-effects', [MonsterController::class, 'applyTemporaryEffect'])->name('applyTemporaryEffect');
+    Route::delete('/{monster}/temporary-effects/{temporaryEffect}', [MonsterController::class, 'removeTemporaryEffect'])->name('removeTemporaryEffect');
     Route::patch('/{monster}/resources', [MonsterController::class, 'updateResources'])->name('updateResources');
     Route::get('/{monster}/pdf', [MonsterController::class, 'downloadPdf'])->name('pdf');
     Route::patch('/{monster}', [MonsterController::class, 'update'])->name('update');

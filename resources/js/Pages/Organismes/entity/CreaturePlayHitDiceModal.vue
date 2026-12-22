@@ -134,7 +134,7 @@ function apply() {
         }
         amount = rolled.amount;
     }
-    emit("recover", { spent: spend, amount });
+    emit("recover", { spent: spend, amount, formula: formula.value });
     emit("close");
 }
 

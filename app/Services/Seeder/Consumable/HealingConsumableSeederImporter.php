@@ -68,6 +68,7 @@ final class HealingConsumableSeederImporter
                 'level' => $entry['level'],
                 'effect' => HealingConsumableCatalog::effectText($entry['heal']),
                 'bonus' => HealingConsumableCatalog::bonusJson($entry['heal']),
+                'duration' => 'Instantané',
                 'recipe' => null,
                 'rarity' => 0,
                 'state' => Consumable::STATE_PLAYABLE,

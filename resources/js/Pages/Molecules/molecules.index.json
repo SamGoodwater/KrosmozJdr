@@ -1843,6 +1843,13 @@
     "file": "entity/shared/CreatureSpellsList.vue"
   },
   {
+    "name": "CreatureTemporaryEffects",
+    "description": "Effets temporaires de la fiche Full : icône, durée, texte, ajout et retrait.",
+    "props": [],
+    "slots": [],
+    "file": "entity/shared/CreatureTemporaryEffects.vue"
+  },
+  {
     "name": "CreatureSkillBoard",
     "description": "CreatureSkillBoard — Compétences condensées par caractéristique.",
     "props": [

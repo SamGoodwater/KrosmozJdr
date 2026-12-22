@@ -4,7 +4,8 @@
  *
  * @description
  * Enveloppe une fiche Full avec un bouton retour liste optionnel,
- * l’état de l’entité et le bouton Modifier lorsque l’écriture est autorisée.
+ * l’état de l’entité, Historique sur PNJ / monstre, et Modifier
+ * lorsque l’écriture est autorisée.
  *
  * @example
  * <EntityViewFullWrapper
@@ -12,6 +13,7 @@
  *   back-route="entities.npcs.index"
  *   :entity="npc"
  *   show-edit
+ *   show-history
  *   @edit="goEdit"
  * >
  *   <NpcViewFull :npc="npc" />
@@ -24,12 +26,14 @@
  * @props {String} backLabel - Libellé (défaut : « Liste »)
  * @props {Object|null} entity - Entité affichée (état + droits)
  * @props {Boolean} showEdit - Affiche Modifier si l’entité est éditable
+ * @props {Boolean} showHistory - Affiche Historique (fiches PNJ / monstre)
  * @emit edit - Clic sur Modifier
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import EntityListBackButton from "@/Pages/Atoms/action/EntityListBackButton.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityStateBadge from "@/Pages/Atoms/data-display/EntityStateBadge.vue";
+import CreatureActionHistoryModal from "@/Pages/Molecules/entity/shared/CreatureActionHistoryModal.vue";
 
 const props = defineProps({
     showBackButton: { type: Boolean, default: false },
@@ -39,9 +43,12 @@ const props = defineProps({
     backLabel: { type: String, default: "Liste" },
     entity: { type: Object, default: null },
     showEdit: { type: Boolean, default: false },
+    showHistory: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["edit"]);
+
+const historyOpen = ref(false);
 
 const entityState = computed(() => {
     const entity = props.entity;
@@ -53,7 +60,17 @@ const canUpdate = computed(() =>
     Boolean(props.showEdit && (props.entity?.can?.update ?? props.entity?._data?.can?.update)),
 );
 
-const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value);
+const creatureId = computed(() => {
+    const entity = props.entity;
+    if (!entity) return null;
+    return entity.creature?.id
+        ?? entity.creatureId
+        ?? entity._data?.creature?.id
+        ?? entity.creature_id
+        ?? null;
+});
+
+const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value || props.showHistory);
 </script>
 
 <template>
@@ -77,6 +94,15 @@ const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value
                     size="sm"
                 />
                 <Btn
+                    v-if="showHistory && creatureId"
+                    variant="ghost"
+                    data-cy="entity-full-history"
+                    @click="historyOpen = true"
+                >
+                    <i class="fa-solid fa-clock-rotate-left mr-2" aria-hidden="true"></i>
+                    Historique
+                </Btn>
+                <Btn
                     v-if="canUpdate"
                     color="primary"
                     data-cy="entity-full-edit"
@@ -89,5 +115,12 @@ const showToolbar = computed(() => Boolean(entityState.value) || canUpdate.value
         </div>
 
         <slot />
+
+        <CreatureActionHistoryModal
+            v-if="showHistory"
+            :open="historyOpen"
+            :creature-id="creatureId"
+            @close="historyOpen = false"
+        />
     </div>
 </template>

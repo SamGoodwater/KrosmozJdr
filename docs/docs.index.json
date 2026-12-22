@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur la fiche Full, les infos généralistes restent en haut à gauche et l’histoire se place à droite dès la tablette. Dès un écran assez large, la Généralité, un emplacement vide et les maîtrises sont à gauche, les autres caractéristiques au milieu, les compétences à droite. Les sorts et capacités sont ensuite à gauche, les aptitudes à droite. L’inventaire suit, puis les métadonnées à gauche et les relations à droite."
+    "description": "Sur la fiche Full, les PV sont centrés, l’inventaire défile à la hauteur du paperdoll, un double-clic équipe ou consomme, et les effets temporaires restent sur la créature."
   },
   {
     "path": "backend/_ai.md",
@@ -127,7 +127,7 @@
   {
     "path": "features/effects/README.md",
     "title": "Effets",
-    "description": "Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB."
+    "description": "Effets de sorts, d’objets, de traits et d’états, plus les effets temporaires persistés sur une créature."
   },
   {
     "path": "features/entities/_ai.md",

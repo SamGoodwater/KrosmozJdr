@@ -61,6 +61,7 @@ final class CharacteristicRespecScrollSeederImporter
                 'name' => $entry['name'],
                 'level' => $entry['level'],
                 'effect' => CharacteristicRespecScrollCatalog::effectText($entry['points'], $entry['of']),
+                'duration' => 'Instantané',
                 'recipe' => null,
                 'rarity' => $entry['rarity'],
                 'state' => Consumable::STATE_PLAYABLE,

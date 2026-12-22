@@ -30,6 +30,7 @@
       "level": "6",
       "rarity": 1,
       "price": 800,
+      "duration": "Instantané",
       "effect": "Téléporte vers un zaap ou un sanctuaire déjà visité. Hors combat. Usage unique.",
       "description": "Plus pratique qu’un billet de zaap : tu l’as dans la poche et tu pars d’où tu veux, vers un endroit que tu connais déjà."
     },
@@ -40,6 +41,7 @@
       "level": "8",
       "rarity": 1,
       "price": 1500,
+      "duration": "Instantané",
       "effect": "Retire l’état Empoisonné. Combat (1 PA) ou hors combat. Usage unique.",
       "description": "Un flacon amer : tu casses le poison. Ça ne rend pas les PV déjà perdus."
     },
@@ -53,6 +55,7 @@
       "bonus": {
         "deception": 1
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+1 Supercherie jusqu’au prochain repos long (8 h max). Hors combat pour boire. Usage unique.",
       "description": "La pinte du village : tu te desserres la langue plus que les muscles."
     },
@@ -66,6 +69,7 @@
       "bonus": {
         "investigation": 1
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+1 Investigation jusqu’au prochain repos long (8 h max). Hors combat pour boire. Usage unique.",
       "description": "Chaud, amer : tu restes éveillé·e le temps d’une enquête."
     },
@@ -79,6 +83,7 @@
       "bonus": {
         "wakfu_recharge": 2
       },
+      "duration": "Instantané",
       "effect": "Restaure 2 points de réserve de Wakfu (sans dépasser le maximum). Hors combat. Usage unique.",
       "description": "Ça ne remplace pas une vraie nuit, mais tu récupères deux charges de magie personnelle."
     },
@@ -89,6 +94,7 @@
       "level": "12",
       "rarity": 3,
       "price": 10000,
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "Renaissance : la prochaine fois que tu tomberais à 0 PV, tu restes à 1 PV. Jusqu’au prochain repos long (8 h max) ou au déclenchement. Usage unique.",
       "description": "Un sucre d’Ecaflip : une seconde chance, une seule, et encore faut-il que la mort frappe avant le repos."
     },
@@ -102,6 +108,7 @@
       "bonus": {
         "shield_points": 5
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+5 points de bouclier jusqu’au prochain repos long (8 h max) ou jusqu’à absorption (sauf chute / poussée). Usage unique.",
       "description": "Tu bois, un film protecteur t’enveloppe — parfait avant la prochaine bagarre."
     },
@@ -115,6 +122,7 @@
       "bonus": {
         "shield_points": 10
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+10 points de bouclier jusqu’au prochain repos long (8 h max) ou jusqu’à absorption (sauf chute / poussée). Usage unique.",
       "description": "Version costaude : tu te sens blindé·e un moment, le temps d’un repos long tout au plus."
     },
@@ -128,6 +136,7 @@
       "bonus": {
         "temporary_life_points": 5
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+5 PV temporaires jusqu’au prochain repos long (8 h max) ou jusqu’à absorption. Usage unique.",
       "description": "Un sucre qui te greffe quelques PV temporaires. Profites-en avant le prochain repos long."
     },
@@ -141,6 +150,7 @@
       "bonus": {
         "temporary_life_points": 10
       },
+      "duration": "Jusqu’au prochain repos long (8 h max)",
       "effect": "+10 PV temporaires jusqu’au prochain repos long (8 h max) ou jusqu’à absorption. Usage unique.",
       "description": "Tu gagnes une réserve de PV temporaires bienvenue — jusqu’au prochain repos long."
     }
