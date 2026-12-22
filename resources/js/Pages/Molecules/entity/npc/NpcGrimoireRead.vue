@@ -9,9 +9,20 @@
  * Dernier slot : Ajouter (bibliothèque sorts, capacités ou aptitudes).
  * Un toggle montre tout le grimoire de classe, toutes les capacités ou toutes les aptitudes
  * de progression : les paliers pas encore atteints restent grisés, et on peut choisir d’avance.
+ * `layout="sheet"` place les sorts au-dessus des capacités, et les aptitudes
+ * à droite sur un quart de la largeur. Sans assez de place : sorts, capacités, puis aptitudes.
+ *
+ * @props {number} npcId
+ * @props {Object} [grimoire]
+ * @props {boolean} [canEdit]
+ * @props {Object} [tableMeta]
+ * @props {Object|null} [characteristicRuntime]
+ * @props {number|string|null} [levelEffective]
+ * @props {'stack'|'sheet'} [layout]
  *
  * @example
  * <NpcGrimoireRead :npc-id="38" :grimoire="npc.grimoire" can-edit />
+ * <NpcGrimoireRead :npc-id="38" :grimoire="npc.grimoire" layout="sheet" can-edit />
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import SpellViewSquare from "@/Pages/Molecules/entity/spell/SpellViewSquare.vue";
@@ -33,6 +44,11 @@ const props = defineProps({
     tableMeta: { type: Object, default: () => ({}) },
     characteristicRuntime: { type: Object, default: null },
     levelEffective: { type: [Number, String], default: null },
+    layout: {
+        type: String,
+        default: "stack",
+        validator: (value) => ["stack", "sheet"].includes(value),
+    },
 });
 
 const emit = defineEmits(["grimoire-changed"]);
@@ -47,6 +63,24 @@ const addOpen = ref(false);
 const showAllClassSpells = ref(false);
 const showAllCapabilities = ref(false);
 const showAllAptitudes = ref(false);
+const showAptitudes = computed(() => aptitudeSlots.value.length > 0 || props.canEdit);
+const sheetLayout = computed(() => props.layout === "sheet");
+const rootClass = computed(() => {
+    if (!sheetLayout.value) return "npc-grimoire-read space-y-4";
+    if (!showAptitudes.value) return "npc-grimoire-read grid grid-cols-1 gap-4";
+    return "npc-grimoire-read grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] xl:grid-rows-[auto_auto]";
+});
+const spellsClass = computed(() =>
+    sheetLayout.value && showAptitudes.value ? "space-y-2 xl:col-start-1 xl:row-start-1" : "space-y-2",
+);
+const capabilitiesClass = computed(() =>
+    sheetLayout.value && showAptitudes.value ? "space-y-2 xl:col-start-1 xl:row-start-2" : "space-y-2",
+);
+const aptitudesClass = computed(() =>
+    sheetLayout.value && showAptitudes.value
+        ? "space-y-2 xl:col-start-2 xl:row-start-1 xl:row-span-2"
+        : "space-y-2",
+);
 
 watch(
     () => props.grimoire,
@@ -383,8 +417,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="npc-grimoire-read space-y-4">
-        <div class="space-y-2">
+    <div :class="rootClass">
+        <div :class="spellsClass">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Sorts</h3>
                 <label class="npc-grimoire-toggle">
@@ -432,7 +466,7 @@ onBeforeUnmount(() => {
             </TransitionGroup>
         </div>
 
-        <div class="space-y-2">
+        <div :class="capabilitiesClass">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Capacités</h3>
                 <label class="npc-grimoire-toggle">
@@ -480,7 +514,7 @@ onBeforeUnmount(() => {
             </TransitionGroup>
         </div>
 
-        <div v-if="aptitudeSlots.length || canEdit" class="space-y-2">
+        <div v-if="showAptitudes" :class="aptitudesClass">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Aptitudes</h3>
                 <label class="npc-grimoire-toggle">

@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur la fiche Full, le bloc Généralité montre les dés de vie, l’épuisement et, pour un PNJ, les jets contre la mort. Un double-clic sur les dés de vie permet de lancer une récupération et d’ajouter le résultat aux points de vie, sans dépasser le maximum. L’épuisement va de 0 à 6 ; au survol, les six malus s’affichent centrés sous la case ou au-dessus, sans recouvrir le bloc, grisés s’ils ne s’appliquent pas encore. Les jets contre la mort se notent avec trois succès et trois têtes, sans lancer le dé pour l’instant."
+    "description": "Sur la fiche Full, les infos généralistes restent en haut à gauche et l’histoire se place à droite dès la tablette. Dès un écran assez large, la Généralité, un emplacement vide et les maîtrises sont à gauche, les autres caractéristiques au milieu, les compétences à droite. Les sorts et capacités sont ensuite à gauche, les aptitudes à droite. L’inventaire suit, puis les métadonnées à gauche et les relations à droite."
   },
   {
     "path": "backend/_ai.md",

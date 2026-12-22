@@ -2131,7 +2131,12 @@
       },
       {
         "name": "creatureKind",
-        "type": "string|null",
+        "type": "'npc'|'monster'|string|null",
+        "desc": ""
+      },
+      {
+        "name": "hitDie",
+        "type": "number|string|null",
         "desc": ""
       }
     ],
@@ -2140,7 +2145,7 @@
   },
   {
     "name": "CreatureExhaustionMeter",
-    "description": "Niveau d’épuisement 0–6. Au survol, les six malus s’affichent centrés sous la case ou au-dessus, sans recouvrir le bloc.",
+    "description": "CreatureExhaustionMeter — Niveau d’épuisement et malus au survol.",
     "props": [
       {
         "name": "level",

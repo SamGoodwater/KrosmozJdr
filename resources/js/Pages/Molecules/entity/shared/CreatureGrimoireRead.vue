@@ -6,9 +6,20 @@
  * Même tuiles carrées que le grimoire PNJ, sans variantes ni toggle :
  * un monstre n’a pas de classe. Survol : vue minimale. Clic : fiche.
  * Dernier slot : Ajouter, si la fiche est éditable.
+ * `layout="sheet"` place les sorts au-dessus des capacités, et les aptitudes
+ * à droite sur un quart de la largeur. Sans assez de place : sorts, capacités, puis aptitudes.
+ *
+ * @props {Object|null} [creature]
+ * @props {number} entityId
+ * @props {boolean} [canEdit]
+ * @props {Object} [tableMeta]
+ * @props {Object|null} [characteristicRuntime]
+ * @props {number|string|null} [levelEffective]
+ * @props {'stack'|'sheet'} [layout]
  *
  * @example
  * <CreatureGrimoireRead :creature="monster.creature" :entity-id="80" can-edit />
+ * <CreatureGrimoireRead :creature="monster.creature" :entity-id="80" layout="sheet" can-edit />
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import SpellViewSquare from "@/Pages/Molecules/entity/spell/SpellViewSquare.vue";
@@ -32,6 +43,11 @@ const props = defineProps({
     tableMeta: { type: Object, default: () => ({}) },
     characteristicRuntime: { type: Object, default: null },
     levelEffective: { type: [Number, String], default: null },
+    layout: {
+        type: String,
+        default: "stack",
+        validator: (value) => ["stack", "sheet"].includes(value),
+    },
 });
 
 const notificationStore = useNotificationStore();
@@ -43,6 +59,21 @@ const busy = ref(false);
 const picker = ref(null);
 const addKind = ref("");
 const addOpen = ref(false);
+const sheetLayout = computed(() => props.layout === "sheet");
+const rootClass = computed(() =>
+    sheetLayout.value
+        ? "creature-grimoire-read grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] xl:grid-rows-[auto_auto]"
+        : "creature-grimoire-read space-y-4",
+);
+const spellsClass = computed(() =>
+    sheetLayout.value ? "space-y-2 xl:col-start-1 xl:row-start-1" : "space-y-2",
+);
+const capabilitiesClass = computed(() =>
+    sheetLayout.value ? "space-y-2 xl:col-start-1 xl:row-start-2" : "space-y-2",
+);
+const aptitudesClass = computed(() =>
+    sheetLayout.value ? "space-y-2 xl:col-start-2 xl:row-start-1 xl:row-span-2" : "space-y-2",
+);
 
 watch(
     () => props.creature,
@@ -326,8 +357,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="creature-grimoire-read space-y-4">
-        <div class="space-y-2">
+    <div :class="rootClass">
+        <div :class="spellsClass">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Sorts</h3>
             <TransitionGroup name="creature-grimoire-tile" tag="div" class="creature-grimoire-grid" role="list" aria-label="Sorts du monstre">
                 <button
@@ -365,7 +396,7 @@ onBeforeUnmount(() => {
             </TransitionGroup>
         </div>
 
-        <div class="space-y-2">
+        <div :class="capabilitiesClass">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Capacités</h3>
             <TransitionGroup name="creature-grimoire-tile" tag="div" class="creature-grimoire-grid" role="list" aria-label="Capacités du monstre">
                 <button
@@ -403,7 +434,7 @@ onBeforeUnmount(() => {
             </TransitionGroup>
         </div>
 
-        <div class="space-y-2">
+        <div :class="aptitudesClass">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Aptitudes</h3>
             <TransitionGroup name="creature-grimoire-tile" tag="div" class="creature-grimoire-grid" role="list" aria-label="Aptitudes du monstre">
                 <button

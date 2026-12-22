@@ -332,7 +332,7 @@ function onWakfuCharge(event) {
 </script>
 
 <template>
-    <div class="creature-generality relative flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5 overflow-visible">
+    <div class="creature-generality relative mx-auto flex w-full min-w-0 max-w-[22.5rem] flex-col gap-1.5 overflow-visible">
         <div class="creature-generality-main grid grid-cols-[minmax(0,1fr)_5.75rem_6.75rem] grid-rows-2 gap-1.5">
             <div class="relative col-start-1 row-span-2 row-start-1 flex flex-col rounded-box border border-base-300 bg-base-200/35 p-2">
                 <CreatureSheetEditButton
