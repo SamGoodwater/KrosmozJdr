@@ -14,12 +14,13 @@ export function useSheetPlayRoll() {
     /**
      * @param {MouseEvent} event
      * @param {{ source: string, key?: string|null, body?: string }} payload
+     * @returns {Promise<object|null>|undefined}
      */
     function onPlayRollDblClick(event, payload) {
-        if (!page.props.auth?.isLogged && !page.props.auth?.user) return;
+        if (!page.props.auth?.isLogged && !page.props.auth?.user) return undefined;
         event.preventDefault();
         event.stopPropagation();
-        void playLog.rollFromSheet(payload);
+        return playLog.rollFromSheet(payload);
     }
 
     return { onPlayRollDblClick, playLog };

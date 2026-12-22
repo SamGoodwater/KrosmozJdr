@@ -228,3 +228,79 @@ export function toggleDeathMark(marks, index) {
     next[slot] = !next[slot];
     return next;
 }
+
+/**
+ * Remplit les premières cases vides, sans dépasser 3.
+ *
+ * @param {unknown} marks
+ * @param {unknown} count
+ * @returns {[boolean, boolean, boolean]}
+ *
+ * @example
+ * fillDeathMarks([true, false, false], 2) // [true, true, true]
+ */
+export function fillDeathMarks(marks, count) {
+    const next = normalizeDeathMarks(marks);
+    let left = Math.max(0, asInt(count));
+    for (let i = 0; i < next.length && left > 0; i += 1) {
+        if (!next[i]) {
+            next[i] = true;
+            left -= 1;
+        }
+    }
+    return next;
+}
+
+/**
+ * Applique un jet contre la mort : 10+ succès, 1 = deux échecs, 20 = +1 PV.
+ *
+ * @param {unknown} successes
+ * @param {unknown} failures
+ * @param {{ natural?: number|null, death_success?: boolean|null, total?: number|null }} payload
+ * @returns {{
+ *   successes: [boolean, boolean, boolean],
+ *   failures: [boolean, boolean, boolean],
+ *   heal: number,
+ *   revived: boolean,
+ * }}
+ *
+ * @example
+ * deathSaveOutcome([false, false, false], [false, false, false], { natural: 14, death_success: true }).successes
+ */
+export function deathSaveOutcome(successes, failures, payload = {}) {
+    const natural = Number(payload?.natural);
+    const hasNatural = Number.isFinite(natural);
+    if (hasNatural && natural === 20) {
+        return {
+            successes: [false, false, false],
+            failures: [false, false, false],
+            heal: 1,
+            revived: true,
+        };
+    }
+    if (hasNatural && natural === 1) {
+        return {
+            successes: normalizeDeathMarks(successes),
+            failures: fillDeathMarks(failures, 2),
+            heal: 0,
+            revived: false,
+        };
+    }
+    const success = payload?.death_success === true
+        || (!hasNatural && Number(payload?.total) >= 10)
+        || (hasNatural && natural >= 10);
+    if (success) {
+        return {
+            successes: fillDeathMarks(successes, 1),
+            failures: normalizeDeathMarks(failures),
+            heal: 0,
+            revived: false,
+        };
+    }
+    return {
+        successes: normalizeDeathMarks(successes),
+        failures: fillDeathMarks(failures, 1),
+        heal: 0,
+        revived: false,
+    };
+}

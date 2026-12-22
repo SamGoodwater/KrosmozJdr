@@ -7,6 +7,8 @@ import {
     parseHitDieSides,
     parseRecoveryFormula,
     rollRecoveryFormula,
+    deathSaveOutcome,
+    fillDeathMarks,
     toggleDeathMark,
 } from "@/Utils/entity/creaturePlaySurvival";
 
@@ -55,5 +57,29 @@ describe("jets contre la mort", () => {
         expect(toggleDeathMark([false, false, false], 1)).toEqual([false, true, false]);
         expect(toggleDeathMark([false, true, false], 1)).toEqual([false, false, false]);
         expect(countDeathMarks([true, false, true])).toBe(2);
+    });
+
+    it("remplit les cases vides", () => {
+        expect(fillDeathMarks([true, false, false], 2)).toEqual([true, true, true]);
+    });
+
+    it("note un succès, un 1 naturel et un 20 naturel", () => {
+        expect(deathSaveOutcome([false, false, false], [false, false, false], {
+            natural: 14,
+            death_success: true,
+        }).successes).toEqual([true, false, false]);
+        expect(deathSaveOutcome([false, false, false], [true, false, false], {
+            natural: 1,
+            death_success: false,
+        }).failures).toEqual([true, true, true]);
+        expect(deathSaveOutcome([true, false, false], [true, false, false], {
+            natural: 20,
+            death_success: true,
+        })).toEqual({
+            successes: [false, false, false],
+            failures: [false, false, false],
+            heal: 1,
+            revived: true,
+        });
     });
 });

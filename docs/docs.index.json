@@ -117,12 +117,12 @@
   {
     "path": "features/play-log/_ai.md",
     "title": "Journal de table — IA",
-    "description": "Chat persisté : messages et jets, personnel ou de scénario."
+    "description": "Chat persisté : messages, jets, privés, incarnation, personnel ou de scénario."
   },
   {
     "path": "features/play-log/README.md",
     "title": "Journal de table",
-    "description": "Le journal de table est un panneau latéral façon chat. Il garde les messages et les jets, pour un compte ou pour un scénario."
+    "description": "Le journal de table est un panneau latéral façon chat. Il garde les messages, les jets, les privés et l’incarnation, pour un compte ou pour un scénario."
   },
   {
     "path": "features/effects/_ai.md",

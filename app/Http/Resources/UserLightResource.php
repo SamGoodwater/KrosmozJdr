@@ -39,6 +39,7 @@ class UserLightResource extends JsonResource
             'is_super_admin' => $user->isInteractiveSuperAdmin(),
             'is_game_master' => $user->isGameMaster(),
             'avatar' => $user->avatarPath(),
+            'play_log_color' => $user->play_log_color,
             'notifications_enabled' => $user->notifications_enabled,
             'notification_channels' => $user->notification_channels,
             'oauth_providers' => $this->whenLoaded(

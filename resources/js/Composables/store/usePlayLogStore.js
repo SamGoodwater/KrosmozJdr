@@ -12,6 +12,12 @@ const STORAGE_OPEN = "krosmoz.playLog.open";
 const STORAGE_PINNED = "krosmoz.playLog.pinned";
 const STORAGE_SCENARIO = "krosmoz.playLog.scenarioId";
 const STORAGE_MODE = "krosmoz.playLog.mode";
+const STORAGE_WIDTH = "krosmoz.playLog.widthRem";
+const STORAGE_SPEAKER = "krosmoz.playLog.speakerCreatureId";
+
+export const PLAY_LOG_WIDTH_MIN_REM = 18;
+export const PLAY_LOG_WIDTH_MAX_REM = 36;
+export const PLAY_LOG_WIDTH_DEFAULT_REM = 20;
 
 /**
  * @param {string} key
@@ -42,6 +48,53 @@ function writeStorage(key, value) {
 }
 
 /**
+ * @param {number|null} scenarioId
+ * @returns {string}
+ */
+function journalScopeKey(scenarioId) {
+    return scenarioId ? String(scenarioId) : "personal";
+}
+
+/**
+ * @param {string} base
+ * @param {number|null} scenarioId
+ * @param {string|null} fallback
+ * @returns {string|null}
+ */
+function readJournalStorage(base, scenarioId, fallback = null) {
+    const scoped = readStorage(`${base}.${journalScopeKey(scenarioId)}`, null);
+    if (scoped !== null) return scoped;
+    return readStorage(base, fallback);
+}
+
+/**
+ * @param {unknown} raw
+ * @returns {number|null}
+ */
+function readStoredScenarioId(raw = readStorage(STORAGE_SCENARIO, "")) {
+    const id = Number(raw);
+    return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+/**
+ * @param {number|null} scenarioId
+ * @returns {string}
+ */
+function readJournalMode(scenarioId) {
+    const mode = readJournalStorage(STORAGE_MODE, scenarioId, "normal");
+    return ["advantage", "disadvantage"].includes(mode) ? mode : "normal";
+}
+
+/**
+ * @param {number|null} scenarioId
+ * @returns {number|null}
+ */
+function readJournalSpeakerId(scenarioId) {
+    const id = Number(readJournalStorage(STORAGE_SPEAKER, scenarioId, ""));
+    return Number.isFinite(id) && id > 0 ? id : null;
+}
+
+/**
  * @param {unknown} scenarios
  * @returns {number[]}
  */
@@ -56,20 +109,36 @@ export function scenarioIdsFromEntity(scenarios) {
         .filter((id) => Number.isFinite(id) && id > 0);
 }
 
+/**
+ * @param {unknown} raw
+ * @returns {number}
+ */
+export function clampPlayLogWidthRem(raw) {
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return PLAY_LOG_WIDTH_DEFAULT_REM;
+    const maxByWindow = typeof window !== "undefined"
+        ? Math.max(PLAY_LOG_WIDTH_MIN_REM, window.innerWidth / 16)
+        : PLAY_LOG_WIDTH_MAX_REM;
+    const max = Math.min(PLAY_LOG_WIDTH_MAX_REM, maxByWindow);
+    return Math.min(max, Math.max(PLAY_LOG_WIDTH_MIN_REM, value));
+}
+
 export const usePlayLogStore = defineStore("playLog", {
     state: () => ({
         isOpen: readStorage(STORAGE_OPEN, "0") === "1",
         pinned: readStorage(STORAGE_PINNED, "0") === "1",
-        scenarioId: (() => {
-            const raw = readStorage(STORAGE_SCENARIO, "");
-            const id = Number(raw);
-            return Number.isFinite(id) && id > 0 ? id : null;
-        })(),
-        mode: ["advantage", "disadvantage"].includes(readStorage(STORAGE_MODE, "normal"))
-            ? readStorage(STORAGE_MODE, "normal")
-            : "normal",
+        scenarioId: readStoredScenarioId(),
+        mode: readJournalMode(readStoredScenarioId()),
+        widthRem: clampPlayLogWidthRem(readStorage(STORAGE_WIDTH, String(PLAY_LOG_WIDTH_DEFAULT_REM))),
+        speakerCreatureId: readJournalSpeakerId(readStoredScenarioId()),
         messages: [],
         scenarios: [],
+        speakers: [],
+        members: [],
+        playLogColor: null,
+        resolvedColor: "slate-800",
+        colorPalette: [],
+        assignment: null,
         loading: false,
         sending: false,
         error: "",
@@ -78,11 +147,19 @@ export const usePlayLogStore = defineStore("playLog", {
         sheetScenarioIds: [],
         lastAfterId: 0,
         pollTimer: null,
+        focusNonce: 0,
+        pendingRollPrefix: false,
     }),
     getters: {
         lastMessageId(state) {
             const last = state.messages[state.messages.length - 1];
             return last?.id ? Number(last.id) : 0;
+        },
+        selectedSpeaker(state) {
+            if (!state.speakerCreatureId) {
+                return state.speakers.find((row) => row.key === "self") || null;
+            }
+            return state.speakers.find((row) => Number(row.creature_id) === Number(state.speakerCreatureId)) || null;
         },
     },
     actions: {
@@ -90,7 +167,12 @@ export const usePlayLogStore = defineStore("playLog", {
             writeStorage(STORAGE_OPEN, this.isOpen ? "1" : "0");
             writeStorage(STORAGE_PINNED, this.pinned ? "1" : "0");
             writeStorage(STORAGE_SCENARIO, this.scenarioId ? String(this.scenarioId) : "");
-            writeStorage(STORAGE_MODE, this.mode || "normal");
+            writeStorage(`${STORAGE_MODE}.${journalScopeKey(this.scenarioId)}`, this.mode || "normal");
+            writeStorage(STORAGE_WIDTH, String(this.widthRem));
+            writeStorage(
+                `${STORAGE_SPEAKER}.${journalScopeKey(this.scenarioId)}`,
+                this.speakerCreatureId ? String(this.speakerCreatureId) : "",
+            );
         },
         openPanel() {
             this.isOpen = true;
@@ -107,6 +189,14 @@ export const usePlayLogStore = defineStore("playLog", {
             if (this.isOpen) this.closePanel();
             else this.openPanel();
         },
+        /**
+         * @param {{ prefixRoll?: boolean }} [opts]
+         */
+        requestComposerFocus(opts = {}) {
+            this.pendingRollPrefix = Boolean(opts.prefixRoll);
+            this.focusNonce += 1;
+            if (!this.isOpen) this.openPanel();
+        },
         setPinned(value) {
             this.pinned = Boolean(value);
             this.persistPrefs();
@@ -119,13 +209,31 @@ export const usePlayLogStore = defineStore("playLog", {
             this.persistPrefs();
         },
         /**
+         * @param {number} rem
+         */
+        setWidthRem(rem) {
+            this.widthRem = clampPlayLogWidthRem(rem);
+            this.persistPrefs();
+        },
+        /**
+         * @param {number|null} creatureId
+         */
+        setSpeakerCreatureId(creatureId) {
+            const id = Number(creatureId);
+            this.speakerCreatureId = Number.isFinite(id) && id > 0 ? id : null;
+            this.persistPrefs();
+        },
+        /**
          * @param {number|null} scenarioId
          */
         setScenarioId(scenarioId) {
             const id = Number(scenarioId);
+            this.persistPrefs();
             this.scenarioId = Number.isFinite(id) && id > 0 ? id : null;
             this.messages = [];
             this.lastAfterId = 0;
+            this.mode = readJournalMode(this.scenarioId);
+            this.speakerCreatureId = readJournalSpeakerId(this.scenarioId);
             this.persistPrefs();
             if (this.isOpen) void this.refresh();
         },
@@ -145,6 +253,7 @@ export const usePlayLogStore = defineStore("playLog", {
             this.sheetCreatureId = null;
             this.sheetLevel = null;
             this.sheetScenarioIds = [];
+            this.assignment = null;
         },
         /**
          * Présélectionne un scénario lié à la fiche s’il est accessible.
@@ -167,6 +276,21 @@ export const usePlayLogStore = defineStore("playLog", {
             if (afterId) params.after_id = afterId;
             return params;
         },
+        applyListMeta(data) {
+            if (Array.isArray(data.scenarios)) this.scenarios = data.scenarios;
+            if (Array.isArray(data.speakers)) this.speakers = data.speakers;
+            if (Array.isArray(data.members)) this.members = data.members;
+            if (Array.isArray(data.color_palette)) this.colorPalette = data.color_palette;
+            this.playLogColor = data.play_log_color ?? null;
+            this.resolvedColor = data.resolved_color || "slate-800";
+            if (
+                this.speakerCreatureId
+                && !this.speakers.some((row) => Number(row.creature_id) === Number(this.speakerCreatureId))
+            ) {
+                this.speakerCreatureId = null;
+                this.persistPrefs();
+            }
+        },
         /**
          * @param {{ scenariosOnly?: boolean }} [opts]
          */
@@ -179,7 +303,7 @@ export const usePlayLogStore = defineStore("playLog", {
                         const { data } = await axios.get(route("play-log.index"), {
                             params: this.listParams(),
                         });
-                        this.scenarios = Array.isArray(data.scenarios) ? data.scenarios : [];
+                        this.applyListMeta(data);
                         if (this.scenarioId && !this.scenarios.some((row) => Number(row.id) === Number(this.scenarioId))) {
                             this.scenarioId = null;
                             this.persistPrefs();
@@ -213,7 +337,7 @@ export const usePlayLogStore = defineStore("playLog", {
                 const { data } = await axios.get(route("play-log.index"), {
                     params: this.listParams(afterId),
                 });
-                if (Array.isArray(data.scenarios)) this.scenarios = data.scenarios;
+                this.applyListMeta(data);
                 const incoming = Array.isArray(data.messages) ? data.messages : [];
                 if (!incoming.length) return;
                 const known = new Set(this.messages.map((row) => Number(row.id)));
@@ -262,22 +386,33 @@ export const usePlayLogStore = defineStore("playLog", {
                     body,
                     scenario_id: this.scenarioId,
                     mode: this.mode,
+                    speaker_creature_id: this.speakerCreatureId,
                 });
                 this.pushMessage(data.message);
                 if (!this.isOpen) this.openPanel();
             } catch (err) {
-                this.error = err?.response?.data?.message || "Envoi impossible.";
+                this.error = err?.response?.data?.message || err?.response?.data?.errors?.body?.[0] || "Envoi impossible.";
                 throw err;
             } finally {
                 this.sending = false;
             }
         },
         /**
-         * @param {{ source: string, key?: string|null, body?: string, creatureId?: number|null, level?: number|null }} payload
+         * @param {{
+         *   source: string,
+         *   key?: string|null,
+         *   body?: string,
+         *   creatureId?: number|null,
+         *   level?: number|null,
+         *   formula?: string|null,
+         *   healthSign?: number|null,
+         *   mode?: string|null,
+         * }} payload
+         * @returns {Promise<object|null>}
          */
         async rollFromSheet(payload) {
             const creatureId = Number(payload.creatureId ?? this.sheetCreatureId);
-            if (!Number.isFinite(creatureId) || creatureId <= 0) return;
+            if (!Number.isFinite(creatureId) || creatureId <= 0) return null;
             if (this.sheetScenarioIds.length) {
                 await this.preferSheetScenario(this.sheetScenarioIds);
             }
@@ -288,16 +423,20 @@ export const usePlayLogStore = defineStore("playLog", {
                     creature_id: creatureId,
                     source: payload.source,
                     key: payload.key ?? null,
-                    mode: this.mode,
+                    mode: payload.mode ?? this.mode,
                     scenario_id: this.scenarioId,
                     level: payload.level ?? this.sheetLevel,
                     body: payload.body ?? null,
+                    formula: payload.formula ?? null,
+                    health_sign: payload.healthSign ?? null,
                 });
                 this.pushMessage(data.message);
                 if (!this.isOpen) this.openPanel();
                 else this.startPoll();
+                return data.message ?? null;
             } catch (err) {
                 this.error = err?.response?.data?.message || "Jet impossible.";
+                return null;
             } finally {
                 this.sending = false;
             }
@@ -318,6 +457,69 @@ export const usePlayLogStore = defineStore("playLog", {
             const { data } = await axios.post(route("play-log.reroll", messageId), { mode });
             this.pushMessage(data.message);
             if (!this.isOpen) this.openPanel();
+        },
+        /**
+         * @param {string|null} color
+         * @param {number|null} [creatureId]
+         */
+        async saveColor(color, creatureId = null) {
+            const { data } = await axios.patch(route("play-log.color"), {
+                play_log_color: color,
+                scenario_id: this.scenarioId,
+                creature_id: creatureId,
+            });
+            if (!creatureId) {
+                this.playLogColor = data.play_log_color ?? null;
+            }
+            await this.refresh();
+        },
+        /**
+         * @param {number} creatureId
+         */
+        async loadAssignment(creatureId) {
+            if (!this.scenarioId || !creatureId) {
+                this.assignment = null;
+                return;
+            }
+            try {
+                const { data } = await axios.get(route("play-log.assignment.show"), {
+                    params: {
+                        scenario_id: this.scenarioId,
+                        creature_id: creatureId,
+                    },
+                });
+                this.assignment = data;
+            } catch {
+                this.assignment = null;
+            }
+        },
+        /**
+         * @param {number} creatureId
+         * @param {number|null} [userId]
+         */
+        async assignCreature(creatureId, userId = null) {
+            if (!this.scenarioId) return;
+            const { data } = await axios.post(route("play-log.assignment.store"), {
+                scenario_id: this.scenarioId,
+                creature_id: creatureId,
+                user_id: userId,
+            });
+            this.assignment = data.assignment ?? this.assignment;
+            await this.refresh({ scenariosOnly: false });
+        },
+        /**
+         * @param {number} creatureId
+         */
+        async unassignCreature(creatureId) {
+            if (!this.scenarioId) return;
+            const { data } = await axios.delete(route("play-log.assignment.destroy"), {
+                data: {
+                    scenario_id: this.scenarioId,
+                    creature_id: creatureId,
+                },
+            });
+            this.assignment = data.assignment ?? null;
+            await this.refresh({ scenariosOnly: false });
         },
     },
 });

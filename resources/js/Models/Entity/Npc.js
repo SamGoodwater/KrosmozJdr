@@ -809,7 +809,17 @@ export class Npc extends BaseModel {
             breed_id: this.breedId,
             specialization_id: this.specializationId,
             career: this._data.career || null,
-            image: this.creature?.image ?? this._data?.creature?.image ?? '',
+            image: this.creature?.image
+                || this._data?.creature?.image
+                || this.breed?.logo_male
+                || this._data?.breed?.logo_male
+                || this.breed?.logo_female
+                || this._data?.breed?.logo_female
+                || this.breed?.symbol_full
+                || this._data?.breed?.symbol_full
+                || this.breed?.icon
+                || this._data?.breed?.icon
+                || '',
             state: this._data.state ?? 'draft',
             read_level: this._data.read_level ?? 0,
             write_level: this._data.write_level ?? 3,

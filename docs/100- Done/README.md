@@ -1,5 +1,17 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Journal de table, verre et couleurs
+
+Les commandes `/r` acceptent `-a`, `-b`, `-mp @Nom` et `-mj`. Chaque journal garde ses couleurs : une teinte par défaut, et une teinte par personnage que l’on incarne. Le panneau reprend le fond du site en verre. Un PNJ sans image montre le logo de sa classe.
+
+## Décembre 2026 — Journal de table, jets et lecture
+
+Un jet contre la mort note tout de suite la fiche : cœur, crâne, ou retour à 1 PV sur un 20. Les dés du panneau Santé, y compris le bouclier, s’écrivent dans le journal. Chaque jet tient sur une ligne, avec l’icône et la couleur de la caractéristique ; le détail se lit au survol. Les bulles et le panneau laissent voir le thème.
+
+## Décembre 2026 — Journal de table, chat
+
+Le journal ressemble davantage à un chat. Les modes de jet sont des badges. Les paramètres choisissent le scénario, la couleur des bulles, et rappellent les raccourcis et les commandes. On peut parler au nom d’un PNJ attribué, envoyer `/mp` ou `/mj`, tirer le panneau pour l’élargir, et ouvrir la saisie avec Alt+J, Alt+T ou Alt+R.
+
 ## Décembre 2026 — Journal de table
 
 Un panneau à droite, comme un chat, garde les messages et les jets. Sans scénario, c’est le journal personnel. Avec un scénario, le créateur et les membres de la table le partagent. On tape un texte ou `/r 1d20`. Sur la fiche, un double-clic lance Perception, une sauvegarde, l’initiative. L’avantage lance deux fois et garde le meilleur. On peut épingler le panneau pour que la page se décale.

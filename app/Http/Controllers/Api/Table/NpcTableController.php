@@ -236,7 +236,7 @@ class NpcTableController extends Controller
                         'chance' => $c->chance,
                         'hostility' => $c->hostility,
                         'location' => $c->location,
-                        'image' => $c->image,
+                        'image' => $c->image ?: ($n->breed?->logo_male ?: $n->breed?->symbol_full ?: $n->breed?->icon),
                         'state' => $c->state,
                         'other_info' => $c->other_info,
                         'kamas' => $c->kamas,

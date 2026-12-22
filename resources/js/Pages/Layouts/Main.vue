@@ -65,6 +65,9 @@ const page = usePage();
 const playLogPinned = computed(() =>
     Boolean(page.props.auth?.isLogged && playLog.isOpen && playLog.pinned),
 );
+const playLogPinnedStyle = computed(() =>
+    playLogPinned.value ? { right: `${playLog.widthRem}rem` } : undefined,
+);
 const { isMobile, isTablet, isDesktop } = useDevice();
 const { isSidebarOpen, toggleSidebar, closeSidebar } = useSidebar();
 
@@ -83,7 +86,7 @@ const mainClasses = computed(() => {
         // overflow-y seul sur le scrollport : overflow-x-clip ici cassait position:sticky
         // des enfants (entête d’édition d’entité, pieds de formulaire).
         'bottom-0 top-0 overflow-y-auto fixed scrollbar-hide',
-        playLogPinned.value ? 'right-80' : 'right-0',
+        playLogPinned.value ? '' : 'right-0',
     ];
     
     // Ajouter le padding-top seulement si le header est ouvert ET qu'on n'est pas en mobile
@@ -234,7 +237,7 @@ onUnmounted(() => {
         </AppSidebarShell>
 
         <!-- Main content (z-index sous la sidebar pour que le drawer reste au-dessus) -->
-        <main id="main-content" :class="mainClasses" class="main-animated z-20" tabindex="-1">
+        <main id="main-content" :class="mainClasses" :style="playLogPinnedStyle" class="main-animated z-20" tabindex="-1">
             <div class="min-h-full flex min-w-0 flex-col overflow-x-clip">
                 <!-- Contenu principal centré dans un cadre large -->
                 <div

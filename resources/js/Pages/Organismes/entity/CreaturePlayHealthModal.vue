@@ -14,15 +14,18 @@
  * @props {boolean} open
  * @props {{ life: number, temp: number, shield: number }} currents
  * @props {number|null} maxLife
+ * @props {number|string|null} [creatureId]
  *
  * @example
  * <CreaturePlayHealthModal :open="open" :currents="currents" :max-life="12" @apply="onApply" />
  */
 import { computed, nextTick, ref, watch } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import Modal from "@/Pages/Molecules/action/Modal.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import DiceFormulaStrip from "@/Pages/Molecules/data-display/DiceFormulaStrip.vue";
+import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 import {
     adjustHealthField,
     parseSignedHealthFormula,
@@ -38,10 +41,13 @@ const props = defineProps({
         default: () => ({ life: 0, temp: 0, shield: 0 }),
     },
     maxLife: { type: [Number, String], default: null },
+    creatureId: { type: [Number, String], default: null },
 });
 
 const emit = defineEmits(["close", "damage", "heal", "shield", "temp", "set-life", "set-shield", "set-temp"]);
 
+const page = usePage();
+const playLog = usePlayLogStore();
 const mode = ref("health");
 const field = ref("-");
 const ignoreShield = ref(false);
@@ -153,10 +159,67 @@ function stepLabel(step) {
     return step > 0 ? `+${step}` : String(step);
 }
 
-function simulate() {
-    const resolved = resolveSignedHealthAmount(
-        mode.value === "health" && !fixValues.value ? field.value : shieldOrTempFormula(field.value),
-    );
+/**
+ * @returns {boolean}
+ */
+function canJournalRoll() {
+    const creatureId = Number(props.creatureId);
+    const logged = Boolean(page.props.auth?.isLogged || page.props.auth?.user);
+    return logged && Number.isFinite(creatureId) && creatureId > 0;
+}
+
+/**
+ * @returns {{ source: string, body: string, key: string, healthSign: 1|-1 }}
+ */
+function journalMeta() {
+    if (mode.value === "shield") {
+        return { source: "shield", body: "Bouclier", key: "shield", healthSign: 1 };
+    }
+    if (mode.value === "temp") {
+        return { source: "temp", body: "PV temporaires", key: "temp", healthSign: 1 };
+    }
+    const parsedField = parseSignedHealthFormula(field.value);
+    return {
+        source: "health",
+        body: parsedField.sign < 0 ? "Dégâts" : "Soin",
+        key: "life",
+        healthSign: parsedField.sign,
+    };
+}
+
+/**
+ * @param {string} raw
+ * @returns {Promise<{ ok: boolean, amount: number, error: string|null }>}
+ */
+async function resolveAmount(raw) {
+    const local = resolveSignedHealthAmount(raw);
+    if (!local.ok) {
+        return { ok: false, amount: 0, error: local.error };
+    }
+    const parsedField = parseSignedHealthFormula(raw);
+    if (!parsedField.hasDice || !canJournalRoll()) {
+        return { ok: true, amount: local.amount, error: null };
+    }
+    const meta = journalMeta();
+    const message = await playLog.rollFromSheet({
+        creatureId: props.creatureId,
+        source: meta.source,
+        key: meta.key,
+        body: meta.body,
+        formula: parsedField.formula,
+        healthSign: meta.healthSign,
+        mode: "normal",
+    });
+    if (!message?.payload || message.payload.total == null) {
+        return { ok: false, amount: 0, error: playLog.error || "Jet impossible." };
+    }
+    const magnitude = Math.max(0, Math.round(Number(message.payload.total) || 0));
+    return { ok: true, amount: parsedField.sign * magnitude, error: null };
+}
+
+async function simulate() {
+    const raw = mode.value === "health" && !fixValues.value ? field.value : shieldOrTempFormula(field.value);
+    const resolved = await resolveAmount(raw);
     if (!resolved.ok) {
         error.value = resolved.error || "Formule invalide";
         return;
@@ -177,7 +240,7 @@ function shieldOrTempFormula(raw) {
     return `+${text.replace(/^\+/, "")}`;
 }
 
-function apply() {
+async function apply() {
     error.value = "";
     if (fixValues.value) {
         const resolved = resolveSignedHealthAmount(shieldOrTempFormula(field.value));
@@ -192,27 +255,36 @@ function apply() {
         return;
     }
 
-    if (mode.value === "health") {
-        const resolved = resolveSignedHealthAmount(field.value);
-        if (!resolved.ok || resolved.amount === 0) {
+    const raw = mode.value === "health" ? field.value : shieldOrTempFormula(field.value);
+    let amount = rollResult.value;
+    if (amount == null) {
+        const resolved = await resolveAmount(raw);
+        if (!resolved.ok) {
             error.value = resolved.error || "Indique un montant.";
             return;
         }
-        if (resolved.amount < 0) {
-            emit("damage", { amount: Math.abs(resolved.amount), ignoreShield: ignoreShield.value });
+        amount = resolved.amount;
+    }
+
+    if (mode.value === "health") {
+        if (amount === 0) {
+            error.value = "Indique un montant.";
+            return;
+        }
+        if (amount < 0) {
+            emit("damage", { amount: Math.abs(amount), ignoreShield: ignoreShield.value });
         } else {
-            emit("heal", { amount: resolved.amount });
+            emit("heal", { amount });
         }
         emit("close");
         return;
     }
 
-    const resolved = resolveSignedHealthAmount(shieldOrTempFormula(field.value));
-    if (!resolved.ok || resolved.amount <= 0) {
-        error.value = resolved.error || "Indique un montant.";
+    if (amount <= 0) {
+        error.value = "Indique un montant.";
         return;
     }
-    emit(mode.value, { amount: resolved.amount });
+    emit(mode.value, { amount });
     emit("close");
 }
 
@@ -383,7 +455,7 @@ function onFieldKey(event) {
 
         <template #actions>
             <Btn variant="ghost" @click="emit('close')">Annuler</Btn>
-            <Btn color="primary" @click="apply">{{ applyLabel }}</Btn>
+            <Btn color="primary" :disabled="playLog.sending" @click="apply">{{ applyLabel }}</Btn>
         </template>
     </Modal>
 </template>

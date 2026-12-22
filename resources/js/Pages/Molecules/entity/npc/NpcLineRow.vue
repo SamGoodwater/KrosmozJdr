@@ -30,6 +30,7 @@ import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import SpecializationStyleChip from "@/Pages/Molecules/entity/specialization/SpecializationStyleChip.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { cellHasRenderableContent } from "@/Utils/Entity/entity-view-ui";
+import { resolveNpcPortraitUrl } from "@/Utils/entity/entityThumb";
 
 const props = defineProps({
     row: { type: Object, required: true },
@@ -107,10 +108,7 @@ const levelValue = computed(() => {
 });
 
 const nameCell = computed(() => getCell("creature_name"));
-const imageUrl = computed(() => {
-    const u = creature.value?.image ?? entity.value?.image;
-    return u && String(u).trim() ? String(u) : "";
-});
+const imageUrl = computed(() => resolveNpcPortraitUrl(entity.value));
 const breedCell = computed(() => getCell("breed"));
 const specializationCell = computed(() => getCell("specialization"));
 const specializationStyleKey = computed(() => {
