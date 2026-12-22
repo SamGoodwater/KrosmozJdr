@@ -12,6 +12,7 @@
 - Pivot `creature_item` : `quantity`, `equipped`, `slot`, `slot_index` (inventaire vs kit porté).
 - Table `creature_temporary_effects` : effets temporaires d’une créature (source consommable, sort ou capacité, lanceur éventuel, durée affichée copiée depuis la source, bonus et soin dans `payload`). Une durée `Instantané` n’y est plus posée. Consommables jouables : `consumables.duration` renseigné (`Instantané` ou jusqu’au prochain repos long).
 - Table `creature_action_logs` : historique d’une créature (`kind`, `summary`, `payload`, `actor_user_id` nullable). Lecture avec la fiche ; écriture séance si la coquille est éditable.
+- Table `play_log_messages` : journal de table (`user_id`, `scenario_id` nullable, `creature_id` nullable, `kind` `text|roll`, `body`, `payload` JSON, `edited_at`). Personnel si `scenario_id` est null.
 - Favoris user : table `user_favorites` (`user_id`, `entity_type`, `entity_id`)
 - Jobs console admin : table `project_console_jobs` (domaine, %, sortie filtrée)
 - Réglages IA métier : table `ia_generation_settings` (JSON `payload`, surcharge de `resources/ia/generation.json`)

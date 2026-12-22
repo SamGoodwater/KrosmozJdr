@@ -9,7 +9,8 @@
  * @props {Monster} monster - Instance du modèle Monster
  * @props {Boolean} showActions - Afficher les actions (défaut: true)
  */
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { scenarioIdsFromEntity, usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import { router } from '@inertiajs/vue3';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
@@ -275,6 +276,25 @@ const levelSelection = useCreatureLevelSelection({
 provideCreatureLevelSelection(levelSelection);
 const creatureRuntimeStats = levelSelection.runtime;
 const levelEffective = levelSelection.levelEffective;
+
+const playLog = usePlayLogStore();
+watch(
+    [creatureIdForStats, levelEffective, () => props.monster?.scenarios],
+    () => {
+        playLog.setSheetContext({
+            creatureId: creatureIdForStats.value,
+            level: levelEffective.value,
+            scenarioIds: scenarioIdsFromEntity(props.monster?.scenarios),
+        });
+        if (playLog.sheetScenarioIds.length) {
+            void playLog.preferSheetScenario();
+        }
+    },
+    { immediate: true },
+);
+onBeforeUnmount(() => {
+    playLog.clearSheetContext();
+});
 
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {

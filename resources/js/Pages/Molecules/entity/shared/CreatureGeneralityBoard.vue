@@ -39,6 +39,7 @@ import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay"
 import { getCharacteristicColorStyle } from "@/Composables/entity/useCharacteristicDisplay";
 import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
 import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
+import { useSheetPlayRoll } from "@/Composables/entity/useSheetPlayRoll";
 
 const props = defineProps({
     runtime: { type: Object, default: null },
@@ -82,6 +83,17 @@ const {
     maxima,
 );
 const sheetEdit = injectCreatureSheetEdit();
+const { onPlayRollDblClick } = useSheetPlayRoll();
+
+/**
+ * Double-clic contre la mort : hors des cases succès / échec.
+ *
+ * @param {MouseEvent} event
+ */
+function onDeathSaveRoll(event) {
+    if (event.target?.closest?.("button")) return;
+    onPlayRollDblClick(event, { source: "death_save", body: "Jet contre la mort" });
+}
 const healthOpen = ref(false);
 const hitDiceOpen = ref(false);
 let vitalClickTimer = null;
@@ -483,6 +495,7 @@ function onWakfuCharge(event) {
                 <div
                     class="relative flex min-h-0 flex-1 rounded-box border border-base-300 bg-base-200/35"
                     @contextmenu="openStatEdit($event, 'touch')"
+                    @dblclick="onPlayRollDblClick($event, { source: 'touch', key: 'touch', body: 'Jet de touche' })"
                 >
                     <CreatureSheetEditButton
                         v-if="sheetEdit?.canEdit?.value"
@@ -538,6 +551,7 @@ function onWakfuCharge(event) {
             <div
                 class="relative flex min-h-[3.75rem] rounded-box border border-base-300 bg-base-200/35"
                 @contextmenu="openStatEdit($event, 'ini')"
+                @dblclick="onPlayRollDblClick($event, { source: 'initiative', key: 'ini', body: 'Initiative' })"
             >
                 <CreatureSheetEditButton
                     v-if="sheetEdit?.canEdit?.value"
@@ -646,6 +660,7 @@ function onWakfuCharge(event) {
             <div
                 v-if="showDeathSaves"
                 class="flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 rounded-box border border-base-300 bg-base-200/35 px-1 py-1"
+                @dblclick="onDeathSaveRoll"
             >
                 <div class="flex items-center gap-1" role="group" aria-label="Succès contre la mort">
                     <button

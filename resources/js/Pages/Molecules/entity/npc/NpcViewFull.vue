@@ -5,7 +5,8 @@
  * @description
  * Fiche complète d’un PNJ (coquille narrative + kit Creature), sans panneau DofusDB.
  */
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { scenarioIdsFromEntity, usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import {
     provideCreatureLevelSelection,
@@ -218,6 +219,25 @@ provideCreatureLevelSelection(levelSelection);
 const effectiveRuntime = levelSelection.runtime;
 const levelEffective = levelSelection.levelEffective;
 provideCharacteristicRuntime(effectiveRuntime);
+
+const playLog = usePlayLogStore();
+watch(
+    [creatureIdForStats, levelEffective, () => props.npc?.scenarios],
+    () => {
+        playLog.setSheetContext({
+            creatureId: creatureIdForStats.value,
+            level: levelEffective.value,
+            scenarioIds: scenarioIdsFromEntity(props.npc?.scenarios),
+        });
+        if (playLog.sheetScenarioIds.length) {
+            void playLog.preferSheetScenario();
+        }
+    },
+    { immediate: true },
+);
+onBeforeUnmount(() => {
+    playLog.clearSheetContext();
+});
 
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {

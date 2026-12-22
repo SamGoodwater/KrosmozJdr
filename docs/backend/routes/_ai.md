@@ -9,6 +9,7 @@
 - `routes/api/generative-ai.php` — `GET /api/ia/status` (usage + estimés, admin + `password.confirm`)
 - `routes/auth.php`
 - `routes/web/page.php`
+- `routes/web/play-log.php` — journal de table (`auth`)
 - `routes/api/scrapping.php` — API atelier `/api/dofusdb` (redirect 307 depuis `/api/scrapping`).
 - `routes/api/types.php` — registres races / types de sorts (`role:admin`).
 - `routes/api/cms.php`

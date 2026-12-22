@@ -29,6 +29,7 @@ import { formatSignedModifier } from "@/Utils/Characteristic/signedNormsDisplay"
 import { injectCreatureSheetEdit } from "@/Composables/entity/creatureSheetEditContext";
 import { CAREER_ABILITY_LABELS, sheetEditColumn } from "@/Utils/entity/creatureSheetEdit";
 import CreatureSheetEditButton from "@/Pages/Atoms/action/CreatureSheetEditButton.vue";
+import { useSheetPlayRoll } from "@/Composables/entity/useSheetPlayRoll";
 
 const props = defineProps({
     columns: { type: Array, default: () => [] },
@@ -39,6 +40,7 @@ const props = defineProps({
 
 const list = computed(() => (Array.isArray(props.columns) ? props.columns : []));
 const sheetEdit = injectCreatureSheetEdit();
+const { onPlayRollDblClick } = useSheetPlayRoll();
 
 /**
  * @param {MouseEvent} event
@@ -134,7 +136,15 @@ function saveMastered(column) {
             class="flex w-[5.4rem] shrink-0 flex-col gap-1 rounded-box border border-base-300 bg-base-200/35 p-1"
             role="listitem"
         >
-            <div class="relative" @contextmenu="onEdit($event, column.score?.def?.key, column.stat)">
+            <div
+                class="relative"
+                @contextmenu="onEdit($event, column.score?.def?.key, column.stat)"
+                @dblclick="onPlayRollDblClick($event, {
+                    source: 'characteristic',
+                    key: column.modifier?.def?.key || column.stat,
+                    body: `Jet de ${scoreName(column)}`,
+                })"
+            >
             <CreatureSheetEditButton
                 v-if="sheetEdit?.canEdit?.value"
                 class="absolute -right-1 -top-1 z-10"
@@ -178,6 +188,11 @@ function saveMastered(column) {
             <div
                 class="relative flex rounded-box border border-base-300/80 bg-base-100/40 px-1 py-1"
                 @contextmenu="onEdit($event, column.save?.def?.key, column.saveBonusColumn)"
+                @dblclick="onPlayRollDblClick($event, {
+                    source: 'save',
+                    key: column.saveKey || column.save?.def?.key,
+                    body: `Sauvegarde ${scoreName(column)}`,
+                })"
             >
                 <CreatureSheetEditButton
                     v-if="sheetEdit?.canEdit?.value"

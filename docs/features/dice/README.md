@@ -1,6 +1,6 @@
 # Dés et formules
 
-Le moteur de formules de dés sert la barre de recherche et l’outil **Lanceur de dés**. Il restera le point d’entrée pour d’autres calculs JDR (stats de créatures, plus tard).
+Le moteur de formules de dés sert la barre de recherche et l’outil **Lanceur de dés**. Le [journal de table](../play-log/README.md) s’en sert pour les jets persistés (`/r`, fiches).
 
 ## Saisie
 
