@@ -68,10 +68,15 @@ final class NpcCareerMigrator
             $stats = [];
             foreach (NpcCareerRules::ABILITIES as $ability) {
                 $raw = $creature->getAttribute($ability);
-                if ($raw === null || $raw === '' || ! is_numeric($raw)) {
+                if (is_numeric($raw) && (float) $raw != 0.0) {
+                    $stats[$ability] = ['mode' => 'forced', 'value' => (int) $raw];
+
                     continue;
                 }
-                $stats[$ability] = ['mode' => 'forced', 'value' => (int) $raw];
+                $context = $creature->getAttribute($ability.'_context');
+                if (is_numeric($context)) {
+                    $stats[$ability] = ['mode' => 'bonus', 'value' => (int) $context];
+                }
             }
             if ($stats !== []) {
                 $levels[1]['stats'] = array_merge($levels[1]['stats'] ?? [], $stats);

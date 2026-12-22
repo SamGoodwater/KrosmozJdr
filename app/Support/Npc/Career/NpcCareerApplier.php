@@ -37,7 +37,9 @@ final class NpcCareerApplier
         $this->syncCreatureSpells($npc, $active['creature_spells']);
         $this->syncLanguages($npc, $active['languages']);
         $this->syncTraits($npc, $active['traits']);
-        $this->syncScores($npc, $active['scores']);
+        if ($career->definesAbilityScores()) {
+            $this->syncScores($npc, $active['scores']);
+        }
     }
 
     public function context(Npc $npc): NpcCareerContext
