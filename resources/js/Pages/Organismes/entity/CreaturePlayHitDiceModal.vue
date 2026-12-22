@@ -14,14 +14,17 @@
  * @props {number|null} dieSides
  * @props {number} life
  * @props {number|null} maxLife
+ * @props {number|string|null} [creatureId]
  *
  * @example
  * <CreaturePlayHitDiceModal :open="open" :remaining="5" :max="8" :die-sides="8" :life="12" :max-life="31" />
  */
 import { computed, nextTick, ref, watch } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import Modal from "@/Pages/Molecules/action/Modal.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import DiceFormulaStrip from "@/Pages/Molecules/data-display/DiceFormulaStrip.vue";
+import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
 import {
     defaultHitDiceFormula,
     parseRecoveryFormula,
@@ -35,10 +38,13 @@ const props = defineProps({
     dieSides: { type: [Number, String], default: null },
     life: { type: Number, default: 0 },
     maxLife: { type: [Number, String], default: null },
+    creatureId: { type: [Number, String], default: null },
 });
 
 const emit = defineEmits(["close", "recover"]);
 
+const page = usePage();
+const playLog = usePlayLogStore();
 const spent = ref(0);
 const formula = ref("");
 const formulaTouched = ref(false);
@@ -104,8 +110,40 @@ function onFormulaInput() {
     formulaTouched.value = true;
 }
 
-function simulate() {
-    const rolled = rollRecoveryFormula(formula.value);
+/**
+ * @returns {Promise<{ ok: boolean, amount: number, error: string|null }>}
+ */
+async function resolveRecovery() {
+    const local = rollRecoveryFormula(formula.value);
+    if (!local.ok) {
+        return { ok: false, amount: 0, error: local.error };
+    }
+    const parsedFormula = parseRecoveryFormula(formula.value);
+    const creatureId = Number(props.creatureId);
+    const logged = Boolean(page.props.auth?.isLogged || page.props.auth?.user);
+    if (!parsedFormula.hasDice || !logged || !Number.isFinite(creatureId) || creatureId <= 0) {
+        return { ok: true, amount: local.amount, error: null };
+    }
+    const message = await playLog.rollFromSheet({
+        creatureId,
+        source: "hit_dice",
+        key: "life",
+        body: "Dés de vie",
+        formula: parsedFormula.formula,
+        mode: "normal",
+    });
+    if (!message?.payload || message.payload.total == null) {
+        return { ok: false, amount: 0, error: playLog.error || "Jet impossible." };
+    }
+    return {
+        ok: true,
+        amount: Math.max(0, Math.round(Number(message.payload.total) || 0)),
+        error: null,
+    };
+}
+
+async function simulate() {
+    const rolled = await resolveRecovery();
     if (!rolled.ok) {
         error.value = rolled.error || "Formule invalide";
         return;
@@ -114,7 +152,7 @@ function simulate() {
     rollHistory.value = [...rollHistory.value, { formula: formula.value, value: rolled.amount }];
 }
 
-function apply() {
+async function apply() {
     error.value = "";
     const spend = clampSpent(spent.value);
     if (spend > props.remaining) {
@@ -123,12 +161,12 @@ function apply() {
     }
     let amount = rollResult.value;
     if (amount == null) {
-        const rolled = rollRecoveryFormula(formula.value);
+        const rolled = await resolveRecovery();
         if (!rolled.ok) {
             error.value = rolled.error || "Formule invalide";
             return;
         }
-        if (rolled.ok && parseRecoveryFormula(formula.value).hasDice) {
+        if (parseRecoveryFormula(formula.value).hasDice) {
             error.value = "Lance d’abord la formule.";
             return;
         }
@@ -234,7 +272,7 @@ function onFieldKey(event) {
 
         <template #actions>
             <Btn variant="ghost" @click="emit('close')">Annuler</Btn>
-            <Btn color="primary" :disabled="!canValidate" @click="apply">Ajouter aux PV</Btn>
+            <Btn color="primary" :disabled="!canValidate || playLog.sending" @click="apply">Ajouter aux PV</Btn>
         </template>
     </Modal>
 </template>

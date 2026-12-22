@@ -3,6 +3,7 @@
  *
  * @example
  * resolveEntityImageUrl(monster);
+ * resolveNpcPortraitUrl(npc);
  * normalizeEntityThumbLabel(monster?.creature?.name ?? monster?.name);
  */
 
@@ -44,6 +45,51 @@ export function resolveEntityImageUrl(entityOrUrl) {
         entity.creature?.image,
         entity._data?.image,
         entity._data?.icon,
+    ];
+
+    for (const candidate of candidates) {
+        const value = String(candidate ?? "").trim();
+        if (!value || value.startsWith("fa-") || value.includes("fa-solid")) {
+            continue;
+        }
+
+        return value;
+    }
+
+    return "";
+}
+
+/**
+ * Portrait d’un PNJ : image de fiche, sinon logo de classe.
+ *
+ * @param {Record<string, unknown>|null|undefined} npc
+ * @returns {string}
+ *
+ * @example
+ * resolveNpcPortraitUrl({ creature: { image: "" }, breed: { logo_male: "/storage/images/breeds/iop/logo_m.png" } })
+ */
+export function resolveNpcPortraitUrl(npc) {
+    if (!npc || typeof npc !== "object") {
+        return "";
+    }
+
+    const raw = npc._data && typeof npc._data === "object" ? npc._data : npc;
+    const creature = npc.creature ?? raw.creature ?? null;
+    const breed = npc.breed ?? raw.breed ?? null;
+    const candidates = [
+        creature?.image,
+        npc.image,
+        raw.image,
+        breed?.logo_male,
+        breed?.logo_female,
+        breed?.symbol_full,
+        breed?.icon,
+        breed?.image,
+        breed?._data?.logo_male,
+        breed?._data?.logo_female,
+        breed?._data?.symbol_full,
+        breed?._data?.icon,
+        breed?._data?.image,
     ];
 
     for (const candidate of candidates) {

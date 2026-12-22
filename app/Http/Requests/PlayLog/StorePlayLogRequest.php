@@ -30,6 +30,7 @@ class StorePlayLogRequest extends FormRequest
             'scenario_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'body' => ['required', 'string', 'max:'.PlayLogService::BODY_MAX],
             'mode' => ['sometimes', 'nullable', 'string', Rule::in(PlayLogMessage::MODES)],
+            'speaker_creature_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
 }

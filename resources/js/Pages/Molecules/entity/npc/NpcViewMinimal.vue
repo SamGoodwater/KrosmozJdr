@@ -39,6 +39,7 @@ import { mergeCareerLinkedItems } from "@/Utils/entity/npcCareerSheetLevel";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { computed } from "vue";
 import EntityThumb from "@/Pages/Molecules/entity/shared/EntityThumb.vue";
+import { resolveNpcPortraitUrl } from "@/Utils/entity/entityThumb";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import LevelBadge from "@/Pages/Molecules/data-display/LevelBadge.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
@@ -166,10 +167,7 @@ const levelValue = computed(() => {
     return levelEffective.value != null && Number.isFinite(n) ? n : null;
 });
 
-const imageUrl = computed(() => {
-    const u = creatureData.value?.image ?? entity.value?.image;
-    return u && String(u).trim() ? String(u) : null;
-});
+const imageUrl = computed(() => resolveNpcPortraitUrl(entity.value) || null);
 
 const displayName = computed(
     () => creatureData.value?.name ?? entity.value?.name ?? "PNJ",

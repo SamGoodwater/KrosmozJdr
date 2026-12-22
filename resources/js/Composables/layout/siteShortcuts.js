@@ -27,6 +27,9 @@ export const SITE_SHORTCUT_GROUPS = Object.freeze([
             { keys: "Alt+Shift+F", action: "Ouvrir ou fermer les favoris" },
             { keys: "Alt+G", action: "Ouvrir ou fermer le menu" },
             { keys: "Alt+H", action: "Afficher ou masquer la barre du haut (hors portable)" },
+            { keys: "Alt+J", action: "Ouvrir ou fermer le journal de table" },
+            { keys: "Alt+T", action: "Ouvrir le journal et placer le curseur dans la saisie" },
+            { keys: "Alt+R", action: "Ouvrir le journal, focus saisie, préfixer `/r `" },
         ],
     },
     {

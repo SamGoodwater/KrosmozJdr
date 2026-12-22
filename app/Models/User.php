@@ -58,14 +58,17 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string $password Mot de passe (hashé)
  * @property string $role Rôle (voir self::ROLES)
  * @property string|null $avatar Chemin de l'avatar ou null
+ * @property string|null $play_log_color Clé de couleur des bulles du journal
  * @property bool $notifications_enabled Notifications activées ?
  * @property array $notification_channels Canaux de notification
+ *
  * @method bool wantsNotification(string $type = null) L'utilisateur veut-il des notifications ?
  * @method array notificationChannels() Retourne les canaux de notification
  * @method bool wantsProfileNotification() Toujours true (modif profil)
  * @method string avatarPath() URL de l'avatar (jamais null)
  * @method bool verifyRole(string|int $role) Possède au moins le rôle donné
  * @method bool updateRole(User $user) Peut-il modifier le rôle d'un autre ?
+ *
  * @property Carbon|null $email_verified_at
  * @property string|null $remember_token
  * @property Carbon|null $deleted_at
@@ -81,6 +84,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $pages_count
  * @property-read Collection<int, Section> $sections
  * @property-read int|null $sections_count
+ *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newQuery()
@@ -101,6 +105,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutTrashed()
+ *
  * @property-read Collection<int, Campaign> $campaigns
  * @property-read int|null $campaigns_count
  * @property-read Collection<int, Condition> $createdConditions
@@ -145,11 +150,14 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $media_count
  * @property-read Collection<int, OAuthAccount> $oauthAccounts
  * @property-read int|null $oauth_accounts_count
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsSystem($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereLastLoginAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereNotificationPreferences($value)
- * @property-read Collection<int, \App\Models\UserFavorite> $favorites
+ *
+ * @property-read Collection<int, UserFavorite> $favorites
  * @property-read int|null $favorites_count
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable implements HasMedia, MustVerifyEmail
@@ -215,6 +223,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         'password',
         'role',
         'avatar',
+        'play_log_color',
         'notifications_enabled',
         'notification_channels',
         'notification_preferences',

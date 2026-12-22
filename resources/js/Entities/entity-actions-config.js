@@ -84,6 +84,9 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "copy-link",
     "view-dofusdb",
     "refresh",
+    "play-assign-self",
+    "play-assign",
+    "play-unassign",
     "delete",
   ],
   /** Page Modifier : Afficher remplace Éditer ; DofusDB reste en tête des outils. */
@@ -336,6 +339,40 @@ export const ENTITY_ACTIONS_COMMON = Object.freeze({
     requiresEntity: false, // Peut être utilisé sans entité (dans un panel)
     group: "tools",
     note: "Fonctionnalité à implémenter : permet de fermer un modal en gardant l'état, avec raccourci sticky/absolute en bas",
+  },
+  "play-assign-self": {
+    key: "play-assign-self",
+    label: "M’attribuer",
+    tooltip: "Vous attribuer cette créature dans le scénario actif",
+    icon: "fa-solid fa-user-check",
+    permission: null,
+    requiresEntity: true,
+    group: "tools",
+    getLabel: (context) => {
+      const name = context?.playAssignName || "cette créature";
+      return `M’attribuer ${name}`;
+    },
+    visibleIf: (context) => Boolean(context?.inPage && context?.playCanAssignSelf),
+  },
+  "play-assign": {
+    key: "play-assign",
+    label: "Attribuer à",
+    tooltip: "Attribuer cette créature à un joueur du scénario",
+    icon: "fa-solid fa-people-arrows",
+    permission: null,
+    requiresEntity: true,
+    group: "tools",
+    visibleIf: (context) => Boolean(context?.inPage && context?.playCanAssignOthers),
+  },
+  "play-unassign": {
+    key: "play-unassign",
+    label: "Retirer l’attribution",
+    tooltip: "Retirer l’attribution de cette créature",
+    icon: "fa-solid fa-user-minus",
+    permission: null,
+    requiresEntity: true,
+    group: "tools",
+    visibleIf: (context) => Boolean(context?.inPage && context?.playCanUnassign),
   },
   delete: {
     key: "delete",

@@ -17,14 +17,18 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int|null $scenario_id
  * @property int|null $creature_id
+ * @property int|null $recipient_user_id
+ * @property int|null $speaker_creature_id
  * @property string $kind
  * @property string $body
  * @property array<string, mixed>|null $payload
  * @property Carbon|null $edited_at
  * @property Carbon|null $created_at
  * @property-read User $user
+ * @property-read User|null $recipient
  * @property-read Scenario|null $scenario
  * @property-read Creature|null $creature
+ * @property-read Creature|null $speakerCreature
  */
 class PlayLogMessage extends Model
 {
@@ -59,6 +63,8 @@ class PlayLogMessage extends Model
         'user_id',
         'scenario_id',
         'creature_id',
+        'recipient_user_id',
+        'speaker_creature_id',
         'kind',
         'body',
         'payload',
@@ -70,6 +76,8 @@ class PlayLogMessage extends Model
         'user_id' => 'integer',
         'scenario_id' => 'integer',
         'creature_id' => 'integer',
+        'recipient_user_id' => 'integer',
+        'speaker_creature_id' => 'integer',
         'payload' => 'array',
         'edited_at' => 'datetime',
         'created_at' => 'datetime',
@@ -97,5 +105,21 @@ class PlayLogMessage extends Model
     public function creature(): BelongsTo
     {
         return $this->belongsTo(Creature::class);
+    }
+
+    /**
+     * @return BelongsTo<Creature, $this>
+     */
+    public function speakerCreature(): BelongsTo
+    {
+        return $this->belongsTo(Creature::class, 'speaker_creature_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function recipient(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recipient_user_id');
     }
 }

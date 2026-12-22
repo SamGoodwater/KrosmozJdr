@@ -7,6 +7,8 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { scenarioIdsFromEntity, usePlayLogStore } from "@/Composables/store/usePlayLogStore";
+import { usePlayLogAssignment } from "@/Composables/play/usePlayLogAssignment";
+import PlayLogAssignModal from "@/Pages/Organismes/play/PlayLogAssignModal.vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import {
     provideCreatureLevelSelection,
@@ -47,6 +49,7 @@ import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonl
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
 import { breedLogoFemaleUrl } from "@/Utils/entity/breedImages";
+import { resolveNpcPortraitUrl } from "@/Utils/entity/entityThumb";
 import {
     careerMasterySlotsAtLevel,
     careerRowsAtPlayLevel,
@@ -78,11 +81,7 @@ const props = defineProps({
     characteristicRuntime: { type: Object, default: null },
 });
 
-const actionsContext = computed(() =>
-    props.inModal
-        ? { inPanel: false, inModal: true, surface: "modal", viewMode: "full", modalMode: "view" }
-        : { inPanel: false, inPage: true, surface: "page", viewMode: "full" },
-);
+const playAssignOpen = ref(false);
 
 const emit = defineEmits(["edit", "copy-link", "download-pdf", "refresh", "view", "quick-view", "delete", "action"]);
 
@@ -239,6 +238,21 @@ onBeforeUnmount(() => {
     playLog.clearSheetContext();
 });
 
+const { assignment: playAssignment } = usePlayLogAssignment(creatureIdForStats);
+
+const actionsContext = computed(() => {
+    const base = props.inModal
+        ? { inPanel: false, inModal: true, surface: "modal", viewMode: "full", modalMode: "view" }
+        : { inPanel: false, inPage: true, surface: "page", viewMode: "full" };
+    return {
+        ...base,
+        playAssignName: props.npc?.creature?.name || props.npc?.name || "",
+        playCanAssignSelf: Boolean(playAssignment.value?.can_assign_self),
+        playCanAssignOthers: Boolean(playAssignment.value?.can_assign_others),
+        playCanUnassign: Boolean(playAssignment.value?.can_unassign),
+    };
+});
+
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         runtime: effectiveRuntime.value,
@@ -301,6 +315,7 @@ const hasGrimoireSection = computed(() => {
         + (sheet.extra_aptitudes?.length || 0)
     ) > 0;
 });
+const npcPortraitUrl = computed(() => resolveNpcPortraitUrl(props.npc));
 const breedData = computed(() => props.npc?.breed ?? props.npc?._data?.breed ?? null);
 const specializationData = computed(
     () => props.npc?.specialization ?? props.npc?._data?.specialization ?? null,
@@ -467,8 +482,27 @@ const handleAction = async (actionKey) => {
         case "delete":
             emit("delete", props.npc);
             break;
+        case "play-assign-self":
+            if (creatureIdForStats.value) {
+                await playLog.assignCreature(creatureIdForStats.value);
+            }
+            break;
+        case "play-assign":
+            playAssignOpen.value = true;
+            break;
+        case "play-unassign":
+            if (creatureIdForStats.value) {
+                await playLog.unassignCreature(creatureIdForStats.value);
+            }
+            break;
     }
 };
+
+async function onPlayAssignTo(userId) {
+    if (!creatureIdForStats.value) return;
+    await playLog.assignCreature(creatureIdForStats.value, userId);
+    playAssignOpen.value = false;
+}
 </script>
 
 <template>
@@ -483,8 +517,8 @@ const handleAction = async (actionKey) => {
                     data-cy="npc-full-media"
                 >
                     <ImageViewer
-                        v-if="npc.creature?.image"
-                        :src="npc.creature.image"
+                        v-if="npcPortraitUrl"
+                        :src="npcPortraitUrl"
                         :alt="npc.creature?.name || 'PNJ'"
                         :caption="npc.creature?.name || ''"
                         preload="hover"
@@ -809,6 +843,13 @@ const handleAction = async (actionKey) => {
         @convert="submitAiConvert"
         @inject="submitAiInject"
     />
+        <PlayLogAssignModal
+            :open="playAssignOpen"
+            :members="playAssignment?.members || []"
+            :creature-name="props.npc?.creature?.name || ''"
+            @close="playAssignOpen = false"
+            @assign="onPlayAssignTo"
+        />
 </template>
 
 <style scoped>

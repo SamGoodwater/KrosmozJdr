@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Entity\Creature;
+use App\Models\Entity\Scenario;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Attribution d’une créature à un joueur dans un scénario.
+ *
+ * @property int $id
+ * @property int $scenario_id
+ * @property int $creature_id
+ * @property int $user_id
+ * @property-read Scenario $scenario
+ * @property-read Creature $creature
+ * @property-read User $user
+ */
+class ScenarioCreatureUser extends Model
+{
+    protected $table = 'scenario_creature_user';
+
+    protected $fillable = [
+        'scenario_id',
+        'creature_id',
+        'user_id',
+    ];
+
+    protected $casts = [
+        'scenario_id' => 'integer',
+        'creature_id' => 'integer',
+        'user_id' => 'integer',
+    ];
+
+    /**
+     * @return BelongsTo<Scenario, $this>
+     */
+    public function scenario(): BelongsTo
+    {
+        return $this->belongsTo(Scenario::class);
+    }
+
+    /**
+     * @return BelongsTo<Creature, $this>
+     */
+    public function creature(): BelongsTo
+    {
+        return $this->belongsTo(Creature::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

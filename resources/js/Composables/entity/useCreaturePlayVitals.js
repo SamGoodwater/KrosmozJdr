@@ -26,6 +26,7 @@
  *   recoverWithHitDice: (spent: number, healAmount: number, extra?: { formula?: string }) => { ok: boolean, life: number, hitDice: number },
  *   toggleDeathSuccess: (index: number) => [boolean, boolean, boolean],
  *   toggleDeathFailure: (index: number) => [boolean, boolean, boolean],
+ *   applyDeathSaveResult: (payload: object) => { successes: [boolean, boolean, boolean], failures: [boolean, boolean, boolean], heal: number, revived: boolean },
  * }}
  *
  * @example
@@ -43,6 +44,7 @@ import {
 import {
     clampExhaustion,
     clampHitDice,
+    deathSaveOutcome,
     normalizeDeathMarks,
     toggleDeathMark,
 } from "@/Utils/entity/creaturePlaySurvival";
@@ -451,6 +453,42 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         return storedDeathFailures.value;
     }
 
+    /**
+     * Note le jet contre la mort sur les cœurs et les crânes.
+     *
+     * @param {{ natural?: number|null, death_success?: boolean|null, total?: number|null }} payload
+     * @returns {{ successes: [boolean, boolean, boolean], failures: [boolean, boolean, boolean], heal: number, revived: boolean }}
+     */
+    function applyDeathSaveResult(payload) {
+        const outcome = deathSaveOutcome(
+            currents.value.deathSuccesses,
+            currents.value.deathFailures,
+            payload,
+        );
+        storedDeathSuccesses.value = outcome.successes;
+        storedDeathFailures.value = outcome.failures;
+        persist();
+        if (outcome.revived) {
+            applyHealth(outcome.heal);
+            storedDeathSuccesses.value = [false, false, false];
+            storedDeathFailures.value = [false, false, false];
+            persist();
+            logSession("vitals", "Jet contre la mort : 20 naturel, +1 PV, compteur remis à zéro", {
+                natural: 20,
+                heal: outcome.heal,
+            });
+            return outcome;
+        }
+        const success = payload?.death_success === true || Number(payload?.natural) >= 10;
+        logSession("vitals", `Jet contre la mort : ${success ? "succès" : "échec"}`, {
+            natural: payload?.natural ?? null,
+            death_success: success,
+            successes: outcome.successes,
+            failures: outcome.failures,
+        });
+        return outcome;
+    }
+
     let previousMaxima = null;
     let previousCreatureId = toValue(creatureId);
 
@@ -522,5 +560,6 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         recoverWithHitDice,
         toggleDeathSuccess,
         toggleDeathFailure,
+        applyDeathSaveResult,
     };
 }

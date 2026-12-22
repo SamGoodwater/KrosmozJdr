@@ -78,21 +78,33 @@ const {
     recoverWithHitDice,
     toggleDeathSuccess,
     toggleDeathFailure,
+    applyDeathSaveResult,
 } = useCreaturePlayVitals(
     () => props.creatureId,
     maxima,
 );
 const sheetEdit = injectCreatureSheetEdit();
-const { onPlayRollDblClick } = useSheetPlayRoll();
+const { onPlayRollDblClick, playLog } = useSheetPlayRoll();
 
 /**
  * Double-clic contre la mort : hors des cases succès / échec.
+ * Le jet note ensuite un cœur, un crâne, ou rend 1 PV sur un 20.
  *
  * @param {MouseEvent} event
  */
-function onDeathSaveRoll(event) {
+async function onDeathSaveRoll(event) {
     if (event.target?.closest?.("button")) return;
-    onPlayRollDblClick(event, { source: "death_save", body: "Jet contre la mort" });
+    if (!playLog) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const message = await playLog.rollFromSheet({
+        source: "death_save",
+        body: "Jet contre la mort",
+        creatureId: props.creatureId,
+        mode: "normal",
+    });
+    if (!message?.payload) return;
+    applyDeathSaveResult(message.payload);
 }
 const healthOpen = ref(false);
 const hitDiceOpen = ref(false);
@@ -702,6 +714,7 @@ function onWakfuCharge(event) {
             :open="healthOpen"
             :currents="currents"
             :max-life="maxima.life"
+            :creature-id="creatureId"
             @close="healthOpen = false"
             @damage="onHealthDamage"
             @heal="onHealthHeal"
@@ -718,6 +731,7 @@ function onWakfuCharge(event) {
             :die-sides="hitDieSides"
             :life="currents.life"
             :max-life="maxima.life"
+            :creature-id="creatureId"
             @close="hitDiceOpen = false"
             @recover="onHitDiceRecover"
         />

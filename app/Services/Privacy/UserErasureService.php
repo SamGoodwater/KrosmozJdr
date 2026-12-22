@@ -170,6 +170,14 @@ class UserErasureService
         }
         if (Schema::hasTable('play_log_messages')) {
             DB::table('play_log_messages')->where('user_id', $userId)->delete();
+            DB::table('play_log_messages')->where('recipient_user_id', $userId)->update(['recipient_user_id' => null]);
+        }
+        if (Schema::hasTable('scenario_creature_user')) {
+            DB::table('scenario_creature_user')->where('user_id', $userId)->delete();
+        }
+        if (Schema::hasTable('play_log_journal_colors')) {
+            DB::table('play_log_journal_colors')->where('updated_by', $userId)->update(['updated_by' => null]);
+            DB::table('play_log_journal_colors')->where('speaker_user_id', $userId)->delete();
         }
         if (Schema::hasTable('scrapping_jobs')) {
             DB::table('scrapping_jobs')->where('requested_by', $userId)->update(['requested_by' => null]);

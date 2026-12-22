@@ -34,7 +34,7 @@ Rencontre. Pas de classe ni de spécialisation.
 
 ## PNJ
 
-Personnage du récit. Structure proche d’un PJ. La fiche Full ouvre sur `CreatureSheetHeader` : image sur 3 lignes, niveau puis nom, puis classe, spécialisation et style sur la même ligne, détails (taille libre, poids, âge, lieu), description, puis histoire repliable. Une valeur indéterminée s’affiche `-`.
+Personnage du récit. Structure proche d’un PJ. La fiche Full ouvre sur `CreatureSheetHeader` : image sur 3 lignes, niveau puis nom, puis classe, spécialisation et style sur la même ligne, détails (taille libre, poids, âge, lieu), description, puis histoire repliable. Une valeur indéterminée s’affiche `-`. Sans image de fiche, le portrait reprend le logo de classe (`resolveNpcPortraitUrl`).
 
 - **Classe** → passif, capacités de classe, grimoire avec **variantes** de sorts.
 - **Spécialisation** → langues, capacités, aptitudes, métiers / savoir-faire, compétences…

@@ -11,6 +11,8 @@
  */
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { scenarioIdsFromEntity, usePlayLogStore } from "@/Composables/store/usePlayLogStore";
+import { usePlayLogAssignment } from "@/Composables/play/usePlayLogAssignment";
+import PlayLogAssignModal from "@/Pages/Organismes/play/PlayLogAssignModal.vue";
 import { provideCharacteristicRuntime } from "@/Composables/entity/characteristicRuntimeContext";
 import { router } from '@inertiajs/vue3';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
@@ -76,11 +78,7 @@ const props = defineProps({
 });
 
 
-const actionsContext = computed(() =>
-    props.inModal
-        ? { inPanel: false, inModal: true, surface: 'modal', viewMode: 'full', modalMode: 'view' }
-        : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' },
-);
+const playAssignOpen = ref(false);
 
 
 provideCharacteristicRuntime(computed(() => props.characteristicRuntime));
@@ -296,6 +294,21 @@ onBeforeUnmount(() => {
     playLog.clearSheetContext();
 });
 
+const { assignment: playAssignment } = usePlayLogAssignment(creatureIdForStats);
+
+const actionsContext = computed(() => {
+    const base = props.inModal
+        ? { inPanel: false, inModal: true, surface: 'modal', viewMode: 'full', modalMode: 'view' }
+        : { inPanel: false, inPage: true, surface: 'page', viewMode: 'full' };
+    return {
+        ...base,
+        playAssignName: props.monster?.creature?.name || props.monster?.name || '',
+        playCanAssignSelf: Boolean(playAssignment.value?.can_assign_self),
+        playCanAssignOthers: Boolean(playAssignment.value?.can_assign_others),
+        playCanUnassign: Boolean(playAssignment.value?.can_unassign),
+    };
+});
+
 const creatureCharacteristicsGroups = computed(() =>
     buildCreatureCharacteristicGroups(creatureData.value, {
         runtime: creatureRuntimeStats.value,
@@ -458,8 +471,27 @@ const handleAction = async (actionKey) => {
         case 'delete':
             emit('delete', props.monster);
             break;
+        case 'play-assign-self':
+            if (creatureIdForStats.value) {
+                await playLog.assignCreature(creatureIdForStats.value);
+            }
+            break;
+        case 'play-assign':
+            playAssignOpen.value = true;
+            break;
+        case 'play-unassign':
+            if (creatureIdForStats.value) {
+                await playLog.unassignCreature(creatureIdForStats.value);
+            }
+            break;
     }
 };
+
+async function onPlayAssignTo(userId) {
+    if (!creatureIdForStats.value) return;
+    await playLog.assignCreature(creatureIdForStats.value, userId);
+    playAssignOpen.value = false;
+}
 </script>
 
 <template>
@@ -802,6 +834,13 @@ const handleAction = async (actionKey) => {
         @convert="submitAiConvert"
         @inject="submitAiInject"
     />
+        <PlayLogAssignModal
+            :open="playAssignOpen"
+            :members="playAssignment?.members || []"
+            :creature-name="props.monster?.creature?.name || ''"
+            @close="playAssignOpen = false"
+            @assign="onPlayAssignTo"
+        />
 </template>
 
 <style scoped>

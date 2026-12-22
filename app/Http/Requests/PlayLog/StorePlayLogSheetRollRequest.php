@@ -34,12 +34,30 @@ class StorePlayLogSheetRollRequest extends FormRequest
                 'initiative',
                 'touch',
                 'death_save',
+                'formula',
+                'health',
+                'shield',
+                'temp',
+                'hit_dice',
             ])],
             'key' => ['sometimes', 'nullable', 'string', 'max:64'],
             'mode' => ['sometimes', 'nullable', 'string', Rule::in(PlayLogMessage::MODES)],
             'scenario_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:30'],
             'body' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'formula' => [
+                Rule::requiredIf(fn (): bool => in_array((string) $this->input('source'), [
+                    'formula',
+                    'health',
+                    'shield',
+                    'temp',
+                    'hit_dice',
+                ], true)),
+                'nullable',
+                'string',
+                'max:64',
+            ],
+            'health_sign' => ['sometimes', 'nullable', 'integer', Rule::in([-1, 1])],
         ];
     }
 }
