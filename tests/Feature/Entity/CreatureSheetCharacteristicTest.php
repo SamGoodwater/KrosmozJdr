@@ -387,7 +387,7 @@ class CreatureSheetCharacteristicTest extends TestCase
                 'column' => 'supercherie_bonus',
                 'mode' => 'bonus',
                 'value' => '',
-                'reset_career' => true,
+                'reset_career' => 1,
             ])
             ->assertOk()
             ->assertJsonPath('ok', true)
@@ -398,6 +398,96 @@ class CreatureSheetCharacteristicTest extends TestCase
         $this->assertSame('2', (string) $npc->creature?->strong_context);
         $skills = $npc->career['levels'][6]['skills'] ?? $npc->career['levels']['6']['skills'] ?? [];
         $this->assertNotContains('deception_mastery', $skills);
+    }
+
+    public function test_career_score_save_keeps_sheet_context_bonus(): void // pragma: allowlist secret
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->career = NpcCareer::fromArray([
+            'levels' => [
+                1 => [
+                    'scores' => [
+                        'strong' => 10,
+                        'intel' => 10,
+                        'agi' => 10,
+                        'chance' => 8,
+                        'sagesse' => 8,
+                        'vitality' => 12,
+                    ],
+                ],
+            ],
+        ])->toArray();
+        $npc->stat_overrides = ['vitality_context'];
+        $npc->save();
+        $npc->creature?->update(['level' => '1', 'vitality_context' => '4']);
+        app(NpcCareerApplier::class)->apply($npc->fresh(['creature', 'breed']));
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.updateCareerAbilities', $npc), [
+                'scores' => [
+                    'strong' => 10,
+                    'intel' => 10,
+                    'agi' => 10,
+                    'chance' => 8,
+                    'sagesse' => 8,
+                    'vitality' => 12,
+                ],
+            ])
+            ->assertOk();
+
+        $npc->refresh();
+        $this->assertSame('4', (string) $npc->creature?->vitality_context);
+        $this->assertContains('vitality_context', $npc->stat_overrides ?? []);
+
+        $resolved = app(CreatureRuntimeStatsService::class)->resolve($npc->creature, 'npc');
+        $this->assertSame(16.0, (float) ($resolved['computed']['vitality_creature']['value'] ?? 0));
+    }
+
+    public function test_reset_vitality_career_keeps_other_sheet_bonuses(): void // pragma: allowlist secret
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->career = NpcCareer::fromArray([
+            'levels' => [
+                1 => [
+                    'scores' => [
+                        'strong' => 10,
+                        'intel' => 10,
+                        'agi' => 10,
+                        'chance' => 8,
+                        'sagesse' => 8,
+                        'vitality' => 12,
+                    ],
+                    'stats' => [
+                        'intel' => ['mode' => 'forced', 'value' => 16],
+                    ],
+                ],
+            ],
+        ])->toArray();
+        $npc->stat_overrides = ['strong', 'strong_context'];
+        $npc->save();
+        $npc->creature?->update(['level' => '1', 'strong_context' => '2']);
+        app(NpcCareerApplier::class)->apply($npc->fresh(['creature', 'breed']));
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.updateCharacteristic', $npc), [
+                'column' => 'vitality',
+                'mode' => 'bonus',
+                'value' => '',
+                'reset_career' => 1,
+            ])
+            ->assertOk();
+
+        $npc->refresh();
+        $this->assertSame(['strong', 'strong_context'], $npc->stat_overrides);
+        $this->assertSame('2', (string) $npc->creature?->strong_context);
+        $this->assertSame(16, (int) ($npc->career['levels']['1']['stats']['intel']['value']
+            ?? $npc->career['levels'][1]['stats']['intel']['value']
+            ?? 0));
+        $this->assertSame(8, (int) ($npc->career['levels']['1']['scores']['vitality']
+            ?? $npc->career['levels'][1]['scores']['vitality']
+            ?? 0));
     }
 
     public function test_career_skill_save_keeps_ability_overrides(): void

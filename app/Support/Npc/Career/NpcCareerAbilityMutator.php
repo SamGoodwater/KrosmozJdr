@@ -163,20 +163,23 @@ final class NpcCareerAbilityMutator
     }
 
     /**
-     * Les choix de carrière reprennent la main sur les six scores.
+     * Les totaux de carrière reprennent la main. Un bonus de fiche (`*_context`) reste un écart.
      *
+     * @param  string  $only  Caractéristique unique (reset d’un score). Vide = les six totaux.
      * @return list<string>|null
      */
-    private function withoutAbilityOverrides(Npc $npc): ?array
+    private function withoutAbilityOverrides(Npc $npc, string $only = ''): ?array
     {
-        $kept = [];
-        $abilities = [];
+        $drop = [];
         foreach (NpcCareerRules::ABILITIES as $ability) {
-            $abilities[$ability] = true;
-            $abilities[$ability.'_context'] = true;
+            if ($only !== '' && $ability !== $only) {
+                continue;
+            }
+            $drop[$ability] = 1;
         }
+        $kept = [];
         foreach (NpcStatOverrides::columns($npc) as $column) {
-            if (! isset($abilities[$column])) {
+            if (! isset($drop[$column])) {
                 $kept[] = $column;
             }
         }
@@ -188,15 +191,19 @@ final class NpcCareerAbilityMutator
      * Les scores forcés de carrière ne doivent plus masquer un choix de points.
      *
      * @param  array<int, array<string, mixed>>  $levels
+     * @param  string  $only  Caractéristique unique. Vide = toutes les stats de scores.
      * @return array<int, array<string, mixed>>
      */
-    private function withoutAbilityStats(array $levels): array
+    private function withoutAbilityStats(array $levels, string $only = ''): array
     {
         foreach ($levels as $level => $row) {
             if (! is_array($row['stats'] ?? null)) {
                 continue;
             }
             foreach (NpcCareerRules::ABILITIES as $ability) {
+                if ($only !== '' && $ability !== $only) {
+                    continue;
+                }
                 unset($row['stats'][$ability]);
             }
             if ($row['stats'] === []) {
@@ -432,7 +439,7 @@ final class NpcCareerAbilityMutator
                     $levels[$choiceLevel]['ability'] = ['mode' => 'points', 'grants' => $grants];
                 }
             }
-            $levels = $this->withoutAbilityStats($levels);
+            $levels = $this->withoutAbilityStats($levels, $column);
         }
 
         $skill = $this->masteryColumnForBonus($column);
@@ -465,7 +472,7 @@ final class NpcCareerAbilityMutator
         $career = NpcCareer::fromArray(['levels' => $levels]);
         $npc->career = $career->toArray();
         if (in_array($column, NpcCareerRules::ABILITIES, true)) {
-            $npc->stat_overrides = $this->withoutAbilityOverrides($npc);
+            $npc->stat_overrides = $this->withoutAbilityOverrides($npc, $column);
         }
         $npc->save();
         app(NpcCareerApplier::class)->apply($npc->fresh(['creature', 'breed.capabilities', 'specialization']));
