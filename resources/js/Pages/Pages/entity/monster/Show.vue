@@ -1,8 +1,9 @@
 <script setup>
 /**
  * Fiche lecture d’un monstre, vue large.
+ * Modifier reste sur cette page : les champs d’identité deviennent des saisies.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Monster } from "@/Models/Entity/Monster";
@@ -31,10 +32,52 @@ const creatureName = computed(() => monster.value?.creature?.name || monster.val
 
 setPageTitle(`Monstre : ${creatureName.value}`);
 
+/**
+ * @param {string} url
+ * @returns {boolean}
+ */
+function wantsSheetEdit(url) {
+    try {
+        return new URL(url, "http://local").searchParams.get("modifier") === "1";
+    } catch {
+        return false;
+    }
+}
+
+const sheetEditing = ref(wantsSheetEdit(page.url));
+
+/**
+ * Retire `?modifier=1` pour qu’un rechargement ne rouvre pas la saisie.
+ */
+function clearModifierQuery() {
+    if (typeof window === "undefined") {
+        return;
+    }
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("modifier")) {
+        return;
+    }
+    url.searchParams.delete("modifier");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 const goEdit = () => {
-    const id = monster.value?.id;
-    if (!id) return;
-    router.visit(route("entities.monsters.edit", { monster: id }));
+    sheetEditing.value = true;
+};
+
+const onSheetSaved = () => {
+    sheetEditing.value = false;
+    clearModifierQuery();
+    router.reload({ only: ["monster", "characteristicRuntime"] });
+};
+
+const onSheetCancel = () => {
+    sheetEditing.value = false;
+    clearModifierQuery();
+};
+
+const onSheetDeleted = () => {
+    router.visit(route("entities.monsters.index"));
 };
 </script>
 
@@ -46,7 +89,7 @@ const goEdit = () => {
             :show-back-button="true"
             back-route="entities.monsters.index"
             :entity="monster"
-            show-edit
+            :show-edit="!sheetEditing"
             show-history
             @edit="goEdit"
         >
@@ -55,6 +98,11 @@ const goEdit = () => {
                     :monster="monster"
                     :show-actions="true"
                     :characteristic-runtime="characteristicRuntime"
+                    :sheet-editing="sheetEditing"
+                    @sheet-edit="goEdit"
+                    @sheet-saved="onSheetSaved"
+                    @sheet-cancel="onSheetCancel"
+                    @sheet-deleted="onSheetDeleted"
                 />
             </div>
         </EntityViewFullWrapper>

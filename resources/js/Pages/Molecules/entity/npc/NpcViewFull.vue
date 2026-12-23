@@ -26,6 +26,7 @@ import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCa
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
 import CreatureSheetEditLayer from "@/Pages/Organismes/entity/CreatureSheetEditLayer.vue";
+import CreatureSheetIdentityEditor from "@/Pages/Organismes/entity/CreatureSheetIdentityEditor.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import CreatureTemporaryEffects from "@/Pages/Molecules/entity/shared/CreatureTemporaryEffects.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
@@ -48,6 +49,7 @@ import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
 import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonlyView.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
+import { applyLifeDiceToEntity, formatLifeDieLabel, resolveCreatureLifeDie } from "@/Utils/entity/creatureLifeDie";
 import { breedLogoFemaleUrl } from "@/Utils/entity/breedImages";
 import { resolveNpcPortraitUrl } from "@/Utils/entity/entityThumb";
 import {
@@ -79,11 +81,12 @@ const props = defineProps({
         default: () => ({}),
     },
     characteristicRuntime: { type: Object, default: null },
+    sheetEditing: { type: Boolean, default: false },
 });
 
 const playAssignOpen = ref(false);
 
-const emit = defineEmits(["edit", "copy-link", "download-pdf", "refresh", "view", "quick-view", "delete", "action"]);
+const emit = defineEmits(["edit", "copy-link", "download-pdf", "refresh", "view", "quick-view", "delete", "action", "sheet-edit", "sheet-saved", "sheet-cancel", "sheet-deleted"]);
 
 const { copyToClipboard } = useCopyToClipboard();
 const { downloadPdf } = useDownloadPdf("npc");
@@ -135,6 +138,15 @@ const detailFields = computed(() =>
     ["size", "weight", "age", "creature_location"]
         .filter((key) => canShowField(key) && !isEmptyMetaCell(getCell(key))),
 );
+
+const resolvedLifeDie = computed(() =>
+    resolveCreatureLifeDie({
+        lifeDice: creatureData.value?.life_dice ?? creatureData.value?.lifeDice,
+        breedLifeDice: breedData.value?.life_dice || breedData.value?.lifeDice,
+    }),
+);
+const lifeDieLabel = computed(() => formatLifeDieLabel(resolvedLifeDie.value));
+const lifeDieCell = computed(() => ({ type: "text", value: lifeDieLabel.value || "-" }));
 
 const userCanEditFields = computed(() =>
     ["read_level", "write_level"].filter(canShowField),
@@ -291,6 +303,12 @@ function onSheetStatsChanged(payload) {
     if (payload?.career_sheet) careerSheetOverride.value = payload.career_sheet;
     if (Array.isArray(payload?.creature_traits)) traitOverride.value = payload.creature_traits;
     refreshCreatureStats();
+    if (payload?.life_dice !== undefined || payload?.life_dice_total !== undefined) {
+        applyLifeDiceToEntity(props.npc, payload);
+        if (!props.inModal) {
+            router.reload({ only: ["npc", "characteristicRuntime"] });
+        }
+    }
 }
 
 const linkedSpells = computed(() => {
@@ -393,6 +411,13 @@ const temperamentText = computed(() => {
     const v = props.npc?.temperament ?? props.npc?._data?.temperament;
     return v && String(v).trim() ? String(v) : "";
 });
+const npcRoleText = computed(() => {
+    const v = props.npc?.npc_role ?? props.npc?._data?.npc_role;
+    return v && String(v).trim() ? String(v) : "";
+});
+const canDeleteSheet = computed(() =>
+    Boolean(props.npc?.can?.delete ?? props.npc?._data?.can?.delete),
+);
 const physicalDescription = computed(() => {
     const v = props.npc?.creature?.description ?? props.npc?._data?.creature?.description;
     return v && String(v).trim() ? String(v) : "";
@@ -459,7 +484,7 @@ const handleAction = async (actionKey) => {
             emit("quick-view", props.npc);
             break;
         case "edit":
-            await dispatchEntityAction("edit", props.npc, { context: actionsContext.value });
+            emit("sheet-edit", props.npc);
             emit("edit", props.npc);
             break;
         case "copy-link": {
@@ -507,7 +532,18 @@ async function onPlayAssignTo(userId) {
 
 <template>
     <div class="space-y-3">
+        <CreatureSheetIdentityEditor
+            v-if="sheetEditing"
+            kind="npc"
+            :entity="npc"
+            :portrait-url="npcPortraitUrl"
+            :can-delete="canDeleteSheet"
+            @saved="emit('sheet-saved')"
+            @cancel="emit('sheet-cancel')"
+            @deleted="emit('sheet-deleted')"
+        />
         <CreatureSheetHeader
+            v-else
             :has-description="Boolean(physicalDescription)"
             :has-history="Boolean(storyText)"
         >
@@ -566,7 +602,7 @@ async function onPlayAssignTo(userId) {
                 />
             </template>
 
-            <template v-if="detailFields.length" #secondary>
+            <template v-if="detailFields.length || lifeDieLabel" #secondary>
                 <CreatureSheetMeta
                     v-for="fieldKey in detailFields"
                     :key="fieldKey"
@@ -576,6 +612,14 @@ async function onPlayAssignTo(userId) {
                     :icon="getFieldIcon(fieldKey)"
                     :icon-style="getFieldIconStyle(fieldKey)"
                     :tooltip="getFieldTooltip(fieldKey)"
+                />
+                <CreatureSheetMeta
+                    v-if="lifeDieLabel"
+                    field-key="life_dice"
+                    :cell="lifeDieCell"
+                    label="Dé de vie"
+                    icon="fa-solid fa-dice-d8"
+                    tooltip="Dé de vie"
                 />
             </template>
 
@@ -606,7 +650,12 @@ async function onPlayAssignTo(userId) {
             </template>
         </CreatureSheetHeader>
 
-        <section v-if="temperamentText" class="space-y-2" aria-label="Caractère">
+        <section v-if="!sheetEditing && npcRoleText" class="space-y-2" aria-label="Rôle">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Rôle</h3>
+            <RichTextReadonlyView :html="npcRoleText" class="text-sm text-primary-100" />
+        </section>
+
+        <section v-if="!sheetEditing && temperamentText" class="space-y-2" aria-label="Caractère">
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Caractère</h3>
             <RichTextReadonlyView :html="temperamentText" class="text-sm text-primary-100" />
         </section>
@@ -630,7 +679,7 @@ async function onPlayAssignTo(userId) {
                     :can-edit-vitals="canEditKit"
                     :in-modal="inModal"
                     creature-kind="npc"
-                    :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
+                    :hit-die="resolvedLifeDie"
                     section="generality"
                 />
             </section>
@@ -657,7 +706,7 @@ async function onPlayAssignTo(userId) {
                     :can-edit-vitals="canEditKit"
                     :in-modal="inModal"
                     creature-kind="npc"
-                    :hit-die="breedData?.life_dice || breedData?.lifeDice || null"
+                    :hit-die="resolvedLifeDie"
                     section="details"
                     fit
                 />

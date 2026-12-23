@@ -4,6 +4,7 @@
  *
  * Modes : total (niv. 1 → N) ou montée d’un niveau.
  * Méthodes : aléatoire (relance des 1) ou stable.
+ * L’aperçu ajoute le mod. de Vitalité et l’équipement.
  */
 import { computed, reactive, ref, watch } from 'vue';
 import Modal from '@/Pages/Molecules/action/Modal.vue';
@@ -30,6 +31,7 @@ const props = defineProps({
     lifeFormula: { type: String, default: '' },
     level: { type: [Number, String], default: 1 },
     vitalityModifier: { type: [Number, String], default: 0 },
+    equipmentBonus: { type: [Number, String], default: 0 },
     currentLifeDiceTotal: { type: [Number, String, null], default: null },
     explicitLifeFilled: { type: Boolean, default: false },
 });
@@ -48,6 +50,7 @@ const error = ref(null);
 const fixedBySides = reactive({});
 
 const isFormulaSource = computed(() => props.sourceType === 'formula');
+const equipmentLife = computed(() => Math.trunc(Number(props.equipmentBonus) || 0));
 
 const diceGroups = computed(() => {
     if (!isFormulaSource.value) return [];
@@ -64,6 +67,15 @@ const uniqueSides = computed(() => {
     }
     return sides;
 });
+
+const dieChanged = computed(() => {
+    const current = isFormulaSource.value
+        ? String(props.lifeFormula || '').trim()
+        : String(props.classLifeDice || '1d8').trim();
+    return String(dieOrFormula.value || '').trim() !== current;
+});
+
+const canApply = computed(() => Boolean(preview.value) || dieChanged.value);
 
 function syncFixedDefaults() {
     const defaults = defaultFixedBySides(dieOrFormula.value || '');
@@ -113,6 +125,10 @@ function buildOptions() {
     return { fixedBySides: fixed };
 }
 
+function previewPoints(lifeDiceTotal, level, mod) {
+    return previewLifePoints(lifeDiceTotal, level, mod, equipmentLife.value);
+}
+
 function runTotal() {
     error.value = null;
     const level = Math.max(1, Math.min(20, parseInt(String(levelInput.value), 10) || 1));
@@ -138,7 +154,7 @@ function runTotal() {
         kind: 'total',
         lifeDiceTotal: result.lifeDiceTotal,
         levels: result.levels,
-        lifePoints: previewLifePoints(result.lifeDiceTotal, level, mod),
+        lifePoints: previewPoints(result.lifeDiceTotal, level, mod),
         level,
         mod,
         vitalityCatchUp: null,
@@ -188,7 +204,7 @@ function runLevelUp() {
         kind: 'level_up',
         lifeDiceTotal: nextTotal,
         levels: [{ level, gain: gain.value, breakdown: gain.breakdown }],
-        lifePoints: previewLifePoints(nextTotal, level, mod + increase),
+        lifePoints: previewPoints(nextTotal, level, mod + increase),
         level,
         mod,
         vitalityCatchUp: increase > 0
@@ -203,11 +219,14 @@ function calculate() {
 }
 
 function apply() {
-    if (!preview.value) return;
+    if (!canApply.value) return;
+    const rawDie = String(dieOrFormula.value || '').trim();
     emit('apply', {
-        lifeDiceTotal: preview.value.lifeDiceTotal,
-        clearExplicitLife: Boolean(props.explicitLifeFilled && clearExplicitLife.value),
-        lifeFormula: isFormulaSource.value ? String(dieOrFormula.value || '').trim() : null,
+        lifeDiceTotal: preview.value ? preview.value.lifeDiceTotal : props.currentLifeDiceTotal,
+        clearExplicitLife: Boolean(preview.value && props.explicitLifeFilled && clearExplicitLife.value),
+        lifeFormula: isFormulaSource.value ? rawDie : null,
+        lifeDice: isFormulaSource.value ? null : rawDie,
+        dieOnly: !preview.value,
     });
     emit('close');
 }
@@ -225,8 +244,11 @@ function closeModal() {
 
         <div class="space-y-4 text-sm">
             <p class="text-xs text-base-content/70">
-                On enregistre seulement la <strong>part des dés</strong>. Le mod. de Vitalité et l’équipement
-                restent dans la formule de PV. S’il augmente, les PV suivent pour tous les niveaux.
+                Niveau 1 : maximum du dé. Ensuite, lancer (un 1 se relance) ou méthode stable
+                (d6 = 6, d8 = 6+1d2, d10 = 6+1d4, d12 = 6+1d6).
+                On enregistre la <strong>part des dés</strong>.
+                PV = part + max(0, mod. Vitalité) × niveau + équipement.
+                Le dé sert aussi aux dés de vie.
                 <span v-if="isFormulaSource">
                     Pas de parenthèses : <code>5 + 2d6 / 2</code> vaut 5 + (2d6 / 2).
                 </span>
@@ -281,14 +303,19 @@ function closeModal() {
                 <InputField
                     v-model="vitalityMod"
                     type="number"
-                    label="Mod. de Vitalité (aperçu)"
-                    hint="max(0, mod) × niveau s’ajoute aux PV affichés."
+                    label="Mod. de Vitalité"
+                    hint="max(0, mod) × niveau s’ajoute aux PV. Un gain est rétroactif."
                 />
+                <p class="text-xs text-base-content/70 sm:col-span-2">
+                    Bonus d’équipement :
+                    <strong class="tabular-nums">{{ equipmentLife }}</strong>
+                    PV
+                </p>
                 <InputField
                     v-model="dieOrFormula"
                     class="sm:col-span-2"
-                    :label="isFormulaSource ? 'Formule de PV (par niveau)' : 'Dé de classe'"
-                    :hint="isFormulaSource ? 'Ex. 5 + 2d6 / 2' : 'Ex. 1d8'"
+                    :label="isFormulaSource ? 'Formule de PV (par niveau)' : 'Dé de vie'"
+                    :hint="isFormulaSource ? 'Ex. 5 + 2d6 / 2' : 'Ex. 1d8. Ce dé sert aussi aux dés de vie.'"
                 />
                 <InputField
                     v-if="mode === 'level_up'"
@@ -345,7 +372,7 @@ function closeModal() {
                 <p>
                     Part des dés :
                     <strong>{{ preview.lifeDiceTotal }}</strong>
-                    · PV (dés + mod. × niv.) :
+                    · PV (dés + mod. × niv. + équip.) :
                     <strong>{{ preview.lifePoints }}</strong>
                 </p>
                 <p v-if="preview.vitalityCatchUp" class="text-xs text-info">
@@ -365,7 +392,7 @@ function closeModal() {
             <Btn
                 type="button"
                 color="primary"
-                :disabled="!preview"
+                :disabled="!canApply"
                 @click="apply"
             >
                 Appliquer

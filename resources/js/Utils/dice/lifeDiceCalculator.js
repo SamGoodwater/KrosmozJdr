@@ -42,12 +42,14 @@ export function parseClassDieSides(lifeDice) {
  * @param {number} lifeDiceTotal
  * @param {number} level
  * @param {number} vitalityModifier
+ * @param {number} [equipmentBonus=0]
  * @returns {number}
  */
-export function previewLifePoints(lifeDiceTotal, level, vitalityModifier) {
+export function previewLifePoints(lifeDiceTotal, level, vitalityModifier, equipmentBonus = 0) {
     const lvl = Math.max(1, Math.trunc(level) || 1);
     const mod = Math.max(0, Math.trunc(vitalityModifier) || 0);
-    return Math.trunc(lifeDiceTotal) + mod * lvl;
+    const equip = Math.trunc(Number(equipmentBonus) || 0);
+    return Math.trunc(lifeDiceTotal) + mod * lvl + equip;
 }
 
 /**

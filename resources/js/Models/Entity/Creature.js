@@ -47,6 +47,10 @@ export class Creature extends BaseModel {
         return this._data.life_dice_total ?? null;
     }
 
+    get lifeDice() {
+        return this._data.life_dice || null;
+    }
+
     get pa() {
         return this._data.pa || null;
     }
@@ -530,6 +534,7 @@ export class Creature extends BaseModel {
             level: this.level,
             life: this.life,
             life_dice_total: this.lifeDiceTotal,
+            life_dice: this.lifeDice,
             pa: this.pa,
             pm: this.pm,
             po: this.po,

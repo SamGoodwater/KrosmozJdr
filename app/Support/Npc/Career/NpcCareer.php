@@ -83,6 +83,26 @@ final class NpcCareer
         return is_string($style) && $style !== '' ? $style : null;
     }
 
+    /**
+     * Pose ou retire le style du niveau 3.
+     *
+     * @example NpcCareer::fromArray($npc->career)->withStyle('musicien')
+     */
+    public function withStyle(?string $style): self
+    {
+        $levels = $this->levels;
+        $row = $levels[3] ?? [];
+        $trimmed = is_string($style) ? trim($style) : '';
+        if ($trimmed === '') {
+            unset($row['style']);
+        } else {
+            $row['style'] = $trimmed;
+        }
+        $levels[3] = $row;
+
+        return self::fromArray(['levels' => $levels]);
+    }
+
     public function isAdjusted(): bool
     {
         foreach ($this->levels as $row) {

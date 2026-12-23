@@ -198,14 +198,14 @@ final class LifeDiceCalculator
     }
 
     /**
-     * PV max prévisionnels : part des dés + max(0, mod) × niveau.
+     * PV max prévisionnels : part des dés + max(0, mod) × niveau + équipement.
      */
-    public function previewLifePoints(int $lifeDiceTotal, int $level, int $vitalityModifier): int
+    public function previewLifePoints(int $lifeDiceTotal, int $level, int $vitalityModifier, int $equipmentBonus = 0): int
     {
         $level = max(1, $level);
         $mod = max(0, $vitalityModifier);
 
-        return $lifeDiceTotal + ($mod * $level);
+        return $lifeDiceTotal + ($mod * $level) + $equipmentBonus;
     }
 
     /**

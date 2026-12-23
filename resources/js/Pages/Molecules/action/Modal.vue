@@ -61,7 +61,7 @@ const props = defineProps({
     size: {
         type: String,
         default: 'auto',
-        validator: v => ['xs', 'sm', 'md', 'lg', 'xl', 'wide', 'full', 'auto'].includes(v),
+        validator: v => ['xs', 'sm', 'md', 'lg', 'xl', 'wide', 'sheet', 'full', 'auto'].includes(v),
     },
     closeOnOutsideClick: {
         type: Boolean,
@@ -199,6 +199,7 @@ const sizeClassMap = {
     lg: 'modal-size-lg',
     xl: 'modal-size-xl',
     wide: 'modal-size-wide',
+    sheet: 'modal-size-sheet',
     full: 'w-full h-full max-w-full max-h-full',
     auto: '', // Pas de contrainte de taille
 };
@@ -722,6 +723,27 @@ dialog.modal {
     }
 
     &.modal-size-wide > .modal-action {
+        flex-shrink: 0;
+        margin-top: 0.75rem;
+    }
+
+    &.modal-size-sheet {
+        width: calc(100vw - 1rem);
+        max-width: calc(100vw - 1rem);
+        max-height: calc(100vh - 1rem);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    &.modal-size-sheet > .cursor-default {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    &.modal-size-sheet > .modal-action {
         flex-shrink: 0;
         margin-top: 0.75rem;
     }

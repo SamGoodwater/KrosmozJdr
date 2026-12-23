@@ -48,6 +48,7 @@ class UpdateNpcRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'level' => ['nullable', 'string', 'max:255'],
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
+            'life_dice' => ['sometimes', 'nullable', 'string', 'max:16', 'regex:/^(?:1)?d(?:6|8|10|12)$/i'],
             'location' => ['nullable', 'string', 'max:255'],
             'story' => ['nullable', 'string'],
             'temperament' => ['nullable', 'string'],
@@ -57,10 +58,12 @@ class UpdateNpcRequest extends FormRequest
             'npc_role' => ['nullable', 'string', 'max:65000'],
             'breed_id' => ['nullable', 'integer', 'exists:breeds,id'],
             'specialization_id' => ['nullable', 'integer', 'exists:specializations,id'],
+            'specialization_style' => ['sometimes', 'nullable', 'string', 'max:64'],
             'career' => ['sometimes', 'array'],
             'state' => ['nullable', 'string', EntityState::rule()],
             'read_level' => ['nullable', 'integer', 'min:0', 'max:4'],
             'write_level' => ['nullable', 'integer', 'min:0', 'max:4'],
+            'created_by' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
             'image' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ], $this->creatureComposableFieldRules());
     }
@@ -97,7 +100,8 @@ class UpdateNpcRequest extends FormRequest
         $payload = $this->all();
         if (! array_key_exists('career', $payload)
             && ! array_key_exists('breed_id', $payload)
-            && ! array_key_exists('specialization_id', $payload)) {
+            && ! array_key_exists('specialization_id', $payload)
+            && ! array_key_exists('specialization_style', $payload)) {
             return;
         }
 
@@ -120,6 +124,12 @@ class UpdateNpcRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        if ($this->user()?->isAdmin() !== true) {
+            $payload = $this->all();
+            unset($payload['created_by']);
+            $this->replace($payload);
+            $this->request->remove('created_by');
+        }
         if (is_string($this->input('name'))) {
             $this->merge(['name' => trim((string) $this->input('name'))]);
         }

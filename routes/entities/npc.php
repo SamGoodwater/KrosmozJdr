@@ -26,6 +26,8 @@ Route::prefix('entities/npcs')->name('entities.npcs.')->middleware('auth')->grou
     Route::patch('/{npc}/career-abilities', [NpcController::class, 'updateCareerAbilities'])->name('updateCareerAbilities');
     Route::get('/{npc}/characteristic', [NpcController::class, 'characteristic'])->name('characteristic');
     Route::patch('/{npc}/characteristic', [NpcController::class, 'updateCharacteristic'])->name('updateCharacteristic');
+    Route::patch('/{npc}/life-dice', [NpcController::class, 'updateLifeDice'])->name('updateLifeDice');
+    Route::patch('/{npc}/life-recalculate', [NpcController::class, 'recalculateLife'])->name('recalculateLife');
     Route::patch('/{npc}/masteries', [NpcController::class, 'updateMasteries'])->name('updateMasteries');
     Route::patch('/{npc}/items', [NpcController::class, 'updateItems'])->name('updateItems');
     Route::post('/{npc}/items', [NpcController::class, 'possessItem'])->name('possessItem');

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CapabilityBulkController;
 use App\Http\Controllers\Api\ConditionBulkController;
 use App\Http\Controllers\Api\ConsumableBulkController;
 use App\Http\Controllers\Api\CreatureBulkController;
+use App\Http\Controllers\Api\CreatureSheetEditOptionsController;
 use App\Http\Controllers\Api\CreatureTraitBulkController;
 use App\Http\Controllers\Api\EntityDeletionController;
 use App\Http\Controllers\Api\EntityDofusdbRefreshController;
@@ -37,6 +38,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['web', 'auth'])->prefix('entities')->group(function () {
+    Route::get('/creature-sheet-edit-options', CreatureSheetEditOptionsController::class)
+        ->name('api.entities.creature-sheet-edit-options');
     Route::post('/resources/upload-image', [ResourceImageUploadController::class, 'upload'])
         ->name('api.entities.resources.upload-image');
     Route::post('/{entityType}/{id}/upload-image', [EntityImageUploadController::class, 'upload'])

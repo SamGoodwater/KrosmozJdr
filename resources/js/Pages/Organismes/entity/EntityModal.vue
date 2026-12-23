@@ -3,7 +3,8 @@
  * EntityModal Organism
  * 
  * @description
- * Modal pour afficher une entité avec les 4 vues possibles
+ * Modal pour afficher une entité avec les 4 vues possibles.
+ * PNJ / monstre en vue Full : taille `sheet` (presque toute la largeur).
  * 
  * @props {Object} entity - Données de l'entité
  * @props {String} entityType - Type d'entité
@@ -12,7 +13,8 @@
  * @props {Boolean} useStoredFormat - Utiliser le format stocké dans localStorage (défaut: true)
  * @emit close - Événement émis lors de la fermeture
  */
-import { computed, defineAsyncComponent, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue';
+import { usesCreatureSheetInlineEdit } from '@/Utils/entity/creatureSheetIdentity';
 import Modal from '@/Pages/Molecules/action/Modal.vue';
 import ConfirmModal from '@/Pages/Molecules/action/ConfirmModal.vue';
 import EntityDofusdbRefreshPanel from '@/Pages/Molecules/entity/EntityDofusdbRefreshPanel.vue';
@@ -20,7 +22,7 @@ import Btn from '@/Pages/Atoms/action/Btn.vue';
 import Dropdown from '@/Pages/Atoms/action/Dropdown.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
-import EntityStateBadge from '@/Pages/Atoms/data-display/EntityStateBadge.vue';
+import EntityStateAction from '@/Pages/Molecules/entity/EntityStateAction.vue';
 import { useEntityViewFormat } from '@/Composables/store/useEntityViewFormat';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { normalizeEntityType } from '@/Entities/entity-registry';
@@ -53,10 +55,22 @@ const props = defineProps({
     tableMeta: {
         type: Object,
         default: () => ({})
+    },
+    sheetEditing: {
+        type: Boolean,
+        default: false
     }
 });
 
-const emit = defineEmits(['close', 'edit', 'expand', 'copy-link', 'download-pdf', 'refresh', 'delete']);
+const emit = defineEmits(['close', 'edit', 'expand', 'copy-link', 'download-pdf', 'refresh', 'delete', 'sheet-saved', 'sheet-cancel', 'sheet-deleted']);
+
+const localSheetEditing = ref(Boolean(props.sheetEditing));
+watch(
+    () => [props.open, props.sheetEditing, props.entity?.id],
+    ([open, editing]) => {
+        localSheetEditing.value = Boolean(open && editing);
+    },
+);
 
 // Préférences UI / PDF : type normalisé pluriel (spell | spells → spells)
 const normalizedEntityType = normalizeEntityType(props.entityType);
@@ -74,6 +88,10 @@ const currentView = computed(() => {
 });
 
 const modalSize = computed(() => {
+    const type = entityTypePlural.value;
+    if (currentView.value === 'full' && (type === 'npcs' || type === 'monsters')) {
+        return 'sheet';
+    }
     const sizes = {
         full: 'xl',
         minimal: 'md',
@@ -103,6 +121,16 @@ const entityState = computed(() => {
     if (!entity) return null;
     return entity.state ?? entity._data?.state ?? entity.creature?.state ?? null;
 });
+
+const canUpdateState = computed(() =>
+    Boolean(props.entity?.can?.update ?? props.entity?._data?.can?.update),
+);
+
+const stateAction = computed(() => ({
+    canUpdateState: canUpdateState.value,
+    stateValue: entityState.value,
+    showStateLabel: true,
+}));
 
 // Handlers pour les actions
 const { downloadPdf } = useDownloadPdf(normalizedEntityType);
@@ -212,6 +240,7 @@ const componentProps = computed(() => {
             ...common,
             inModal: true,
             titleTag: 'h2',
+            sheetEditing: localSheetEditing.value,
         };
     }
 
@@ -229,8 +258,33 @@ const handleAction = async (actionKey, entity) => {
             emit('download-pdf', targetEntity);
             break;
         default:
+            if (
+                actionKey === 'edit'
+                && usesCreatureSheetInlineEdit(entityTypePlural.value)
+                && currentView.value === 'full'
+            ) {
+                localSheetEditing.value = true;
+                return;
+            }
             await dispatchEntityAction(actionKey, targetEntity);
     }
+};
+
+const onSheetSaved = () => {
+    localSheetEditing.value = false;
+    emit('sheet-saved');
+    emit('refresh');
+};
+
+const onSheetCancel = () => {
+    localSheetEditing.value = false;
+    emit('sheet-cancel');
+};
+
+const onSheetDeleted = () => {
+    emit('sheet-deleted');
+    emit('delete', props.entity);
+    handleClose();
 };
 </script>
 
@@ -249,9 +303,12 @@ const handleAction = async (actionKey, entity) => {
                 <h3 class="min-w-0 truncate text-lg font-bold text-primary-100">
                     {{ getEntityName() }}
                 </h3>
-                <EntityStateBadge
+                <EntityStateAction
                     v-if="entityState"
-                    :state="entityState"
+                    :entity-type="entityTypePlural"
+                    :entity="entity"
+                    :action="stateAction"
+                    display="icon-text"
                     size="sm"
                     class="shrink-0"
                 />
@@ -345,6 +402,9 @@ const handleAction = async (actionKey, entity) => {
                 :is="ViewComponent"
                 :key="`${entityType}-${currentView}`"
                 v-bind="componentProps"
+                @sheet-saved="onSheetSaved"
+                @sheet-cancel="onSheetCancel"
+                @sheet-deleted="onSheetDeleted"
             />
             <div v-else class="text-center text-primary-300 py-8">
                 <p>Chargement de la vue...</p>

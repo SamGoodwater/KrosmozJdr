@@ -25,8 +25,11 @@ trait RestrictsAccessLevelMutation
             return;
         }
 
+        $payload = $this->all();
         foreach (AccessLevelMutationGuard::KEYS as $key) {
+            unset($payload[$key]);
             $this->request->remove($key);
         }
+        $this->replace($payload);
     }
 }

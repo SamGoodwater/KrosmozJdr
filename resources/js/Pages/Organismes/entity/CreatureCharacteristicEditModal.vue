@@ -16,6 +16,7 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import CharacteristicFormulaField from "@/Pages/Molecules/data-input/CharacteristicFormulaField.vue";
 import CharacteristicGmButton from "@/Pages/Molecules/data-display/CharacteristicGmButton.vue";
 import MasteryToken from "@/Pages/Atoms/data-display/MasteryToken.vue";
+import LifeDiceCalculatorModal from "@/Pages/Organismes/entity/LifeDiceCalculatorModal.vue";
 import { buildCharacteristicKeySuggestionsFromStore } from "@/Composables/characteristic/useCharacteristicKeySuggestions";
 import { creatureKitRequest, creatureKitErrorMessage } from "@/Utils/entity/creatureKitRequest";
 import { useNotificationStore } from "@/Composables/store/useNotificationStore";
@@ -40,6 +41,8 @@ const mastery = ref(0);
 const saveMastery = ref(0);
 const resistancePercent = ref(0);
 const hydrating = ref(false);
+const calculatorOpen = ref(false);
+const applyingCalculator = ref(false);
 let loadSeq = 0;
 const suggestions = computed(() => buildCharacteristicKeySuggestionsFromStore());
 
@@ -55,6 +58,12 @@ const saveRoute = computed(() =>
 const routeParam = computed(() =>
     props.kind === "monster" ? { monster: props.entityId } : { npc: props.entityId },
 );
+const isLifeColumn = computed(() => props.column === "life");
+const lifeTools = computed(() => sheet.value?.life_tools || null);
+const lifeDiceRoute = computed(() =>
+    props.kind === "monster" ? "entities.monsters.updateLifeDice" : "entities.npcs.updateLifeDice",
+);
+const modalSize = computed(() => (isLifeColumn.value ? "lg" : "md"));
 
 /**
  * @returns {Promise<void>}
@@ -145,16 +154,47 @@ async function save() {
     }
 }
 
+/**
+ * @param {{ lifeDiceTotal: number|string|null, clearExplicitLife: boolean, lifeFormula: string|null, lifeDice: string|null }} payload
+ * @returns {Promise<void>}
+ */
+async function onCalculatorApply(payload) {
+    if (applyingCalculator.value) return;
+    applyingCalculator.value = true;
+    try {
+        const body = {
+            clear_explicit_life: Boolean(payload.clearExplicitLife),
+        };
+        if (payload.lifeDiceTotal !== null && payload.lifeDiceTotal !== undefined && payload.lifeDiceTotal !== "") {
+            body.life_dice_total = Number(payload.lifeDiceTotal);
+        }
+        if (payload.lifeDice) body.life_dice = payload.lifeDice;
+        if (payload.lifeFormula) body.life_formula = payload.lifeFormula;
+        const result = await creatureKitRequest("patch", route(lifeDiceRoute.value, routeParam.value), body);
+        if (result?.message) {
+            notificationStore.success(String(result.message), { duration: 2500 });
+        }
+        emit("saved", result);
+        emit("close");
+    } catch (error) {
+        notificationStore.error(creatureKitErrorMessage(error), { duration: 4500 });
+    } finally {
+        applyingCalculator.value = false;
+        calculatorOpen.value = false;
+    }
+}
+
 watch(
     () => [props.open, props.column, props.entityId],
     () => {
         if (props.open) load();
+        else calculatorOpen.value = false;
     },
 );
 </script>
 
 <template>
-    <Modal :open="open" size="md" variant="glass" placement="middle-center" close-on-esc @close="emit('close')">
+    <Modal :open="open" :size="modalSize" variant="glass" placement="middle-center" close-on-esc @close="emit('close')">
         <template #header>
             <div class="flex items-center gap-2">
                 <h3 class="text-base font-bold">{{ title }}</h3>
@@ -175,6 +215,22 @@ watch(
                 Valeur calculée :
                 <span class="font-semibold tabular-nums">{{ sheet.computed ?? "—" }}</span>
             </p>
+            <div v-if="isLifeColumn && lifeTools" class="rounded-box border border-base-300 p-2 text-xs space-y-1">
+                <p>
+                    Dé de vie :
+                    <strong>{{ lifeTools.life_dice || "—" }}</strong>
+                    · Mod. Vitalité :
+                    <strong>{{ lifeTools.vitality_modifier ?? 0 }}</strong>
+                    · Équipement :
+                    <strong>{{ lifeTools.equipment_life ?? 0 }}</strong>
+                </p>
+                <p v-if="lifeTools.life_dice_total != null">
+                    Part des dés : <strong>{{ lifeTools.life_dice_total }}</strong>
+                </p>
+                <Btn size="xs" color="secondary" type="button" @click="calculatorOpen = true">
+                    Calculateur de PV
+                </Btn>
+            </div>
             <p v-if="sheet.formula_display" class="text-xs text-base-content/70">
                 Formule : <span class="font-mono">{{ sheet.formula_display }}</span>
             </p>
@@ -307,4 +363,17 @@ watch(
             <Btn variant="primary" :disabled="saving || loading || !sheet" @click="save">Enregistrer</Btn>
         </template>
     </Modal>
+    <LifeDiceCalculatorModal
+        :open="calculatorOpen"
+        :source-type="lifeTools?.source_type || (kind === 'monster' ? 'formula' : 'class')"
+        :class-life-dice="lifeTools?.life_dice || '1d8'"
+        :life-formula="lifeTools?.life_formula || ''"
+        :level="lifeTools?.level || level"
+        :vitality-modifier="lifeTools?.vitality_modifier ?? 0"
+        :equipment-bonus="lifeTools?.equipment_life ?? 0"
+        :current-life-dice-total="lifeTools?.life_dice_total"
+        :explicit-life-filled="Boolean(lifeTools?.explicit_life_filled)"
+        @close="calculatorOpen = false"
+        @apply="onCalculatorApply"
+    />
 </template>

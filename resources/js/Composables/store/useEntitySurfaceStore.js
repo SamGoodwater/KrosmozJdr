@@ -12,6 +12,7 @@ import { router } from "@inertiajs/vue3";
 import { normalizeEntityType } from "@/Entities/entity-registry";
 import { resolveEntityEditHref } from "@/Utils/entity/resolveEntityEditHref";
 import { pagePropsForEntityEmbed } from "@/Utils/entity/fetchInertiaPage";
+import { usesCreatureSheetInlineEdit } from "@/Utils/entity/creatureSheetIdentity";
 
 let surfaceSeq = 0;
 
@@ -36,6 +37,7 @@ function nextSurfaceId() {
  * @property {string} editError
  * @property {string|null} editComponent
  * @property {Record<string, unknown>|null} editProps
+ * @property {boolean} sheetEditing
  */
 
 export const useEntitySurfaceStore = defineStore("entitySurface", {
@@ -98,6 +100,7 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
                 editError: "",
                 editComponent: null,
                 editProps: null,
+                sheetEditing: false,
             };
             this.stack.push(entry);
         },
@@ -118,6 +121,31 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
 
             const top = this.top;
             if (top && top.mode === "edit" && sameEntity(top)) {
+                return;
+            }
+
+            // PNJ / monstre : rester sur la fiche Full, avec les champs.
+            if (usesCreatureSheetInlineEdit(entityType)) {
+                if (top && top.mode === "view" && sameEntity(top)) {
+                    if (payload.entity) {
+                        top.entity = payload.entity;
+                    }
+                    if (payload.tableMeta) {
+                        top.tableMeta = payload.tableMeta;
+                    }
+                    top.sheetEditing = true;
+                    return;
+                }
+                this.stack = this.stack.filter((s) => !(s.mode === "view" && sameEntity(s)));
+                this.openView({
+                    entityType,
+                    entityId,
+                    entity: payload.entity ?? null,
+                    tableMeta: payload.tableMeta || {},
+                });
+                if (this.top) {
+                    this.top.sheetEditing = true;
+                }
                 return;
             }
 
@@ -152,6 +180,7 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
                 editError: "",
                 editComponent: null,
                 editProps: null,
+                sheetEditing: false,
             };
             this.stack.push(entry);
         },
@@ -160,6 +189,10 @@ export const useEntitySurfaceStore = defineStore("entitySurface", {
         replaceTopWithEdit() {
             const top = this.top;
             if (!top) {
+                return;
+            }
+            if (usesCreatureSheetInlineEdit(top.entityType) && top.mode === "view") {
+                top.sheetEditing = true;
                 return;
             }
             if (top.mode === "edit" && top.editLoading) {

@@ -25,12 +25,13 @@ final class NpcCareerPreparer
     public function prepare(Npc $npc, array $data): ?NpcCareer
     {
         $incoming = array_key_exists('career', $data);
+        $styleIncoming = array_key_exists('specialization_style', $data);
         $breedChanged = array_key_exists('breed_id', $data) && (int) $data['breed_id'] !== (int) $npc->breed_id;
         $specChanged = array_key_exists('specialization_id', $data) && (int) $data['specialization_id'] !== (int) $npc->specialization_id;
-        if (! $incoming && ! $breedChanged && ! $specChanged) {
+        if (! $incoming && ! $breedChanged && ! $specChanged && ! $styleIncoming) {
             return null;
         }
-        if (! $incoming && ! is_array($npc->career)) {
+        if (! $incoming && ! is_array($npc->career) && ! $styleIncoming) {
             return null;
         }
 
@@ -43,7 +44,11 @@ final class NpcCareerPreparer
             }
         }
 
-        $career = NpcCareer::fromArray($incoming ? $data['career'] : $npc->career);
+        $career = NpcCareer::fromArray($incoming ? $data['career'] : (is_array($npc->career) ? $npc->career : null));
+        if ($styleIncoming) {
+            $style = $data['specialization_style'];
+            $career = $career->withStyle(is_string($style) ? $style : null);
+        }
         if ($breedChanged) {
             $career = $career->withoutClassChoices();
         }

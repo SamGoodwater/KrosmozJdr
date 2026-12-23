@@ -1,5 +1,17 @@
 # Ce qui a été fait
 
+## Décembre 2026 — État et style sur la fiche Full
+
+En haut d’une fiche Full, l’état n’est plus seulement une pastille. Un point coloré et le nom de l’état ouvrent la même liste que sur le reste du site, avec les couleurs. En modification d’un PNJ, dès qu’une spécialisation est choisie, les styles disponibles apparaissent sous la classe. On peut les définir même si le niveau n’a pas encore atteint le palier de style.
+
+## Décembre 2026 — Modifier un PNJ ou un monstre sur la fiche
+
+Sur la fiche Full d’un PNJ ou d’un monstre, **Modifier** ne quitte plus la page. Le nom, l’image, le niveau, la classe, la spécialisation, le style, la race, la taille, le poids, l’âge, le lieu, le dé de vie, la description et l’histoire se saisissent au même endroit. On peut aussi changer le rôle, le caractère, l’hostilité, le statut de boss et la formule de PV. Un admin règle les droits et le propriétaire. La suppression reste possible selon les droits. Les caractéristiques, l’inventaire et le grimoire se modifiaient déjà sur cette fiche. La carrière, les scénarios et la boutique restent sur l’ancienne page Modifier.
+
+## Décembre 2026 — Dé de vie et calculateur de PV
+
+Sur la fiche Full, le dé de vie se lit à côté de la taille, du poids, de l’âge et du lieu. Le crayon des PV max ouvre le calculateur : on change le dé, on voit la Vitalité et l’équipement, on génère un niveau ou une montée. Si le modificateur de Vitalité augmente, un bouton recalcule les PV pour tous les niveaux. Les dés de vie suivent le dé de la fiche. Le modal Full d’un PNJ ou d’un monstre est plus large.
+
 ## Décembre 2026 — Journal de table, verre et couleurs
 
 Les commandes `/r` acceptent `-a`, `-b`, `-mp @Nom` et `-mj`. Chaque journal garde ses couleurs : une teinte par défaut, et une teinte par personnage que l’on incarne. Le panneau reprend le fond du site en verre. Un PNJ sans image montre le logo de sa classe.

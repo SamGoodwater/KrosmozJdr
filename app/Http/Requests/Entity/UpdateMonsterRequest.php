@@ -45,6 +45,8 @@ class UpdateMonsterRequest extends FormRequest
             // Colonne string NOT NULL : null / vide → '' en prepareForValidation.
             'boss_pa' => ['nullable'],
             'life_formula' => ['nullable', 'string', 'max:64'],
+            'location' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'hostility' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:4'],
             'monster_race_id' => ['nullable', 'integer', 'exists:monster_races,id'],
             'dofus_version' => ['nullable', 'string', 'max:255'],
             'auto_update' => ['nullable', 'boolean'],
@@ -54,7 +56,9 @@ class UpdateMonsterRequest extends FormRequest
             // ConvertEmptyStringsToNull : null/vide retiré en prepareForValidation (colonne NOT NULL).
             'level' => ['sometimes', 'nullable', 'string'],
             'life_dice_total' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000'],
+            'life_dice' => ['sometimes', 'nullable', 'string', 'max:16', 'regex:/^(?:1)?d(?:6|8|10|12)$/i'],
             'life' => ['sometimes', 'nullable', 'string'],
+            'created_by' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
             'image' => ['sometimes', 'nullable', 'string', 'max:2048'],
         ], $this->creatureComposableFieldRules(), $this->profileMasteryFieldRules());
     }
@@ -81,6 +85,12 @@ class UpdateMonsterRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->stripAccessLevelsUnlessAdmin();
+        if ($this->user()?->isAdmin() !== true) {
+            $payload = $this->all();
+            unset($payload['created_by']);
+            $this->replace($payload);
+            $this->request->remove('created_by');
+        }
         $this->normalizeBossPaForUpdate();
         $this->omitEmptyCreatureLevel();
     }

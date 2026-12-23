@@ -1561,9 +1561,19 @@
         "desc": "- Entité affichée (état + droits)"
       },
       {
+        "name": "entityType",
+        "type": "String",
+        "desc": "- Type d’entité (npcs, monsters, spells…). Déduit de l’URL s’il manque."
+      },
+      {
         "name": "showEdit",
         "type": "Boolean",
         "desc": "- Affiche Modifier si l’entité est éditable"
+      },
+      {
+        "name": "showHistory",
+        "type": "Boolean",
+        "desc": "- Affiche Historique (fiches PNJ / monstre)"
       }
     ],
     "slots": [],
@@ -1805,6 +1815,49 @@
     "file": "entity/shared/DescriptorLineRow.vue"
   },
   {
+    "name": "CreatureTemporaryEffects",
+    "description": "CreatureTemporaryEffects — Effets temporaires de la fiche Full.",
+    "props": [
+      {
+        "name": "effects",
+        "type": "Array<Object>",
+        "desc": ""
+      },
+      {
+        "name": "creatureId",
+        "type": "number|string|null",
+        "desc": ""
+      },
+      {
+        "name": "canEdit",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "entityKind",
+        "type": "'npc'|'monster'|string",
+        "desc": ""
+      },
+      {
+        "name": "entityId",
+        "type": "number|string|null",
+        "desc": ""
+      },
+      {
+        "name": "runtime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureTemporaryEffects.vue"
+  },
+  {
     "name": "CreatureSpellsList",
     "description": "CreatureSpellsList — Sorts liés à une créature (monstre / PNJ).",
     "props": [
@@ -1841,13 +1894,6 @@
     ],
     "slots": [],
     "file": "entity/shared/CreatureSpellsList.vue"
-  },
-  {
-    "name": "CreatureTemporaryEffects",
-    "description": "Effets temporaires de la fiche Full : icône, durée, texte, ajout et retrait.",
-    "props": [],
-    "slots": [],
-    "file": "entity/shared/CreatureTemporaryEffects.vue"
   },
   {
     "name": "CreatureSkillBoard",
@@ -1971,7 +2017,7 @@
       },
       {
         "name": "history",
-        "desc": "- Historique, pleine largeur."
+        "desc": "- Historique, à droite dès `md`, dessous sur mobile."
       }
     ],
     "file": "entity/shared/CreatureSheetHeader.vue"
@@ -2103,7 +2149,43 @@
   {
     "name": "CreatureGrimoireRead",
     "description": "Grilles Full des sorts, capacités et aptitudes d’un monstre.",
-    "props": [],
+    "props": [
+      {
+        "name": "creature",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "entityId",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "canEdit",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "tableMeta",
+        "type": "Object",
+        "desc": ""
+      },
+      {
+        "name": "characteristicRuntime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": ""
+      },
+      {
+        "name": "layout",
+        "type": "'stack'|'sheet'",
+        "desc": ""
+      }
+    ],
     "slots": [],
     "file": "entity/shared/CreatureGrimoireRead.vue"
   },
@@ -2167,6 +2249,24 @@
     ],
     "slots": [],
     "file": "entity/shared/CreatureExhaustionMeter.vue"
+  },
+  {
+    "name": "CreatureActionHistoryModal",
+    "description": "CreatureActionHistoryModal — Historique persisté d’une créature.",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "creatureId",
+        "type": "number|string|null",
+        "desc": ""
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/CreatureActionHistoryModal.vue"
   },
   {
     "name": "CreatureAbilityCubes",
@@ -2551,7 +2651,43 @@
   {
     "name": "NpcGrimoireRead",
     "description": "Grilles Full des sorts, capacités et aptitudes d’un PNJ.",
-    "props": [],
+    "props": [
+      {
+        "name": "npcId",
+        "type": "number",
+        "desc": ""
+      },
+      {
+        "name": "grimoire",
+        "type": "Object",
+        "desc": ""
+      },
+      {
+        "name": "canEdit",
+        "type": "boolean",
+        "desc": ""
+      },
+      {
+        "name": "tableMeta",
+        "type": "Object",
+        "desc": ""
+      },
+      {
+        "name": "characteristicRuntime",
+        "type": "Object|null",
+        "desc": ""
+      },
+      {
+        "name": "levelEffective",
+        "type": "number|string|null",
+        "desc": ""
+      },
+      {
+        "name": "layout",
+        "type": "'stack'|'sheet'",
+        "desc": ""
+      }
+    ],
     "slots": [],
     "file": "entity/npc/NpcGrimoireRead.vue"
   },

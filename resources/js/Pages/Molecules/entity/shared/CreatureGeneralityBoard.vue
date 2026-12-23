@@ -22,7 +22,7 @@
  * @props {'npc'|'monster'|string|null} [creatureKind]
  * @props {number|string|null} [hitDie]
  */
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CharacteristicHover from "@/Pages/Molecules/data-display/CharacteristicHover.vue";
 import { useCreaturePlayVitals } from "@/Composables/entity/useCreaturePlayVitals";
@@ -85,6 +85,22 @@ const {
 );
 const sheetEdit = injectCreatureSheetEdit();
 const { onPlayRollDblClick, playLog } = useSheetPlayRoll();
+
+watch(
+    () => [sheetEdit?.lifeBump?.value?.seq, maxima.value.life],
+    () => {
+        const bump = sheetEdit?.lifeBump?.value;
+        const delta = Number(bump?.delta) || 0;
+        if (!bump?.seq || delta <= 0) return;
+        const maxAfter = Number(bump.maxAfter);
+        const cap = Number(maxima.value.life);
+        if (!Number.isFinite(cap)) return;
+        if (Number.isFinite(maxAfter) && cap < maxAfter) return;
+        const next = Math.min(cap, (Number(currents.value.life) || 0) + delta);
+        if (next !== currents.value.life) setLife(next);
+        bump.delta = 0;
+    },
+);
 
 /**
  * Double-clic contre la mort : hors des cases succès / échec.

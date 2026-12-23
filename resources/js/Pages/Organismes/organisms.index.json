@@ -538,6 +538,20 @@
     "file": "scrapping/CompareModal.vue"
   },
   {
+    "name": "PlayLogPanel",
+    "description": "PlayLogPanel — Journal de table façon chat, épinglable à droite.",
+    "props": [],
+    "slots": [],
+    "file": "play/PlayLogPanel.vue"
+  },
+  {
+    "name": "PlayLogAssignModal",
+    "description": "PlayLogAssignModal — attribuer une créature à un joueur du scénario.",
+    "props": [],
+    "slots": [],
+    "file": "play/PlayLogAssignModal.vue"
+  },
+  {
     "name": "ToolsFooterDropdown",
     "description": "ToolsFooterDropdown Organism",
     "props": [
@@ -707,7 +721,7 @@
   },
   {
     "name": "LifeDiceCalculatorModal",
-    "description": "Calculateur de part des dés de vie (PNJ / monstre). Modes : total (niv. 1 → N) ou montée d’un niveau. Méthodes : aléatoire (relance des 1) ou stable.",
+    "description": "Calculateur de part des dés de vie (PNJ / monstre). Modes : total (niv. 1 → N) ou montée d’un niveau. Méthodes : aléatoire (relance des 1) ou stable. L’aperçu ajoute le mod. de Vitalité et l’équipement.",
     "props": [],
     "slots": [],
     "file": "entity/LifeDiceCalculatorModal.vue"
@@ -945,10 +959,27 @@
         "name": "hitDie",
         "type": "number|string|null",
         "desc": ""
+      },
+      {
+        "name": "section",
+        "type": "'all'|'generality'|'details'",
+        "desc": ""
+      },
+      {
+        "name": "fit",
+        "type": "boolean",
+        "desc": ""
       }
     ],
     "slots": [],
     "file": "entity/CreatureSheetStats.vue"
+  },
+  {
+    "name": "CreatureSheetIdentityEditor",
+    "description": "Mode Modifier de la fiche Full PNJ / monstre : mêmes emplacements, avec des champs.",
+    "props": [],
+    "slots": [],
+    "file": "entity/CreatureSheetIdentityEditor.vue"
   },
   {
     "name": "CreatureSheetEditLayer",
@@ -990,6 +1021,11 @@
         "name": "maxLife",
         "type": "number|null",
         "desc": ""
+      },
+      {
+        "name": "creatureId",
+        "type": "number|string|null",
+        "desc": ""
       }
     ],
     "slots": [],
@@ -1012,6 +1048,11 @@
       {
         "name": "maxLife",
         "type": "number|null",
+        "desc": ""
+      },
+      {
+        "name": "creatureId",
+        "type": "number|string|null",
         "desc": ""
       }
     ],

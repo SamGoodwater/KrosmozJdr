@@ -198,3 +198,7 @@ Sans `--clear-total`, le total reste prioritaire à l’affichage.
 - Décompte automatique de la durée des effets temporaires. La durée affichée vient de la source ; **En cours** n’apparaît que si aucune durée n’est connue.
 - Modèle joueur dédié.
 - Renommage physique des colonnes de total.
+
+## Points de vie
+
+Si `creatures.life_dice_total` est renseigné, les PV = part des dés + max(0, mod. Vitalité) × niveau + équipement. Sinon l’ancienne formule seed (½ dé) s’applique. Le dé de la fiche (`creatures.life_dice`, sinon classe ou formule monstre) sert au calculateur et aux dés de vie.

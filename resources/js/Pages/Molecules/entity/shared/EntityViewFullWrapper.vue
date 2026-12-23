@@ -25,17 +25,21 @@
  * @props {String} backHref - URL directe (optionnel)
  * @props {String} backLabel - Libellé (défaut : « Liste »)
  * @props {Object|null} entity - Entité affichée (état + droits)
+ * @props {String} entityType - Type d’entité (npcs, monsters, spells…). Déduit de l’URL s’il manque.
  * @props {Boolean} showEdit - Affiche Modifier si l’entité est éditable
  * @props {Boolean} showHistory - Affiche Historique (fiches PNJ / monstre)
  * @emit edit - Clic sur Modifier
  */
 import { computed, ref } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import EntityListBackButton from "@/Pages/Atoms/action/EntityListBackButton.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityStateBadge from "@/Pages/Atoms/data-display/EntityStateBadge.vue";
+import EntityStateAction from "@/Pages/Molecules/entity/EntityStateAction.vue";
 import CreatureActionHistoryModal from "@/Pages/Molecules/entity/shared/CreatureActionHistoryModal.vue";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { usePlayLogStore } from "@/Composables/store/usePlayLogStore";
+import { normalizeEntityType } from "@/Entities/entity-registry";
 
 const props = defineProps({
     showBackButton: { type: Boolean, default: false },
@@ -44,12 +48,14 @@ const props = defineProps({
     backHref: { type: String, default: "" },
     backLabel: { type: String, default: "Liste" },
     entity: { type: Object, default: null },
+    entityType: { type: String, default: "" },
     showEdit: { type: Boolean, default: false },
     showHistory: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["edit"]);
 
+const page = usePage();
 const historyOpen = ref(false);
 const { isAuthenticated } = usePermissions();
 const playLog = usePlayLogStore();
@@ -63,6 +69,24 @@ const entityState = computed(() => {
 const canUpdate = computed(() =>
     Boolean(props.showEdit && (props.entity?.can?.update ?? props.entity?._data?.can?.update)),
 );
+
+const resolvedEntityType = computed(() => {
+    if (props.entityType) {
+        return normalizeEntityType(props.entityType);
+    }
+    const match = String(page.url || "").match(/\/entities\/([^/?#]+)/);
+    return match ? normalizeEntityType(match[1]) : "";
+});
+
+const canUpdateState = computed(() =>
+    Boolean(props.entity?.can?.update ?? props.entity?._data?.can?.update),
+);
+
+const stateAction = computed(() => ({
+    canUpdateState: canUpdateState.value,
+    stateValue: entityState.value,
+    showStateLabel: true,
+}));
 
 const creatureId = computed(() => {
     const entity = props.entity;
@@ -103,8 +127,16 @@ const showToolbar = computed(() =>
             </Btn>
 
             <div v-if="showToolbar" class="ml-auto flex items-center gap-2">
+                <EntityStateAction
+                    v-if="entityState && resolvedEntityType"
+                    :entity-type="resolvedEntityType"
+                    :entity="entity"
+                    :action="stateAction"
+                    display="icon-text"
+                    size="sm"
+                />
                 <EntityStateBadge
-                    v-if="entityState"
+                    v-else-if="entityState"
                     :state="entityState"
                     size="sm"
                 />
