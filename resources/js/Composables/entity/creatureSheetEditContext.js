@@ -17,7 +17,7 @@ export function provideCreatureSheetEdit(api) {
 }
 
 /**
- * @returns {{ canEdit: import('vue').ComputedRef<boolean>|boolean, openColumn: (column: string) => void, openCareer?: () => void, openCareerSkills?: () => void, kind?: import('vue').ComputedRef<string> }|null}
+ * @returns {{ canEdit: import('vue').ComputedRef<boolean>|boolean, openColumn: (column: string) => void, openCareer?: () => void, openCareerSkills?: () => void, kind?: import('vue').ComputedRef<string>, lifeBump?: import('vue').Ref<{ seq: number, delta: number }> }|null}
  */
 export function injectCreatureSheetEdit() {
     return inject(KEY, null);

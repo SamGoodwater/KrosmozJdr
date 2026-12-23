@@ -6,8 +6,10 @@ use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\RecalculateCreatureLifeRequest;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\StoreMonsterRequest;
+use App\Http\Requests\Entity\UpdateCreatureLifeDiceRequest;
 use App\Http\Requests\Entity\UpdateCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\UpdateMonsterCreatureTraitsRequest;
 use App\Http\Requests\Entity\UpdateMonsterLanguagesRequest;
@@ -37,6 +39,7 @@ use App\Models\User;
 use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Creature\CreatureLifeDiceSheetService;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Effect\SpellNestedPreviewSerializer;
@@ -366,12 +369,24 @@ class MonsterController extends Controller
             if (array_key_exists('life_dice_total', $validated)) {
                 $creaturePayload['life_dice_total'] = $validated['life_dice_total'];
             }
+            if (array_key_exists('life_dice', $validated)) {
+                $creaturePayload['life_dice'] = $validated['life_dice'];
+            }
             if (array_key_exists('image', $validated)) {
                 $creaturePayload['image'] = $validated['image'];
+            }
+            if (array_key_exists('location', $validated)) {
+                $creaturePayload['location'] = $validated['location'];
+            }
+            if (array_key_exists('hostility', $validated)) {
+                $creaturePayload['hostility'] = $validated['hostility'];
             }
             $composablePersister->apply($creature, $composablePersister->extractPayload($validated));
             if ($creaturePayload !== []) {
                 $creature->update($creaturePayload);
+            }
+            if (array_key_exists('created_by', $validated) && $request->user()?->isAdmin() === true && $validated['created_by'] !== null) {
+                $creature->forceFill(['created_by' => (int) $validated['created_by']])->save();
             }
         }
 
@@ -514,6 +529,8 @@ class MonsterController extends Controller
             abort(404);
         }
         $data = $request->validated();
+        $lifeDice = app(CreatureLifeDiceSheetService::class);
+        $beforeLife = $lifeDice->snapshot($monster->creature, 'monster');
         $mutator->apply(
             $monster->creature,
             (string) $data['column'],
@@ -527,6 +544,7 @@ class MonsterController extends Controller
             $data['resistance_percent'] ?? null,
         );
         $monster->refresh();
+        $afterLife = $lifeDice->snapshot($monster->creature->fresh(), 'monster');
         $characteristic = $mutator->show($monster->creature->fresh(), (string) $data['column'], 'monster', $monster);
         $kind = ($data['mastery'] ?? null) !== null || ($data['save_mastery'] ?? null) !== null
             ? CreatureActionLog::KIND_SKILL
@@ -551,6 +569,74 @@ class MonsterController extends Controller
             'characteristic' => $characteristic,
             'mastery_column' => $characteristic['mastery_column'],
             'mastery' => $characteristic['mastery'],
+            'vita_catchup' => $lifeDice->catchUp($beforeLife, $afterLife),
+        ]);
+    }
+
+    /**
+     * Applique le calculateur de PV (part des dés + formule) depuis la fiche Full.
+     */
+    public function updateLifeDice(
+        UpdateCreatureLifeDiceRequest $request,
+        Monster $monster,
+        CreatureLifeDiceSheetService $lifeDice,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $monster);
+        $monster->loadMissing('creature');
+        if ($monster->creature === null) {
+            abort(404);
+        }
+        $lifeDice->apply($monster->creature, $request->validated(), null, $monster);
+        $monster->refresh();
+        app(CreatureActionLogService::class)->record(
+            $monster->creature,
+            $request->user(),
+            CreatureActionLog::KIND_SHEET,
+            'Dés de vie mis à jour.',
+            $request->validated(),
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Points de vie mis à jour.',
+            'characteristic' => $mutator->show($monster->creature->fresh(), 'life', 'monster', $monster),
+            'life_dice' => $monster->creature?->life_dice,
+            'life_dice_total' => $monster->creature?->life_dice_total,
+            'life_formula' => $monster->life_formula,
+        ]);
+    }
+
+    /**
+     * Recalcule les PV après un gain rétroactif de Vitalité.
+     */
+    public function recalculateLife(
+        RecalculateCreatureLifeRequest $request,
+        Monster $monster,
+        CreatureLifeDiceSheetService $lifeDice,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $monster);
+        $monster->loadMissing('creature');
+        if ($monster->creature === null) {
+            abort(404);
+        }
+        $hpDelta = (int) $request->validated('hp_delta');
+        $lifeDice->recalculate($monster->creature, $hpDelta);
+        $monster->refresh();
+        app(CreatureActionLogService::class)->record(
+            $monster->creature,
+            $request->user(),
+            CreatureActionLog::KIND_SHEET,
+            'PV recalculés après Vitalité (+'.$hpDelta.').',
+            ['hp_delta' => $hpDelta],
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Points de vie recalculés.',
+            'hp_delta' => $hpDelta,
+            'characteristic' => $mutator->show($monster->creature->fresh(), 'life', 'monster', $monster),
         ]);
     }
 

@@ -24,9 +24,11 @@ import CreatureSheetHeader from "@/Pages/Molecules/entity/shared/CreatureSheetHe
 import CreatureSheetMeta from "@/Pages/Molecules/entity/shared/CreatureSheetMeta.vue";
 import CreatureSheetCareer from "@/Pages/Molecules/entity/shared/CreatureSheetCareer.vue";
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
+import { applyLifeDiceToEntity, formatLifeDieLabel, resolveCreatureLifeDie } from "@/Utils/entity/creatureLifeDie";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import CreatureSheetStats from "@/Pages/Organismes/entity/CreatureSheetStats.vue";
 import CreatureSheetEditLayer from "@/Pages/Organismes/entity/CreatureSheetEditLayer.vue";
+import CreatureSheetIdentityEditor from "@/Pages/Organismes/entity/CreatureSheetIdentityEditor.vue";
 import CreatureSkillBoard from "@/Pages/Molecules/entity/shared/CreatureSkillBoard.vue";
 import CreatureTemporaryEffects from "@/Pages/Molecules/entity/shared/CreatureTemporaryEffects.vue";
 import { buildCreatureCharacteristicGroups } from "@/Utils/Entity/buildCreatureCharacteristicGroups";
@@ -75,6 +77,7 @@ const props = defineProps({
     },
     /** Runtime caractéristiques / formules (optionnel, aligné autres entités). */
     characteristicRuntime: { type: Object, default: null },
+    sheetEditing: { type: Boolean, default: false },
 });
 
 
@@ -83,7 +86,7 @@ const playAssignOpen = ref(false);
 
 provideCharacteristicRuntime(computed(() => props.characteristicRuntime));
 
-const emit = defineEmits(['edit', 'copy-link', 'download-pdf', 'refresh', 'view', 'quick-view', 'delete', 'action']);
+const emit = defineEmits(['edit', 'copy-link', 'download-pdf', 'refresh', 'view', 'quick-view', 'delete', 'action', 'sheet-edit', 'sheet-saved', 'sheet-cancel', 'sheet-deleted']);
 
 const { copyToClipboard } = useCopyToClipboard();
 const { downloadPdf } = useDownloadPdf('monster');
@@ -142,6 +145,15 @@ const detailFields = computed(() =>
         (key) => canShowField(key) && !isEmptyMetaCell(getCell(key)),
     ),
 );
+
+const resolvedLifeDie = computed(() =>
+    resolveCreatureLifeDie({
+        lifeDice: creatureData.value?.life_dice ?? creatureData.value?.lifeDice,
+        lifeFormula: props.monster?.lifeFormula ?? props.monster?._data?.life_formula,
+    }),
+);
+const lifeDieLabel = computed(() => formatLifeDieLabel(resolvedLifeDie.value));
+const lifeDieCell = computed(() => ({ type: "text", value: lifeDieLabel.value || "-" }));
 
 const monsterRaceData = computed(
     () => props.monster?.monsterRace ?? props.monster?._data?.monsterRace ?? null,
@@ -383,6 +395,23 @@ const linkedSpellInvocations = computed(() => {
 
 const hasSpellInvocations = computed(() => linkedSpellInvocations.value.length > 0);
 
+/**
+ * @param {object} payload
+ */
+function onSheetStatsChanged(payload) {
+    refreshCreatureStats();
+    if (
+        payload?.life_dice !== undefined
+        || payload?.life_dice_total !== undefined
+        || payload?.life_formula !== undefined
+    ) {
+        applyLifeDiceToEntity(props.monster, payload);
+        if (!props.inModal) {
+            router.reload({ only: ["monster", "characteristicRuntime"] });
+        }
+    }
+}
+
 const getBadgeColor = (fieldKey) => {
     const colorMap = {
         creature_level: "warning",
@@ -447,7 +476,7 @@ const handleAction = async (actionKey) => {
             emit('quick-view', props.monster);
             break;
         case 'edit':
-            await dispatchEntityAction("edit", props.monster, { context: actionsContext.value });
+            emit('sheet-edit', props.monster);
             emit('edit', props.monster);
             break;
         
@@ -496,7 +525,18 @@ async function onPlayAssignTo(userId) {
 
 <template>
     <div class="space-y-3">
+        <CreatureSheetIdentityEditor
+            v-if="sheetEditing"
+            kind="monster"
+            :entity="monster"
+            :portrait-url="monster.creature?.image || ''"
+            :can-delete="Boolean(monster?.can?.delete ?? monster?._data?.can?.delete)"
+            @saved="emit('sheet-saved')"
+            @cancel="emit('sheet-cancel')"
+            @deleted="emit('sheet-deleted')"
+        />
         <CreatureSheetHeader
+            v-else
             :has-description="Boolean(monsterDescription)"
             :has-history="false"
         >
@@ -557,7 +597,7 @@ async function onPlayAssignTo(userId) {
                 />
             </template>
 
-            <template v-if="detailFields.length" #secondary>
+            <template v-if="detailFields.length || lifeDieLabel" #secondary>
                 <CreatureSheetMeta
                     v-for="fieldKey in detailFields"
                     :key="fieldKey"
@@ -567,6 +607,14 @@ async function onPlayAssignTo(userId) {
                     :icon="getFieldIcon(fieldKey)"
                     :icon-style="getFieldIconStyle(fieldKey)"
                     :tooltip="getFieldTooltip(fieldKey)"
+                />
+                <CreatureSheetMeta
+                    v-if="lifeDieLabel"
+                    field-key="life_dice"
+                    :cell="lifeDieCell"
+                    label="Dé de vie"
+                    icon="fa-solid fa-dice-d8"
+                    tooltip="Dé de vie"
                 />
             </template>
 
@@ -597,7 +645,7 @@ async function onPlayAssignTo(userId) {
             :entity-id="monsterEntityId"
             :can-edit="canEditKit"
             :level="levelEffective"
-            @changed="refreshCreatureStats"
+            @changed="onSheetStatsChanged"
         >
         <div class="grid grid-cols-1 gap-2 border-t border-base-300 pt-3 xl:grid-cols-[minmax(22.5rem,1fr)_auto_14rem] xl:items-start">
             <section
@@ -611,6 +659,7 @@ async function onPlayAssignTo(userId) {
                     :can-edit-vitals="canEditKit"
                     :in-modal="inModal"
                     creature-kind="monster"
+                    :hit-die="resolvedLifeDie"
                     section="generality"
                 />
             </section>

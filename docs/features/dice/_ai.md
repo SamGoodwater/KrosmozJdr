@@ -14,8 +14,8 @@
 ## Dés de vie
 
 - Classes : `breeds.life_dice` (`1d6`…`1d12`). Monstres : `monsters.life_formula` (gain d’un niveau).
-- Créature : `creatures.life_dice_total` = part des dés (niv. 1 → N). PV = part + max(0, mod. Vit) × niv. + équip.
-- UI : `LifeDiceCalculatorModal.vue` depuis l’éditeur de caractéristiques (édition PNJ / monstre).
+- Créature : `creatures.life_dice` surcharge le dé ; `creatures.life_dice_total` = part des dés (niv. 1 → N). PV = part + max(0, mod. Vit) × niv. + équip.
+- UI : `LifeDiceCalculatorModal.vue` depuis l’éditeur de caractéristiques et depuis le crayon des PV max de la fiche Full. Le dé s’affiche dans l’en-tête Full et alimente les dés de vie. Catalogue `format=entities` : `creature.life_dice` (+ `breed.life_dice` PNJ, `life_formula` monstre).
 - PHP : `LifeDiceCalculator.php` ; JS : `lifeDiceCalculator.js`. Options de lancer : `reroll_ones` / `fixed_by_sides`.
 
 ## Fichiers

@@ -16,6 +16,7 @@ const props = defineProps({
     modelValue: { type: String, default: "" },
     specializationSlug: { type: String, default: "artiste" },
     disabled: { type: Boolean, default: false },
+    compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["update:modelValue"]);
@@ -36,7 +37,7 @@ function pick(slug) {
         data-cy="npc-style-picker"
     >
         <p class="text-xs font-semibold uppercase tracking-wide text-primary-300">Style</p>
-        <p class="text-xs text-base-content/60">
+        <p v-if="!compact" class="text-xs text-base-content/60">
             Le style cadre les capacités, aptitudes, maîtrises et le reste des menus de spécialisation.
         </p>
         <div class="flex flex-wrap gap-2" role="group" aria-label="Style de spécialisation">

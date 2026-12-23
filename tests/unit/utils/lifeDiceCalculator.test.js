@@ -36,6 +36,7 @@ describe('lifeDiceCalculator', () => {
     it('mod. Vitalité négatif = 0 dans l’aperçu', () => {
         expect(previewLifePoints(20, 4, -2)).toBe(20);
         expect(previewLifePoints(20, 4, 1)).toBe(24);
+        expect(previewLifePoints(20, 4, 1, 3)).toBe(27);
     });
 
     it('parse le dé de classe', () => {

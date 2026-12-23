@@ -6,8 +6,10 @@ use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\RecalculateCreatureLifeRequest;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\StoreNpcRequest;
+use App\Http\Requests\Entity\UpdateCreatureLifeDiceRequest;
 use App\Http\Requests\Entity\UpdateCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\UpdateNpcCareerAbilitiesRequest;
 use App\Http\Requests\Entity\UpdateNpcCreatureTraitsRequest;
@@ -38,6 +40,7 @@ use App\Models\User;
 use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Creature\CreatureLifeDiceSheetService;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Entity\EntityDeletionService;
@@ -336,7 +339,7 @@ class NpcController extends Controller
         $creature = $npc->creature;
         if ($creature) {
             $creaturePayload = [];
-            foreach (['name', 'description', 'level', 'life_dice_total', 'location', 'image'] as $key) {
+            foreach (['name', 'description', 'level', 'life_dice_total', 'life_dice', 'location', 'image'] as $key) {
                 if (! array_key_exists($key, $data)) {
                     continue;
                 }
@@ -356,6 +359,11 @@ class NpcController extends Controller
             }
         } else {
             $submittedStats = $composablePersister->extractPayload($data);
+        }
+
+        if (array_key_exists('created_by', $data) && $request->user()?->isAdmin() === true && $data['created_by'] !== null) {
+            $ownerId = (int) $data['created_by'];
+            $npc->creature?->forceFill(['created_by' => $ownerId])->save();
         }
 
         $npc->refresh();
@@ -497,10 +505,14 @@ class NpcController extends Controller
         NpcCareerAbilityMutator $mutator,
     ): JsonResponse {
         $this->authorize('update', $npc);
+        $npc->loadMissing('creature');
+        $lifeDice = app(CreatureLifeDiceSheetService::class);
+        $beforeLife = $npc->creature !== null ? $lifeDice->snapshot($npc->creature, 'npc') : null;
         $mutator->apply($npc, $request->validated());
         $npc->refresh();
         $npc->load($this->npcShowRelations($request));
         $viewer = $request->user();
+        $afterLife = $npc->creature !== null ? $lifeDice->snapshot($npc->creature, 'npc') : null;
 
         return response()->json([
             'ok' => true,
@@ -512,6 +524,9 @@ class NpcController extends Controller
             ),
             'creature_traits' => CreatureTraitResource::collection($npc->creature?->creatureTraits ?? [])->resolve($request),
             'choices' => $mutator->show($npc),
+            'vita_catchup' => ($beforeLife !== null && $afterLife !== null)
+                ? $lifeDice->catchUp($beforeLife, $afterLife)
+                : null,
         ]);
     }
 
@@ -524,7 +539,7 @@ class NpcController extends Controller
         CreatureSheetCharacteristicMutator $mutator,
     ): JsonResponse {
         $this->authorize('update', $npc);
-        $npc->loadMissing('creature');
+        $npc->loadMissing(['creature', 'breed']);
         if ($npc->creature === null) {
             abort(404);
         }
@@ -547,11 +562,13 @@ class NpcController extends Controller
         CreatureSheetCharacteristicMutator $mutator,
     ): JsonResponse {
         $this->authorize('update', $npc);
-        $npc->loadMissing('creature');
+        $npc->loadMissing(['creature', 'breed']);
         if ($npc->creature === null) {
             abort(404);
         }
         $data = $request->validated();
+        $lifeDice = app(CreatureLifeDiceSheetService::class);
+        $beforeLife = $lifeDice->snapshot($npc->creature, 'npc');
         $mutator->apply(
             $npc->creature,
             (string) $data['column'],
@@ -586,6 +603,8 @@ class NpcController extends Controller
             ],
         );
 
+        $afterLife = $lifeDice->snapshot($npc->creature->fresh(), 'npc');
+
         return response()->json([
             'ok' => true,
             'message' => ! empty($data['reset_career'])
@@ -597,6 +616,74 @@ class NpcController extends Controller
                 $viewer,
                 $viewer?->can('update', $npc) === true,
             ),
+            'vita_catchup' => $lifeDice->catchUp($beforeLife, $afterLife),
+        ]);
+    }
+
+    /**
+     * Applique le calculateur de PV (part des dés + dé) depuis la fiche Full.
+     */
+    public function updateLifeDice(
+        UpdateCreatureLifeDiceRequest $request,
+        Npc $npc,
+        CreatureLifeDiceSheetService $lifeDice,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $npc);
+        $npc->loadMissing(['creature', 'breed']);
+        if ($npc->creature === null) {
+            abort(404);
+        }
+        $lifeDice->apply($npc->creature, $request->validated(), $npc, null);
+        $npc->refresh();
+        $npc->load($this->npcShowRelations($request));
+        app(CreatureActionLogService::class)->record(
+            $npc->creature,
+            $request->user(),
+            CreatureActionLog::KIND_SHEET,
+            'Dés de vie mis à jour.',
+            $request->validated(),
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Points de vie mis à jour.',
+            'characteristic' => $mutator->show($npc->creature->fresh(), 'life', 'npc', null, $npc),
+            'life_dice' => $npc->creature?->life_dice,
+            'life_dice_total' => $npc->creature?->life_dice_total,
+        ]);
+    }
+
+    /**
+     * Recalcule les PV après un gain rétroactif de Vitalité.
+     */
+    public function recalculateLife(
+        RecalculateCreatureLifeRequest $request,
+        Npc $npc,
+        CreatureLifeDiceSheetService $lifeDice,
+        CreatureSheetCharacteristicMutator $mutator,
+    ): JsonResponse {
+        $this->authorize('update', $npc);
+        $npc->loadMissing('creature');
+        if ($npc->creature === null) {
+            abort(404);
+        }
+        $hpDelta = (int) $request->validated('hp_delta');
+        $lifeDice->recalculate($npc->creature, $hpDelta);
+        $npc->refresh();
+        app(CreatureActionLogService::class)->record(
+            $npc->creature,
+            $request->user(),
+            CreatureActionLog::KIND_SHEET,
+            'PV recalculés après Vitalité (+'.$hpDelta.').',
+            ['hp_delta' => $hpDelta],
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => 'Points de vie recalculés.',
+            'hp_delta' => $hpDelta,
+            'characteristic' => $mutator->show($npc->creature->fresh(), 'life', 'npc', null, $npc->fresh(['creature', 'breed'])),
         ]);
     }
 

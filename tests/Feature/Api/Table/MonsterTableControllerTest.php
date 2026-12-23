@@ -137,6 +137,35 @@ class MonsterTableControllerTest extends TestCase
     }
 
     /**
+     * Test : le format `entities` embarque le dé de vie pour la fiche Full du catalogue.
+     */
+    public function test_entities_format_includes_life_dice(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $creature = Creature::factory()->create([
+            'created_by' => $user->id,
+            'life_dice' => '1d6',
+            'life_dice_total' => 14,
+        ]);
+        $monster = Monster::factory()->create([
+            'creature_id' => $creature->id,
+            'life_formula' => '6+1d2',
+        ]);
+
+        $entity = collect(
+            $this->actingAs($user)
+                ->getJson('/api/tables/monsters?format=entities&limit=10&whitelist[]='.$monster->id)
+                ->assertOk()
+                ->json('entities')
+        )->firstWhere('id', $monster->id);
+
+        $this->assertIsArray($entity);
+        $this->assertSame('1d6', $entity['creature']['life_dice']);
+        $this->assertSame(14, $entity['creature']['life_dice_total']);
+        $this->assertSame('6+1d2', $entity['life_formula']);
+    }
+
+    /**
      * Test : le format `entities` inclut les équipements de créature (payload allégé).
      */
     public function test_entities_format_includes_creature_items(): void

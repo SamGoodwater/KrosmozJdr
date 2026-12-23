@@ -166,6 +166,40 @@ class NpcTableControllerTest extends TestCase
     }
 
     /**
+     * Test : le format `entities` embarque le dé de vie pour la fiche Full du catalogue.
+     */
+    public function test_entities_format_includes_life_dice(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $breed = Breed::factory()->create([
+            'state' => Breed::STATE_PLAYABLE,
+            'life_dice' => '1d8',
+        ]);
+        $creature = Creature::factory()->create([
+            'created_by' => $user->id,
+            'life_dice' => '1d10',
+            'life_dice_total' => 22,
+        ]);
+        $npc = Npc::factory()->create($this->playableAttrs([
+            'creature_id' => $creature->id,
+            'breed_id' => $breed->id,
+        ]));
+
+        $entity = collect(
+            $this->actingAs($user)
+                ->getJson('/api/tables/npcs?format=entities&limit=10&whitelist[]='.$npc->id)
+                ->assertOk()
+                ->json('entities')
+        )->firstWhere('id', $npc->id);
+
+        $this->assertIsArray($entity);
+        $this->assertSame('1d10', $entity['creature']['life_dice']);
+        $this->assertSame(22, $entity['creature']['life_dice_total']);
+        $this->assertSame('1d8', $entity['breed']['life_dice']);
+        $this->assertTrue($entity['can']['update']);
+    }
+
+    /**
      * Test : Le format `entities` respecte les permissions
      */
     public function test_entities_format_respects_permissions(): void

@@ -85,6 +85,7 @@ class LifeDiceCalculatorTest extends TestCase
     {
         $this->assertSame(20, $this->calculator->previewLifePoints(20, 5, -3));
         $this->assertSame(30, $this->calculator->previewLifePoints(20, 5, 2));
+        $this->assertSame(35, $this->calculator->previewLifePoints(20, 5, 2, 5));
     }
 
     public function test_formula_total_level_one_uses_max(): void

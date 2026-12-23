@@ -164,8 +164,9 @@ const creatureResources = computed(
 );
 
 const classLifeDice = computed(() => {
+    const creature = npcModel.value.creature || npcModel.value._data?.creature || {};
     const breed = npcModel.value.breed || npcModel.value._data?.breed || {};
-    return breed.life_dice || breed.lifeDice || '1d8';
+    return creature.life_dice || creature.lifeDice || breed.life_dice || breed.lifeDice || '1d8';
 });
 
 const vitalityModifier = computed(() => {

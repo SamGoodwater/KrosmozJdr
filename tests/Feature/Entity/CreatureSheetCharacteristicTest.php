@@ -511,6 +511,111 @@ class CreatureSheetCharacteristicTest extends TestCase
         $this->assertSame(10.0, (float) (collect($runtime->resolve($npc->creature, 'npc', [], 1)['levels'])->firstWhere('level', 1)['characteristics']['strength_creature']['total'] ?? 0));
     }
 
+    public function test_life_characteristic_exposes_calculator_tools(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update([
+            'level' => '3',
+            'life' => null,
+            'life_dice_total' => 20,
+            'life_dice' => '1d10',
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson(route('entities.npcs.characteristic', $npc).'?column=life')
+            ->assertOk()
+            ->assertJsonPath('life_tools.life_dice', '1d10')
+            ->assertJsonPath('life_tools.life_dice_total', 20)
+            ->assertJsonPath('life_tools.source_type', 'class');
+    }
+
+    public function test_npc_can_apply_life_dice_calculator(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['level' => '2', 'life' => '40']);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.updateLifeDice', $npc), [
+                'life_dice_total' => 18,
+                'life_dice' => '1d8',
+                'clear_explicit_life' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('life_dice', '1d8')
+            ->assertJsonPath('life_dice_total', 18);
+
+        $npc->refresh();
+        $this->assertSame('1d8', $npc->creature?->life_dice);
+        $this->assertSame(18, $npc->creature?->life_dice_total);
+        $this->assertNull($npc->creature?->life);
+    }
+
+    public function test_vitality_gain_returns_retroactive_catch_up(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update([
+            'level' => '12',
+            'vitality' => null,
+            'vitality_context' => '0',
+            'life' => null,
+            'life_dice_total' => 50,
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.updateCharacteristic', $npc), [
+                'column' => 'vitality',
+                'mode' => 'bonus',
+                'value' => '2',
+            ])
+            ->assertOk();
+
+        $before = $this->lifeTotal($npc->fresh());
+
+        $response = $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.updateCharacteristic', $npc), [
+                'column' => 'vitality',
+                'mode' => 'bonus',
+                'value' => '4',
+            ])
+            ->assertOk();
+
+        $catchUp = $response->json('vita_catchup');
+        $this->assertIsArray($catchUp);
+        $this->assertGreaterThan(0, (int) ($catchUp['hp_delta'] ?? 0));
+        $this->assertSame(12, (int) ($catchUp['level'] ?? 0));
+        $this->assertGreaterThan($before, $this->lifeTotal($npc->fresh()));
+    }
+
+    public function test_recalculate_adds_catch_up_to_forced_life(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['life' => '30']);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.recalculateLife', $npc), [
+                'hp_delta' => 12,
+            ])
+            ->assertOk()
+            ->assertJsonPath('hp_delta', 12);
+
+        $npc->refresh();
+        $this->assertSame('42', (string) $npc->creature?->life);
+    }
+
+    public function test_guest_cannot_apply_life_dice(): void
+    {
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+
+        $this->patchJson(route('entities.npcs.updateLifeDice', $npc), [
+            'life_dice' => '1d8',
+        ])->assertUnauthorized();
+    }
+
     private function lifeTotal(Npc $npc): float
     {
         $npc->load('creature');

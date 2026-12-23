@@ -93,6 +93,9 @@ final class CreatureSheetCharacteristicMutator
                 ? $this->careerNote($npc, $column, $career)
                 : null,
             'origins' => $this->origins($monster, $npc, $masteryColumn ?? $saveColumn, $level > 0 ? $level : 1),
+            'life_tools' => $column === 'life'
+                ? app(CreatureLifeDiceSheetService::class)->context($creature, $runtimeEntity, $npc, $monster)
+                : null,
         ];
     }
 

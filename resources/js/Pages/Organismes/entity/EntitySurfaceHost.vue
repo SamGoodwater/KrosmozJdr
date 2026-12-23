@@ -18,6 +18,7 @@ import { resolveEntityEditHref } from "@/Utils/entity/resolveEntityEditHref";
 import { fetchInertiaPage } from "@/Utils/entity/fetchInertiaPage";
 import { loadInertiaPageComponent } from "@/Utils/entity/loadInertiaPageComponent";
 import { fetchEntityModelById } from "@/Composables/entity/useEntityTableFetch";
+import { usesCreatureSheetInlineEdit } from "@/Utils/entity/creatureSheetIdentity";
 
 const store = useEntitySurfaceStore();
 const page = usePage();
@@ -190,7 +191,41 @@ function onViewEdit(surfaceId) {
     while (store.top && store.top.id !== surfaceId) {
         store.closeTop();
     }
+    if (usesCreatureSheetInlineEdit(entry.entityType)) {
+        entry.sheetEditing = true;
+        return;
+    }
     store.replaceTopWithEdit();
+}
+
+/**
+ * @param {string} surfaceId
+ */
+async function onViewSheetSaved(surfaceId) {
+    const entry = store.stack.find((s) => s.id === surfaceId);
+    if (!entry || entry.mode !== "view") {
+        return;
+    }
+    entry.sheetEditing = false;
+    try {
+        const model = await fetchEntityModelById(entry.entityType, entry.entityId);
+        const current = store.stack.find((row) => row.id === surfaceId);
+        if (current && current.mode === "view" && model) {
+            current.entity = model;
+        }
+    } catch {
+        // La fiche reste ouverte ; un rechargement manuel reste possible.
+    }
+}
+
+/**
+ * @param {string} surfaceId
+ */
+function onViewSheetCancel(surfaceId) {
+    const entry = store.stack.find((s) => s.id === surfaceId);
+    if (entry && entry.mode === "view") {
+        entry.sheetEditing = false;
+    }
 }
 
 function onViewExpand(surfaceId) {
@@ -217,9 +252,13 @@ function entityLabel(entry) {
             :open="true"
             :use-stored-format="false"
             :table-meta="entry.tableMeta"
+            :sheet-editing="Boolean(entry.sheetEditing)"
             @close="onViewClose(entry.id)"
             @edit="onViewEdit(entry.id)"
             @expand="onViewExpand(entry.id)"
+            @sheet-saved="onViewSheetSaved(entry.id)"
+            @sheet-cancel="onViewSheetCancel(entry.id)"
+            @sheet-deleted="onViewClose(entry.id)"
         />
 
         <Modal

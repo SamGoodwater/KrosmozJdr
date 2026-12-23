@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Un panneau de table garde les messages et les jets, personnels ou de scénario. Double-clic sur la fiche pour Perception, sauvegarde ou initiative."
+    "description": "En haut d’une fiche Full, l’état se change via un point coloré et le nom. Sur la fiche d’un PNJ ou d’un monstre, Modifier reste sur la même page. Le dé de vie se lit à côté de la taille, du poids, de l’âge et du lieu."
   },
   {
     "path": "backend/_ai.md",
@@ -112,17 +112,7 @@
   {
     "path": "features/dice/README.md",
     "title": "Dés et formules",
-    "description": "Le moteur de formules de dés sert la barre de recherche et l’outil **Lanceur de dés**. Il restera le point d’entrée pour d’autres calculs JDR (stats de créatures, plus tard)."
-  },
-  {
-    "path": "features/play-log/_ai.md",
-    "title": "Journal de table — IA",
-    "description": "Chat persisté : messages, jets, privés, incarnation, personnel ou de scénario."
-  },
-  {
-    "path": "features/play-log/README.md",
-    "title": "Journal de table",
-    "description": "Le journal de table est un panneau latéral façon chat. Il garde les messages, les jets, les privés et l’incarnation, pour un compte ou pour un scénario."
+    "description": "Le moteur de formules de dés sert la barre de recherche et l’outil **Lanceur de dés**. Le [journal de table](../play-log/README.md) s’en sert pour les jets persistés (`/r`, fiches)."
   },
   {
     "path": "features/effects/_ai.md",
@@ -137,7 +127,7 @@
   {
     "path": "features/effects/README.md",
     "title": "Effets",
-    "description": "Effets de sorts, d’objets, de traits et d’états, plus les effets temporaires persistés sur une créature."
+    "description": "Le système d'effets décrit les effets de sorts, d'objets, de traits et d'états : degrés, effets (actions), usages et mappings DofusDB. Sur une fiche Full de PNJ ou de monstre, un consommable, un sort ou une capacité peut aussi poser un effet temporaire persisté sur la créature cible. La durée affichée reprend celle de la source : un palier de sort ou de capacité, ou la durée du consommable (`Instantané`, jusqu’au prochain repos long…). Si la durée stockée est vide, l’affichage relit la source ; **En cours** seulement s’il n’y a toujours rien."
   },
   {
     "path": "features/entities/_ai.md",
@@ -188,6 +178,16 @@
     "path": "features/permissions/README.md",
     "title": "Permissions & Authentification",
     "description": "La sécurité repose sur trois couches : un **rôle** utilisateur (entier 0→5), des **middlewares** qui protègent des zones de routes, et des **policies** qui décident finement par ressource. La **source de vérité est le serveur** (policies + middlewares) ; le front ne fait que projeter ces droits."
+  },
+  {
+    "path": "features/play-log/_ai.md",
+    "title": "Journal de table — IA",
+    "description": "Panneau de table, `/r`, `/mp`, `/mj`, double-clic de fiche, droits `scenario_user`."
+  },
+  {
+    "path": "features/play-log/README.md",
+    "title": "Journal de table",
+    "description": "Le journal de table est un panneau latéral façon chat. Il garde les messages et les jets, pour un compte ou pour un scénario."
   },
   {
     "path": "features/README.md",

@@ -29,8 +29,9 @@ alwaysApply: false
 
 - **Afficher** (Minimal / Line / listes) : modal full via `EntitySurfaceHost` (`quick-view`), pas la page Show.
 - **Agrandir** (depuis la modal d’affichage) ou Ctrl+clic : page Show.
-- **Éditer** (Minimal / Line / listes) : modal d’édition (`EntitySurfaceHost`, charge la page `Edit` en Inertia). Depuis la modal d’affichage : **remplace** l’affichage par l’édition.
-- **Éditer** (page fiche) ou **Agrandir** (modal d’édition) : page Modifier (`edit`).
+- **Éditer** (Minimal / Line / listes) : modal d’édition (`EntitySurfaceHost`, charge la page `Edit` en Inertia). Depuis la modal d’affichage : **remplace** l’affichage par l’édition. **PNJ / monstre** : Éditer reste sur la fiche Full (page ou modal), avec des champs sur l’identité.
+- **Éditer** (page fiche) ou **Agrandir** (modal d’édition) : page Modifier (`edit`). PNJ / monstre : Modifier sur la page Show reste sur la fiche Full.
+- **État** (page Show et modal Full) : point coloré + nom (`EntityStateAction`), liste des états avec leurs couleurs. PNJ en édition : les styles s’affichent dès le choix de la spécialisation, même avant le palier de niveau.
 - Preset `minimalLine` : pas d’action `view`.
 - **Sélection tableau** : cases toujours visibles en vue colonnes et Line ; en vue **minimale**, visibles seulement sur la carte **déployée** (ou si déjà cochée). Indépendante de l’édition.
 

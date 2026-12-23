@@ -651,6 +651,18 @@ export function useEntityActionDispatcher(entityType, handlers = {}) {
                     return true;
                 }
 
+                // PNJ / monstre : la fiche Full devient éditable.
+                if (plural === "npcs" || plural === "monsters") {
+                    const showHref =
+                        route(`entities.${plural}.show`, { [paramKey]: entityId }, false);
+                    if (showHref) {
+                        const join = showHref.includes("?") ? "&" : "?";
+                        router.visit(`${showHref}${join}modifier=1`);
+                    }
+                    handlers.onEditPage?.(entity, meta);
+                    return true;
+                }
+
                 // Page fiche (ou défaut) : page Modifier.
                 const editHref =
                     resolveEntityEditHref(plural, entityId)

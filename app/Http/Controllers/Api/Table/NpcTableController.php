@@ -207,7 +207,7 @@ class NpcTableController extends Controller
             $viewer = $request->user();
             $revealHidden = $viewer?->can('updateAny', Npc::class) === true;
             $careerSheets = app(NpcCareerSheet::class)->forMany($rows, $viewer, $revealHidden);
-            $entities = $rows->map(function (Npc $n) use ($request, $careerSheets) {
+            $entities = $rows->map(function (Npc $n) use ($request, $careerSheets, $viewer) {
                 $creature = null;
                 if ($n->creature) {
                     $c = $n->creature;
@@ -217,6 +217,8 @@ class NpcTableController extends Controller
                         'description' => $c->description,
                         'level' => $c->level,
                         'life' => $c->life,
+                        'life_dice' => $c->life_dice,
+                        'life_dice_total' => $c->life_dice_total,
                         'pa' => $c->pa,
                         'pm' => $c->pm,
                         'po' => $c->po,
@@ -237,6 +239,7 @@ class NpcTableController extends Controller
                         'hostility' => $c->hostility,
                         'location' => $c->location,
                         'image' => $c->image ?: ($n->breed?->logo_male ?: $n->breed?->symbol_full ?: $n->breed?->icon),
+                        'created_by' => $c->created_by,
                         'state' => $c->state,
                         'other_info' => $c->other_info,
                         'kamas' => $c->kamas,
@@ -343,6 +346,8 @@ class NpcTableController extends Controller
                     'specialization_style' => $n->careerStyle(),
                     'career_sheet' => $careerSheets[(int) $n->id] ?? null,
                     'state' => $n->state,
+                    'read_level' => $n->read_level,
+                    'write_level' => $n->write_level,
                     'creature_level' => $n->creature?->level,
                     'creature_state' => $n->creature?->state,
                     'creature' => $creature,
@@ -356,6 +361,7 @@ class NpcTableController extends Controller
                         'image_full_male' => $n->breed->image_full_male,
                         'image_full_female' => $n->breed->image_full_female,
                         'symbol_full' => $n->breed->symbol_full,
+                        'life_dice' => $n->breed->life_dice,
                     ] : null,
                     'specialization' => $n->specialization ? [
                         'id' => $n->specialization->id,
@@ -373,6 +379,12 @@ class NpcTableController extends Controller
                     'campaigns_count' => (int) ($n->campaigns_count ?? 0),
                     'scenarios_count' => (int) ($n->scenarios_count ?? 0),
                     'has_shop' => (bool) ($n->shop_exists ?? false),
+                    'can' => [
+                        'update' => $viewer ? $viewer->can('update', $n) : false,
+                        'publish' => $viewer ? $viewer->can('publish', $n) : false,
+                        'delete' => $viewer ? $viewer->can('delete', $n) : false,
+                        'view' => $viewer ? $viewer->can('view', $n) : true,
+                    ],
                     'created_at' => $n->created_at?->toISOString(),
                     'updated_at' => $n->updated_at?->toISOString(),
                 ];

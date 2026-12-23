@@ -33,8 +33,17 @@ Miroir JS : `resources/js/Utils/dice/diceParser.js` (`parseDiceFormula`, `rollDi
 - Conversion valeur → dés (barèmes de sorts) : `diceEquivalents.js` + outil **Barèmes de sorts** (`SpellReferenceScalesModal`).
 - Lancer : libellé **Valeur :** + résultat + icône ghost (sans contour, ombre au survol, tooltip « Lancer »). Pas de pastille autour du cluster. Historique en mémoire seulement (`formule = valeur`, une opération après l’autre) ; fermer la recherche ou le modal l’efface.
 
+## Dés de vie
+
+Le calculateur (`LifeDiceCalculator` / `lifeDiceCalculator.js`) pose la part des dés. Niveau 1 : maximum du dé. Ensuite : lancer avec relance des 1, ou méthode stable (`d6` = 6, `d8` = 6+1d2, `d10` = 6+1d4, `d12` = 6+1d6). Les PV affichés = part + max(0, mod. Vitalité) × niveau + équipement. Un gain de modificateur de Vitalité est rétroactif : la fiche propose **Recalculer les PV**.
+
+Une créature peut surcharger le dé (`creatures.life_dice`). Sinon un PNJ reprend celui de sa classe, un monstre le premier dé de `life_formula`. Ce dé s’affiche sur la fiche Full à côté de la taille, du poids, de l’âge et du lieu, et sert aux dés de vie. Le catalogue (`api.tables.npcs` / `monsters`, `format=entities`) embarque ces champs pour le modal Full.
+
 ## Tests
 
 - `tests/Unit/Services/Jdr/DiceFormulaServiceTest.php`
 - `tests/Unit/Services/Jdr/DiceNotationServiceTest.php`
+- `tests/Unit/Services/Jdr/LifeDiceCalculatorTest.php`
 - `tests/unit/utils/diceParser.test.js`
+- `tests/unit/utils/lifeDiceCalculator.test.js`
+- `tests/unit/utils/creatureLifeDie.test.js`

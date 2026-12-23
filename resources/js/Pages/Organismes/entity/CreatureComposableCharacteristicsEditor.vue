@@ -704,19 +704,25 @@ defineExpose({
  * @param {{ lifeDiceTotal: number, clearExplicitLife: boolean, lifeFormula: string|null }} payload
  */
 function onCalculatorApply(payload) {
-    form.life_dice_total = payload.lifeDiceTotal;
+    if (payload.lifeDiceTotal !== null && payload.lifeDiceTotal !== undefined && payload.lifeDiceTotal !== "") {
+        form.life_dice_total = payload.lifeDiceTotal;
+    }
     if (payload.clearExplicitLife) {
         form.life = "";
     }
     /** @type {Record<string, number|string|null>} */
-    const data = {
-        life_dice_total: payload.lifeDiceTotal,
-    };
+    const data = {};
+    if (payload.lifeDiceTotal !== null && payload.lifeDiceTotal !== undefined && payload.lifeDiceTotal !== "") {
+        data.life_dice_total = payload.lifeDiceTotal;
+    }
     if (payload.clearExplicitLife) {
         data.life = "";
     }
     if (props.lifeDiceSource === "formula" && payload.lifeFormula) {
         data.life_formula = payload.lifeFormula;
+    }
+    if (props.lifeDiceSource === "class" && payload.lifeDice) {
+        data.life_dice = payload.lifeDice;
     }
     persistWithoutLeaving(data, false);
 }
@@ -902,6 +908,7 @@ function onCalculatorApply(payload) {
             :life-formula="lifeFormula"
             :level="form.level || creature?.level || 1"
             :vitality-modifier="vitalityModifier"
+            :equipment-bonus="0"
             :current-life-dice-total="form.life_dice_total"
             :explicit-life-filled="explicitLifeFilled"
             @close="calculatorOpen = false"

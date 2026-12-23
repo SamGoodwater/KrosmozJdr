@@ -29,6 +29,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property string|null $other_info
  * @property string $life
  * @property int|null $life_dice_total
+ * @property string|null $life_dice
  * @property string $pa
  * @property string $pm
  * @property string $po
@@ -417,6 +418,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereWakfuReserve($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereWakfuReserveContext($value)
  *
+ * @property-read Collection<int, CreatureActionLog> $actionLogs
+ * @property-read int|null $action_logs_count
+ * @property-read Collection<int, CreatureTemporaryEffect> $temporaryEffects
+ * @property-read int|null $temporary_effects_count
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Creature whereLifeDice($value)
+ *
  * @mixin \Eloquent
  */
 class Creature extends Model implements HasMedia
@@ -454,6 +462,7 @@ class Creature extends Model implements HasMedia
         'other_info',
         'life',
         'life_dice_total',
+        'life_dice',
         'pa',
         'pm',
         'po',

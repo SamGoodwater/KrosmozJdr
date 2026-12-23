@@ -1,8 +1,9 @@
 <script setup>
 /**
  * Fiche lecture d’un PNJ, vue large.
+ * Modifier reste sur cette page : les champs d’identité deviennent des saisies.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { Head, router, usePage } from "@inertiajs/vue3";
 import { usePageTitle } from "@/Composables/layout/usePageTitle";
 import { Npc } from "@/Models/Entity/Npc";
@@ -31,10 +32,52 @@ const creatureName = computed(() => npc.value?.creature?.name || npc.value?.name
 
 setPageTitle(`PNJ : ${creatureName.value}`);
 
+/**
+ * @param {string} url
+ * @returns {boolean}
+ */
+function wantsSheetEdit(url) {
+    try {
+        return new URL(url, "http://local").searchParams.get("modifier") === "1";
+    } catch {
+        return false;
+    }
+}
+
+const sheetEditing = ref(wantsSheetEdit(page.url));
+
+/**
+ * Retire `?modifier=1` pour qu’un rechargement ne rouvre pas la saisie.
+ */
+function clearModifierQuery() {
+    if (typeof window === "undefined") {
+        return;
+    }
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("modifier")) {
+        return;
+    }
+    url.searchParams.delete("modifier");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 const goEdit = () => {
-    const id = npc.value?.id;
-    if (!id) return;
-    router.visit(route("entities.npcs.edit", { npc: id }));
+    sheetEditing.value = true;
+};
+
+const onSheetSaved = () => {
+    sheetEditing.value = false;
+    clearModifierQuery();
+    router.reload({ only: ["npc", "characteristicRuntime"] });
+};
+
+const onSheetCancel = () => {
+    sheetEditing.value = false;
+    clearModifierQuery();
+};
+
+const onSheetDeleted = () => {
+    router.visit(route("entities.npcs.index"));
 };
 </script>
 
@@ -46,7 +89,7 @@ const goEdit = () => {
             :show-back-button="true"
             back-route="entities.npcs.index"
             :entity="npc"
-            show-edit
+            :show-edit="!sheetEditing"
             show-history
             @edit="goEdit"
         >
@@ -55,6 +98,11 @@ const goEdit = () => {
                     :npc="npc"
                     :show-actions="true"
                     :characteristic-runtime="characteristicRuntime"
+                    :sheet-editing="sheetEditing"
+                    @sheet-edit="goEdit"
+                    @sheet-saved="onSheetSaved"
+                    @sheet-cancel="onSheetCancel"
+                    @sheet-deleted="onSheetDeleted"
                 />
             </div>
         </EntityViewFullWrapper>

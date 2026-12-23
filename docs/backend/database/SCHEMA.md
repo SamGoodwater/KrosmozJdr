@@ -582,6 +582,15 @@ erDiagram
     consumable_type_id : bigint(20) unsigned
     created_by : bigint(20) unsigned
   }
+  CREATURE_ACTION_LOGS {
+    id : bigint(20) unsigned
+    creature_id : bigint(20) unsigned
+    actor_user_id : bigint(20) unsigned
+    kind : varchar(32)
+    summary : varchar(255)
+    payload : longtext
+    created_at : timestamp
+  }
   CREATURE_CREATURE_TRAIT {
     creature_id : bigint(20) unsigned
     creature_trait_id : bigint(20) unsigned
@@ -605,6 +614,20 @@ erDiagram
   CREATURE_SPELL {
     creature_id : bigint(20) unsigned
     spell_id : bigint(20) unsigned
+  }
+  CREATURE_TEMPORARY_EFFECTS {
+    id : bigint(20) unsigned
+    creature_id : bigint(20) unsigned
+    source_type : varchar(32)
+    source_id : bigint(20) unsigned
+    caster_creature_id : bigint(20) unsigned
+    label : varchar(255)
+    short_text : varchar(500)
+    icon : varchar(255)
+    duration : varchar(120)
+    payload : longtext
+    created_at : timestamp
+    updated_at : timestamp
   }
   CREATURE_TRAIT_SPECIALIZATION {
     specialization_id : bigint(20) unsigned
@@ -638,6 +661,7 @@ erDiagram
     other_info : varchar(255)
     life : text
     life_dice_total : int(10) unsigned
+    life_dice : varchar(64)
     pa : text
     pm : text
     po : text
@@ -1277,6 +1301,29 @@ erDiagram
     token : varchar(255)
     created_at : timestamp
   }
+  PLAY_LOG_JOURNAL_COLORS {
+    id : bigint(20) unsigned
+    scenario_key : bigint(20) unsigned
+    speaker_user_id : bigint(20) unsigned
+    speaker_creature_id : bigint(20) unsigned
+    color : varchar(32)
+    updated_by : bigint(20) unsigned
+    created_at : timestamp
+    updated_at : timestamp
+  }
+  PLAY_LOG_MESSAGES {
+    id : bigint(20) unsigned
+    user_id : bigint(20) unsigned
+    scenario_id : bigint(20) unsigned
+    creature_id : bigint(20) unsigned
+    recipient_user_id : bigint(20) unsigned
+    speaker_creature_id : bigint(20) unsigned
+    kind : varchar(16)
+    body : text
+    payload : longtext
+    edited_at : timestamp
+    created_at : timestamp
+  }
   PRIVACY_AUDIT_LOGS {
     id : bigint(20) unsigned
     actor_id : bigint(20) unsigned
@@ -1395,6 +1442,14 @@ erDiagram
     created_at : timestamp
     updated_at : timestamp
     created_by : bigint(20) unsigned
+  }
+  SCENARIO_CREATURE_USER {
+    id : bigint(20) unsigned
+    scenario_id : bigint(20) unsigned
+    creature_id : bigint(20) unsigned
+    user_id : bigint(20) unsigned
+    created_at : timestamp
+    updated_at : timestamp
   }
   SCENARIO_LINK {
     id : bigint(20) unsigned
@@ -1777,6 +1832,7 @@ erDiagram
     role : int(11)
     is_system : tinyint(1)
     avatar : varchar(255)
+    play_log_color : varchar(32)
     notifications_enabled : tinyint(1)
     notification_channels : longtext
     notification_preferences : longtext
@@ -1859,6 +1915,8 @@ erDiagram
   CONSUMABLE_TYPES }o--|| USERS : "FK created_by"
   CONSUMABLES }o--|| CONSUMABLE_TYPES : "FK consumable_type_id"
   CONSUMABLES }o--|| USERS : "FK created_by"
+  CREATURE_ACTION_LOGS }o--|| USERS : "FK actor_user_id"
+  CREATURE_ACTION_LOGS }o--|| CREATURES : "FK creature_id"
   CREATURE_CREATURE_TRAIT }o--|| CREATURES : "FK creature_id"
   CREATURE_CREATURE_TRAIT }o--|| CREATURE_TRAITS : "FK creature_trait_id"
   CREATURE_ITEM }o--|| CREATURES : "FK creature_id"
@@ -1867,6 +1925,8 @@ erDiagram
   CREATURE_RESOURCE }o--|| RESOURCES : "FK resource_id"
   CREATURE_SPELL }o--|| CREATURES : "FK creature_id"
   CREATURE_SPELL }o--|| SPELLS : "FK spell_id"
+  CREATURE_TEMPORARY_EFFECTS }o--|| CREATURES : "FK caster_creature_id"
+  CREATURE_TEMPORARY_EFFECTS }o--|| CREATURES : "FK creature_id"
   CREATURE_TRAIT_SPECIALIZATION }o--|| CREATURE_TRAITS : "FK creature_trait_id"
   CREATURE_TRAIT_SPECIALIZATION }o--|| SPECIALIZATIONS : "FK specialization_id"
   CREATURE_TRAITS }o--|| USERS : "FK created_by"
@@ -1933,6 +1993,12 @@ erDiagram
   PANOPLIES }o--|| USERS : "FK created_by"
   PANOPLY_SHOP }o--|| PANOPLIES : "FK panoply_id"
   PANOPLY_SHOP }o--|| SHOPS : "FK shop_id"
+  PLAY_LOG_JOURNAL_COLORS }o--|| USERS : "FK updated_by"
+  PLAY_LOG_MESSAGES }o--|| CREATURES : "FK creature_id"
+  PLAY_LOG_MESSAGES }o--|| USERS : "FK recipient_user_id"
+  PLAY_LOG_MESSAGES }o--|| SCENARIOS : "FK scenario_id"
+  PLAY_LOG_MESSAGES }o--|| CREATURES : "FK speaker_creature_id"
+  PLAY_LOG_MESSAGES }o--|| USERS : "FK user_id"
   PRIVACY_AUDIT_LOGS }o--|| USERS : "FK actor_id"
   PRIVACY_AUDIT_LOGS }o--|| USERS : "FK subject_user_id"
   PRIVACY_EXPORTS }o--|| DATA_SUBJECT_REQUESTS : "FK data_subject_request_id"
@@ -1951,6 +2017,9 @@ erDiagram
   RESOURCE_TYPES }o--|| USERS : "FK created_by"
   RESOURCES }o--|| USERS : "FK created_by"
   RESOURCES }o--|| RESOURCE_TYPES : "FK resource_type_id"
+  SCENARIO_CREATURE_USER }o--|| CREATURES : "FK creature_id"
+  SCENARIO_CREATURE_USER }o--|| SCENARIOS : "FK scenario_id"
+  SCENARIO_CREATURE_USER }o--|| USERS : "FK user_id"
   SCENARIO_LINK }o--|| SCENARIOS : "FK next_scenario_id"
   SCENARIO_LINK }o--|| SCENARIOS : "FK scenario_id"
   SCENARIO_PAGE }o--|| PAGES : "FK page_id"
