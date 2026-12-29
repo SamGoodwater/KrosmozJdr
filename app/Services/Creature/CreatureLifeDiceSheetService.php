@@ -211,10 +211,12 @@ final class CreatureLifeDiceSheetService
         if ($raw === null || $raw === '') {
             return false;
         }
-        if (is_numeric($raw) && (float) $raw == 0.0) {
+        // A formula in `life` is not a forced numeric total. Casting it with
+        // (float) yields 0 and would replace the formula with the catch-up delta.
+        if (! is_numeric($raw)) {
             return false;
         }
 
-        return true;
+        return (float) $raw != 0.0;
     }
 }

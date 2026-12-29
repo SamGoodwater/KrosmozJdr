@@ -616,6 +616,42 @@ class CreatureSheetCharacteristicTest extends TestCase
         ])->assertUnauthorized();
     }
 
+    public function test_recalculate_does_not_replace_life_formula_with_delta(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['life' => '[life_dice_total]+max(0,[modifier_vitality_creature])']);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.recalculateLife', $npc), [
+                'hp_delta' => 12,
+            ])
+            ->assertOk();
+
+        $npc->refresh();
+        $this->assertSame(
+            '[life_dice_total]+max(0,[modifier_vitality_creature])',
+            (string) $npc->creature?->life,
+        );
+    }
+
+    public function test_recalculate_leaves_computed_life_untouched(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $npc = Npc::factory()->create(['state' => Npc::STATE_DRAFT]);
+        $npc->creature?->update(['life' => null, 'life_dice_total' => 50]);
+
+        $this->actingAs($admin)
+            ->patchJson(route('entities.npcs.recalculateLife', $npc), [
+                'hp_delta' => 12,
+            ])
+            ->assertOk();
+
+        $npc->refresh();
+        $this->assertNull($npc->creature?->life);
+        $this->assertSame(50, (int) $npc->creature?->life_dice_total);
+    }
+
     private function lifeTotal(Npc $npc): float
     {
         $npc->load('creature');
