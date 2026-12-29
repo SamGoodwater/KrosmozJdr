@@ -156,18 +156,23 @@ export function useCreaturePlayVitals(creatureId, maxima) {
 
     function persist() {
         const key = storageKey(toValue(creatureId));
+        const existing = readStored(key) || {};
+        const cap = caps.value;
+        const current = currents.value;
         writeStored(key, {
-            life: currents.value.life,
-            pa: currents.value.pa,
-            pm: currents.value.pm,
-            wakfu: currents.value.wakfu,
-            wakfuPa: currents.value.wakfuPa,
-            temp: currents.value.temp,
-            shield: currents.value.shield,
-            hitDice: currents.value.hitDice,
-            exhaustion: currents.value.exhaustion,
-            deathSuccesses: currents.value.deathSuccesses,
-            deathFailures: currents.value.deathFailures,
+            // Un second composable sans PA/PM/Wakfu (plafond 0) ne doit pas
+            // écraser la séance écrite par le plateau de généralité.
+            life: cap.life > 0 ? current.life : existing.life,
+            pa: cap.pa > 0 ? current.pa : existing.pa,
+            pm: cap.pm > 0 ? current.pm : existing.pm,
+            wakfu: cap.wakfu > 0 ? current.wakfu : existing.wakfu,
+            wakfuPa: cap.pa > 0 ? current.wakfuPa : existing.wakfuPa,
+            temp: current.temp,
+            shield: current.shield,
+            hitDice: cap.hitDice > 0 ? current.hitDice : existing.hitDice,
+            exhaustion: current.exhaustion,
+            deathSuccesses: current.deathSuccesses,
+            deathFailures: current.deathFailures,
         });
         if (typeof window !== "undefined") {
             window.dispatchEvent(new CustomEvent(VITALS_EVENT, { detail: { key } }));
@@ -525,12 +530,14 @@ export function useCreaturePlayVitals(creatureId, maxima) {
             const next = { ...caps.value };
             let changed = false;
             if (previousMaxima) {
-                changed = followMaximum(storedLife, previousMaxima.life, next.life) || changed;
-                changed = followMaximum(storedPa, previousMaxima.pa, next.pa) || changed;
-                changed = followMaximum(storedPm, previousMaxima.pm, next.pm) || changed;
-                changed = followMaximum(storedWakfu, previousMaxima.wakfu, next.wakfu) || changed;
-                changed = followMaximum(storedWakfuPa, previousMaxima.pa, next.pa) || changed;
-                changed = followMaximum(storedHitDice, previousMaxima.hitDice, next.hitDice) || changed;
+                const followIfKnown = (stored, previousMax, nextMax) =>
+                    (previousMax > 0 || nextMax > 0) && followMaximum(stored, previousMax, nextMax);
+                changed = followIfKnown(storedLife, previousMaxima.life, next.life) || changed;
+                changed = followIfKnown(storedPa, previousMaxima.pa, next.pa) || changed;
+                changed = followIfKnown(storedPm, previousMaxima.pm, next.pm) || changed;
+                changed = followIfKnown(storedWakfu, previousMaxima.wakfu, next.wakfu) || changed;
+                changed = followIfKnown(storedWakfuPa, previousMaxima.pa, next.pa) || changed;
+                changed = followIfKnown(storedHitDice, previousMaxima.hitDice, next.hitDice) || changed;
             }
             previousMaxima = next;
             if (changed) persist();
