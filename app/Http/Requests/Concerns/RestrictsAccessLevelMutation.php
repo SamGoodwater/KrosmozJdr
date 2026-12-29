@@ -29,6 +29,8 @@ trait RestrictsAccessLevelMutation
         foreach (AccessLevelMutationGuard::KEYS as $key) {
             unset($payload[$key]);
             $this->request->remove($key);
+            // replace() n’efface pas `?read_level=` / `?write_level=` sur un PATCH JSON.
+            $this->query->remove($key);
         }
         $this->replace($payload);
     }
