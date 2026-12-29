@@ -170,7 +170,6 @@ class UserErasureService
         }
         if (Schema::hasTable('play_log_messages')) {
             DB::table('play_log_messages')->where('user_id', $userId)->delete();
-            DB::table('play_log_messages')->where('recipient_user_id', $userId)->update(['recipient_user_id' => null]);
         }
         if (Schema::hasTable('scenario_creature_user')) {
             DB::table('scenario_creature_user')->where('user_id', $userId)->delete();
