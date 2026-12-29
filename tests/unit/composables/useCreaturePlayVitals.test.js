@@ -74,6 +74,38 @@ describe("useCreaturePlayVitals", () => {
         scope.stop();
     });
 
+    it("un second composable sans PA/PM n’écrase pas la séance au soin", () => {
+        const boardScope = effectScope();
+        const healScope = effectScope();
+        const boardMaxima = ref({ life: 31, pa: 6, pm: 3, wakfu: 2, hitDice: 4 });
+        const healMaxima = ref({ life: 31 });
+        const board = boardScope.run(() => useCreaturePlayVitals(() => 1201, boardMaxima));
+        const healer = healScope.run(() => useCreaturePlayVitals(() => 1201, healMaxima));
+
+        board.nudge("pa", -2);
+        board.nudge("pm", -1);
+        board.nudge("wakfu", -1);
+        board.nudge("hitDice", -1);
+        expect(board.currents.value.pa).toBe(4);
+        expect(board.currents.value.pm).toBe(2);
+        expect(board.currents.value.wakfu).toBe(1);
+        expect(board.currents.value.hitDice).toBe(3);
+
+        healer.applyHealth(3);
+
+        const storedKey = Object.keys(sessionStorage).find((key) => key.endsWith("creature-play-vitals.1201"));
+        expect(storedKey).toBeTruthy();
+        const stored = JSON.parse(sessionStorage.getItem(storedKey));
+        expect(stored.pa).toBe(4);
+        expect(stored.pm).toBe(2);
+        expect(stored.wakfu).toBe(1);
+        expect(stored.hitDice).toBe(3);
+        expect(healer.currents.value.life).toBe(31);
+
+        boardScope.stop();
+        healScope.stop();
+    });
+
     it("applique dégâts, soin, bouclier et PV temporaires", () => {
         const scope = effectScope();
         const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2 });
