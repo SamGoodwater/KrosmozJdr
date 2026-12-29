@@ -11,6 +11,7 @@ use App\Models\PlayLogJournalColor;
 use App\Models\PlayLogMessage;
 use App\Models\User;
 use App\Services\Characteristic\Getter\CharacteristicGetterService;
+use App\Services\Privacy\UserErasureService;
 use Database\Seeders\CharacteristicSeeder;
 use Database\Seeders\ConsumableCharacteristicSeeder;
 use Database\Seeders\CreatureCharacteristicSeeder;
@@ -593,5 +594,165 @@ class PlayLogTest extends TestCase
                 'body' => 'Soin',
             ])
             ->assertStatus(422);
+    }
+
+    public function test_player_cannot_sheet_roll_as_unassigned_scenario_npc(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach($player->id);
+        $scenario->npcs()->attach($npc->id);
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.rolls'), [
+                'scenario_id' => $scenario->id,
+                'creature_id' => $npc->creature_id,
+                'source' => 'skill',
+                'key' => 'perception_creature',
+                'body' => 'Perception',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(0, PlayLogMessage::query()->where('scenario_id', $scenario->id)->count());
+    }
+
+    public function test_assigned_player_can_sheet_roll_as_scenario_npc(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach($player->id);
+        $scenario->npcs()->attach($npc->id);
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.assignment.store'), [
+                'scenario_id' => $scenario->id,
+                'creature_id' => $npc->creature_id,
+            ])
+            ->assertOk();
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.rolls'), [
+                'scenario_id' => $scenario->id,
+                'creature_id' => $npc->creature_id,
+                'source' => 'skill',
+                'key' => 'perception_creature',
+                'body' => 'Perception',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('message.speaker_creature_id', $npc->creature_id)
+            ->assertJsonPath('message.user_id', $player->id);
+    }
+
+    public function test_player_cannot_sheet_roll_unlinked_creature_into_scenario_log(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach($player->id);
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.rolls'), [
+                'scenario_id' => $scenario->id,
+                'creature_id' => $npc->creature_id,
+                'source' => 'skill',
+                'key' => 'perception_creature',
+                'body' => 'Perception',
+            ])
+            ->assertForbidden();
+    }
+
+    public function test_player_cannot_reroll_unassigned_npc_sheet_roll(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach($player->id);
+        $scenario->npcs()->attach($npc->id);
+
+        $created = $this->actingAs($gm)
+            ->postJson(route('play-log.rolls'), [
+                'scenario_id' => $scenario->id,
+                'creature_id' => $npc->creature_id,
+                'source' => 'skill',
+                'key' => 'perception_creature',
+                'body' => 'Perception',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.reroll', $created->json('message.id')), [
+                'mode' => 'normal',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(1, PlayLogMessage::query()->where('scenario_id', $scenario->id)->count());
+    }
+
+    public function test_erasing_a_recipient_does_not_publish_private_play_log_messages(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER, 'name' => 'Meneur']);
+        $alice = User::factory()->create(['role' => User::ROLE_PLAYER, 'name' => 'Alice']);
+        $bob = User::factory()->create(['role' => User::ROLE_PLAYER, 'name' => 'Bob']);
+        $charlie = User::factory()->create(['role' => User::ROLE_PLAYER, 'name' => 'Charlie']);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach([$alice->id, $bob->id, $charlie->id]);
+
+        $this->actingAs($alice)
+            ->postJson(route('play-log.store'), [
+                'scenario_id' => $scenario->id,
+                'body' => '/mp Bob secret',
+            ])
+            ->assertCreated();
+
+        app(UserErasureService::class)->execute($bob);
+
+        $this->actingAs($charlie)
+            ->getJson(route('play-log.index', ['scenario_id' => $scenario->id]))
+            ->assertOk()
+            ->assertJsonCount(0, 'messages');
+
+        $this->actingAs($alice)
+            ->getJson(route('play-log.index', ['scenario_id' => $scenario->id]))
+            ->assertOk()
+            ->assertJsonPath('messages.0.body', 'secret')
+            ->assertJsonPath('messages.0.is_private', true);
     }
 }

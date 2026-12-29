@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Jets de fiche et messages privés du journal
+
+Un double-clic sur une fiche n’écrit plus dans le journal d’un scénario au nom d’un PNJ que l’on n’incarne pas. Les messages privés restent privés si le destinataire supprime son compte.
+
 ## Décembre 2026 — État et style sur la fiche Full
 
 En haut d’une fiche Full, l’état n’est plus seulement une pastille. Un point coloré et le nom de l’état ouvrent la même liste que sur le reste du site, avec les couleurs. En modification d’un PNJ, dès qu’une spécialisation est choisie, les styles disponibles apparaissent sous la classe. On peut les définir même si le niveau n’a pas encore atteint le palier de style.
