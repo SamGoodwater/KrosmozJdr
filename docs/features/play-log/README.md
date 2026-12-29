@@ -16,7 +16,7 @@ On tape un message, ou `/r 1d20+5` (aussi `/roll`). Les badges Normal, Avantage 
 
 `/r 1d20 -mp @Nom` lance un jet privé vers un membre. `/r 1d20 -mj` le lance vers le meneur. `/mp @Nom message` écrit en privé à un membre. `/mj message` écrit au créateur du scénario. Hors scénario, ces commandes privées sont refusées.
 
-Sur la fiche Full, un double-clic lance le jet : modificateur de caractéristique, sauvegarde, compétence, initiative, touche, jet contre la mort. Le serveur relit le bonus de la fiche. Le DD, la CA et le Wakfu ne se lancent pas ici.
+Sur la fiche Full, un double-clic lance le jet : modificateur de caractéristique, sauvegarde, compétence, initiative, touche, jet contre la mort. Le serveur relit le bonus de la fiche. Le DD, la CA et le Wakfu ne se lancent pas ici. Dans le journal d’un scénario, ce jet n’est accepté que si l’on peut déjà parler au nom de la créature (attribution, ou meneur pour une créature liée). Sans scénario, une fiche lisible suffit. Relancer un jet incarné suit la même règle.
 
 Un jet contre la mort note ensuite la fiche : un succès allume un cœur, un échec un crâne. Un 1 naturel compte pour deux échecs. Un 20 naturel rend 1 PV et remet le compteur à zéro.
 

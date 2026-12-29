@@ -219,6 +219,9 @@ final class PlayLogService
         if (! $user->can('viewResolvedStats', $creature)) {
             throw new AuthorizationException('Cette fiche n’est pas lisible.');
         }
+        if ($scenarioId !== null) {
+            $this->speakers->assertCanSpeakAs($user, $scenarioId, (int) $creature->id);
+        }
 
         $source = strtolower(trim((string) ($input['source'] ?? '')));
         if ($this->isSessionFormulaSource($source)) {
@@ -303,6 +306,10 @@ final class PlayLogService
         $this->assertCanSee($user, $message);
         if ($message->kind !== PlayLogMessage::KIND_ROLL) {
             throw ValidationException::withMessages(['mode' => 'Seul un jet se relance.']);
+        }
+        if ($message->speaker_creature_id) {
+            $scenarioId = $message->scenario_id !== null ? (int) $message->scenario_id : null;
+            $this->speakers->assertCanSpeakAs($user, $scenarioId, (int) $message->speaker_creature_id);
         }
 
         $payload = is_array($message->payload) ? $message->payload : [];
