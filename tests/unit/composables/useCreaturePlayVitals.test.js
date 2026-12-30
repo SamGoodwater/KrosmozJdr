@@ -129,6 +129,34 @@ describe("useCreaturePlayVitals", () => {
         scope.stop();
     });
 
+    it("ne remplit pas un actuel à 0 quand le runtime passe de 0 au vrai plafond", async () => {
+        const first = effectScope();
+        const maxima = ref({ life: 40, pa: 6, pm: 3, wakfu: 2, hitDice: 5 });
+        const vitals = first.run(() => useCreaturePlayVitals(() => 902, maxima));
+
+        vitals.setLife(0);
+        vitals.nudge("pa", -6);
+        vitals.nudge("hitDice", -5);
+        expect(vitals.currents.value.life).toBe(0);
+        expect(vitals.currents.value.pa).toBe(0);
+        expect(vitals.currents.value.hitDice).toBe(0);
+        first.stop();
+
+        const second = effectScope();
+        const reloaded = ref({ life: 0, pa: 0, pm: 0, wakfu: 0, hitDice: 0 });
+        const again = second.run(() => useCreaturePlayVitals(() => 902, reloaded));
+        expect(again.currents.value.life).toBe(0);
+
+        reloaded.value = { life: 40, pa: 6, pm: 3, wakfu: 2, hitDice: 5 };
+        await Promise.resolve();
+        expect(again.currents.value.life).toBe(0);
+        expect(again.currents.value.pa).toBe(0);
+        expect(again.currents.value.hitDice).toBe(0);
+        expect(again.currents.value.pm).toBe(3);
+
+        second.stop();
+    });
+
     it("règle l’épuisement et bascule les jets contre la mort", () => {
         const scope = effectScope();
         const maxima = ref({ life: 10, pa: 4, pm: 3, wakfu: 2, hitDice: 3 });

@@ -494,6 +494,7 @@ export function useCreaturePlayVitals(creatureId, maxima) {
 
     /**
      * Suit le nouveau maximum : un actuel au plafond monte avec lui, un actuel trop haut est borné.
+     * Un plafond précédent à 0 est le runtime pas encore chargé, pas un pool plein.
      *
      * @param {import('vue').Ref<number|null>} stored
      * @param {number|null} previousMax
@@ -502,7 +503,8 @@ export function useCreaturePlayVitals(creatureId, maxima) {
      */
     function followMaximum(stored, previousMax, nextMax) {
         if (stored.value == null || previousMax == null) return false;
-        if (stored.value === previousMax && nextMax > previousMax) {
+        // Un plafond à 0 est le runtime pas encore chargé, pas un pool plein.
+        if (stored.value === previousMax && nextMax > previousMax && previousMax !== 0) {
             stored.value = nextMax;
             return true;
         }
