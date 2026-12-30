@@ -16,7 +16,7 @@
 - Jet de fiche : le serveur relit le bonus (`CreatureRuntimeStatsService`), formule `1d20+bonus`. Le client n’envoie pas le total.
 - Jet contre la mort : d20 serveur, succès si ≥ 10 ; la fiche note un cœur, un crâne, deux crânes sur un 1, ou +1 PV et compteur à zéro sur un 20.
 - Formule de séance (`health`, `shield`, `temp`, `hit_dice`) : le client envoie la formule, le serveur lance en normal et renvoie le total.
-- Relance = nouveau message (`origin_roll_id`). Un jet ne s’édite pas.
+- Relance = nouveau message (`origin_roll_id`), auteur / MJ / admin ; locuteur ré-vérifié. Un jet ne s’édite pas.
 - Message privé (`recipient_user_id`) : auteur, destinataire, admin.
 - Locuteur `speaker_creature_id` : joueur si attribué (`scenario_creature_user`) ; MJ+ toute créature liée au scénario.
 - Attribution : rôle ≥ joueur pour soi ; MJ+ pour un autre. Une créature, un joueur par scénario.

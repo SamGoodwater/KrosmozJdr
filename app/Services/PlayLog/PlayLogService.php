@@ -304,6 +304,14 @@ final class PlayLogService
         if ($message->kind !== PlayLogMessage::KIND_ROLL) {
             throw ValidationException::withMessages(['mode' => 'Seul un jet se relance.']);
         }
+        $this->assertCanReroll($user, $message);
+        if ($message->speaker_creature_id) {
+            $this->speakers->assertCanSpeakAs(
+                $user,
+                $message->scenario_id !== null ? (int) $message->scenario_id : null,
+                (int) $message->speaker_creature_id,
+            );
+        }
 
         $payload = is_array($message->payload) ? $message->payload : [];
         $source = (string) ($payload['source'] ?? 'formula');
@@ -391,6 +399,20 @@ final class PlayLogService
         return $user->isAdmin() || (int) $message->user_id === (int) $user->id;
     }
 
+    /**
+     * Relance : auteur, meneur, ou admin.
+     *
+     * @example $service->canReroll($gm, $message)
+     */
+    public function canReroll(User $user, PlayLogMessage $message): bool
+    {
+        if ($message->kind !== PlayLogMessage::KIND_ROLL) {
+            return false;
+        }
+
+        return $this->canMutate($user, $message) || $user->isGameMaster();
+    }
+
     public function canSee(User $user, PlayLogMessage $message): bool
     {
         if ($message->recipient_user_id === null) {
@@ -464,7 +486,7 @@ final class PlayLogService
             'edited_at' => $message->edited_at?->toIso8601String(),
             'created_at' => $message->created_at?->toIso8601String(),
             'can_edit' => $message->kind === PlayLogMessage::KIND_TEXT && $this->canMutate($viewer, $message),
-            'can_reroll' => $message->kind === PlayLogMessage::KIND_ROLL,
+            'can_reroll' => $this->canReroll($viewer, $message),
         ];
     }
 
@@ -485,6 +507,13 @@ final class PlayLogService
     {
         if (! $this->canMutate($user, $message)) {
             throw new AuthorizationException('Seul l’auteur peut modifier ce message.');
+        }
+    }
+
+    private function assertCanReroll(User $user, PlayLogMessage $message): void
+    {
+        if (! $this->canReroll($user, $message)) {
+            throw new AuthorizationException('Seul l’auteur ou un meneur peut relancer ce jet.');
         }
     }
 
