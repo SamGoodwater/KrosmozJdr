@@ -108,13 +108,13 @@ La logique est centralisée dans `app/Policies/Entity/BaseEntityPolicy.php`. Pou
    - `playable` / `archived` : visible si `rôle ≥ read_level`.
    - `raw` / `draft` / `auto` : réservé aux éditeurs (`rôle ≥ write_level`).
 
-Une fiche **privée** (`is_public = false`) n’entre jamais dans le catalogue Public. Elle est lisible par le créateur, un destinataire de partage, un membre de campagne / scénario lié, un admin, ou en nested si le parent est déjà visible. Les membres de campagne restent en lecture seule. Le destinataire d’un partage peut relire ou modifier selon `read` / `edit` ; seul le créateur ou un admin supprime.
+Une fiche **privée** (`is_public = false`) n’entre jamais dans le catalogue Public. Elle est lisible par le créateur, un destinataire de partage, un membre de campagne / scénario lié, un admin, ou en nested si le parent est déjà visible. Les membres de campagne restent en lecture seule. Le destinataire d’un partage lit toujours la fiche ; il la modifie avec `can_edit` et la partage avec `can_share`, deux droits indépendants. Seul le créateur ou un admin supprime.
 
 Pour l'écriture d’une fiche publique (`update`/`delete`) : admin, auteur, ou `rôle ≥ write_level`. Les abilities « bulk » (`updateAny`, `deleteAny`, `manageAny`) ciblent game_master/admin. Seuls les **admins** posent `read_level` / `write_level` (formulaires et `PATCH …/bulk`). Un MJ crée les 8 types du grimoire, toujours en privé. Un admin choisit Public ou Grimoire. Le registre des permissions exposées au front est dans `config/entity-permissions.php` (consommé par `EntityPermissionService`, partagé via Inertia → composable `usePermissions`).
 
 Catalogues : bascule Public / Mon grimoire si le grimoire du type n’est pas vide. Le Public reste filtré Jouable ; le grimoire affiche aussi brut, brouillon et auto. Page `/mon-grimoire`. API tables : `library_scope=public|library|accessible`. Un MJ peut copier toute fiche accessible (publique ou privée) vers son grimoire depuis les options du header de la fiche ; la copie est privée et porte le suffixe « (copie) ».
 
-Dans les métadonnées d’édition et de la fiche Full, repliées tout en bas, un admin convertit la fiche entre Public et Grimoire. Le passage au grimoire exige de retirer d’abord les liaisons depuis un contenu public (PNJ, monstre, classe, boutique…). Le créateur et les destinataires en édition ajoutent des personnes en lecture ou en édition.
+Dans les métadonnées d’édition et de la fiche Full, repliées tout en bas, un admin convertit la fiche entre Public et Grimoire. Le passage au grimoire exige de retirer d’abord les liaisons depuis un contenu public (PNJ, monstre, classe, boutique…). Le créateur et les personnes qui ont le droit de partage ajoutent des personnes et cochent pour chacune lecture, écriture et partage. Il faut avoir l’écriture pour la donner ou la retirer.
 
 La restauration et la suppression définitive (`restore`, `forceDelete`) sont réservées aux admins/super-admins via la policy de base.
 

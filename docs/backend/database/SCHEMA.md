@@ -908,7 +908,8 @@ erDiagram
     shareable_type : varchar(255)
     shareable_id : bigint(20) unsigned
     user_id : bigint(20) unsigned
-    permission : varchar(16)
+    can_edit : tinyint(1)
+    can_share : tinyint(1)
     granted_by : bigint(20) unsigned
     created_at : timestamp
     updated_at : timestamp

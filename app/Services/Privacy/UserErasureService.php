@@ -113,6 +113,7 @@ class UserErasureService
             'consumables',
             'resources',
             'capabilities',
+            'conditions',
             'breeds',
             'specializations',
             'shops',
@@ -139,6 +140,7 @@ class UserErasureService
             'scenario_user' => 'user_id',
             'page_user' => 'user_id',
             'section_user' => 'user_id',
+            'entity_user_shares' => 'user_id',
         ];
 
         foreach ($pivots as $table => $column) {

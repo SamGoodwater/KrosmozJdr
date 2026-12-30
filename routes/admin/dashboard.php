@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Admin\AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminRecapController;
 use App\Http\Controllers\Admin\FeedbackThreadController;
+use App\Http\Controllers\Admin\OrphanPrivateSheetController;
 use App\Http\Controllers\Admin\ProjectBackupWebController;
 use App\Http\Controllers\Admin\ProjectClearWebController;
 use App\Http\Controllers\Admin\ProjectConsoleJobStatusController;
@@ -36,6 +37,16 @@ Route::prefix('admin')
         Route::get('/activity-log', [AdminActivityLogController::class, 'index'])
             ->middleware(['admin.area', 'password.confirm'])
             ->name('activity-log.index');
+
+        Route::get('/orphan-sheets', [OrphanPrivateSheetController::class, 'index'])
+            ->middleware(['admin.area', 'password.confirm'])
+            ->name('orphan-sheets.index');
+        Route::delete('/orphan-sheets', [OrphanPrivateSheetController::class, 'destroy'])
+            ->middleware(['admin.area', 'password.confirm', 'throttle:12,1'])
+            ->name('orphan-sheets.destroy');
+        Route::patch('/orphan-sheets/owner', [OrphanPrivateSheetController::class, 'assign'])
+            ->middleware(['admin.area', 'password.confirm', 'throttle:30,1'])
+            ->name('orphan-sheets.assign');
 
         Route::get('/feedback', [FeedbackThreadController::class, 'index'])
             ->middleware(['admin.area', 'password.confirm'])

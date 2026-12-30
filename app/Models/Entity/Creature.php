@@ -126,7 +126,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
- * @property int $created_by
+ * @property int|null $created_by
  * @property-read Collection<int, Condition> $conditions
  * @property-read int|null $conditions_count
  * @property-read Collection<int, Capability> $capabilities

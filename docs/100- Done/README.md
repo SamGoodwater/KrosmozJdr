@@ -1,5 +1,11 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Lecture, écriture et partage
+
+Sur une fiche du grimoire, on coche pour chaque personne ce qu’elle peut faire : lire, écrire, partager. Écrire et partager sont deux droits séparés. Quelqu’un qui peut partager sans écrire ne peut pas donner l’écriture. Chacun peut se retirer d’une fiche partagée avec lui.
+
+Quand un compte est supprimé, ses fiches privées restent sans propriétaire. Les admins les retrouvent dans **Administration → Fiches sans propriétaire** et choisissent de les mettre à la corbeille ou de les attribuer à quelqu’un.
+
 ## Décembre 2026 — Repos des PNJ
 
 Sur la fiche d’un PNJ que l’on peut modifier, **Repos court** et **Repos long** sont à gauche des résistances. Le repos court propose les pains, potions et autres consommables qui rendent des points de vie : on en mange autant que de dés de vie, et s’il y a des dés, ils sont lancés. On peut aussi dépenser des dés de vie. Le repos long rend tous les points de vie, les PA, les PM et le Wakfu, récupère la moitié des dés de vie, et retire un niveau d’épuisement. Le bouclier et les points de vie temporaires prennent fin, ainsi que les effets qui durent jusqu’au repos long.
@@ -10,7 +16,7 @@ Sur une page large, Filtre déplie les filtres sous la recherche : une ligne de 
 
 ## Décembre 2026 — Entités privées et Mon grimoire
 
-Un meneur de jeu peut créer ses PNJ, monstres, équipements, panoplies, capacités, sorts, états et consommables dans son grimoire, sans les mettre dans le catalogue public. Il peut les partager en lecture ou en édition, copier n’importe quelle fiche accessible (publique ou du grimoire) depuis les options, y compris la vue minimale, et retrouver le tout dans **Mon grimoire**, depuis le menu Compte ou le dock. Après une copie, la liste du grimoire se met à jour toute seule. Un admin choisit Public ou Grimoire à la création, voit toutes les fiches privées, et peut publier une fiche une fois ses liaisons privées retirées. Dans les métadonnées d’une fiche, on convertit Public / Grimoire et on ajoute des personnes en lecture ou en édition. Les métadonnées restent tout en bas, sur toute la largeur, y compris le partage, et s’ouvrent seulement si on les déplie. Les membres d’une campagne lisent les fiches privées qui y sont liées, sans les modifier.
+Un meneur de jeu peut créer ses PNJ, monstres, équipements, panoplies, capacités, sorts, états et consommables dans son grimoire, sans les mettre dans le catalogue public. Il peut les partager, copier n’importe quelle fiche accessible (publique ou du grimoire) depuis les options, y compris la vue minimale, et retrouver le tout dans **Mon grimoire**, depuis le menu Compte ou le dock. Après une copie, la liste du grimoire se met à jour toute seule. Un admin choisit Public ou Grimoire à la création, voit toutes les fiches privées, et peut publier une fiche une fois ses liaisons privées retirées. Dans les métadonnées d’une fiche, on convertit Public / Grimoire et on ajoute des personnes. Les métadonnées restent tout en bas, sur toute la largeur, y compris le partage, et s’ouvrent seulement si on les déplie. Les membres d’une campagne lisent les fiches privées qui y sont liées, sans les modifier.
 
 ## Décembre 2026 — État et style sur la fiche Full
 

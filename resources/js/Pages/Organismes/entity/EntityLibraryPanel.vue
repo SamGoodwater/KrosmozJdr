@@ -2,12 +2,16 @@
 /**
  * Visibilité Public / Grimoire et partage nominatif.
  *
+ * Trois droits par personne : lecture (toujours donnée), écriture, partage.
+ * Seule une personne qui a l’écriture peut la donner ou la retirer.
+ *
  * @example
  * <EntityLibraryPanel entity-type="spells" :entity-id="12" :is-public="false" />
  */
 import { computed, ref, watch } from "vue";
 import axios from "axios";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
+import CheckboxCore from "@/Pages/Atoms/data-input/CheckboxCore.vue";
 import InputField from "@/Pages/Molecules/data-input/InputField.vue";
 import { isLibraryEntityType, normalizeLibraryEntityType } from "@/Utils/entity/libraryEntityTypes";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
@@ -28,9 +32,14 @@ const notifications = useNotificationStore();
 
 const shares = ref([]);
 const canShare = ref(false);
+const canGrantEdit = ref(false);
+/** Droits reçus du serveur : évite d’annoncer un refus pendant le chargement. */
+const loaded = ref(false);
 const query = ref("");
 const results = ref([]);
-const permission = ref("read");
+const draft = ref({ can_edit: false, can_share: false });
+/** Force le rendu des cases sur l’état du serveur après un refus. */
+const renderKey = ref(0);
 const busy = ref(false);
 const localIsPublic = ref(Boolean(props.isPublic));
 
@@ -45,18 +54,28 @@ const routeParams = computed(() => ({
     id: props.entityId,
 }));
 
+/** @param {{ shares?: Array, can_share?: boolean, can_grant_edit?: boolean }|null|undefined} data */
+function applyShares(data) {
+    shares.value = Array.isArray(data?.shares) ? data.shares : [];
+    canShare.value = Boolean(data?.can_share);
+    canGrantEdit.value = Boolean(data?.can_grant_edit);
+    if (!canGrantEdit.value) {
+        draft.value.can_edit = false;
+    }
+    renderKey.value += 1;
+}
+
 async function loadShares() {
     if (!visible.value || localIsPublic.value) {
-        shares.value = [];
-        canShare.value = false;
+        applyShares(null);
         return;
     }
     const { data } = await axios.get(
         route("api.entities.shares.index", routeParams.value),
         { headers: { Accept: "application/json" } },
     );
-    shares.value = Array.isArray(data?.shares) ? data.shares : [];
-    canShare.value = Boolean(data?.can_share);
+    applyShares(data);
+    loaded.value = true;
 }
 
 async function searchUsers() {
@@ -72,23 +91,50 @@ async function searchUsers() {
     results.value = Array.isArray(data?.users) ? data.users : [];
 }
 
-async function shareWith(user, nextPermission = permission.value) {
+/**
+ * @param {number} userId
+ * @param {{ can_edit: boolean, can_share: boolean }} rights
+ * @returns {Promise<boolean>}
+ */
+async function saveShare(userId, rights) {
     busy.value = true;
     try {
         const { data } = await axios.post(
             route("api.entities.share", routeParams.value),
-            { user_id: user.id ?? user.user_id, permission: nextPermission },
+            { user_id: userId, can_edit: rights.can_edit, can_share: rights.can_share },
             { headers: { Accept: "application/json" } },
         );
-        shares.value = Array.isArray(data?.shares) ? data.shares : [];
-        query.value = "";
-        results.value = [];
-        notifications.success("Fiche partagée.");
+        applyShares(data);
+        return true;
     } catch (error) {
+        renderKey.value += 1;
         notifications.error(error?.response?.data?.message || "Partage impossible.");
+        return false;
     } finally {
         busy.value = false;
     }
+}
+
+async function addUser(user) {
+    if (await saveShare(user.id, draft.value)) {
+        query.value = "";
+        results.value = [];
+        draft.value = { can_edit: false, can_share: false };
+        notifications.success("Fiche partagée.");
+    }
+}
+
+/**
+ * @param {{ user_id: number, can_edit: boolean, can_share: boolean }} share
+ * @param {"can_edit"|"can_share"} right
+ * @param {boolean} value
+ */
+function toggleRight(share, right, value) {
+    void saveShare(share.user_id, {
+        can_edit: Boolean(share.can_edit),
+        can_share: Boolean(share.can_share),
+        [right]: Boolean(value),
+    });
 }
 
 async function revoke(userId) {
@@ -101,7 +147,10 @@ async function revoke(userId) {
             }),
             { headers: { Accept: "application/json" } },
         );
-        shares.value = Array.isArray(data?.shares) ? data.shares : [];
+        applyShares(data);
+        if (data?.left) {
+            notifications.success("Tu n’as plus de partage sur cette fiche.");
+        }
     } catch (error) {
         notifications.error(error?.response?.data?.message || "Révocation impossible.");
     } finally {
@@ -171,7 +220,9 @@ watch(query, () => {
             <div class="flex flex-wrap gap-2">
                 <Btn
                     size="xs"
-                    :variant="localIsPublic ? '' : 'ghost'"
+                    :color="localIsPublic ? 'primary' : ''"
+                    :variant="localIsPublic ? 'glass' : 'ghost'"
+                    :aria-pressed="localIsPublic"
                     :disabled="busy"
                     data-testid="library-visibility-public"
                     @click="setVisibility(true)"
@@ -180,7 +231,9 @@ watch(query, () => {
                 </Btn>
                 <Btn
                     size="xs"
-                    :variant="localIsPublic ? 'ghost' : ''"
+                    :color="localIsPublic ? '' : 'primary'"
+                    :variant="localIsPublic ? 'ghost' : 'glass'"
+                    :aria-pressed="!localIsPublic"
                     :disabled="busy"
                     data-testid="library-visibility-private"
                     @click="setVisibility(false)"
@@ -194,31 +247,50 @@ watch(query, () => {
         </p>
 
         <template v-if="!localIsPublic">
-            <p v-if="!canShare" class="text-xs text-base-content/70">
-                Tu peux consulter cette fiche. Le partage est réservé au créateur et aux éditeurs.
+            <p v-if="loaded && !canShare" class="text-xs text-base-content/70">
+                Le partage est réservé à la personne propriétaire et à celles qui ont le droit de partage.
             </p>
-            <ul v-if="shares.length" class="space-y-1 text-sm">
-                <li v-for="share in shares" :key="share.user_id" class="flex flex-wrap items-center justify-between gap-2">
-                    <span>{{ share.name }} — {{ share.permission === "edit" ? "édition" : "lecture" }}</span>
-                    <div v-if="canShare" class="flex flex-wrap gap-1">
-                        <Btn
-                            size="xs"
-                            :variant="share.permission === 'read' ? '' : 'ghost'"
-                            :disabled="busy"
-                            @click="shareWith(share, 'read')"
-                        >
+            <ul v-if="shares.length" :key="renderKey" class="space-y-2 text-sm">
+                <li
+                    v-for="share in shares"
+                    :key="share.user_id"
+                    class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"
+                    :data-testid="`library-share-${share.user_id}`"
+                >
+                    <span>{{ share.name }}</span>
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <label class="flex items-center gap-1">
+                            <CheckboxCore :model-value="true" size="xs" disabled />
                             Lecture
-                        </Btn>
+                        </label>
+                        <label class="flex items-center gap-1">
+                            <CheckboxCore
+                                :model-value="Boolean(share.can_edit)"
+                                size="xs"
+                                :disabled="busy || !canGrantEdit || share.is_self"
+                                data-testid="library-share-edit"
+                                @update:model-value="toggleRight(share, 'can_edit', $event)"
+                            />
+                            Écriture
+                        </label>
+                        <label class="flex items-center gap-1">
+                            <CheckboxCore
+                                :model-value="Boolean(share.can_share)"
+                                size="xs"
+                                :disabled="busy || !canShare || share.is_self"
+                                data-testid="library-share-share"
+                                @update:model-value="toggleRight(share, 'can_share', $event)"
+                            />
+                            Partage
+                        </label>
                         <Btn
+                            v-if="share.is_self || (canShare && (canGrantEdit || !share.can_edit))"
                             size="xs"
-                            :variant="share.permission === 'edit' ? '' : 'ghost'"
+                            variant="ghost"
                             :disabled="busy"
-                            @click="shareWith(share, 'edit')"
+                            @click="revoke(share.user_id)"
                         >
-                            Édition
-                        </Btn>
-                        <Btn size="xs" variant="ghost" :disabled="busy" @click="revoke(share.user_id)">
-                            Retirer
+                            {{ share.is_self ? "Me retirer" : "Retirer" }}
                         </Btn>
                     </div>
                 </li>
@@ -230,13 +302,28 @@ watch(query, () => {
                     placeholder="Pseudo (2 caractères min.)"
                     data-testid="library-share-search"
                 />
-                <div class="flex gap-2">
-                    <Btn size="xs" :variant="permission === 'read' ? '' : 'ghost'" @click="permission = 'read'">Lecture</Btn>
-                    <Btn size="xs" :variant="permission === 'edit' ? '' : 'ghost'" @click="permission = 'edit'">Édition</Btn>
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <label class="flex items-center gap-1">
+                        <CheckboxCore :model-value="true" size="xs" disabled />
+                        Lecture
+                    </label>
+                    <label class="flex items-center gap-1">
+                        <CheckboxCore
+                            v-model="draft.can_edit"
+                            size="xs"
+                            :disabled="!canGrantEdit"
+                            data-testid="library-draft-edit"
+                        />
+                        Écriture
+                    </label>
+                    <label class="flex items-center gap-1">
+                        <CheckboxCore v-model="draft.can_share" size="xs" data-testid="library-draft-share" />
+                        Partage
+                    </label>
                 </div>
                 <ul class="space-y-1">
                     <li v-for="user in results" :key="user.id">
-                        <Btn size="xs" variant="ghost" :disabled="busy" @click="shareWith(user)">{{ user.name }}</Btn>
+                        <Btn size="xs" variant="ghost" :disabled="busy" @click="addUser(user)">{{ user.name }}</Btn>
                     </li>
                 </ul>
             </div>

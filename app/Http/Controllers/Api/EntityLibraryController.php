@@ -11,10 +11,10 @@ use App\Services\Entity\EntityLibraryAccessService;
 use App\Services\Entity\EntityLibraryCopyService;
 use App\Support\Entity\LibraryEntityRegistry;
 use App\Support\EntityModelRegistry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /**
  * Grimoire : résumé, copie, partage, publication publique.
@@ -63,9 +63,10 @@ class EntityLibraryController extends Controller
         $this->authorize('view', $model);
 
         if (! $this->library->isPrivate($model)) {
-            return response()->json(['shares' => []]);
+            return response()->json(['shares' => [], 'can_share' => false, 'can_grant_edit' => false]);
         }
 
+        $viewer = $request->user();
         $shares = EntityUserShare::query()
             ->where('shareable_type', $model->getMorphClass())
             ->where('shareable_id', $model->getKey())
@@ -74,15 +75,24 @@ class EntityLibraryController extends Controller
             ->map(fn (EntityUserShare $share) => [
                 'user_id' => $share->user_id,
                 'name' => $share->user?->name,
-                'permission' => $share->permission,
+                'can_edit' => $share->can_edit,
+                'can_share' => $share->can_share,
+                'is_self' => (int) $share->user_id === (int) $viewer?->id,
             ]);
 
         return response()->json([
             'shares' => $shares,
-            'can_share' => $this->library->userCanShare($request->user(), $model),
+            'can_share' => $this->library->userCanShare($viewer, $model),
+            'can_grant_edit' => $this->library->userCanGrantEdit($viewer, $model),
         ]);
     }
 
+    /**
+     * Donne la lecture, plus l’écriture et le partage s’ils sont cochés.
+     *
+     * @example
+     * POST /api/entities/spells/12/share { "user_id": 4, "can_edit": true, "can_share": false }
+     */
     public function share(Request $request, string $entityType, int $id): JsonResponse
     {
         $model = $this->resolveLibraryModel($entityType, $id);
@@ -90,36 +100,57 @@ class EntityLibraryController extends Controller
 
         $validated = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'permission' => ['required', 'string', Rule::in([EntityUserShare::PERMISSION_READ, EntityUserShare::PERMISSION_EDIT])],
+            'can_edit' => ['sometimes', 'boolean'],
+            'can_share' => ['sometimes', 'boolean'],
         ]);
 
         abort_if((int) $validated['user_id'] === (int) $request->user()->id, 422, 'Tu ne peux pas te partager ta propre fiche.');
 
-        EntityUserShare::query()->updateOrCreate(
-            [
-                'shareable_type' => $model->getMorphClass(),
-                'shareable_id' => $model->getKey(),
-                'user_id' => (int) $validated['user_id'],
-            ],
-            [
-                'permission' => $validated['permission'],
-                'granted_by' => $request->user()->id,
-            ],
+        abort_if((int) $validated['user_id'] === $this->library->ownerId($model), 422, 'Cette personne possède déjà la fiche.');
+
+        $share = $this->shareQuery($model, (int) $validated['user_id'])->first() ?? new EntityUserShare([
+            'shareable_type' => $model->getMorphClass(),
+            'shareable_id' => $model->getKey(),
+            'user_id' => (int) $validated['user_id'],
+        ]);
+        $canEdit = (bool) ($validated['can_edit'] ?? $share->can_edit ?? false);
+        abort_if(
+            $canEdit !== (bool) $share->can_edit && ! $this->library->userCanGrantEdit($request->user(), $model),
+            403,
+            'Il faut avoir l’écriture sur cette fiche pour la donner ou la retirer.',
         );
+
+        $share->fill([
+            'can_edit' => $canEdit,
+            'can_share' => (bool) ($validated['can_share'] ?? $share->can_share ?? false),
+            'granted_by' => $request->user()->id,
+        ])->save();
 
         return $this->shares($request, $entityType, $id);
     }
 
+    /**
+     * Retire un partage. Chacun peut toujours retirer le sien.
+     */
     public function unshare(Request $request, string $entityType, int $id, int $userId): JsonResponse
     {
         $model = $this->resolveLibraryModel($entityType, $id);
-        abort_unless($this->library->userCanShare($request->user(), $model), 403);
+        $share = $this->shareQuery($model, $userId)->first();
 
-        EntityUserShare::query()
-            ->where('shareable_type', $model->getMorphClass())
-            ->where('shareable_id', $model->getKey())
-            ->where('user_id', $userId)
-            ->delete();
+        if ($userId === (int) $request->user()->id) {
+            abort_if($share === null, 404);
+            $share->delete();
+
+            return response()->json(['shares' => [], 'can_share' => false, 'can_grant_edit' => false, 'left' => true]);
+        }
+
+        abort_unless($this->library->userCanShare($request->user(), $model), 403);
+        abort_if(
+            $share?->can_edit === true && ! $this->library->userCanGrantEdit($request->user(), $model),
+            403,
+            'Il faut avoir l’écriture sur cette fiche pour la donner ou la retirer.',
+        );
+        $share?->delete();
 
         return $this->shares($request, $entityType, $id);
     }
@@ -167,6 +198,17 @@ class EntityLibraryController extends Controller
             ->get(['id', 'name']);
 
         return response()->json(['users' => $users]);
+    }
+
+    /**
+     * @return Builder<EntityUserShare>
+     */
+    private function shareQuery(Model $model, int $userId): Builder
+    {
+        return EntityUserShare::query()
+            ->where('shareable_type', $model->getMorphClass())
+            ->where('shareable_id', $model->getKey())
+            ->where('user_id', $userId);
     }
 
     private function resolveLibraryModel(string $entityType, int $id): Model

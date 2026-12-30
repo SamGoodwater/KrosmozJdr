@@ -47,6 +47,14 @@ const adminNavItems = computed(() => {
         show: canAccess('adminPanel'),
     });
     items.push({
+        title: 'Fiches sans propriétaire',
+        href: 'admin.orphan-sheets.index',
+        url: '/admin/orphan-sheets',
+        path: '/admin/orphan-sheets',
+        icon: 'fa-user-slash',
+        show: canAccess('adminPanel'),
+    });
+    items.push({
         title: 'Retours',
         href: 'admin.feedback.index',
         url: '/admin/feedback',

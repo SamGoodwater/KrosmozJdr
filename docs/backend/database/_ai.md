@@ -21,7 +21,7 @@
 - Colonnes JSON/TEXT MySQL : pas de `DEFAULT` SQL non-NULL (erreur 1101). Défaut applicatif `User::$attributes` (`notification_channels`) et registres de types (`show_in_catalog` / `allow_scrap`). Totaux créature composables (`res_fixe_*`, etc.) : `NULL` = composition, pas `'0'`.
 - Classes : visuels `breeds.symbol_full` / `symbol_bw` / `logo_male` / `logo_female` / `image_full_male` / `image_full_female` (alias `image`/`icon`) via `BreedImagePaths`.
 - `conditions.canonical_condition_id` : FK self nullable, jeton Dofus → état JDR `playable`. `conditions.description` : `longText`, sans max de validation.
-- Grimoire : `is_public` (défaut `true`) sur `npcs`, `monsters`, `items`, `panoplies`, `capabilities`, `spells`, `conditions`, `consumables`. Table `entity_user_shares` (`shareable_type`, `shareable_id`, `user_id`, `permission` `read|edit`, `granted_by`). Pivots `capability_campaign`, `capability_scenario`, `condition_campaign`, `condition_scenario`.
+- Grimoire : `is_public` (défaut `true`) sur `npcs`, `monsters`, `items`, `panoplies`, `capabilities`, `spells`, `conditions`, `consumables`. Table `entity_user_shares` (`shareable_type`, `shareable_id`, `user_id`, `can_edit`, `can_share`, `granted_by` ; la ligne seule vaut lecture). `creatures.created_by` est nullable : supprimer un compte ne supprime plus ses créatures. Pivots `capability_campaign`, `capability_scenario`, `condition_campaign`, `condition_scenario`.
 
 ## Liens
 

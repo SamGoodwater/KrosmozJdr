@@ -14,7 +14,6 @@ use App\Models\Entity\Monster;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
 use App\Models\Entity\Spell;
-use App\Models\EntityUserShare;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -95,12 +94,11 @@ class UserLibraryVisibilityTest extends TestCase
 
         $this->actingAs($gm)->postJson(route('api.entities.share', ['entityType' => 'spells', 'id' => $spell->id]), [
             'user_id' => $reader->id,
-            'permission' => EntityUserShare::PERMISSION_READ,
         ])->assertOk();
 
         $this->actingAs($gm)->postJson(route('api.entities.share', ['entityType' => 'spells', 'id' => $spell->id]), [
             'user_id' => $editor->id,
-            'permission' => EntityUserShare::PERMISSION_EDIT,
+            'can_edit' => true,
         ])->assertOk();
 
         $this->actingAs($reader)->get(route('entities.spells.show', $spell))->assertOk();
@@ -137,7 +135,6 @@ class UserLibraryVisibilityTest extends TestCase
 
         $this->actingAs($gm)->postJson(route('api.entities.share', ['entityType' => 'npcs', 'id' => $npc->id]), [
             'user_id' => $player->id,
-            'permission' => EntityUserShare::PERMISSION_READ,
         ])->assertOk();
 
         $this->actingAs($player)->get(route('entities.npcs.show', $npc))->assertOk();
@@ -350,7 +347,7 @@ class UserLibraryVisibilityTest extends TestCase
         $this->actingAs($admin)
             ->postJson(route('api.entities.share', ['entityType' => 'spells', 'id' => $spell->id]), [
                 'user_id' => $gm->id,
-                'permission' => 'edit',
+                'can_edit' => true,
             ])
             ->assertOk();
 

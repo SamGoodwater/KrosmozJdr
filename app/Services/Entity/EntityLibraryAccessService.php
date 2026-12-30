@@ -72,19 +72,20 @@ final class EntityLibraryAccessService
         return $ownerId !== null && $ownerId === (int) $user->id;
     }
 
-    public function sharePermission(?User $user, Model $model): ?string
+    /**
+     * Partage reçu par la personne sur cette fiche (sa présence vaut lecture).
+     */
+    public function shareFor(?User $user, Model $model): ?EntityUserShare
     {
         if ($user === null || ! $this->supports($model) || ! $model->getKey()) {
             return null;
         }
 
-        $permission = EntityUserShare::query()
+        return EntityUserShare::query()
             ->where('shareable_type', $model->getMorphClass())
             ->where('shareable_id', $model->getKey())
             ->where('user_id', $user->id)
-            ->value('permission');
-
-        return is_string($permission) ? $permission : null;
+            ->first();
     }
 
     public function userCanViewPrivate(?User $user, Model $model): bool
@@ -114,7 +115,7 @@ final class EntityLibraryAccessService
             return true;
         }
 
-        if ($this->sharePermission($user, $model) !== null) {
+        if ($this->shareFor($user, $model) !== null) {
             return true;
         }
 
@@ -131,12 +132,31 @@ final class EntityLibraryAccessService
             return true;
         }
 
-        return $this->sharePermission($user, $model) === EntityUserShare::PERMISSION_EDIT;
+        return $this->shareFor($user, $model)?->can_edit === true;
     }
 
+    /**
+     * Propriétaire, admin, ou personne à qui le droit de partage a été donné.
+     */
     public function userCanShare(?User $user, Model $model): bool
     {
-        return $this->userCanEditPrivate($user, $model);
+        if ($user === null || ! $this->isPrivate($model)) {
+            return false;
+        }
+
+        if ($user->isAdmin() || $this->isOwner($user, $model)) {
+            return true;
+        }
+
+        return $this->shareFor($user, $model)?->can_share === true;
+    }
+
+    /**
+     * Donner ou retirer l’écriture : il faut pouvoir partager et écrire soi-même.
+     */
+    public function userCanGrantEdit(?User $user, Model $model): bool
+    {
+        return $this->userCanShare($user, $model) && $this->userCanEditPrivate($user, $model);
     }
 
     public function userCanDeletePrivate(?User $user, Model $model): bool
@@ -350,6 +370,20 @@ final class EntityLibraryAccessService
         if ($this->ownerId($model) !== null) {
             return;
         }
+
+        $this->assignLibraryOwner($model, $user);
+    }
+
+    /**
+     * Donne la fiche à une personne. Son éventuel partage devient inutile.
+     */
+    public function assignLibraryOwner(Model $model, User $user): void
+    {
+        EntityUserShare::query()
+            ->where('shareable_type', $model->getMorphClass())
+            ->where('shareable_id', $model->getKey())
+            ->where('user_id', $user->id)
+            ->delete();
 
         if (($model instanceof Npc || $model instanceof Monster) && $model->creature) {
             $model->creature->forceFill(['created_by' => $user->id])->save();
