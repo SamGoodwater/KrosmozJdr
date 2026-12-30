@@ -65,6 +65,7 @@ import {
 } from "@/Utils/entity/creatureInventoryGrid";
 import { creatureKitErrorMessage, creatureKitRequest } from "@/Utils/entity/creatureKitRequest";
 import { notifyTemporaryEffectsChanged } from "@/Utils/entity/creatureTemporaryEffects";
+import { CREATURE_KIT_EVENT } from "@/Utils/entity/creatureKitSync";
 import { inventoryPickerInitialTypes, kitPickerInitialFilters } from "@/Utils/entity/npcGrimoireGrid";
 import { buildCharacteristicEffectCell } from "@/Composables/entity/useCharacteristicEffectFormatter";
 
@@ -1060,9 +1061,20 @@ function onInventoryDrop(event) {
     requestUnequip(item);
 }
 
+/**
+ * @param {CustomEvent} event
+ */
+function onKitSync(event) {
+    const detail = event?.detail || {};
+    const creatureId = Number(creatureState.value?.id ?? props.creature?.id);
+    if (!Number.isFinite(creatureId) || Number(detail.creatureId) !== creatureId) return;
+    applyKitPayload(detail);
+}
+
 onMounted(() => {
     window.addEventListener("click", onWindowClick);
     window.addEventListener("keydown", onWindowKeydown);
+    window.addEventListener(CREATURE_KIT_EVENT, onKitSync);
     inventoryResizeObserver = new ResizeObserver(() => measureInventoryRows());
     if (paperdollFitRef.value) inventoryResizeObserver.observe(paperdollFitRef.value);
     measureInventoryRows();
@@ -1070,6 +1082,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     window.removeEventListener("click", onWindowClick);
     window.removeEventListener("keydown", onWindowKeydown);
+    window.removeEventListener(CREATURE_KIT_EVENT, onKitSync);
     inventoryResizeObserver?.disconnect();
     inventoryResizeObserver = null;
 });

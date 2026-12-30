@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Repos des PNJ
+
+Sur la fiche d’un PNJ que l’on peut modifier, **Repos court** et **Repos long** sont à gauche des résistances. Le repos court propose les pains, potions et autres consommables qui rendent des points de vie : on en mange autant que de dés de vie, et s’il y a des dés, ils sont lancés. On peut aussi dépenser des dés de vie. Le repos long rend tous les points de vie, les PA, les PM et le Wakfu, récupère la moitié des dés de vie, et retire un niveau d’épuisement. Le bouclier et les points de vie temporaires prennent fin, ainsi que les effets qui durent jusqu’au repos long.
+
 ## Décembre 2026 — Filtres de bibliothèque
 
 Sur une page large, Filtre déplie les filtres sous la recherche : une ligne de critères, puis les filtres actifs. L’état reste à droite de la recherche, avec ses pastilles colorées. Sur portable et dans les fenêtres d’ajout, Filtre ouvre encore le panneau venu du haut, un peu décollé du bord, avec un fond en verre léger.

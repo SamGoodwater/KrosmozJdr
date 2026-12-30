@@ -683,6 +683,7 @@ async function onPlayAssignTo(userId) {
                     :in-modal="inModal"
                     creature-kind="npc"
                     :hit-die="resolvedLifeDie"
+                    :npc-id="npcEntityId"
                     section="generality"
                 />
             </section>
@@ -710,6 +711,7 @@ async function onPlayAssignTo(userId) {
                     :in-modal="inModal"
                     creature-kind="npc"
                     :hit-die="resolvedLifeDie"
+                    :npc-id="npcEntityId"
                     section="details"
                     fit
                 />

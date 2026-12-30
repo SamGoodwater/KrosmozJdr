@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "Sur une page large, Filtre déplie les filtres sous la recherche : une ligne de critères, puis les filtres actifs. L’état reste à droite de la recherche, avec ses pastilles colorées. Sur portable et dans les fenêtres d’ajout, Filtre ouvre encore le panneau venu du haut, un peu décollé du bord, avec un fond en verre léger."
+    "description": "Sur la fiche d’un PNJ que l’on peut modifier, Repos court et Repos long appliquent les règles de récupération. Le repos court propose les consommables qui rendent des points de vie, autant que de dés de vie ; les dés sont lancés. Le repos long rend les points de vie, les PA, les PM et le Wakfu, et retire un niveau d’épuisement."
   },
   {
     "path": "backend/_ai.md",

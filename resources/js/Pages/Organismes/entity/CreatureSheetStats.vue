@@ -18,6 +18,7 @@
  * @props {boolean} [inModal]
  * @props {'npc'|'monster'|string|null} [creatureKind]
  * @props {number|string|null} [hitDie]
+ * @props {number|string|null} [npcId]
  * @props {'all'|'generality'|'details'} [section]
  * @props {boolean} [fit]
  *
@@ -27,6 +28,7 @@
  */
 import { computed } from "vue";
 import CreatureGeneralityBoard from "@/Pages/Molecules/entity/shared/CreatureGeneralityBoard.vue";
+import CreaturePlayRestActions from "@/Pages/Organismes/entity/CreaturePlayRestActions.vue";
 import CreatureAbilityCubes from "@/Pages/Molecules/entity/shared/CreatureAbilityCubes.vue";
 import CharacteristicGroup from "@/Pages/Molecules/data-display/CharacteristicGroup.vue";
 import { injectCreatureLevelSelection } from "@/Composables/entity/creatureLevelSelection";
@@ -41,6 +43,7 @@ const props = defineProps({
     inModal: { type: Boolean, default: false },
     creatureKind: { type: String, default: null },
     hitDie: { type: [Number, String], default: null },
+    npcId: { type: [Number, String], default: null },
     section: {
         type: String,
         default: "all",
@@ -72,6 +75,9 @@ const canEditStats = computed(() => Boolean(sheetEdit?.canEdit?.value));
 const showCareer = computed(() => canEditStats.value && sheetEdit?.kind?.value === "npc");
 const showGenerality = computed(() => props.section !== "details");
 const showDetails = computed(() => props.section !== "generality");
+const showRestActions = computed(() =>
+    Boolean(props.canEditVitals && props.creatureKind === "npc" && Number(props.npcId) > 0),
+);
 const rootClass = computed(() =>
     props.fit
         ? "creature-sheet-stats flex w-fit max-w-full min-w-0 flex-col items-stretch gap-2"
@@ -128,19 +134,35 @@ const blockClass = computed(() => (props.fit ? "w-fit max-w-full" : "w-full"));
             />
         </section>
 
-        <section v-if="showDetails && resistanceGroup" :class="blockClass" aria-label="Résistances">
-            <CharacteristicGroup
-                :title="resistanceGroup.title || 'Résistances'"
-                :kind="resistanceGroup.kind || 'resistances'"
-                :spread="true"
-                :characteristics="resistanceGroup.characteristics"
-                :level-effective="levelEffective"
-                :show-formulas="showFormulas"
-                :density="classicDensity"
-                :runtime="runtime"
-                align="center"
-                :can-edit="canEditStats"
-            />
+        <section
+            v-if="showDetails && (resistanceGroup || showRestActions)"
+            :class="blockClass"
+            aria-label="Résistances"
+        >
+            <div class="flex w-fit max-w-full min-w-0 items-stretch gap-2">
+                <CreaturePlayRestActions
+                    :can-edit="canEditVitals"
+                    :creature-kind="creatureKind"
+                    :npc-id="npcId"
+                    :creature-id="creatureId"
+                    :runtime="runtime"
+                    :level-effective="levelEffective"
+                    :hit-die="hitDie"
+                />
+                <CharacteristicGroup
+                    v-if="resistanceGroup"
+                    :title="resistanceGroup.title || 'Résistances'"
+                    :kind="resistanceGroup.kind || 'resistances'"
+                    :spread="true"
+                    :characteristics="resistanceGroup.characteristics"
+                    :level-effective="levelEffective"
+                    :show-formulas="showFormulas"
+                    :density="classicDensity"
+                    :runtime="runtime"
+                    align="center"
+                    :can-edit="canEditStats"
+                />
+            </div>
         </section>
 
         <section v-if="showDetails && damageGroup" :class="blockClass" aria-label="Dommages">
