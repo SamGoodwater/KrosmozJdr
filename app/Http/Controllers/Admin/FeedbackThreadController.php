@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
@@ -7,11 +9,14 @@ use App\Http\Requests\StoreFeedbackMessageRequest;
 use App\Http\Requests\UpdateFeedbackThreadStatusRequest;
 use App\Models\FeedbackMessage;
 use App\Models\FeedbackThread;
-use App\Notifications\FeedbackThreadNotification;
+use App\Services\Feedback\FeedbackAttachmentService;
+use App\Services\Feedback\FeedbackConversationService;
+use App\Support\Feedback\FeedbackThreadPresenter;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Inbox admin des conversations de feedback.
@@ -21,16 +26,34 @@ use Inertia\Response;
  */
 class FeedbackThreadController extends Controller
 {
-    public function index(): Response
+    public function __construct(
+        private readonly FeedbackConversationService $conversations,
+        private readonly FeedbackAttachmentService $attachments,
+    ) {}
+
+    public function index(Request $request): Response
     {
-        $threads = FeedbackThread::query()
-            ->with('user:id,name,email')
-            ->latest('last_message_at')
+        $status = $request->string('status')->toString();
+        $query = FeedbackThread::query()
+            ->with('user')
+            ->latest('last_message_at');
+
+        if (in_array($status, FeedbackThread::STATUSES, true)) {
+            $query->where('status', $status);
+        } else {
+            $query->where('status', '!=', FeedbackThread::STATUS_ARCHIVED);
+        }
+
+        $threads = $query
             ->paginate(20)
-            ->through(fn (FeedbackThread $thread): array => $this->threadSummary($thread));
+            ->withQueryString()
+            ->through(fn (FeedbackThread $thread): array => FeedbackThreadPresenter::summary($thread, true));
 
         return Inertia::render('Admin/feedback/Index', [
             'threads' => $threads,
+            'filters' => [
+                'status' => in_array($status, FeedbackThread::STATUSES, true) ? $status : '',
+            ],
         ]);
     }
 
@@ -42,10 +65,10 @@ class FeedbackThreadController extends Controller
             $feedback->forceFill(['staff_unread_count' => 0])->save();
         }
 
-        $feedback->load(['messages.author:id,name', 'user:id,name,email']);
+        $feedback->load(['messages.author', 'user']);
 
         return Inertia::render('Admin/feedback/Show', [
-            'thread' => $this->threadPayload($feedback),
+            'thread' => FeedbackThreadPresenter::payload($feedback, request()->user(), true),
         ]);
     }
 
@@ -53,35 +76,15 @@ class FeedbackThreadController extends Controller
     {
         $this->authorize('replyAsStaff', $feedback);
 
-        $user = $request->user();
         $validated = $request->validated();
-        $attachment = $validated['attachment'] ?? null;
-        $attachmentPath = $attachment ? $attachment->store('feedback/attachments', 'public') : null;
-
-        DB::transaction(function () use ($feedback, $user, $validated, $attachmentPath, $attachment): void {
-            FeedbackMessage::create([
-                'feedback_thread_id' => $feedback->id,
-                'author_id' => $user->id,
-                'author_role' => FeedbackMessage::AUTHOR_STAFF,
-                'body' => (string) $validated['message'],
-                'attachment_path' => $attachmentPath,
-                'attachment_name' => $attachment?->getClientOriginalName(),
-            ]);
-
-            $feedback->forceFill([
-                'status' => FeedbackThread::STATUS_AWAITING_USER,
-                'last_message_at' => now(),
-                'user_unread_count' => $feedback->user_unread_count + 1,
-            ])->save();
-        });
-
-        try {
-            if ($feedback->user?->wantsNotificationForType('feedback_staff_reply')) {
-                $feedback->user->notify(new FeedbackThreadNotification($feedback, $user, 'feedback_staff_reply'));
-            }
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        $this->conversations->postStaffMessage(
+            $feedback,
+            $request->user(),
+            (string) $validated['message'],
+            $validated['attachment'] ?? null,
+            (bool) ($validated['show_identity'] ?? false),
+            (bool) ($validated['notify_email'] ?? false),
+        );
 
         return back()->with('success', 'Réponse envoyée.');
     }
@@ -90,46 +93,19 @@ class FeedbackThreadController extends Controller
     {
         $this->authorize('updateStatus', $feedback);
 
-        $validated = $request->validated();
         $feedback->forceFill([
-            'status' => $validated['status'] ?? FeedbackThread::STATUS_OPEN,
+            'status' => $request->validated('status'),
         ])->save();
 
         return back()->with('success', 'Statut du retour mis à jour.');
     }
 
-    private function threadSummary(FeedbackThread $thread): array
+    public function downloadAttachment(FeedbackThread $feedback, FeedbackMessage $message): StreamedResponse
     {
-        return [
-            'id' => $thread->id,
-            'type' => $thread->type,
-            'status' => $thread->status,
-            'subject_preview' => $thread->subject_preview,
-            'last_message_at' => $thread->last_message_at?->toIso8601String(),
-            'staff_unread_count' => $thread->staff_unread_count,
-            'user' => $thread->user ? [
-                'id' => $thread->user->id,
-                'name' => $thread->user->name,
-                'email' => $thread->user->email,
-            ] : null,
-            'url' => route('admin.feedback.show', $thread),
-        ];
-    }
+        $this->authorize('downloadAttachment', $feedback);
+        abort_unless($message->feedback_thread_id === $feedback->id, 404);
+        abort_unless($this->attachments->exists($message), 404);
 
-    private function threadPayload(FeedbackThread $thread): array
-    {
-        return [
-            ...$this->threadSummary($thread),
-            'source_url' => $thread->url,
-            'messages' => $thread->messages->map(fn (FeedbackMessage $message): array => [
-                'id' => $message->id,
-                'author_role' => $message->author_role,
-                'author_name' => $message->author?->name ?? 'Utilisateur supprimé',
-                'body' => $message->body,
-                'attachment_name' => $message->attachment_name,
-                'attachment_url' => $message->attachment_url,
-                'created_at' => $message->created_at?->toIso8601String(),
-            ])->values(),
-        ];
+        return $this->attachments->download($message);
     }
 }

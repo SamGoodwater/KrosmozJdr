@@ -5,37 +5,29 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 
 /**
  * Message appartenant à une conversation de feedback.
  *
- * @example $message->attachmentUrl();
+ * @example $message->attachment_kind;
+ *
  * @property int $id
  * @property int $feedback_thread_id
  * @property int|null $author_id
  * @property string $author_role
+ * @property bool $show_identity
  * @property string $body
  * @property string|null $attachment_path
  * @property string|null $attachment_name
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\User|null $author
- * @property-read string|null $attachment_url
- * @property-read \App\Models\FeedbackThread $thread
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereAttachmentName($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereAttachmentPath($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereAuthorId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereAuthorRole($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereBody($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereFeedbackThreadId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackMessage whereUpdatedAt($value)
- * @mixin \Eloquent
+ * @property string|null $attachment_disk
+ * @property string|null $attachment_mime
+ * @property string|null $attachment_kind
+ * @property string|null $attachment_warning
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $author
+ * @property-read FeedbackThread $thread
  */
 class FeedbackMessage extends Model
 {
@@ -49,12 +41,19 @@ class FeedbackMessage extends Model
         'feedback_thread_id',
         'author_id',
         'author_role',
+        'show_identity',
         'body',
         'attachment_path',
         'attachment_name',
+        'attachment_disk',
+        'attachment_mime',
+        'attachment_kind',
+        'attachment_warning',
     ];
 
-    protected $appends = ['attachment_url'];
+    protected $casts = [
+        'show_identity' => 'boolean',
+    ];
 
     public function thread(): BelongsTo
     {
@@ -64,12 +63,5 @@ class FeedbackMessage extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
-    }
-
-    public function getAttachmentUrlAttribute(): ?string
-    {
-        return $this->attachment_path
-            ? Storage::disk('public')->url($this->attachment_path)
-            : null;
     }
 }

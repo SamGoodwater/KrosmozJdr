@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
+use App\Models\FeedbackThread;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validation d'un changement de statut de conversation feedback.
@@ -18,12 +22,12 @@ class UpdateFeedbackThreadStatusRequest extends FormRequest
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'status' => 'required|string|in:open,awaiting_user,closed',
+            'status' => ['required', 'string', Rule::in(FeedbackThread::STATUSES)],
         ];
     }
 }

@@ -20,16 +20,21 @@ class FeedbackThreadPolicy
 
     public function reply(User $user, FeedbackThread $thread): bool
     {
-        return ! $thread->isClosed() && ($user->isAdmin() || $thread->user_id === $user->id);
+        return ! $thread->isLockedForUser() && $thread->user_id === $user->id;
     }
 
     public function replyAsStaff(User $user, FeedbackThread $thread): bool
     {
-        return ! $thread->isClosed() && $user->isAdmin();
+        return ! $thread->isArchived() && $user->isAdmin();
     }
 
     public function updateStatus(User $user, FeedbackThread $thread): bool
     {
         return $user->isAdmin();
+    }
+
+    public function downloadAttachment(User $user, FeedbackThread $thread): bool
+    {
+        return $this->view($user, $thread);
     }
 }

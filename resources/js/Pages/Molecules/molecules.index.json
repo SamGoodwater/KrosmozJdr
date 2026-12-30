@@ -788,6 +788,34 @@
     "file": "feedback/NotificationToast.vue"
   },
   {
+    "name": "FeedbackStatusBadge",
+    "description": "Pastille de statut d’un retour : rond coloré + libellé.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/FeedbackStatusBadge.vue"
+  },
+  {
+    "name": "FeedbackStatusPicker",
+    "description": "Sélecteur de statut d’un retour, avec le rond coloré comme icône.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/FeedbackStatusPicker.vue"
+  },
+  {
+    "name": "FeedbackChatBubble",
+    "description": "Bulle d’un message de retour : identité optionnelle, texte, pièce jointe.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/FeedbackChatBubble.vue"
+  },
+  {
+    "name": "FeedbackChatComposer",
+    "description": "Saisie d’un message de retour : texte, fichier, identité, mail.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/FeedbackChatComposer.vue"
+  },
+  {
     "name": "EntityUpdateDiffView",
     "description": "Tableau avant / après d’une maj DofusDB ou d’une conversion IA. Chaque cellule changée se choisit (ancienne ou nouvelle) ; les en-têtes « Avant » / « Après » sélectionnent toute la colonne.",
     "props": [],

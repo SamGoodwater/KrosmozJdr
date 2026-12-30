@@ -1,16 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFeedbackRequest;
 use App\Mail\FeedbackMail;
 use App\Mail\FeedbackRecapMail;
-use App\Models\FeedbackMessage;
-use App\Models\FeedbackThread;
 use App\Models\User;
-use App\Notifications\FeedbackThreadNotification;
+use App\Services\Feedback\FeedbackConversationService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -34,6 +33,10 @@ class FeedbackController extends Controller
         'suggestion' => 'Suggestion',
         'other' => 'Autre',
     ];
+
+    public function __construct(
+        private readonly FeedbackConversationService $conversations,
+    ) {}
 
     /**
      * Enregistre un retour utilisateur et envoie un email aux admins.
@@ -96,43 +99,18 @@ class FeedbackController extends Controller
     {
         $type = (string) $validated['type'];
         $message = (string) $validated['message'];
-        $attachment = $validated['attachment'] ?? null;
-        $attachmentPath = $attachment ? $attachment->store('feedback/attachments', 'public') : null;
 
-        $thread = DB::transaction(function () use ($user, $type, $validated, $message, $attachmentPath, $attachment): FeedbackThread {
-            $thread = FeedbackThread::create([
-                'user_id' => $user->id,
-                'type' => $type,
-                'status' => FeedbackThread::STATUS_OPEN,
-                'url' => $validated['url'] ?? null,
-                'subject_preview' => str($message)->squish()->limit(160)->toString(),
-                'last_message_at' => now(),
-                'staff_unread_count' => 1,
-            ]);
-
-            FeedbackMessage::create([
-                'feedback_thread_id' => $thread->id,
-                'author_id' => $user->id,
-                'author_role' => FeedbackMessage::AUTHOR_USER,
-                'body' => $message,
-                'attachment_path' => $attachmentPath,
-                'attachment_name' => $attachment?->getClientOriginalName(),
-            ]);
-
-            return $thread;
-        });
+        $thread = $this->conversations->createThread(
+            $user,
+            $type,
+            $message,
+            $validated['attachment'] ?? null,
+            $validated['url'] ?? null,
+            (bool) ($validated['show_identity'] ?? false),
+            (bool) ($validated['notify_email'] ?? false),
+        );
 
         try {
-            User::query()
-                ->where('role', '>=', User::ROLE_ADMIN)
-                ->where('id', '!=', $user->id)
-                ->get()
-                ->each(function (User $admin) use ($thread, $user): void {
-                    if ($admin->wantsNotificationForType('feedback_new_thread')) {
-                        $admin->notify(new FeedbackThreadNotification($thread, $user, 'feedback_new_thread'));
-                    }
-                });
-
             if ($request->boolean('email_recap') && is_string($user->email) && trim($user->email) !== '') {
                 Mail::to($user->email)->send(new FeedbackRecapMail(
                     typeLabel: self::TYPE_LABELS[$type] ?? $type,

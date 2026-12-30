@@ -152,12 +152,12 @@
   {
     "path": "features/feedback/_ai.md",
     "title": "Feedback — IA",
-    "description": "`app/Http/Controllers/FeedbackController.php`"
+    "description": "Retours utilisateurs : FAB, conversations chat, inbox admin."
   },
   {
     "path": "features/feedback/README.md",
     "title": "Feedback",
-    "description": "Le feedback permet aux utilisateurs d'envoyer des retours depuis le site."
+    "description": "Le feedback permet d’envoyer des retours depuis le site, puis de les suivre comme une conversation."
   },
   {
     "path": "features/notifications/_ai.md",

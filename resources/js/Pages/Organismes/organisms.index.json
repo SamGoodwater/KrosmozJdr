@@ -629,6 +629,13 @@
     "file": "feedback/FeedbackFab.vue"
   },
   {
+    "name": "FeedbackChat",
+    "description": "Conversation de retours façon chat, partagée entre l’utilisateur et l’admin.",
+    "props": [],
+    "slots": [],
+    "file": "feedback/FeedbackChat.vue"
+  },
+  {
     "name": "SpellEffectsUnifiedSection",
     "description": "Panneau unifié « effets du sort » : liaison pivot effect_spell, édition par définition (degrés + seuils).",
     "props": [],

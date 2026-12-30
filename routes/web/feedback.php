@@ -27,4 +27,6 @@ Route::middleware(['auth', 'verified'])->group(function () use ($throttle): void
     Route::post('/feedback/{feedback}/messages', [FeedbackThreadController::class, 'storeMessage'])
         ->middleware('throttle:'.$throttle.',1')
         ->name('feedback.messages.store');
+    Route::get('/feedback/{feedback}/messages/{message}/attachment', [FeedbackThreadController::class, 'downloadAttachment'])
+        ->name('feedback.attachment');
 });

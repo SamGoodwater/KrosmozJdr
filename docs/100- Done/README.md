@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Retours en conversation
+
+Les retours se lisent comme un chat, depuis **Mes retours** ou l’inbox admin. On peut afficher son pseudo et son image, joindre un fichier, et demander un mail quand un nouveau message arrive. Images, vidéos et PDF s’affichent dans le fil. Un exécutable déclenche une alerte très visible. Les scripts web, Python, PHP et JavaScript sont refusés. Les zip sont acceptés : c’est à la personne qui analyse le retour de vérifier le contenu. Le statut se choisit avec le même rond coloré que les états des fiches : ouvert, en attente d’information, en cours de traitement, fermé, archivé. Si le pseudo ou le mail avaient été cochés la dernière fois, les cases reviennent déjà cochées.
+
 ## Décembre 2026 — Lecture, écriture et partage
 
 Sur une fiche du grimoire, on coche pour chaque personne ce qu’elle peut faire : lire, écrire, partager. Écrire et partager sont deux droits séparés. Quelqu’un qui peut partager sans écrire ne peut pas donner l’écriture. Chacun peut se retirer d’une fiche partagée avec lui.

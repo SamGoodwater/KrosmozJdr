@@ -1,16 +1,14 @@
 <script setup>
+/**
+ * Liste des conversations de retours de l’utilisateur connecté.
+ */
 import { Head, Link } from "@inertiajs/vue3";
 import PageHeader from "@/Pages/Molecules/layout/PageHeader.vue";
+import FeedbackStatusBadge from "@/Pages/Molecules/feedback/FeedbackStatusBadge.vue";
 
 defineProps({
     threads: { type: Object, required: true },
 });
-
-const statusLabel = (status) => ({
-    open: "Ouvert",
-    awaiting_user: "En attente de ta réponse",
-    closed: "Fermé",
-}[status] || status);
 </script>
 
 <template>
@@ -18,33 +16,35 @@ const statusLabel = (status) => ({
     <section class="mx-auto flex w-full max-w-5xl flex-col gap-4 p-4">
         <PageHeader
             title="Mes retours"
-            subtitle="Suivi des bugs, erreurs et suggestions envoyés depuis ton compte."
+            subtitle="Conversations avec l’équipe, comme un chat."
         />
 
         <div v-if="threads.data.length === 0" class="rounded-box border border-base-300 bg-base-100/70 p-6 text-center text-base-content/70">
             Aucun retour pour le moment.
         </div>
 
-        <div v-else class="flex flex-col gap-3">
+        <div v-else class="overflow-hidden rounded-2xl border border-base-content/10 bg-base-100/50">
             <Link
                 v-for="thread in threads.data"
                 :key="thread.id"
                 :href="thread.url"
-                class="rounded-box border border-base-300 bg-base-100/70 p-4 transition hover:border-primary/50 hover:bg-base-100"
+                class="flex items-start gap-3 border-b border-base-content/10 px-4 py-3 transition last:border-b-0 hover:bg-base-200/50"
             >
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <span class="badge badge-soft badge-primary mr-2">{{ thread.type }}</span>
-                        <span class="font-semibold">{{ thread.subject_preview }}</span>
-                    </div>
-                    <span class="badge badge-outline">{{ statusLabel(thread.status) }}</span>
+                <div class="mt-1">
+                    <FeedbackStatusBadge :status="thread.status" for-user />
                 </div>
-                <p class="mt-2 text-xs text-base-content/60">
-                    Dernière activité : {{ thread.last_message_at ? new Date(thread.last_message_at).toLocaleString("fr-FR") : "n/a" }}
-                    <span v-if="thread.user_unread_count > 0" class="ml-2 text-primary">
-                        {{ thread.user_unread_count }} nouveau(x)
-                    </span>
-                </p>
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="badge badge-soft badge-primary badge-sm">{{ thread.type }}</span>
+                        <span class="truncate font-semibold">{{ thread.subject_preview }}</span>
+                        <span v-if="thread.user_unread_count > 0" class="badge badge-sm badge-warning">
+                            {{ thread.user_unread_count }}
+                        </span>
+                    </div>
+                    <p class="mt-1 text-xs text-base-content/60">
+                        {{ thread.last_message_at ? new Date(thread.last_message_at).toLocaleString("fr-FR") : "n/a" }}
+                    </p>
+                </div>
             </Link>
         </div>
     </section>

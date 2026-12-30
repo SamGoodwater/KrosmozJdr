@@ -16,6 +16,14 @@ import Modal from '@/Pages/Molecules/action/Modal.vue';
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import { LAYOUT_FAB_BOTTOM_OFFSET_CLASS } from '@/Composables/layout/viewport-breakpoints';
+import {
+    FEEDBACK_ATTACHMENT_ACCEPT,
+    inspectFeedbackAttachment,
+} from '@/Utils/feedback/feedbackAttachment';
+import {
+    readFeedbackPreferences,
+    writeFeedbackPreferences,
+} from '@/Utils/feedback/feedbackPreferences';
 
 const fabBottomOffsetClass = LAYOUT_FAB_BOTTOM_OFFSET_CLASS;
 
@@ -29,10 +37,12 @@ const form = ref({
     url: '',
     includePseudo: false,
     emailRecap: false,
+    notifyEmail: false,
     type: 'bug',
     message: '',
     attachment: null,
 });
+const attachmentWarning = ref(null);
 
 const TYPE_OPTIONS = [
     { value: 'bug', label: 'Bogue' },
@@ -52,12 +62,15 @@ const authUser = computed(() => page.props.auth?.user ?? null);
 
 watch(modalOpen, async (open) => {
     if (open) {
+        const stored = readFeedbackPreferences();
         form.value.url = currentUrl.value;
-        form.value.includePseudo = false;
-        form.value.emailRecap = false;
+        form.value.includePseudo = stored.showIdentity;
+        form.value.emailRecap = stored.emailRecap;
+        form.value.notifyEmail = stored.notifyEmail;
         form.value.type = 'bug';
         form.value.message = '';
         form.value.attachment = null;
+        attachmentWarning.value = null;
         formErrors.value = {};
         await nextTick();
         clearAttachment();
@@ -73,12 +86,29 @@ function closeModal() {
 }
 
 function onFileChange(event) {
-    const file = event?.target?.files?.[0];
-    form.value.attachment = file ?? null;
+    const file = event?.target?.files?.[0] ?? null;
+    const inspection = inspectFeedbackAttachment(file);
+    if (!inspection.ok) {
+        formErrors.value = { ...formErrors.value, attachment: inspection.error };
+        form.value.attachment = null;
+        attachmentWarning.value = null;
+        if (attachmentInputRef.value) {
+            attachmentInputRef.value.value = '';
+        }
+        return;
+    }
+    form.value.attachment = file;
+    attachmentWarning.value = inspection.warning;
+    if (formErrors.value.attachment) {
+        const next = { ...formErrors.value };
+        delete next.attachment;
+        formErrors.value = next;
+    }
 }
 
 function clearAttachment() {
     form.value.attachment = null;
+    attachmentWarning.value = null;
     if (attachmentInputRef.value) {
         attachmentInputRef.value.value = '';
     }
@@ -99,9 +129,13 @@ function submit() {
     if (form.value.url) formData.append('url', form.value.url);
     if (form.value.includePseudo && authUser.value?.name) {
         formData.append('pseudo', authUser.value.name);
+        formData.append('show_identity', '1');
     }
     if (authUser.value && form.value.emailRecap) {
         formData.append('email_recap', '1');
+    }
+    if (authUser.value && form.value.notifyEmail) {
+        formData.append('notify_email', '1');
     }
     if (form.value.attachment) formData.append('attachment', form.value.attachment);
 
@@ -109,6 +143,11 @@ function submit() {
         forceFormData: true,
         preserveScroll: true,
         onSuccess: () => {
+            writeFeedbackPreferences({
+                showIdentity: form.value.includePseudo,
+                notifyEmail: form.value.notifyEmail,
+                emailRecap: form.value.emailRecap,
+            });
             modalOpen.value = false;
         },
         onError: (errors) => {
@@ -164,7 +203,7 @@ function submit() {
                                 type="checkbox"
                                 class="checkbox checkbox-primary checkbox-sm"
                             />
-                            <span class="label-text">Inclure mon pseudo</span>
+                            <span class="label-text">Afficher mon pseudo et mon image</span>
                         </label>
                         <label class="label cursor-pointer justify-start gap-2">
                             <input
@@ -173,6 +212,14 @@ function submit() {
                                 class="checkbox checkbox-primary checkbox-sm"
                             />
                             <span class="label-text">Recevoir un email récapitulatif de ce retour</span>
+                        </label>
+                        <label class="label cursor-pointer justify-start gap-2">
+                            <input
+                                v-model="form.notifyEmail"
+                                type="checkbox"
+                                class="checkbox checkbox-primary checkbox-sm"
+                            />
+                            <span class="label-text">Recevoir un mail s’il y a un nouveau message</span>
                         </label>
                     </div>
                 </template>
@@ -226,7 +273,7 @@ function submit() {
                         id="feedback-attachment"
                         ref="attachmentInputRef"
                         type="file"
-                        accept=".jpg,.jpeg,.png,.gif,.pdf,.txt"
+                        :accept="FEEDBACK_ATTACHMENT_ACCEPT"
                         class="file-input file-input-bordered w-full bg-base-100/80"
                         @change="onFileChange"
                     />
@@ -241,8 +288,25 @@ function submit() {
                         </button>
                     </label>
                     <label class="label">
-                        <span class="label-text-alt">Max 2 Mo — Images, PDF ou TXT</span>
+                        <span class="label-text-alt">Images, vidéos, PDF, documents, zip. Scripts web / Python / PHP / JS refusés.</span>
                     </label>
+                    <div
+                        v-if="attachmentWarning === 'executable'"
+                        class="rounded-box border-2 border-error bg-error/20 p-3"
+                        role="alert"
+                    >
+                        <p class="text-sm font-bold uppercase">Attention — fichier exécutable ou script</p>
+                        <p class="mt-1 text-xs">
+                            Ce fichier peut s’exécuter sur Windows, macOS ou Linux. L’équipe devra le traiter avec prudence.
+                        </p>
+                    </div>
+                    <div
+                        v-else-if="attachmentWarning === 'archive'"
+                        class="rounded-box border border-warning/50 bg-warning/15 p-3 text-xs"
+                        role="status"
+                    >
+                        Archive acceptée. La personne qui analyse le retour devra vérifier le contenu.
+                    </div>
                 </div>
             </form>
 
