@@ -830,7 +830,13 @@ class SpellControllerTest extends TestCase
     private function creatureNamed(string $name): Creature
     {
         $columns = array_flip(Schema::getColumnListing('creatures'));
-        $attributes = array_intersect_key(Creature::factory()->raw(['name' => $name]), $columns);
+        // Droits fixes : la factory les tire au hasard et peut cacher la créature au lecteur.
+        $attributes = array_intersect_key(Creature::factory()->raw([
+            'name' => $name,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]), $columns);
 
         return Creature::query()->create($attributes);
     }
