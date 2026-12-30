@@ -190,6 +190,71 @@ class PlayLogTest extends TestCase
         $this->assertSame('1d20+1', PlayLogMessage::query()->find($originId)?->payload['formula'] ?? null);
     }
 
+    public function test_other_player_cannot_reroll_a_public_roll(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $alice = User::factory()->create(['role' => User::ROLE_PLAYER, 'name' => 'Alice']);
+        $bob = User::factory()->create(['role' => User::ROLE_PLAYER, 'name' => 'Bob']);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach([$alice->id, $bob->id]);
+
+        $created = $this->actingAs($alice)
+            ->postJson(route('play-log.store'), [
+                'scenario_id' => $scenario->id,
+                'body' => '/r 1d20',
+            ])
+            ->assertCreated();
+        $originId = (int) $created->json('message.id');
+        $this->assertTrue($created->json('message.can_reroll'));
+
+        $listed = $this->actingAs($bob)
+            ->getJson(route('play-log.index', ['scenario_id' => $scenario->id]))
+            ->assertOk();
+        $this->assertFalse($listed->json('messages.0.can_reroll'));
+
+        $this->actingAs($bob)
+            ->postJson(route('play-log.reroll', $originId), ['mode' => 'normal'])
+            ->assertForbidden();
+
+        $this->actingAs($gm)
+            ->postJson(route('play-log.reroll', $originId), ['mode' => 'normal'])
+            ->assertCreated();
+        $this->assertSame(2, PlayLogMessage::query()->count());
+    }
+
+    public function test_player_cannot_reroll_an_unassigned_npc_roll(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $npc = Npc::factory()->create([
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'is_public' => false,
+            'state' => 'playable',
+        ]);
+        $scenario->users()->attach($player->id);
+        $scenario->npcs()->attach($npc->id);
+
+        $created = $this->actingAs($gm)
+            ->postJson(route('play-log.store'), [
+                'scenario_id' => $scenario->id,
+                'body' => '/r 1d20',
+                'speaker_creature_id' => $npc->creature_id,
+            ])
+            ->assertCreated();
+
+        $this->actingAs($player)
+            ->postJson(route('play-log.reroll', $created->json('message.id')), ['mode' => 'normal'])
+            ->assertForbidden();
+    }
+
     public function test_private_message_is_hidden_from_a_third_member(): void
     {
         $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER, 'name' => 'Meneur']);

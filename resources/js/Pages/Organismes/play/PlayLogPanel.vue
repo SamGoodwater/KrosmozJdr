@@ -794,7 +794,7 @@ watch(
             <li v-if="menu.message.kind === 'text' && menu.message.can_edit">
                 <button type="button" @click="startEdit(menu.message)">Modifier</button>
             </li>
-            <template v-if="menu.message.kind === 'roll'">
+            <template v-if="menu.message.kind === 'roll' && menu.message.can_reroll">
                 <li>
                     <button type="button" @click="rerollMessage(menu.message, 'normal')">Relancer en normal</button>
                 </li>
