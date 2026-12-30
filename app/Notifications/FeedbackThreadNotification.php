@@ -25,11 +25,22 @@ class FeedbackThreadNotification extends Notification implements ShouldQueue
         public FeedbackThread $thread,
         public User $actor,
         public string $configType,
+        public bool $forceMail = false,
     ) {}
 
     public function via($notifiable): array
     {
-        return $notifiable->getChannelsForNotificationType($this->configType);
+        $channels = $notifiable->getChannelsForNotificationType($this->configType);
+
+        if ($this->forceMail && ! in_array('mail', $channels, true)) {
+            $channels[] = 'mail';
+        }
+
+        if ($channels === [] && $this->forceMail) {
+            return ['mail'];
+        }
+
+        return $channels;
     }
 
     public function toMail($notifiable): MailMessage

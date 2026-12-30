@@ -2,44 +2,34 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Fil de conversation créé depuis un retour utilisateur connecté.
  *
  * @example $thread = FeedbackThread::query()->with('messages.author')->find(1);
+ *
  * @property int $id
  * @property int $user_id
  * @property string $type
  * @property string $status
  * @property string|null $url
  * @property string $subject_preview
- * @property \Illuminate\Support\Carbon|null $last_message_at
+ * @property Carbon|null $last_message_at
  * @property int $user_unread_count
  * @property int $staff_unread_count
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\FeedbackMessage> $messages
+ * @property bool $user_notify_email
+ * @property bool $staff_notify_email
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, FeedbackMessage> $messages
  * @property-read int|null $messages_count
- * @property-read \App\Models\User|null $user
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereLastMessageAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereStaffUnreadCount($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereStatus($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereSubjectPreview($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereType($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereUpdatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereUrl($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereUserId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|FeedbackThread whereUserUnreadCount($value)
- * @mixin \Eloquent
+ * @property-read User|null $user
  */
 class FeedbackThread extends Model
 {
@@ -47,9 +37,22 @@ class FeedbackThread extends Model
 
     public const STATUS_OPEN = 'open';
 
-    public const STATUS_AWAITING_USER = 'awaiting_user';
+    public const STATUS_AWAITING_INFO = 'awaiting_info';
+
+    public const STATUS_IN_PROGRESS = 'in_progress';
 
     public const STATUS_CLOSED = 'closed';
+
+    public const STATUS_ARCHIVED = 'archived';
+
+    /** @var list<string> */
+    public const STATUSES = [
+        self::STATUS_OPEN,
+        self::STATUS_AWAITING_INFO,
+        self::STATUS_IN_PROGRESS,
+        self::STATUS_CLOSED,
+        self::STATUS_ARCHIVED,
+    ];
 
     protected $fillable = [
         'user_id',
@@ -60,12 +63,16 @@ class FeedbackThread extends Model
         'last_message_at',
         'user_unread_count',
         'staff_unread_count',
+        'user_notify_email',
+        'staff_notify_email',
     ];
 
     protected $casts = [
         'last_message_at' => 'datetime',
         'user_unread_count' => 'integer',
         'staff_unread_count' => 'integer',
+        'user_notify_email' => 'boolean',
+        'staff_notify_email' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -78,8 +85,29 @@ class FeedbackThread extends Model
         return $this->hasMany(FeedbackMessage::class)->orderBy('created_at');
     }
 
+    /**
+     * @example $thread->isClosed();
+     */
     public function isClosed(): bool
     {
         return $this->status === self::STATUS_CLOSED;
+    }
+
+    /**
+     * @example $thread->isArchived();
+     */
+    public function isArchived(): bool
+    {
+        return $this->status === self::STATUS_ARCHIVED;
+    }
+
+    /**
+     * L’utilisateur ne peut plus écrire si le fil est fermé ou archivé.
+     *
+     * @example $thread->isLockedForUser();
+     */
+    public function isLockedForUser(): bool
+    {
+        return $this->isClosed() || $this->isArchived();
     }
 }

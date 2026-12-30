@@ -60,6 +60,9 @@ Route::prefix('admin')
         Route::patch('/feedback/{feedback}/status', [FeedbackThreadController::class, 'updateStatus'])
             ->middleware(['admin.area', 'password.confirm', 'throttle:12,1'])
             ->name('feedback.status');
+        Route::get('/feedback/{feedback}/messages/{message}/attachment', [FeedbackThreadController::class, 'downloadAttachment'])
+            ->middleware(['admin.area', 'password.confirm'])
+            ->name('feedback.attachment');
     });
 
 Route::prefix('admin/console-jobs')
