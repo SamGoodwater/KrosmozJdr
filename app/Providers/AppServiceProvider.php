@@ -8,13 +8,8 @@ use App\Models\CharacteristicCreature;
 use App\Models\CharacteristicObject;
 use App\Models\CharacteristicSpell;
 use App\Models\DofusdbEffectMapping;
-use App\Models\Entity\Capability;
-use App\Models\Entity\Condition;
 use App\Models\Entity\Consumable;
 use App\Models\Entity\Item;
-use App\Models\Entity\Monster;
-use App\Models\Entity\Npc;
-use App\Models\Entity\Panoply;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use App\Services\Characteristic\CharacteristicMetaByDbColumnService;
@@ -106,11 +101,6 @@ class AppServiceProvider extends ServiceProvider
             'item' => Item::class,
             'consumable' => Consumable::class,
             'resource' => \App\Models\Entity\Resource::class,
-            'npc' => Npc::class,
-            'monster' => Monster::class,
-            'panoply' => Panoply::class,
-            'capability' => Capability::class,
-            'condition' => Condition::class,
         ]);
 
         $this->configureRateLimiting();

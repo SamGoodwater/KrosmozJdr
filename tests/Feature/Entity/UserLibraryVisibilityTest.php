@@ -38,6 +38,16 @@ class UserLibraryVisibilityTest extends TestCase
         ], $overrides);
     }
 
+    /**
+     * Les lignes polymorphes existantes (degrés, médias) stockent le FQCN : un alias les rendrait invisibles.
+     */
+    public function test_polymorphic_types_keep_their_class_name(): void
+    {
+        foreach ([Npc::class, Monster::class, Panoply::class, Capability::class, Condition::class] as $class) {
+            $this->assertSame($class, (new $class)->getMorphClass());
+        }
+    }
+
     public function test_public_catalog_hides_private_sheets_even_for_author_and_admin(): void
     {
         $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
