@@ -4,6 +4,7 @@
         "key": "intel_spell",
         "name": "Intelligence",
         "short_name": "Int.",
+        "medium_name": null,
         "helper": "Intelligence appliquée par les sous-effets de sort.",
         "descriptions": "Augmente ou diminue temporairement l’Intelligence tant que l’effet de sort dure. Lié à l’élément Feu. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "fire.webp",

@@ -4,6 +4,7 @@
         "key": "dommages_spell",
         "name": "Dégâts",
         "short_name": "Dmg",
+        "medium_name": null,
         "helper": "Montant de dommages infligés par un sous-effet frapper. Conversion Dofus → Krosmoz.",
         "descriptions": "Dégâts supplémentaires de type neutre appliqués par l’effet du sort (2.2.2).",
         "icon": "dmgNeutral.webp",

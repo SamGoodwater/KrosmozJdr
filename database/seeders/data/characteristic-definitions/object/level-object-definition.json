@@ -4,6 +4,7 @@
         "key": "level_object",
         "name": "Niveau",
         "short_name": "Niv.",
+        "medium_name": null,
         "helper": "Niveau de l'objet (équipements et ressources).",
         "descriptions": "Niveau de l’objet sur l’échelle Krosmoz 1–20 (barèmes d’équipement, prix, etc.).",
         "icon": "level.webp",

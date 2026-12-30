@@ -4,6 +4,7 @@
         "key": "casting_time_spell",
         "name": "Temps d'incantation",
         "short_name": "Cast",
+        "medium_name": null,
         "helper": "Temps nécessaire pour lancer le sort ou la capacité (pas la durée de l'effet ni le délai de relance).",
         "descriptions": "Temps d'incantation (3.3.2.1). Valeur texte : « 1 » (instantané), « 10m » (rituel), etc.",
         "icon": "castingTime.webp",

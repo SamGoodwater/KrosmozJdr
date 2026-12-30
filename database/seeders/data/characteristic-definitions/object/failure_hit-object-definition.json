@@ -4,6 +4,7 @@
         "key": "failure_hit_object",
         "name": "Bonus d’échec critique",
         "short_name": "Échec",
+        "medium_name": null,
         "helper": "Équipement (amulettes) : élargit la zone d’échec critique sur le dé (2.2.2, 5.3.1).",
         "descriptions": "Bonus d’échec critique conféré par l’amulette ; chaque palier est décrit dans les sous-textes (2.2.2, 5.3.1).",
         "icon": "fail.webp",
@@ -227,9 +228,7 @@
             "base_price_per_unit": 1200,
             "rune_price_per_unit": 2400,
             "value_available": null,
-            "item_type_dofus_ids": [
-                1
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

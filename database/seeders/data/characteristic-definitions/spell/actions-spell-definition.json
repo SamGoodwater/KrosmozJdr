@@ -4,6 +4,7 @@
         "key": "actions_spell",
         "name": "Actions",
         "short_name": "Action",
+        "medium_name": null,
         "helper": "Repère visuel d’une action d’effet. Chaque surcharge (valeur = slug) porte l’icône, la couleur et le libellé du badge.",
         "descriptions": "Une seule caractéristique pour toutes les actions de sort. La valeur est le slug (frapper, soigner…). Le sous-texte de la surcharge est le libellé affiché.",
         "icon": "fa-solid fa-wand-magic-sparkles",

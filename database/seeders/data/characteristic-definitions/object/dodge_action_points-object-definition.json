@@ -4,6 +4,7 @@
         "key": "dodge_action_points_object",
         "name": "Bonus d'esquive aux points d'action",
         "short_name": "Esq. PA",
+        "medium_name": null,
         "helper": "Équipement (amulettes) : esquive face aux effets qui retirent des PA (2.2.2).",
         "descriptions": "Bonus d'esquive aux points d'action conféré par l'équipement (amulettes). Il s’appuie sur ta Sagesse et les règles d’esquive PA (2.2.2).",
         "icon": "dodgeActionPoints.webp",
@@ -168,9 +169,7 @@
             "base_price_per_unit": 300,
             "rune_price_per_unit": 600,
             "value_available": null,
-            "item_type_dofus_ids": [
-                1
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

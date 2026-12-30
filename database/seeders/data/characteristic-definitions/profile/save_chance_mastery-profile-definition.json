@@ -4,6 +4,7 @@
         "key": "save_chance_mastery_profile",
         "name": "Save Chance (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "saveLuck.webp",

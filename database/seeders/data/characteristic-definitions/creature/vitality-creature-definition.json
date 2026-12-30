@@ -4,6 +4,7 @@
         "key": "vitality_creature",
         "name": "Vitalité",
         "short_name": "Vit",
+        "medium_name": null,
         "helper": "Endurance, santé et robustesse.",
         "descriptions": "La Vitalité reflète ton corps et ton endurance. Elle gonfle tes points de vie et participe à te rendre plus difficile à toucher.",
         "icon": "vitality.webp",

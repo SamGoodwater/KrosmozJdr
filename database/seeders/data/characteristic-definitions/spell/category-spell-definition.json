@@ -4,6 +4,7 @@
         "key": "category_spell",
         "name": "Catégorie",
         "short_name": "Cat.",
+        "medium_name": null,
         "helper": "Catégorie du sort (offensif, soin, etc.).",
         "descriptions": "Catégorie ou famille du sort (affichage et règles associées).",
         "icon": "heal.webp",

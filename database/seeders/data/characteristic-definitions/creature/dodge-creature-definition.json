@@ -4,6 +4,7 @@
         "key": "dodge_creature",
         "name": "Fuite",
         "short_name": "Fuite",
+        "medium_name": null,
         "helper": "Quitter le contact sans te faire retenir.",
         "descriptions": "La fuite s’oppose au tacle : Agilité, équipement et sang-froid pour te dégager.",
         "icon": "dodge.webp",

@@ -4,6 +4,7 @@
         "key": "area_spell",
         "name": "Zone",
         "short_name": "Zone",
+        "medium_name": null,
         "helper": "Notation de zone du degré d’effet : point, ligne, cercle, croix, cône ou rectangle.",
         "descriptions": "La zone est une notation structurée portée par le degré d’effet, par exemple `point`, `line-1x4`, `circle-0-2` ou `rect-2x3`.",
         "icon": "area.webp",

@@ -4,6 +4,7 @@
         "key": "save_success_note_spell",
         "name": "Effet si sauvegarde réussie",
         "short_name": "Succès sauv.",
+        "medium_name": null,
         "helper": "Texte décrivant l’effet lorsque la cible réussit sa sauvegarde.",
         "descriptions": "Note libre (`spells.save_success_note`) : effet réduit, demi-dégâts, etc. Pas de conversion Dofus automatique.",
         "icon": "heal.webp",

@@ -4,6 +4,7 @@
         "key": "res_eau_spell",
         "name": "Résistance Eau",
         "short_name": "Res E",
+        "medium_name": null,
         "helper": "Résistance Eau appliquée par les sous-effets de sort.",
         "descriptions": "Résistance relative temporaire exprimée exclusivement avec les paliers Krosmoz −100, −50, 0, 50 ou 100.",
         "icon": "resWater.webp",

@@ -4,6 +4,7 @@
         "key": "life_dice_creature",
         "name": "Dé de classe",
         "short_name": "Dé classe",
+        "medium_name": null,
         "helper": "Dé fixé par la classe (1d4 à 1d12). Distinct des Dés de vie, qui sont le nombre de dés comptés dans les points de vie.",
         "descriptions": "Le dé de classe est le type de dé de la classe (ex. 1d8, 1d10). Il ne compte pas les dés déjà acquis : ça, ce sont les Dés de vie.",
         "icon": "life.webp",

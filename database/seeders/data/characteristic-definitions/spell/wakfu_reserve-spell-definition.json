@@ -4,6 +4,7 @@
         "key": "wakfu_reserve_spell",
         "name": "Réserve Wakfu",
         "short_name": "Réserve Wakfu",
+        "medium_name": null,
         "helper": "Réserve de Wakfu appliquée par les sous-effets de sort.",
         "descriptions": "Réserve Wakfu temporaire via sous-effet (3.3.4). Base = bonus de maîtrise + équipement (max +3). 1 point = PA max en une tranche hors combat. Max 6.",
         "icon": "wakfu.webp",

@@ -4,6 +4,7 @@
         "key": "athletics_passive_creature",
         "name": "Athlétisme (passif)",
         "short_name": "Athl. pass.",
+        "medium_name": null,
         "helper": "Athlétisme passif : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ta tenue dans l’effort prolongé hors jet.",
         "icon": "skillStrength.webp",

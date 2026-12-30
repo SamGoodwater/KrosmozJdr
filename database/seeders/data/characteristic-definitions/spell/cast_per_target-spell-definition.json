@@ -4,6 +4,7 @@
         "key": "cast_per_target_spell",
         "name": "Lancers par cible",
         "short_name": "Lanc./cible",
+        "medium_name": null,
         "helper": "Nombre de fois que le sort peut toucher la même cible par tour.",
         "descriptions": "Lancers par cible et par tour (3.3.2.1). 0 = illimité. Valeurs courantes Dofus : 1–4.",
         "icon": "castPerTarget.webp",

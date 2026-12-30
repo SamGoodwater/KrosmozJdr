@@ -4,6 +4,7 @@
         "key": "teleport_distance_spell",
         "name": "Distance de téléportation",
         "short_name": "Téléport.",
+        "medium_name": null,
         "helper": "Distance de téléportation en cases.",
         "descriptions": "Téléportation : plus permissive que le déplacement, mais très encadrée car elle contourne terrain et tacle. 1 case = 1,5 m.",
         "icon": "rangeEditable.webp",

@@ -4,6 +4,7 @@
         "key": "save_dc_vitality_spell",
         "name": "DD Vit",
         "short_name": "DD Vit",
+        "medium_name": null,
         "helper": "DD de sauvegarde de Vitalité conféré temporairement par un effet de sort.",
         "descriptions": "Bonus temporaire au DD de sauvegarde de Vitalité (2.2.2). Base : 10 + mod. Vit + arme. Équipement +5. Effet temporaire max +5.",
         "icon": "DD de save Vitalité.webp",

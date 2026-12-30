@@ -4,6 +4,7 @@
         "key": "fixed_resistance_fire_creature",
         "name": "Résistance fixe Feu",
         "short_name": "Rés. F",
+        "medium_name": null,
         "helper": "Réduction fixe des dégâts Feu. 0–10.",
         "descriptions": "Réduction fixe dégâts Feu. 0–10 (équip. +10, forgemagie +3) (2.2.2).",
         "icon": "resFire.webp",

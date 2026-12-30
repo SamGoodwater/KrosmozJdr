@@ -4,6 +4,7 @@
         "key": "religion_passive_creature",
         "name": "Religion (passif)",
         "short_name": "Rel. pass.",
+        "medium_name": null,
         "helper": "Religion passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Les signes sacrés que tu identifies sans chercher.",
         "icon": "skillIntelligence.webp",

@@ -4,6 +4,7 @@
         "key": "initiative_creature",
         "name": "Initiative",
         "short_name": "Ini",
+        "medium_name": null,
         "helper": "Qui agit en premier quand les lames sortent.",
         "descriptions": "L’initiative fixe l’ordre des tours. Au jet, ton Intelligence et ton équipement peuvent encore te faire prendre les devants.",
         "icon": "initiative.webp",

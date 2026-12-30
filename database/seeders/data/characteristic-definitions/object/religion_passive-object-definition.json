@@ -4,6 +4,7 @@
         "key": "religion_passive_object",
         "name": "Bonus passif (Religion)",
         "short_name": "Rel. pass.",
+        "medium_name": null,
         "helper": "Équipement (chapeaux) : bonus au score passif (sans jet) pour Religion (2.2.2.4). Plafonds : équipement et forgemagie (2.2.2).",
         "descriptions": "Bonus passif à Religion conféré par l'équipement (chapeaux) : améliore le score passif lorsqu’aucun jet n’est demandé pour cette compétence (2.2.2.4). Les limites viennent de l’équipement et de la forgemagie (2.2.2).",
         "icon": "skillIntelligence.webp",
@@ -180,9 +181,7 @@
             "base_price_per_unit": 5000,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                16
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

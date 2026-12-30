@@ -4,6 +4,7 @@
         "key": "fixed_damage_earth_consumable",
         "name": "Dommage fixe Terre",
         "short_name": "Do T",
+        "medium_name": null,
         "helper": "Bonus de dommage Terre appliqué par les sous-effets de consommable.",
         "descriptions": "Bonus temporaire de dommages fixes pour cet élément, compris entre 0 et 5.",
         "icon": "dmgEarth.webp",

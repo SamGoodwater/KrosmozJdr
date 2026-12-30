@@ -4,6 +4,7 @@
         "key": "save_dc_strength_consumable",
         "name": "DD For",
         "short_name": "DD For",
+        "medium_name": null,
         "helper": "DD de sauvegarde de Force conféré temporairement par un effet de consommable.",
         "descriptions": "Bonus temporaire au DD de sauvegarde de Force (2.2.2). Base : 10 + mod. For + arme. Équipement +5. Effet temporaire max +5.",
         "icon": "DD de save Force.webp",

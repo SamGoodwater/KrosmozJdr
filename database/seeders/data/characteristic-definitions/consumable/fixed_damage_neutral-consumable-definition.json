@@ -4,6 +4,7 @@
         "key": "fixed_damage_neutral_consumable",
         "name": "Dommage fixe Neutre",
         "short_name": "Do N",
+        "medium_name": null,
         "helper": "Bonus de dommage Neutre appliqué par les sous-effets de consommable.",
         "descriptions": "Bonus temporaire de dommages fixes pour cet élément, compris entre 0 et 5.",
         "icon": "dmgNeutral.webp",

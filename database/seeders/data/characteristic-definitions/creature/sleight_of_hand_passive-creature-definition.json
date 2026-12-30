@@ -4,6 +4,7 @@
         "key": "sleight_of_hand_passive_creature",
         "name": "Escamotage (passif)",
         "short_name": "Esc. pass.",
+        "medium_name": null,
         "helper": "Escamotage passif : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ta discrétion naturelle des mains.",
         "icon": "skillAgility.webp",

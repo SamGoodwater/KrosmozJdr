@@ -4,6 +4,7 @@
         "key": "performance_creature",
         "name": "Représentation",
         "short_name": "Repr.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Représentation : spectacle, musique, discours marquants. Liée à la Chance.",
         "icon": "skillChance.webp",

@@ -4,6 +4,7 @@
         "key": "armor_class_object",
         "name": "Bonus de classe d'armure",
         "short_name": "CA",
+        "medium_name": null,
         "helper": "Équipement (boucliers) : bonus à la classe d’armure (2.2.2).",
         "descriptions": "Bonus de classe d'armure conféré par l'équipement (boucliers). Il s’ajoute à ta CA selon les règles de combat (2.2.2).",
         "icon": "armorClass.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 1100,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                82
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

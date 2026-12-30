@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 2400,
         "price_custom": 8000,
-        "effect": {
-            "intelligence": 2
-        },
+        "effect": null,
         "bonus": {
             "intelligence": 2
         },

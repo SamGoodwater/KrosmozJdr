@@ -29,6 +29,23 @@ use Illuminate\Support\Carbon;
  * @property-read Scenario|null $scenario
  * @property-read Creature|null $creature
  * @property-read Creature|null $speakerCreature
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereBody($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereEditedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage wherePayload($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereRecipientUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereScenarioId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereSpeakerCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|PlayLogMessage whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class PlayLogMessage extends Model
 {

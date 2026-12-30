@@ -4,6 +4,7 @@
         "key": "save_wisdom_consumable",
         "name": "Sauvegarde Sagesse",
         "short_name": "Sav Sag",
+        "medium_name": null,
         "helper": "Bonus temporaire au jet de sauvegarde (Sagesse) quand un consommable le modifie.",
         "descriptions": "Le sort augmente ou diminue un moment ton jet de sauvegarde en Sagesse. Les règles habituelles des sauvegardes s’appliquent ; l’effet reste limité (2.2.2).",
         "icon": "saveWisdom.webp",

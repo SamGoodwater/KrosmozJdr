@@ -4,6 +4,7 @@
         "key": "investigation_passive_creature",
         "name": "Investigation (passif)",
         "short_name": "Inv. pass.",
+        "medium_name": null,
         "helper": "Investigation passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Les détails qui te sautent aux yeux.",
         "icon": "skillIntelligence.webp",

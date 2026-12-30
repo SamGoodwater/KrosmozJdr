@@ -4,6 +4,7 @@
         "key": "resistance_air_creature",
         "name": "Résistance Air %",
         "short_name": "Rés. A %",
+        "medium_name": null,
         "helper": "Résistance en % aux dégâts Air.",
         "descriptions": "Résistance relative : -100 % vulnérable, -50 % faiblesse, 0 % normale, 50 % résistante, 100 % invulnérable.",
         "icon": "resAir.webp",

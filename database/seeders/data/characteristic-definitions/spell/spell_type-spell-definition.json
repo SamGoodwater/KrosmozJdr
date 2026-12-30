@@ -4,6 +4,7 @@
         "key": "spell_type_spell",
         "name": "Type de sort",
         "short_name": "Type",
+        "medium_name": null,
         "helper": "Orientation stratégique du sort.",
         "descriptions": "Type de sort : orientation stratégique (dégâts, soin, protection, amélioration, entrave, invocation, placement, tank). Relation spell_types, plusieurs types possibles.",
         "icon": null,

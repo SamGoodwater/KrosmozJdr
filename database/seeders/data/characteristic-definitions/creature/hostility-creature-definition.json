@@ -4,6 +4,7 @@
         "key": "hostility_creature",
         "name": "Hostilité",
         "short_name": "Hostil.",
+        "medium_name": null,
         "helper": "Comportement par défaut de la créature envers les aventurier·euses (rencontre, réactions, négociation).",
         "descriptions": "Échelle du 0 au 4 : amical, curieux, neutre, hostile ou agressif. Aide le meneur à arbitrer les rencontres.",
         "icon": "hostility.webp",

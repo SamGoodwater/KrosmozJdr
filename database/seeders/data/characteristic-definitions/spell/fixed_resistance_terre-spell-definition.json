@@ -4,6 +4,7 @@
         "key": "fixed_resistance_terre_spell",
         "name": "Résistance fixe Terre",
         "short_name": "ResFix T",
+        "medium_name": null,
         "helper": "Résistance fixe Terre appliquée par les sous-effets de sort.",
         "descriptions": "Réduction fixe temporaire des dégâts de cet élément, comprise entre 0 et 10.",
         "icon": "resEarth.webp",

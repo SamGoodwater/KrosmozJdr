@@ -4,6 +4,7 @@
         "key": "soin_consumable",
         "name": "Soin",
         "short_name": "Soin",
+        "medium_name": null,
         "helper": "Points de vie rendus par un effet de soin. Conversion Dofus → Krosmoz.",
         "descriptions": "Soins (effet soigner, 3.2.4). Barèmes 5.2.3 : niv 1–3 1d4+mod, niv 16–20 5d4+mod. Plafonnés aux PV max. Souvent lié à Sagesse/Vitalité.",
         "icon": "heal.webp",

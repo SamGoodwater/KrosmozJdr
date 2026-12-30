@@ -4,6 +4,7 @@
         "key": "insight_passive_creature",
         "name": "Perspicacité (passif)",
         "short_name": "Persp. pass.",
+        "medium_name": null,
         "helper": "Perspicacité passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ce que tu devines au ton ou au regard.",
         "icon": "skillWisdom.webp",

@@ -4,6 +4,7 @@
         "key": "spell_range_max_spell",
         "name": "Portée du sort (max)",
         "short_name": "PO max",
+        "medium_name": null,
         "helper": "Portée maximale du sort en cases.",
         "descriptions": "Portée maximale en cases (3.3.2.2). DofusDB levels.0.range. 0 = auto-cible. Si portée modifiable, PO s'ajoute.",
         "icon": "range.webp",

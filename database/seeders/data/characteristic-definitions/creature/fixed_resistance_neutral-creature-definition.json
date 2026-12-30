@@ -4,6 +4,7 @@
         "key": "fixed_resistance_neutral_creature",
         "name": "Résistance fixe Neutre",
         "short_name": "Rés. N",
+        "medium_name": null,
         "helper": "Réduction fixe des dégâts Neutre. 0–10 (équip. +10, forgemagie +3).",
         "descriptions": "Réduction fixe dégâts Neutre. 0–10 (équip. +10, forgemagie +3). Soustrait avant application % (2.2.2).",
         "icon": "resNeutral.webp",

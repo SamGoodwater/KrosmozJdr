@@ -8,6 +8,7 @@ use App\Models\Entity\Creature;
 use App\Models\Entity\Scenario;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Attribution d’une créature à un joueur dans un scénario.
@@ -19,6 +20,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Scenario $scenario
  * @property-read Creature $creature
  * @property-read User $user
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereScenarioId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ScenarioCreatureUser whereUserId($value)
+ *
+ * @mixin \Eloquent
  */
 class ScenarioCreatureUser extends Model
 {

@@ -4,6 +4,7 @@
         "key": "tackle_creature",
         "name": "Tacle",
         "short_name": "Tacle",
+        "medium_name": null,
         "helper": "Garde l’ennemi collé au contact.",
         "descriptions": "Le tacle s’oppose à la fuite : Chance, équipement et entraînement décident qui cède le premier.",
         "icon": "tackle.webp",

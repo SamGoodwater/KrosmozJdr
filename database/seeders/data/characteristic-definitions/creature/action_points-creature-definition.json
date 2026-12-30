@@ -4,6 +4,7 @@
         "key": "action_points_creature",
         "name": "Points d'action",
         "short_name": "PA",
+        "medium_name": null,
         "helper": "Actions possibles chaque tour de combat.",
         "descriptions": "Les points d’action définissent combien d’actions tu peux enchaîner par tour. Ils se rechargent en début de tour tant qu’aucun effet ne te les bloque.",
         "icon": "actionPoints.webp",

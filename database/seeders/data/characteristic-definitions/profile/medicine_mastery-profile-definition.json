@@ -4,6 +4,7 @@
         "key": "medicine_mastery_profile",
         "name": "Medicine (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillWisdom.webp",

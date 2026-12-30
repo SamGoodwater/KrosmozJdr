@@ -17,12 +17,7 @@
         "auto_update": false,
         "price_calculated": 4400,
         "price_custom": 8800,
-        "effect": {
-            "strength": 3,
-            "initiative": 2,
-            "save_strength": 1,
-            "life_points_max": 4
-        },
+        "effect": null,
         "bonus": {
             "strength": 3,
             "initiative": 2,

@@ -4,6 +4,7 @@
         "key": "animal_handling_passive_creature",
         "name": "Dressage (passif)",
         "short_name": "Dress. pass.",
+        "medium_name": null,
         "helper": "Dressage passif : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ton aisance naturelle avec les bêtes.",
         "icon": "skillWisdom.webp",

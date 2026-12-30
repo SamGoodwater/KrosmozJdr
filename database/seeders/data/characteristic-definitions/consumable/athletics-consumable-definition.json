@@ -4,6 +4,7 @@
         "key": "athletics_consumable",
         "name": "Athlétisme",
         "short_name": "Athl.",
+        "medium_name": null,
         "helper": "Bonus temporaire à la compétence via sous-effet booster/retirer de consommable (3.5, 2.2.2).",
         "descriptions": "Bonus temporaire d'Athlétisme accordé par un effet de sort (booster / retirer / vol). S’ajoute à la compétence créature pendant la durée de l’effet ; plafond ±5 (aligné équipement, sans forgemagie). Distinct du bonus d’équipement (`athletics_object`).",
         "icon": "skillStrength.webp",

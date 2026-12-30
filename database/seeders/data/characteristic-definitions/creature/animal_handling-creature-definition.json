@@ -4,6 +4,7 @@
         "key": "animal_handling_creature",
         "name": "Dressage",
         "short_name": "Dress.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Dressage : calmer ou guider une bête. Liée à la Sagesse.",
         "icon": "skillWisdom.webp",

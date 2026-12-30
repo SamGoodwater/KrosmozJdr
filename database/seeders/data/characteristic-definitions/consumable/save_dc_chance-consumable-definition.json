@@ -4,6 +4,7 @@
         "key": "save_dc_chance_consumable",
         "name": "DD Cha",
         "short_name": "DD Cha",
+        "medium_name": null,
         "helper": "DD de sauvegarde de Chance conféré temporairement par un effet de consommable.",
         "descriptions": "Bonus temporaire au DD de sauvegarde de Chance (2.2.2). Base : 10 + mod. Cha + arme. Équipement +5. Effet temporaire max +5.",
         "icon": "DD de save Chance.webp",

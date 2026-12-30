@@ -4,6 +4,7 @@
         "key": "hit_bonus_spell",
         "name": "Bonus de touche",
         "short_name": "Touche",
+        "medium_name": null,
         "helper": "Bonus de touche conféré par un effet de sort.",
         "descriptions": "Bonus de touche temporaire (2.2.2). Jet : 1d20 + mod + bonus. Équipement +5, forgemagie +1. Max 5.",
         "icon": "touch.webp",

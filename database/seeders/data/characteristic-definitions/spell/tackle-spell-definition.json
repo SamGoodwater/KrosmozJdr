@@ -4,6 +4,7 @@
         "key": "tackle_spell",
         "name": "Tacle",
         "short_name": "Tacle",
+        "medium_name": null,
         "helper": "Tacle appliqué par les sous-effets de sort.",
         "descriptions": "Tacle temporaire via sous-effet (2.2.2). Jet : 1d20 + mod Chance + bonus, opposé à fuite. Équipement +8, forgemagie +2. Max 10.",
         "icon": "tackle.webp",

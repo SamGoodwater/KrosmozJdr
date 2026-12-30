@@ -4,6 +4,7 @@
         "key": "acrobatics_mastery_profile",
         "name": "Acrobatics (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillAgility.webp",

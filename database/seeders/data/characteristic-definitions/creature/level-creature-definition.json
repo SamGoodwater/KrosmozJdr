@@ -4,6 +4,7 @@
         "key": "level_creature",
         "name": "Niveau",
         "short_name": "Niv.",
+        "medium_name": null,
         "helper": "Échelle de puissance : personnages de 1 à 20, monstres de 1 à 30.",
         "descriptions": "Le niveau trace la courbe de progression : dons, points de caractéristique et menaces adaptées.",
         "icon": "level.webp",

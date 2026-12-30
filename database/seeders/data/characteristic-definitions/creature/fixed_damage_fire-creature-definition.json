@@ -4,6 +4,7 @@
         "key": "fixed_damage_fire_creature",
         "name": "Dommage fixe Feu",
         "short_name": "Dmg F",
+        "medium_name": null,
         "helper": "Bonus de dommage Feu. 0–10.",
         "descriptions": "Bonus dommages fixes Feu. 0–10 (équip. +10, forgemagie +5) (2.2.2).",
         "icon": "dmgFire.webp",

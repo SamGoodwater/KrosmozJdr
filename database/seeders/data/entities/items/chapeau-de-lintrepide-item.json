@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 550,
         "price_custom": null,
-        "effect": {
-            "athletics": 1
-        },
+        "effect": null,
         "bonus": {
             "athletics": 1
         },

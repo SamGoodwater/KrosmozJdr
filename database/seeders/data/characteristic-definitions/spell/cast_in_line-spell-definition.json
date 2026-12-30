@@ -4,6 +4,7 @@
         "key": "cast_in_line_spell",
         "name": "Lancer en ligne",
         "short_name": "En ligne",
+        "medium_name": null,
         "helper": "Le sort doit être lancé sur une ligne droite depuis le lanceur.",
         "descriptions": "Restriction tactique issue de `castInLine` dans DofusDB.",
         "icon": "sightLine.webp",

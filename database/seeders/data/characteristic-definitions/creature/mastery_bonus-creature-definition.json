@@ -4,6 +4,7 @@
         "key": "mastery_bonus_creature",
         "name": "Bonus de maîtrise",
         "short_name": "Bonus maîtrise",
+        "medium_name": null,
         "helper": "Expérience générale qui monte avec le niveau.",
         "descriptions": "Le bonus de maîtrise s’ajoute aux compétences entraînées, aux sauvegardes maîtrisées et à plusieurs sorts.",
         "icon": "masterBonus.webp",

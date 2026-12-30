@@ -4,6 +4,7 @@
         "key": "insight_mastery_profile",
         "name": "Insight (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillWisdom.webp",

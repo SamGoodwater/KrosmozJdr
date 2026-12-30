@@ -4,6 +4,7 @@
         "key": "sagesse_spell",
         "name": "Sagesse",
         "short_name": "Sag.",
+        "medium_name": null,
         "helper": "Sagesse appliquée par les sous-effets de sort.",
         "descriptions": "Augmente ou diminue temporairement la Sagesse tant que l’effet de sort dure. Lié à l’élément Perception et soins. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "wisdom.webp",

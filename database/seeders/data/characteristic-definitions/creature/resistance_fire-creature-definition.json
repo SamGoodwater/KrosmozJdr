@@ -4,6 +4,7 @@
         "key": "resistance_fire_creature",
         "name": "Résistance Feu %",
         "short_name": "Rés. F %",
+        "medium_name": null,
         "helper": "Résistance en % aux dégâts Feu. ",
         "descriptions": "Résistance relative : -100 % vulnérable, -50 % faiblesse, 0 % normale, 50 % résistante, 100 % invulnérable.",
         "icon": "resFire.webp",

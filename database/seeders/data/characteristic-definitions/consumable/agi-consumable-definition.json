@@ -4,6 +4,7 @@
         "key": "agi_consumable",
         "name": "Agilité",
         "short_name": "Agi.",
+        "medium_name": null,
         "helper": "Agilité appliquée par les sous-effets de consommable.",
         "descriptions": "Augmente ou diminue temporairement l’Agilité tant que l’effet de sort dure. Lié à l’élément Air. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "air.webp",

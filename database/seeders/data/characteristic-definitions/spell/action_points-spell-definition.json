@@ -4,6 +4,7 @@
         "key": "action_points_spell",
         "name": "Coût en PA",
         "short_name": "PA",
+        "medium_name": null,
         "helper": "Coût en PA pour lancer ce sort (colonne `spells.pa`). Ce n'est pas le retrait de PA infligé à une cible par un effet Dofus.",
         "descriptions": "Coût en PA pour lancer le sort (3.3.2.1). Base créature 6, max 12. Sorts standards 3–4 PA, puissants/zone 5 PA, réactions 2–3 PA. **Important** : l’identifiant DofusDB `1` (« actionPoints ») dans les **effets** désigne une variation de PA sur une cible ; il est résolu via les alias de conversion d’effets, distinct du coût PA affiché sur la fiche sort (`pa`).",
         "icon": "actionPoints.webp",

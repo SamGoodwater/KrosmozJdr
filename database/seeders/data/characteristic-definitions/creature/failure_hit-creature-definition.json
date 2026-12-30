@@ -4,6 +4,7 @@
         "key": "failure_hit_creature",
         "name": "Bonus d’échec",
         "short_name": "Échec",
+        "medium_name": null,
         "helper": "Élargit la zone d’échec critique sur le dé 20. Le seuil se lit sur le dé, pas sur le résultat.",
         "descriptions": "À 0, l’échec est 1- ; chaque point ouvre la plage d’un cran (2-, 3-, 4-).",
         "icon": "fail.webp",

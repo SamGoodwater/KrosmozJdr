@@ -4,6 +4,7 @@
         "key": "summoning_spell",
         "name": "Invocations",
         "short_name": "Invoc.",
+        "medium_name": null,
         "helper": "Modifie brièvement combien de créatures tu peux garder près de toi en même temps.",
         "descriptions": "Un sort peut repousser un instant ta limite d’invocations. Équipement et expérience comptent aussi ; l’effet du sort reste modeste et plafonné (2.2.2).",
         "icon": "summoning.webp",

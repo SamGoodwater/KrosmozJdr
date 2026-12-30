@@ -26,6 +26,24 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Creature $creature
  * @property-read Creature|null $caster
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereCasterCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereDuration($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereIcon($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereLabel($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect wherePayload($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereShortText($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereSourceId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereSourceType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureTemporaryEffect whereUpdatedAt($value)
+ *
+ * @mixin \Eloquent
  */
 class CreatureTemporaryEffect extends Model
 {

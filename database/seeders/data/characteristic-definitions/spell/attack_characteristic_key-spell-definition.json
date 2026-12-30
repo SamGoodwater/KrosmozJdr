@@ -4,6 +4,7 @@
         "key": "attack_characteristic_key_spell",
         "name": "Caractéristique d’attaque",
         "short_name": "Carac. att.",
+        "medium_name": null,
         "helper": "Caractéristique utilisée pour le jet d’attaque lorsque le mode est « jet d’attaque ».",
         "descriptions": "Clé de caractéristique d’attaque (`spells.attack_characteristic_key`), ex. chance, strong. Nullable si non applicable.",
         "icon": "touch.webp",

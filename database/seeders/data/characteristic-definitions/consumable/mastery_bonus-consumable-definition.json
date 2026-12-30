@@ -4,6 +4,7 @@
         "key": "mastery_bonus_consumable",
         "name": "Bonus maîtrise",
         "short_name": "Bonus maîtrise",
+        "medium_name": null,
         "helper": "Bonus de maîtrise appliqué par les sous-effets de consommable.",
         "descriptions": "Bonus de maîtrise accordé temporairement par un sort. Il s’ajoute comme le bonus de maîtrise habituel, sans dépasser la limite globale (2.2.2).",
         "icon": "masterBonus.webp",

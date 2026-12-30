@@ -4,6 +4,7 @@
         "key": "fixed_resistance_water_object",
         "name": "Bonus de résistance fixe (Eau)",
         "short_name": "Rés. E",
+        "medium_name": null,
         "helper": "Équipement (boucliers) : réduction des dégâts fixes Eau.",
         "descriptions": "Bonus de résistance fixe Eau conféré par l'équipement (boucliers). Réduit les dégâts fixes de l’élément concerné ; plafonds selon équipement et forgemagie (2.2.2).",
         "icon": "resWater.webp",
@@ -168,9 +169,7 @@
             "base_price_per_unit": 600,
             "rune_price_per_unit": 1200,
             "value_available": null,
-            "item_type_dofus_ids": [
-                82
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

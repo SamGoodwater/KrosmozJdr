@@ -4,6 +4,7 @@
         "key": "dodge_object",
         "name": "Bonus de fuite",
         "short_name": "Fuite",
+        "medium_name": null,
         "helper": "Équipement (ceintures) : bonus au jet de fuite (2.2.2).",
         "descriptions": "Bonus de fuite conféré par l’équipement (ceintures), opposé au tacle selon les règles habituelles (2.2.2).",
         "icon": "dodge.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 300,
             "rune_price_per_unit": 600,
             "value_available": null,
-            "item_type_dofus_ids": [
-                10
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

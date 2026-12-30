@@ -4,6 +4,7 @@
         "key": "save_vitality_spell",
         "name": "Sauvegarde Vitalité",
         "short_name": "Sav Vit",
+        "medium_name": null,
         "helper": "Bonus temporaire au jet de sauvegarde (Vitalité) quand un sort le modifie.",
         "descriptions": "Le sort augmente ou diminue un moment ton jet de sauvegarde en Vitalité. Les règles habituelles des sauvegardes s’appliquent ; l’effet reste limité (2.2.2).",
         "icon": "saveVitality.webp",

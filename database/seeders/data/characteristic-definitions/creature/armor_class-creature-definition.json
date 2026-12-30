@@ -4,6 +4,7 @@
         "key": "armor_class_creature",
         "name": "Classe d'armure",
         "short_name": "CA",
+        "medium_name": null,
         "helper": "Plus elle est haute, plus tu es difficile à toucher.",
         "descriptions": "La classe d’armure résume ta protection passive : ton sang-froid, ton bouclier et l’équipement qui te couvre.",
         "icon": "armorClass.webp",

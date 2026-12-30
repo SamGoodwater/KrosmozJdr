@@ -4,6 +4,7 @@
         "key": "intimidation_object",
         "name": "Bonus d'Intimidation",
         "short_name": "Intim.",
+        "medium_name": null,
         "helper": "Équipement : bonus à la compétence Intimidation sur chapeau ou cape (2.2.2).",
         "descriptions": "Bonus d'Intimidation conféré par l'équipement (chapeau ou cape). Il s’ajoute à la compétence ; les plafonds sont dans les règles d’équipement et de forgemagie (2.2.2).",
         "icon": "skillStrength.webp",
@@ -161,10 +162,7 @@
             "base_price_per_unit": 400,
             "rune_price_per_unit": 800,
             "value_available": null,
-            "item_type_dofus_ids": [
-                16,
-                17
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

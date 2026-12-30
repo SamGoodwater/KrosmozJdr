@@ -4,6 +4,7 @@
         "key": "cast_per_turn_spell",
         "name": "Lancers par tour",
         "short_name": "Lanc./tour",
+        "medium_name": null,
         "helper": "Nombre de fois que le sort peut être lancé par tour.",
         "descriptions": "Lancers max par tour (3.3.2.1). 0 = illimité. Valeurs Dofus 1–6 courantes, conservées telles quelles.",
         "icon": "castPerTurn.webp",

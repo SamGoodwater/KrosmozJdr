@@ -4,6 +4,7 @@
         "key": "resolution_mode_spell",
         "name": "Mode de résolution",
         "short_name": "Résol.",
+        "medium_name": null,
         "helper": "Comment le sort se résout au combat : jet d’attaque, sauvegarde ou réussite automatique.",
         "descriptions": "Mode de résolution (`spells.resolution_mode`) : `attack_roll`, `saving_throw` ou `auto_success`. Pas d’équivalent DofusDB direct ; défini à la conception Krosmoz ou déduit lors de l’import.",
         "icon": "icons/caracteristics/is_reaction.webp",

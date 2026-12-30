@@ -4,6 +4,7 @@
         "key": "life_points_max_object",
         "name": "Bonus de points de vie maximum",
         "short_name": "PV",
+        "medium_name": null,
         "helper": "Équipement (amulettes, anneaux, bottes et capes) : bonus aux points de vie maximum (2.2.2).",
         "descriptions": "Augmente le plafond de tes points de vie tant que tu portes l’objet ; le calcul complet est dans les règles de personnage (2.2.2).",
         "icon": "life.webp",
@@ -161,12 +162,7 @@
             "base_price_per_unit": 50,
             "rune_price_per_unit": 100,
             "value_available": null,
-            "item_type_dofus_ids": [
-                1,
-                9,
-                11,
-                17
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

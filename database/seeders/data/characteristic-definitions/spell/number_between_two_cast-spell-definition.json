@@ -4,6 +4,7 @@
         "key": "number_between_two_cast_spell",
         "name": "Délai entre deux lancers",
         "short_name": "Délai",
+        "medium_name": null,
         "helper": "Nombre de tours minimum entre deux lancers du même sort.",
         "descriptions": "Tours minimum entre deux lancers du même sort (3.3.2.1). 0 = pas de délai. Dofus 0–63.",
         "icon": "numberBetweenTowCast.webp",

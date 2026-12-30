@@ -4,6 +4,7 @@
         "key": "wisdom_object",
         "name": "Bonus de sagesse",
         "short_name": "Sag",
+        "medium_name": null,
         "helper": "Équipement (chapeaux) : bonus au score de sagesse.",
         "descriptions": "Bonus de Sagesse donné par les chapeaux. S’ajoute au score sur la fiche, dans la limite des règles (2.2.1).",
         "icon": "wisdom.webp",
@@ -175,9 +176,7 @@
             "base_price_per_unit": 600,
             "rune_price_per_unit": 1200,
             "value_available": null,
-            "item_type_dofus_ids": [
-                16
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

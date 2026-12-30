@@ -4,6 +4,7 @@
         "key": "chance_spell",
         "name": "Chance",
         "short_name": "Cha.",
+        "medium_name": null,
         "helper": "Chance appliquée par les sous-effets de sort.",
         "descriptions": "Augmente ou diminue temporairement la Chance tant que l’effet de sort dure. Lié à l’élément Eau. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "water.webp",

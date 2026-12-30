@@ -4,6 +4,7 @@
         "key": "spell_range_min_spell",
         "name": "Portée du sort (min)",
         "short_name": "PO min",
+        "medium_name": null,
         "helper": "Portée minimale du sort en cases.",
         "descriptions": "Portée minimale en cases (3.3.2.2). DofusDB levels.0.minRange. 0 = peut cibler la case du lanceur.",
         "icon": "range.webp",

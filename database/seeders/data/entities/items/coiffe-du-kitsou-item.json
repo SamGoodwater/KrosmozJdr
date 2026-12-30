@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 2100,
         "price_custom": null,
-        "effect": {
-            "vitality": 2
-        },
+        "effect": null,
         "bonus": {
             "vitality": 2
         },

@@ -4,6 +4,7 @@
         "key": "animal_handling_mastery_profile",
         "name": "Animal Handling (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillWisdom.webp",

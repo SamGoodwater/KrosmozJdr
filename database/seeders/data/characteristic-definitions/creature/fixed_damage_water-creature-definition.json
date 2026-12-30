@@ -4,6 +4,7 @@
         "key": "fixed_damage_water_creature",
         "name": "Dommage fixe Eau",
         "short_name": "Dmg E",
+        "medium_name": null,
         "helper": "Bonus de dommage Eau. 0–10.",
         "descriptions": "Bonus dommages fixes Eau. 0–10 (équip. +10, forgemagie +5) (2.2.2).",
         "icon": "dmgWater.webp",

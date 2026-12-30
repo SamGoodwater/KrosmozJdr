@@ -4,6 +4,7 @@
         "key": "sight_line_spell",
         "name": "Ligne de vue",
         "short_name": "Ligne vue",
+        "medium_name": null,
         "helper": "Si oui, le lanceur doit disposer d’une ligne de vue vers la zone cible. Si non, le sort peut être lancé sans cette contrainte.",
         "descriptions": "Ligne de vue requise (3.3.2.2). Si oui, vue dégagée vers la cible nécessaire. Si non, le sort traverse les obstacles.",
         "icon": "sightLine.webp",

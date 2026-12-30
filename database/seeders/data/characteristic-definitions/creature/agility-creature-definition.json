@@ -4,6 +4,7 @@
         "key": "agility_creature",
         "name": "Agilité",
         "short_name": "Agi",
+        "medium_name": null,
         "helper": "Dextérité, équilibre et Air.",
         "descriptions": "L’Agilité, liée à l’Air, couvre la précision et la vivacité. Elle sert aux sorts et armes d’Air, à la discrétion et à la fuite au contact.",
         "icon": "air.webp",

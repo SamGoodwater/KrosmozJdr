@@ -4,6 +4,7 @@
         "key": "range_consumable",
         "name": "Portée (bonus de PO)",
         "short_name": "PO",
+        "medium_name": null,
         "helper": "Variation de portée appliquée par les sous-effets de consommable.",
         "descriptions": "Variation PO via sous-effet (1.2.2, 2.2.2). Base créature 0, max 6 (équip +6). S'ajoute aux sorts à portée modifiable. Max 8.",
         "icon": "range.webp",

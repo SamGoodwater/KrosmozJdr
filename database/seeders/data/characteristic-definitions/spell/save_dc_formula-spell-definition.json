@@ -4,6 +4,7 @@
         "key": "save_dc_formula_spell",
         "name": "Formule du DD",
         "short_name": "DD",
+        "medium_name": null,
         "helper": "Expression du DD de sauvegarde (texte ou formule affichable).",
         "descriptions": "Formule du DD (`spells.save_dc_formula`), ex. « 8 + mod FOR + bonus maîtrise ». Conversion Dofus : non applicable.",
         "icon": "castingTime.webp",

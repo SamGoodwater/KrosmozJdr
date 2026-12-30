@@ -4,6 +4,7 @@
         "key": "nature_spell",
         "name": "Nature",
         "short_name": "Nat.",
+        "medium_name": null,
         "helper": "Bonus temporaire à la compétence via sous-effet booster/retirer de sort (3.5, 2.2.2).",
         "descriptions": "Bonus temporaire de Nature accordé par un effet de sort (booster / retirer / vol). S’ajoute à la compétence créature pendant la durée de l’effet ; plafond ±5 (aligné équipement, sans forgemagie). Distinct du bonus d’équipement (`nature_object`).",
         "icon": "skillIntelligence.webp",

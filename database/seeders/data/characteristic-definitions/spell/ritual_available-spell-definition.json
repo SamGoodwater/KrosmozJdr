@@ -4,6 +4,7 @@
         "key": "ritual_available_spell",
         "name": "Rituel disponible",
         "short_name": "Rituel",
+        "medium_name": null,
         "helper": "Indique si le sort ou la capacité peut être utilisé en mode rituel (incantation prolongée hors combat).",
         "descriptions": "Mode rituel (3.3.2.1) : sans coût PA mais temps d'incantation ≥ 10 minutes (hors combat).",
         "icon": "ritual.webp",

@@ -4,6 +4,7 @@
         "key": "weight_object",
         "name": "Poids",
         "short_name": "Poids",
+        "medium_name": null,
         "helper": "Poids en pods (ressources principalement).",
         "descriptions": "Poids en pods. Influence la charge totale du porteur.",
         "icon": "pod.webp",

@@ -4,6 +4,7 @@
         "key": "movement_points_creature",
         "name": "Points de mouvement",
         "short_name": "PM",
+        "medium_name": null,
         "helper": "Distance parcourue à chaque tour.",
         "descriptions": "Les points de mouvement mesurent ta foulée tactique sur le plateau. Ils se rechargent en début de tour ; une monture peut encore t’offrir un pas supplémentaire.",
         "icon": "movementPoints.webp",

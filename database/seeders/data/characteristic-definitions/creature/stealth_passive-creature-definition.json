@@ -4,6 +4,7 @@
         "key": "stealth_passive_creature",
         "name": "Discrétion (passif)",
         "short_name": "Discr. pass.",
+        "medium_name": null,
         "helper": "Discrétion passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ta capacité à passer pour un élément du décor.",
         "icon": "skillAgility.webp",

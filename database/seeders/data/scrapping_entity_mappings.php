@@ -1279,7 +1279,7 @@ return [
         'mapping_key' => 'res_feu',
         'from_path' => 'grades.0.fireResistance',
         'from_lang_aware' => false,
-        'characteristic_key' => null,
+        'characteristic_key' => 'resistance_fire_creature',
         'formatters' => [
             0 => [
                 'name' => 'convertCharacteristic',
@@ -1365,7 +1365,7 @@ return [
             ],
         ],
     ],
-    510 => [
+    52 => [
         'source' => 'dofusdb',
         'entity' => 'monster',
         'mapping_key' => 'failure_hit',
@@ -1388,7 +1388,7 @@ return [
             ],
         ],
     ],
-    52 => [
+    53 => [
         'source' => 'dofusdb',
         'entity' => 'monster',
         'mapping_key' => 'heal_bonus',
@@ -1411,7 +1411,7 @@ return [
             ],
         ],
     ],
-    53 => [
+    54 => [
         'source' => 'dofusdb',
         'entity' => 'panoply',
         'mapping_key' => 'dofusdb_id',
@@ -1434,7 +1434,7 @@ return [
             ],
         ],
     ],
-    54 => [
+    55 => [
         'source' => 'dofusdb',
         'entity' => 'panoply',
         'mapping_key' => 'name',
@@ -1460,7 +1460,7 @@ return [
             ],
         ],
     ],
-    55 => [
+    56 => [
         'source' => 'dofusdb',
         'entity' => 'panoply',
         'mapping_key' => 'description',
@@ -1486,7 +1486,7 @@ return [
             ],
         ],
     ],
-    56 => [
+    57 => [
         'source' => 'dofusdb',
         'entity' => 'panoply',
         'mapping_key' => 'bonus',
@@ -1509,7 +1509,7 @@ return [
             ],
         ],
     ],
-    57 => [
+    58 => [
         'source' => 'dofusdb',
         'entity' => 'panoply',
         'mapping_key' => 'item_dofusdb_ids',
@@ -1532,7 +1532,7 @@ return [
             ],
         ],
     ],
-    58 => [
+    59 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'dofusdb_id',
@@ -1555,7 +1555,7 @@ return [
             ],
         ],
     ],
-    59 => [
+    60 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'name',
@@ -1581,7 +1581,7 @@ return [
             ],
         ],
     ],
-    60 => [
+    61 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'description',
@@ -1613,7 +1613,7 @@ return [
             ],
         ],
     ],
-    61 => [
+    62 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'image',
@@ -1639,7 +1639,7 @@ return [
             ],
         ],
     ],
-    62 => [
+    63 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'pa',
@@ -1668,7 +1668,7 @@ return [
             ],
         ],
     ],
-    63 => [
+    64 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'spell_po_min',
@@ -1697,7 +1697,7 @@ return [
             ],
         ],
     ],
-    64 => [
+    65 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'spell_po_max',
@@ -1726,7 +1726,7 @@ return [
             ],
         ],
     ],
-    65 => [
+    66 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'level',
@@ -1757,7 +1757,7 @@ return [
             ],
         ],
     ],
-    66 => [
+    67 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'cast_per_turn',
@@ -1790,7 +1790,7 @@ return [
             ],
         ],
     ],
-    67 => [
+    68 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'cast_per_target',
@@ -1823,7 +1823,7 @@ return [
             ],
         ],
     ],
-    68 => [
+    69 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'sight_line',
@@ -1852,7 +1852,7 @@ return [
             ],
         ],
     ],
-    69 => [
+    70 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'cast_in_line',
@@ -1881,7 +1881,7 @@ return [
             ],
         ],
     ],
-    70 => [
+    71 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'cast_in_diagonal',
@@ -1910,7 +1910,7 @@ return [
             ],
         ],
     ],
-    71 => [
+    72 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'target_type',
@@ -1928,7 +1928,7 @@ return [
             ],
         ],
     ],
-    72 => [
+    73 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'max_stack',
@@ -1957,7 +1957,7 @@ return [
             ],
         ],
     ],
-    73 => [
+    74 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'global_cooldown',
@@ -1986,7 +1986,7 @@ return [
             ],
         ],
     ],
-    74 => [
+    75 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'number_between_two_cast',
@@ -2019,7 +2019,7 @@ return [
             ],
         ],
     ],
-    75 => [
+    76 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'po_editable',
@@ -2048,7 +2048,7 @@ return [
             ],
         ],
     ],
-    76 => [
+    77 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'category',
@@ -2077,7 +2077,7 @@ return [
             ],
         ],
     ],
-    77 => [
+    78 => [
         'source' => 'dofusdb',
         'entity' => 'spell',
         'mapping_key' => 'powerful',

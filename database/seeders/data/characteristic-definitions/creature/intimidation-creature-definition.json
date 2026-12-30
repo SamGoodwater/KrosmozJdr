@@ -4,6 +4,7 @@
         "key": "intimidation_creature",
         "name": "Intimidation",
         "short_name": "Intim.",
+        "medium_name": null,
         "helper": "Jet : Force ou Chance selon la scène, maîtrise et équipement viennent compléter le total.",
         "descriptions": "Intimidation : imposer le respect par la stature ou la menace. Liée à la Force.",
         "icon": "skillStrength.webp",

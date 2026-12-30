@@ -4,6 +4,7 @@
         "key": "hit_bonus_creature",
         "name": "Bonus de touche",
         "short_name": "Touche",
+        "medium_name": null,
         "helper": "Précision ajoutée à tes jets d’attaque.",
         "descriptions": "Ce bonus s’ajoute au dé et au modificateur lié à l’élément de ton attaque, dans la limite des règles d’équipement.",
         "icon": "touch.webp",

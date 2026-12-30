@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1100,
         "price_custom": null,
-        "effect": {
-            "agility": 1
-        },
+        "effect": null,
         "bonus": {
             "agility": 1
         },

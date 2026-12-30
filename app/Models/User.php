@@ -158,6 +158,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read Collection<int, UserFavorite> $favorites
  * @property-read int|null $favorites_count
  *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePlayLogColor($value)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable implements HasMedia, MustVerifyEmail

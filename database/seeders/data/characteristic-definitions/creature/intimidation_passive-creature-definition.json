@@ -4,6 +4,7 @@
         "key": "intimidation_passive_creature",
         "name": "Intimidation (passif)",
         "short_name": "Intim. pass.",
+        "medium_name": null,
         "helper": "Intimidation passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "La pression que tu dégages sans lever la voix.",
         "icon": "skillStrength.webp",

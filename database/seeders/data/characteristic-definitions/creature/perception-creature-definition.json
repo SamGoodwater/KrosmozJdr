@@ -4,6 +4,7 @@
         "key": "perception_creature",
         "name": "Perception",
         "short_name": "Perc.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Perception : ce que tu remarques sans effort. Liée à la Sagesse.",
         "icon": "skillWisdom.webp",

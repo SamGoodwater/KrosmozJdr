@@ -4,6 +4,7 @@
         "key": "push_distance_spell",
         "name": "Distance de repoussement",
         "short_name": "Repousse",
+        "medium_name": null,
         "helper": "Nombre de cases de repoussement.",
         "descriptions": "Repoussement : déplacement forcé à l’opposé de l’origine. Valeurs basses, équivalentes à l’attirance. 1 case = 1,5 m.",
         "icon": "range.webp",

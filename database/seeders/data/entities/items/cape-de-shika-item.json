@@ -17,10 +17,7 @@
         "auto_update": false,
         "price_calculated": 3300,
         "price_custom": 8000,
-        "effect": {
-            "chance": 3,
-            "initiative": 2
-        },
+        "effect": null,
         "bonus": {
             "chance": 3,
             "initiative": 2

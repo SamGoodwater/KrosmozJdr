@@ -4,6 +4,7 @@
         "key": "investigation_creature",
         "name": "Investigation",
         "short_name": "Inv.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Investigation : relier indices et fouilles minutieuses. Liée à l’Intelligence.",
         "icon": "skillIntelligence.webp",

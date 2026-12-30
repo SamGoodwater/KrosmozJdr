@@ -4,6 +4,7 @@
         "key": "initiative_object",
         "name": "Bonus d'initiative",
         "short_name": "Ini",
+        "medium_name": null,
         "helper": "Équipement (capes, bottes) : bonus au jet d'initiative.",
         "descriptions": "Bonus d’initiative donné par l’équipement (capes, bottes). Il s’ajoute au jet qui détermine l’ordre des tours ; les limites viennent des règles d’équipement et de forgemagie (2.2.2).",
         "icon": "initiative.webp",
@@ -212,10 +213,7 @@
             "base_price_per_unit": 100,
             "rune_price_per_unit": 200,
             "value_available": null,
-            "item_type_dofus_ids": [
-                11,
-                17
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

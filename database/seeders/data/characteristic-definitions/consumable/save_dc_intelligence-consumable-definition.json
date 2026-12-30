@@ -4,6 +4,7 @@
         "key": "save_dc_intelligence_consumable",
         "name": "DD Int",
         "short_name": "DD Int",
+        "medium_name": null,
         "helper": "DD de sauvegarde de Intelligence conféré temporairement par un effet de consommable.",
         "descriptions": "Bonus temporaire au DD de sauvegarde de Intelligence (2.2.2). Base : 10 + mod. Int + arme. Équipement +5. Effet temporaire max +5.",
         "icon": "DD de save Intel.webp",

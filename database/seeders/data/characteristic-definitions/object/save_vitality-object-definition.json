@@ -4,6 +4,7 @@
         "key": "save_vitality_object",
         "name": "Bonus de sauvegarde (Vitalité)",
         "short_name": "Sauv. Vit",
+        "medium_name": null,
         "helper": "Équipement (chapeaux) : bonus aux jets de sauvegarde en Vitalité (2.2.2).",
         "descriptions": "Bonus de sauvegarde en Vitalité conféré par l'équipement (chapeaux). S’ajoute à ton jet de sauvegarde habituel ; les limites viennent des règles d’équipement (2.2.2).",
         "icon": "saveVitality.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 800,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                16
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

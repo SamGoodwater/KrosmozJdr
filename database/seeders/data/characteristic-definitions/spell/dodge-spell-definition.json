@@ -4,6 +4,7 @@
         "key": "dodge_spell",
         "name": "Fuite",
         "short_name": "Fuite",
+        "medium_name": null,
         "helper": "Fuite appliquée par les sous-effets de sort.",
         "descriptions": "Fuite temporaire via sous-effet (2.2.2). Jet : 1d20 + mod Agilité + bonus. Équipement +8, forgemagie +2. Max 10.",
         "icon": "dodge.webp",

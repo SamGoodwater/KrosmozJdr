@@ -4,6 +4,7 @@
         "key": "target_type_spell",
         "name": "Type de cible",
         "short_name": "Cible",
+        "medium_name": null,
         "helper": "Mode global de ciblage du sort : direct, piège ou glyphe.",
         "descriptions": "Métadonnée synthétique déduite des déclencheurs du premier degré DofusDB.",
         "icon": "target.webp",

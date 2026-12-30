@@ -4,6 +4,7 @@
         "key": "movement_distance_spell",
         "name": "Distance de déplacement",
         "short_name": "Dépl.",
+        "medium_name": null,
         "helper": "Déplacement forcé ou libre en cases.",
         "descriptions": "Distance de déplacement en cases. Sert de repli lorsque le type précis (saut/téléportation/attirance/repousse) n’est pas connu. 1 case = 1,5 m.",
         "icon": "movementPoints.webp",

@@ -4,6 +4,7 @@
         "key": "fixed_resistance_neutral_object",
         "name": "Bonus de résistance fixe (Neutre)",
         "short_name": "Rés. N",
+        "medium_name": null,
         "helper": "Équipement (boucliers) : réduction des dégâts fixes Neutre.",
         "descriptions": "Bonus de résistance fixe Neutre conféré par l'équipement (boucliers). Réduit les dégâts fixes de l’élément concerné ; plafonds selon équipement et forgemagie (2.2.2).",
         "icon": "resNeutral.webp",
@@ -175,9 +176,7 @@
             "base_price_per_unit": 600,
             "rune_price_per_unit": 1200,
             "value_available": null,
-            "item_type_dofus_ids": [
-                82
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

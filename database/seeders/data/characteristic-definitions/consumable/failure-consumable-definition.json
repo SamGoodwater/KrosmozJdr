@@ -4,6 +4,7 @@
         "key": "failure_consumable",
         "name": "Échecs critiques",
         "short_name": "Échec",
+        "medium_name": null,
         "helper": "Échecs critiques appliqués par les sous-effets de consommable.",
         "descriptions": "Bonus temporaire appliqué au seuil du jet d’échec, de 0 à +5.",
         "icon": "fail.webp",

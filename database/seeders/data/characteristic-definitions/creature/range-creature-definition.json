@@ -4,6 +4,7 @@
         "key": "range_creature",
         "name": "Portée",
         "short_name": "PO",
+        "medium_name": null,
         "helper": "Allonge tes sorts quand la portée compte.",
         "descriptions": "La portée ajoutée s’ajoute aux sorts qui peuvent en bénéficier, pour toucher plus loin sans quitter une position sûre.",
         "icon": "range.webp",

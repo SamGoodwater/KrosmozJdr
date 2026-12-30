@@ -4,6 +4,7 @@
         "key": "insight_creature",
         "name": "Perspicacité",
         "short_name": "Persp.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Perspicacité : lire une intention ou un silence. Liée à la Sagesse.",
         "icon": "skillWisdom.webp",

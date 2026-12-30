@@ -4,6 +4,7 @@
         "key": "deception_mastery_profile",
         "name": "Deception (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillChance.webp",

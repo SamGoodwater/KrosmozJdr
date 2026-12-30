@@ -4,6 +4,7 @@
         "key": "history_passive_creature",
         "name": "Histoire (passif)",
         "short_name": "Hist. pass.",
+        "medium_name": null,
         "helper": "Histoire passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Les dates et légendes qui te reviennent sans effort.",
         "icon": "skillIntelligence.webp",

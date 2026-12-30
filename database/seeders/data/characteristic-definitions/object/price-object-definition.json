@@ -4,6 +4,7 @@
         "key": "price_object",
         "name": "Prix",
         "short_name": "Prix",
+        "medium_name": null,
         "helper": "Prix en kamas.",
         "descriptions": "Prix d’achat ou valeur marchande de référence pour l’objet (économie de jeu).",
         "icon": "kamas.webp",

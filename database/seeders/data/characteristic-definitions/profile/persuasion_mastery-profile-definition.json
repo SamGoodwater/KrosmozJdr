@@ -4,6 +4,7 @@
         "key": "persuasion_mastery_profile",
         "name": "Persuasion (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillChance.webp",

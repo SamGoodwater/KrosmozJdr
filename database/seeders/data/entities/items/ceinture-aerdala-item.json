@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1950,
         "price_custom": null,
-        "effect": {
-            "dodge": 3
-        },
+        "effect": null,
         "bonus": {
             "dodge": 3
         },

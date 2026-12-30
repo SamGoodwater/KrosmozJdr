@@ -4,6 +4,7 @@
         "key": "save_wisdom_mastery_profile",
         "name": "Save Wisdom (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "saveWisdom.webp",

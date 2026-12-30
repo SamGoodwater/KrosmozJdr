@@ -4,6 +4,7 @@
         "key": "save_vitality_mastery_profile",
         "name": "Save Vitality (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "saveVitality.webp",

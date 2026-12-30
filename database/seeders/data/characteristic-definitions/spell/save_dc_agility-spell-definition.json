@@ -4,6 +4,7 @@
         "key": "save_dc_agility_spell",
         "name": "DD Agi",
         "short_name": "DD Agi",
+        "medium_name": null,
         "helper": "DD de sauvegarde de Agilité conféré temporairement par un effet de sort.",
         "descriptions": "Bonus temporaire au DD de sauvegarde de Agilité (2.2.2). Base : 10 + mod. Agi + arme. Équipement +5. Effet temporaire max +5.",
         "icon": "DD de save Agi.webp",

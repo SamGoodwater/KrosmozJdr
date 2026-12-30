@@ -4,6 +4,7 @@
         "key": "max_stack_spell",
         "name": "Cumul maximal",
         "short_name": "Cumul",
+        "medium_name": null,
         "helper": "Nombre maximal de cumuls simultanés du sort ou de son effet principal.",
         "descriptions": "0 signifie que la source ne fixe pas de limite ; sinon la valeur est bornée à 10.",
         "icon": "stack.webp",

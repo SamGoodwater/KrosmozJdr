@@ -4,6 +4,7 @@
         "key": "resistance_earth_creature",
         "name": "Résistance Terre %",
         "short_name": "Rés. T %",
+        "medium_name": null,
         "helper": "Résistance en % aux dégâts Terre.",
         "descriptions": "Résistance relative : -100 % vulnérable, -50 % faiblesse, 0 % normale, 50 % résistante, 100 % invulnérable.",
         "icon": "resEarth.webp",

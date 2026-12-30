@@ -4,6 +4,7 @@
         "key": "cast_in_diagonal_spell",
         "name": "Lancer en diagonale",
         "short_name": "Diagonale",
+        "medium_name": null,
         "helper": "Le sort peut ou doit être lancé sur une diagonale.",
         "descriptions": "Restriction tactique issue de `castInDiagonal` dans DofusDB.",
         "icon": "sightLine.webp",

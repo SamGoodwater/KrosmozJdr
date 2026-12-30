@@ -4,6 +4,7 @@
         "key": "armor_class_spell",
         "name": "CA",
         "short_name": "CA",
+        "medium_name": null,
         "helper": "Classe d'armure conférée par un effet de sort.",
         "descriptions": "CA temporaire (2.2.2). Base : 10 + mod Vitalité + bouclier. Équipement +5. Effet sort max +5.",
         "icon": "armorClass.webp",

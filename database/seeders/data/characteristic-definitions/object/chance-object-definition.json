@@ -4,6 +4,7 @@
         "key": "chance_object",
         "name": "Bonus de chance",
         "short_name": "Cha",
+        "medium_name": null,
         "helper": "Équipement (capes) : bonus au score de chance.",
         "descriptions": "Bonus de Chance donné par les capes. S’ajoute au score sur la fiche, dans la limite des règles (2.2.1).",
         "icon": "water.webp",
@@ -212,9 +213,7 @@
             "base_price_per_unit": 500,
             "rune_price_per_unit": 1000,
             "value_available": null,
-            "item_type_dofus_ids": [
-                17
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

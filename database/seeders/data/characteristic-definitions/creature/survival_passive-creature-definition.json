@@ -4,6 +4,7 @@
         "key": "survival_passive_creature",
         "name": "Survie (passif)",
         "short_name": "Surv. pass.",
+        "medium_name": null,
         "helper": "Survie passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Les traces ou dangers que tu repères sans jet.",
         "icon": "skillWisdom.webp",

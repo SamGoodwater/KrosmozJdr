@@ -4,6 +4,7 @@
         "key": "rarity_consumable",
         "name": "Rareté",
         "short_name": "Rar.",
+        "medium_name": null,
         "helper": "Commun, rare, mythique, épique ou légendaire.",
         "descriptions": "Commun, peu commun, rare, très rare, légendaire, unique",
         "icon": "rarity.webp",

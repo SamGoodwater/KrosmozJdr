@@ -4,6 +4,7 @@
         "key": "nature_passive_creature",
         "name": "Nature (passif)",
         "short_name": "Nat. pass.",
+        "medium_name": null,
         "helper": "Nature passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ce que le vent ou la brousse te murmure.",
         "icon": "skillIntelligence.webp",

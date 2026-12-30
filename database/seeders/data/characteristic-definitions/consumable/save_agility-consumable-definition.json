@@ -4,6 +4,7 @@
         "key": "save_agility_consumable",
         "name": "Sauvegarde Agilité",
         "short_name": "Sav Agi",
+        "medium_name": null,
         "helper": "Bonus temporaire au jet de sauvegarde (Agilité) quand un consommable le modifie.",
         "descriptions": "Le sort augmente ou diminue un moment ton jet de sauvegarde en Agilité. Les règles habituelles des sauvegardes s’appliquent ; l’effet reste limité (2.2.2).",
         "icon": "saveAgi.webp",

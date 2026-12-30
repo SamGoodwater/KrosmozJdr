@@ -4,6 +4,7 @@
         "key": "acrobatics_passive_creature",
         "name": "Acrobaties (passif)",
         "short_name": "Acr. pass.",
+        "medium_name": null,
         "helper": "Acrobaties passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Tes réflexes d’équilibre hors jet.",
         "icon": "skillAgility.webp",

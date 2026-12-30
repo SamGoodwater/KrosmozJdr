@@ -4,6 +4,7 @@
         "key": "fixed_damage_water_spell",
         "name": "Dommage fixe Eau",
         "short_name": "Do E",
+        "medium_name": null,
         "helper": "Bonus de dommage Eau appliqué par les sous-effets de sort.",
         "descriptions": "Bonus temporaire de dommages fixes pour cet élément, compris entre 0 et 5.",
         "icon": "dmgWater.webp",

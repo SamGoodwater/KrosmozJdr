@@ -4,6 +4,7 @@
         "key": "dodge_action_points_creature",
         "name": "Esquive PA",
         "short_name": "Esq. PA",
+        "medium_name": null,
         "helper": "Résistance aux effets qui retirent des PA.",
         "descriptions": "Seuil pour ignorer les effets qui cherchent à t’arracher tes points d’action ; la Sagesse et l’équipement y contribuent.",
         "icon": "dodgeActionPoints.webp",

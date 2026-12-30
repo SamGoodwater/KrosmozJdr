@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1100,
         "price_custom": null,
-        "effect": {
-            "chance": 1
-        },
+        "effect": null,
         "bonus": {
             "chance": 1
         },

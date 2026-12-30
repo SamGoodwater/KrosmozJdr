@@ -4,6 +4,7 @@
         "key": "range_editable_spell",
         "name": "Portée modifiable",
         "short_name": "PO mod.",
+        "medium_name": null,
         "helper": "Si oui, la portée effective du sort peut être ajustée en jeu en fonction du PO du lanceur ou de la lanceuse (3.3.2.2). Si non, la portée reste celle indiquée sans cette modulation.",
         "descriptions": "Portée modifiable (3.3.2.2) : si oui, le bonus PO du lanceur (max 6, règles 2.2.2) augmente la portée. Si non, portée fixe.",
         "icon": "rangeEditable.webp",

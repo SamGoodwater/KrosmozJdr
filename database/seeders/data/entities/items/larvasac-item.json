@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 700,
         "price_custom": null,
-        "effect": {
-            "medicine": 1
-        },
+        "effect": null,
         "bonus": {
             "medicine": 1
         },

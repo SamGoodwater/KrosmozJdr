@@ -4,6 +4,7 @@
         "key": "investigation_mastery_profile",
         "name": "Investigation (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillIntelligence.webp",

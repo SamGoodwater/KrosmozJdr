@@ -4,6 +4,7 @@
         "key": "vitality_consumable",
         "name": "Vitalité",
         "short_name": "Vit.",
+        "medium_name": null,
         "helper": "Vitalité conférée par un effet de consommable.",
         "descriptions": "Augmente ou diminue temporairement la Vitalité tant que l’effet de sort dure. Liée à l’élément Vitalité et aux points de vie. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "vitality.webp",

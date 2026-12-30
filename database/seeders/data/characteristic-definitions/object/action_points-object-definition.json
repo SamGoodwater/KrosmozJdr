@@ -4,6 +4,7 @@
         "key": "action_points_object",
         "name": "Bonus de points d'action",
         "short_name": "PA",
+        "medium_name": null,
         "helper": "Équipement (amulettes) : points d'action supplémentaires (2.2.2, 4.3.4).",
         "descriptions": "Bonus de PA conféré par l'équipement (amulettes). Il s’ajoute au pool d’actions utilisé chaque tour, dans le cadre des règles (2.2.2, 4.3.4).",
         "icon": "actionPoints.webp",
@@ -175,9 +176,7 @@
             "base_price_per_unit": 1300,
             "rune_price_per_unit": 2600,
             "value_available": null,
-            "item_type_dofus_ids": [
-                1
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

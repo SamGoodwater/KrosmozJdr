@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 850,
         "price_custom": null,
-        "effect": {
-            "heal_bonus": 1
-        },
+        "effect": null,
         "bonus": {
             "heal_bonus": 1
         },

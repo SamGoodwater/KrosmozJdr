@@ -4,6 +4,7 @@
         "key": "description_consumable",
         "name": "Description",
         "short_name": "Desc.",
+        "medium_name": null,
         "helper": "Texte descriptif de l'objet (aperçu, MJ, lore).",
         "descriptions": "Description libre : mise en forme riche selon l'éditeur de la fiche objet.",
         "icon": null,

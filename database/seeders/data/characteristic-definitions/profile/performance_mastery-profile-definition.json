@@ -4,6 +4,7 @@
         "key": "performance_mastery_profile",
         "name": "Performance (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "skillChance.webp",

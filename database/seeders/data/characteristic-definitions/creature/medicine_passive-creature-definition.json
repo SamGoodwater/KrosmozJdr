@@ -4,6 +4,7 @@
         "key": "medicine_passive_creature",
         "name": "Médecine (passif)",
         "short_name": "Méd. pass.",
+        "medium_name": null,
         "helper": "Médecine passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ton flair pour un poison ou une blessure.",
         "icon": "skillWisdom.webp",

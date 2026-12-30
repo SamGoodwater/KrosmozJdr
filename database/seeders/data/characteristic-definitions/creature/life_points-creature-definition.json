@@ -4,6 +4,7 @@
         "key": "life_points_creature",
         "name": "Points de vie",
         "short_name": "PV",
+        "medium_name": null,
         "helper": "Ta réserve de vie avant l’inconscience.",
         "descriptions": "Les points de vie représentent ton état de santé au combat. Ils s’appuient sur ta Vitalité et sur les dés de vie de ta classe.",
         "icon": "life.webp",

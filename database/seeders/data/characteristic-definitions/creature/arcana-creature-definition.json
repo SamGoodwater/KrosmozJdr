@@ -4,6 +4,7 @@
         "key": "arcana_creature",
         "name": "Arcanes",
         "short_name": "Arc.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Arcanes : magie et savoirs ésotériques. Liée à l’Intelligence.",
         "icon": "skillIntelligence.webp",

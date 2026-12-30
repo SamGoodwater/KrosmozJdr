@@ -4,6 +4,7 @@
         "key": "spares_chosen_targets_spell",
         "name": "Épargne",
         "short_name": "Épargne",
+        "medium_name": null,
         "helper": "Le lanceur choisit des créatures touchées qui ne subissent aucun dégât du sort ; elles reçoivent ses autres effets.",
         "descriptions": "Booléen (`spells.spares_chosen_targets`). Règle 3.3.2.3 — Épargne.",
         "icon": "icons/caracteristics/is_reaction.webp",

@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 3850,
         "price_custom": null,
-        "effect": {
-            "fixed_damage_water": 4
-        },
+        "effect": null,
         "bonus": {
             "fixed_damage_water": 4
         },

@@ -4,6 +4,7 @@
         "key": "summoning_creature",
         "name": "Nombre d'invocations",
         "short_name": "Invoc.",
+        "medium_name": null,
         "helper": "Combien d’alliés invoqués tu peux maintenir.",
         "descriptions": "Ce plafond suit surtout ton expérience ; bagues et enchantements peuvent encore élargir ta ménagerie.",
         "icon": "summoning.webp",

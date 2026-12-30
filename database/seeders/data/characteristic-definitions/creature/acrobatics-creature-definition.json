@@ -4,6 +4,7 @@
         "key": "acrobatics_creature",
         "name": "Acrobaties",
         "short_name": "Acr.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Acrobaties : équilibre, sauts et réceptions. Liée à l’Agilité.",
         "icon": "skillAgility.webp",

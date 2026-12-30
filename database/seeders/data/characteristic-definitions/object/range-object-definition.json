@@ -4,6 +4,7 @@
         "key": "range_object",
         "name": "Bonus de portée",
         "short_name": "PO",
+        "medium_name": null,
         "helper": "Équipement (anneaux) : bonus de portée en cases (2.2.2).",
         "descriptions": "Bonus de portée conféré par l’équipement (anneaux) ; l’échelle exacte est dans les règles de combat (2.2.2).",
         "icon": "range.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 800,
             "rune_price_per_unit": 1600,
             "value_available": null,
-            "item_type_dofus_ids": [
-                9
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

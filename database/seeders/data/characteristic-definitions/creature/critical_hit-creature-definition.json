@@ -4,6 +4,7 @@
         "key": "critical_hit_creature",
         "name": "Bonus de critique",
         "short_name": "Crit",
+        "medium_name": null,
         "helper": "Abaisse le seuil naturel du critique sur le dé 20. Le seuil se lit sur le dé, pas sur le résultat.",
         "descriptions": "À 0, le critique est 20+ ; chaque point ouvre la plage d’un cran (19+, 18+, 17+).",
         "icon": "critical.webp",

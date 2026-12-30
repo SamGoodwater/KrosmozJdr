@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 700,
         "price_custom": null,
-        "effect": {
-            "initiative": 1
-        },
+        "effect": null,
         "bonus": {
             "initiative": 1
         },

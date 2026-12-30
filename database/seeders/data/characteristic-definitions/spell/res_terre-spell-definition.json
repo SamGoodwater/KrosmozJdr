@@ -4,6 +4,7 @@
         "key": "res_terre_spell",
         "name": "Résistance Terre",
         "short_name": "Res T",
+        "medium_name": null,
         "helper": "Résistance Terre appliquée par les sous-effets de sort.",
         "descriptions": "Résistance relative temporaire exprimée exclusivement avec les paliers Krosmoz −100, −50, 0, 50 ou 100.",
         "icon": "resEarth.webp",

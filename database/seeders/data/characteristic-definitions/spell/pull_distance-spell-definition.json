@@ -4,6 +4,7 @@
         "key": "pull_distance_spell",
         "name": "Distance d’attirance",
         "short_name": "Attire",
+        "medium_name": null,
         "helper": "Nombre de cases d’attirance.",
         "descriptions": "Attirance : déplacement forcé vers l’origine. Valeurs basses, équivalentes à la repousse. 1 case = 1,5 m.",
         "icon": "range.webp",

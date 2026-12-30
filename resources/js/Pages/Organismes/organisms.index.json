@@ -859,6 +859,13 @@
     "file": "entity/EntityModal.vue"
   },
   {
+    "name": "EntityLibraryPanel",
+    "description": "Visibilité Public / Grimoire et partage nominatif.",
+    "props": [],
+    "slots": [],
+    "file": "entity/EntityLibraryPanel.vue"
+  },
+  {
     "name": "EntityLanguagesEditor",
     "description": "Synchronise les langues d’une classe ou d’un monstre (ordre = ordre de la liste).",
     "props": [],

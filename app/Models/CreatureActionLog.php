@@ -21,6 +21,19 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property-read Creature $creature
  * @property-read User|null $actor
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereActorUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereCreatureId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereKind($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog wherePayload($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CreatureActionLog whereSummary($value)
+ *
+ * @mixin \Eloquent
  */
 class CreatureActionLog extends Model
 {

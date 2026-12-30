@@ -4,6 +4,7 @@
         "key": "perception_passive_creature",
         "name": "Perception (passif)",
         "short_name": "Perc. pass.",
+        "medium_name": null,
         "helper": "Perception passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ce que ton héros remarque sans lancer de dé.",
         "icon": "skillWisdom.webp",

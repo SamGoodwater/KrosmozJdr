@@ -4,6 +4,7 @@
         "key": "is_passive_spell",
         "name": "Passif",
         "short_name": "Passif",
+        "medium_name": null,
         "helper": "Capacité passive : typiquement sans coût PA/PO ni lancer d’activation (distincte des capacités activables).",
         "descriptions": "Les passifs de classe sont mis en avant sur les fiches Breed ; masqués lorsque la capacité est activable.",
         "icon": null,

@@ -4,6 +4,7 @@
         "key": "res_feu_consumable",
         "name": "Résistance Feu",
         "short_name": "Res F",
+        "medium_name": null,
         "helper": "Résistance Feu appliquée par les sous-effets de consommable.",
         "descriptions": "Résistance relative temporaire exprimée exclusivement avec les paliers Krosmoz −100, −50, 0, 50 ou 100.",
         "icon": "resFire.webp",

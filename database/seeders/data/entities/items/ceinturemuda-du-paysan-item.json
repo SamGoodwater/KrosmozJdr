@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 600,
         "price_custom": null,
-        "effect": {
-            "tackle": 1
-        },
+        "effect": null,
         "bonus": {
             "tackle": 1
         },

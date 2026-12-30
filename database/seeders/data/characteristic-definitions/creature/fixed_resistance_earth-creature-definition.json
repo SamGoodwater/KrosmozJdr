@@ -4,6 +4,7 @@
         "key": "fixed_resistance_earth_creature",
         "name": "Résistance fixe Terre",
         "short_name": "Rés. T",
+        "medium_name": null,
         "helper": "Réduction fixe des dégâts Terre. 0–10.",
         "descriptions": "Réduction fixe dégâts Terre. 0–10 (équip. +10, forgemagie +3) (2.2.2).",
         "icon": "resEarth.webp",

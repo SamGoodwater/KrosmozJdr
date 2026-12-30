@@ -4,6 +4,7 @@
         "key": "save_intelligence_mastery_profile",
         "name": "Save Intelligence (maîtrise profil)",
         "short_name": null,
+        "medium_name": null,
         "helper": null,
         "descriptions": null,
         "icon": "saveIntel.webp",

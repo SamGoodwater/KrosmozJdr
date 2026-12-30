@@ -4,6 +4,7 @@
         "key": "religion_creature",
         "name": "Religion",
         "short_name": "Rel.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Religion : rites, dieux et dogmes. Liée à l’Intelligence.",
         "icon": "skillIntelligence.webp",

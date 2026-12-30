@@ -4,6 +4,7 @@
         "key": "performance_passive_creature",
         "name": "Représentation (passif)",
         "short_name": "Repr. pass.",
+        "medium_name": null,
         "helper": "Représentation passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ta présence quand tu entres dans une pièce.",
         "icon": "skillChance.webp",

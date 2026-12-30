@@ -4,6 +4,7 @@
         "key": "arcana_passive_creature",
         "name": "Arcanes (passif)",
         "short_name": "Arc. pass.",
+        "medium_name": null,
         "helper": "Arcanes passif : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ce que tu sais reconnaître d’un sort ou d’un symbole.",
         "icon": "skillIntelligence.webp",

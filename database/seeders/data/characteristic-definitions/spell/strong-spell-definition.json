@@ -4,6 +4,7 @@
         "key": "strong_spell",
         "name": "Force",
         "short_name": "For.",
+        "medium_name": null,
         "helper": "Force appliquée par les sous-effets de sort.",
         "descriptions": "Augmente ou diminue temporairement la Force tant que l’effet de sort dure. Lié à l’élément Terre. Sur une fiche, ce score reste en pratique entre 6 et 24 (2.2.1).",
         "icon": "earth.webp",

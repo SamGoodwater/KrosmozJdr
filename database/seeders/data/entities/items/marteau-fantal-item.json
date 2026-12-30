@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1900,
         "price_custom": 8100,
-        "effect": {
-            "fixed_damage_earth": 1
-        },
+        "effect": null,
         "bonus": {
             "fixed_damage_earth": 1
         },

@@ -4,6 +4,7 @@
         "key": "jump_distance_spell",
         "name": "Distance de saut",
         "short_name": "Saut",
+        "medium_name": null,
         "helper": "Distance de saut/bond en cases.",
         "descriptions": "Saut ou bond : ignore une partie du trajet mais reste contraint par obstacles et ligne d’arrivée. 1 case = 1,5 m.",
         "icon": "movementPoints.webp",

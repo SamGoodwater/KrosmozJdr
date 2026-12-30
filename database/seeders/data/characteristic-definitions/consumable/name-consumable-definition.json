@@ -4,6 +4,7 @@
         "key": "name_consumable",
         "name": "Nom",
         "short_name": "Nom",
+        "medium_name": null,
         "helper": null,
         "descriptions": "Nom de l'objet (équipement, ressource, consommable).",
         "icon": null,

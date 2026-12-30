@@ -4,6 +4,7 @@
         "key": "is_magic_spell",
         "name": "Physique ou Wakfu",
         "short_name": "Phys. / Wakfu",
+        "medium_name": null,
         "helper": "Physique : le sort puise dans la force physique. Wakfu : le sort puise dans le Wakfu (équivalent du « magique » côté Dofus).",
         "descriptions": "Orientation du sort (3.3.2.3). Wakfu (1) : jet de sauvegarde de la cible. Physique (0) : jet de touche vs CA.",
         "icon": "spellMagic.webp",

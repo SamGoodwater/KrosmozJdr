@@ -4,6 +4,7 @@
         "key": "save_characteristic_key_spell",
         "name": "Caractéristique de sauvegarde",
         "short_name": "Sauv.",
+        "medium_name": null,
         "helper": "Caractéristique de la sauvegarde lorsque le mode est « sauvegarde ».",
         "descriptions": "Clé utilisée pour la sauvegarde (`spells.save_characteristic_key`). Nullable si le sort n’utilise pas de jet de sauvegarde.",
         "icon": "icons/caracteristics/is_reaction.webp",

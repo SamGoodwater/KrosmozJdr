@@ -4,6 +4,7 @@
         "key": "wakfu_recharge_object",
         "name": "Bonus de recharge de réserve Wakfu",
         "short_name": "Wakfu",
+        "medium_name": null,
         "helper": "Équipement (ceintures) : recharge de la réserve de Wakfu (2.2.2).",
         "descriptions": "Bonus de recharge de réserve Wakfu conféré par l'équipement (ceintures). Non forgemageable ; le détail suit la maîtrise et les règles d’équipement (2.2.2).",
         "icon": "wakfu.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 2500,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                10
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

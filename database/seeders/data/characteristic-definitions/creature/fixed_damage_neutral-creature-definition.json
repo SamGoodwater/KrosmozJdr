@@ -4,6 +4,7 @@
         "key": "fixed_damage_neutral_creature",
         "name": "Dommage fixe Neutre",
         "short_name": "Dmg N",
+        "medium_name": null,
         "helper": "Bonus de dommage Neutre. 0–10 (équip. +10, forgemagie +5).",
         "descriptions": "Bonus dommages fixes Neutre. 0–10 (équip. +10, forgemagie +5). Ajouté à chaque attaque Neutre (2.2.2).",
         "icon": "dmgNeutral.webp",

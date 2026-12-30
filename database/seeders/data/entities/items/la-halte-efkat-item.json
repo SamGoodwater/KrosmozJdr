@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1250,
         "price_custom": null,
-        "effect": {
-            "armor_class": 1
-        },
+        "effect": null,
         "bonus": {
             "armor_class": 1
         },

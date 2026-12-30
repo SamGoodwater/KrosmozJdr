@@ -4,6 +4,7 @@
         "key": "dodge_movement_points_spell",
         "name": "Esquive PM",
         "short_name": "Esq PM",
+        "medium_name": null,
         "helper": "Esquive PM conférée par un effet de sort.",
         "descriptions": "Esquive PM temporaire (2.2.2). Base : 8 + mod Sagesse. Évite retrait PM. Équipement +3, forgemagie +2.",
         "icon": "dodgeMovementPoints.webp",

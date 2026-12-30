@@ -4,6 +4,7 @@
         "key": "summoning_object",
         "name": "Bonus au nombre d'invocations",
         "short_name": "Invoc.",
+        "medium_name": null,
         "helper": "Équipement (anneaux) : invocations simultanées supplémentaires (2.2.2).",
         "descriptions": "Bonus au nombre d’invocations conféré par l’équipement (anneaux), dans la limite de ta maîtrise et des règles (2.2.2).",
         "icon": "summoning.webp",
@@ -175,9 +176,7 @@
             "base_price_per_unit": 800,
             "rune_price_per_unit": 1600,
             "value_available": null,
-            "item_type_dofus_ids": [
-                9
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

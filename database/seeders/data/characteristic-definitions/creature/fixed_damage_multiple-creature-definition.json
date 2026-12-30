@@ -4,6 +4,7 @@
         "key": "fixed_damage_multiple_creature",
         "name": "Dommage fixe Multiples",
         "short_name": "DO mult.",
+        "medium_name": null,
         "helper": "Dommage fixe multi-éléments. 0–5 (équip. +5, forgemagie +2).",
         "descriptions": "Dommage fixe multi-éléments. 0–5 (équip. +5, forgemagie +2). S'ajoutent à tous les éléments (2.2.2).",
         "icon": "dmgArme.webp",

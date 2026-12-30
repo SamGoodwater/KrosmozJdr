@@ -4,6 +4,7 @@
         "key": "chance_creature",
         "name": "Chance",
         "short_name": "Cha",
+        "medium_name": null,
         "helper": "Panache, influence et Eau.",
         "descriptions": "La Chance, liée à l’Eau, mesure le charisme et le culot. Elle sert aux sorts et armes d’Eau, à convaincre et à bloquer la fuite au contact (tacle).",
         "icon": "water.webp",

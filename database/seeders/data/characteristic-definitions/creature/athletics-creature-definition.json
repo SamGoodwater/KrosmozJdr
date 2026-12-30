@@ -4,6 +4,7 @@
         "key": "athletics_creature",
         "name": "Athlétisme",
         "short_name": "Athl.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Athlétisme : efforts physiques prolongés. Liée à la Force.",
         "icon": "skillStrength.webp",

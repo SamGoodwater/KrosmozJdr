@@ -4,6 +4,7 @@
         "key": "resistance_percent_tier_water_object",
         "name": "Bonus de résistance en % (Eau, palier)",
         "short_name": "Rés. % E",
+        "medium_name": null,
         "helper": "Équipement (boucliers) : palier de résistance en pourcentage pour cet élément.",
         "descriptions": "Réduction en pourcentage pour cet élément, portée par le bouclier. La fiche indique le palier ; le détail est dans les sous-textes et les règles de résistance.",
         "icon": null,
@@ -186,9 +187,7 @@
             "base_price_per_unit": 2500,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                82
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         },
         "panoply": {

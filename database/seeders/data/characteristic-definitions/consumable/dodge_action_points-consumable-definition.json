@@ -4,6 +4,7 @@
         "key": "dodge_action_points_consumable",
         "name": "Esquive PA",
         "short_name": "Esq PA",
+        "medium_name": null,
         "helper": "Esquive PA conférée par un effet de consommable.",
         "descriptions": "Esquive PA temporaire (2.2.2). Base : 8 + mod Sagesse. Évite retrait PA. Équipement +3, forgemagie +2.",
         "icon": "dodgeActionPoints.webp",

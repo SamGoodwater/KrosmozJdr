@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 1200,
         "price_custom": null,
-        "effect": {
-            "wisdom": 1
-        },
+        "effect": null,
         "bonus": {
             "wisdom": 1
         },

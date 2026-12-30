@@ -4,6 +4,7 @@
         "key": "duration_spell",
         "name": "Durée",
         "short_name": "Durée",
+        "medium_name": null,
         "helper": "Durée pendant laquelle le sort ou la capacité reste actif ou produit son effet.",
         "descriptions": "Durée de l'effet. Valeur texte : « 3 tours », « 24h », « concentration », « permanent ».",
         "icon": "duration.webp",

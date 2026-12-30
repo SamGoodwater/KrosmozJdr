@@ -17,12 +17,7 @@
         "auto_update": false,
         "price_calculated": 4400,
         "price_custom": 8000,
-        "effect": {
-            "intelligence": 3,
-            "initiative": 2,
-            "save_intelligence": 1,
-            "life_points_max": 4
-        },
+        "effect": null,
         "bonus": {
             "intelligence": 3,
             "initiative": 2,

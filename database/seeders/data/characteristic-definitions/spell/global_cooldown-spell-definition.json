@@ -4,6 +4,7 @@
         "key": "global_cooldown_spell",
         "name": "Délai global",
         "short_name": "Délai glob.",
+        "medium_name": null,
         "helper": "Délai partagé avant de pouvoir relancer les sorts du même groupe.",
         "descriptions": "Valeur DofusDB `globalCooldown`, normalisée entre 0 et 10 tours.",
         "icon": "numberBetweenTwoCast.webp",

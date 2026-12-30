@@ -4,6 +4,7 @@
         "key": "fixed_damage_air_creature",
         "name": "Dommage fixe Air",
         "short_name": "Dmg A",
+        "medium_name": null,
         "helper": "Bonus de dommage Air. 0–10.",
         "descriptions": "Bonus dommages fixes Air. 0–10 (équip. +10, forgemagie +5) (2.2.2).",
         "icon": "dmgAir.webp",

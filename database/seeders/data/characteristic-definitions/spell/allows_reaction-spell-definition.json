@@ -4,6 +4,7 @@
         "key": "allows_reaction_spell",
         "name": "Utilisable en réaction",
         "short_name": "Réaction",
+        "medium_name": null,
         "helper": "Indique si le sort peut être lancé en réaction : une réaction par round et par créature ; les PA dépensés ne sont pas récupérés au tour suivant.",
         "descriptions": "Utilisable en réaction (3.2.2). Hors du tour du lanceur, 1 réaction/round/créature. PA dépensés non récupérés au tour suivant. Coût 2–3 PA.",
         "icon": "icons/caracteristics/is_reaction.webp",

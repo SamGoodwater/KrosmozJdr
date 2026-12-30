@@ -4,6 +4,7 @@
         "key": "duration_consumable",
         "name": "Durée",
         "short_name": "Durée",
+        "medium_name": null,
         "helper": "Durée de l’effet une fois le consommable utilisé : Instantané, jusqu’au prochain repos long, nombre de tours…",
         "descriptions": "Durée de l’effet du consommable. Valeur texte : « Instantané », « Jusqu’au prochain repos long (8 h max) », « 3 tours », « 24h », « permanent ».",
         "icon": "duration.webp",

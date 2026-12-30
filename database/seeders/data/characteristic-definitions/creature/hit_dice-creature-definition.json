@@ -4,6 +4,7 @@
         "key": "hit_dice_creature",
         "name": "Dés de vie",
         "short_name": "Dés vie",
+        "medium_name": null,
         "helper": "Somme des dés qui gonflent tes points de vie avec la Vitalité.",
         "descriptions": "Les dés de vie reflètent la robustesse de ta classe : ils s’ajoutent à la Vitalité × 10 pour former tes PV maximum.",
         "icon": "life.webp",

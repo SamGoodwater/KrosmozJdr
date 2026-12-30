@@ -4,6 +4,7 @@
         "key": "element_spell",
         "name": "Élément",
         "short_name": "Élém.",
+        "medium_name": null,
         "helper": "Élément du sort : Neutre, Terre, Feu, Air, Eau ou combinaisons.",
         "descriptions": "Élément(s) du sort : masque 7 bits (2.2.1, 2.3.3). Neutre (1), Terre/Force (2), Feu/Intel (4), Air/Agi (8), Eau/Chance (16), Sagesse (32), Vitalité (64). Combinaisons possibles.",
         "icon": "neutral.webp",

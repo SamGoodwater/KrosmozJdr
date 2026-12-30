@@ -4,6 +4,7 @@
         "key": "fixed_resistance_air_creature",
         "name": "Résistance fixe Air",
         "short_name": "Rés. A",
+        "medium_name": null,
         "helper": "Réduction fixe des dégâts Air. 0–10.",
         "descriptions": "Réduction fixe dégâts Air. 0–10 (équip. +10, forgemagie +3) (2.2.2).",
         "icon": "resAir.webp",

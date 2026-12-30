@@ -4,6 +4,7 @@
         "key": "strength_creature",
         "name": "Force",
         "short_name": "For",
+        "medium_name": null,
         "helper": "Puissance brute, Terre et enchaînements au contact.",
         "descriptions": "La Force, liée à la Terre, mesure la puissance physique. Elle sert aux sorts et armes de Terre, aux efforts violents et à certaines résistances.",
         "icon": "earth.webp",

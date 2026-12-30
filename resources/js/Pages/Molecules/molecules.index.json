@@ -816,6 +816,13 @@
     "file": "feedback/FeedbackChatComposer.vue"
   },
   {
+    "name": "LibraryScopeToggle",
+    "description": "Bascule catalogue Public / Mon grimoire.",
+    "props": [],
+    "slots": [],
+    "file": "entity/LibraryScopeToggle.vue"
+  },
+  {
     "name": "EntityUpdateDiffView",
     "description": "Tableau avant / après d’une maj DofusDB ou d’une conversion IA. Chaque cellule changée se choisit (ancienne ou nouvelle) ; les en-têtes « Avant » / « Après » sélectionnent toute la colonne.",
     "props": [],
@@ -1357,7 +1364,7 @@
   },
   {
     "name": "SpecializationWriteMetaPanel",
-    "description": "Bandeau métadonnées « Rédaction » (niveaux, audit) pour une spécialisation.",
+    "description": "Métadonnées « Rédaction » d’une spécialisation : pleine largeur, repliées par défaut.",
     "props": [
       {
         "name": "specialization",
@@ -1799,6 +1806,34 @@
     "props": [],
     "slots": [],
     "file": "entity/shared/EntityLineRowActions.vue"
+  },
+  {
+    "name": "EntityFullMetadataBlock",
+    "description": "Bloc métadonnées des fiches Full : pleine largeur, replié par défaut.",
+    "props": [
+      {
+        "name": "show",
+        "type": "Boolean",
+        "desc": "- Afficher le bloc hors partage (défaut: true)"
+      },
+      {
+        "name": "title",
+        "type": "String",
+        "desc": "- Titre du résumé (défaut: Métadonnées)"
+      },
+      {
+        "name": "entityType",
+        "type": "String",
+        "desc": "- Type d’entité (optionnel, pour le partage)"
+      },
+      {
+        "name": "entity",
+        "type": "Object",
+        "desc": "- Fiche (optionnel, pour le partage)"
+      }
+    ],
+    "slots": [],
+    "file": "entity/shared/EntityFullMetadataBlock.vue"
   },
   {
     "name": "EntityFieldTooltip",
@@ -3393,8 +3428,14 @@
   },
   {
     "name": "BreedWriteMetaPanel",
-    "description": "Bandeau métadonnées « Rédaction » pour une classe (Breed).",
-    "props": [],
+    "description": "Métadonnées « Rédaction » d’une classe : pleine largeur, repliées par défaut.",
+    "props": [
+      {
+        "name": "breed",
+        "type": "Object",
+        "desc": "- Payload Breed"
+      }
+    ],
     "slots": [],
     "file": "entity/breed/BreedWriteMetaPanel.vue"
   },

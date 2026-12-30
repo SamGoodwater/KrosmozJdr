@@ -4,6 +4,7 @@
         "key": "dodge_movement_points_creature",
         "name": "Esquive PM",
         "short_name": "Esq. PM",
+        "medium_name": null,
         "helper": "Résistance aux effets qui retirent des PM.",
         "descriptions": "Seuil pour ignorer les effets qui veulent te couper les jambes ; la Sagesse et l’équipement y contribuent.",
         "icon": "dodgeMovementPoints.webp",

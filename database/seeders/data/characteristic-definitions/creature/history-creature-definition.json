@@ -4,6 +4,7 @@
         "key": "history_creature",
         "name": "Histoire",
         "short_name": "Hist.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Histoire : chroniques et légendes du Krosmoz. Liée à l’Intelligence.",
         "icon": "skillIntelligence.webp",

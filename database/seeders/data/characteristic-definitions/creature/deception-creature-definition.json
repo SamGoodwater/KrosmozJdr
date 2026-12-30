@@ -4,6 +4,7 @@
         "key": "deception_creature",
         "name": "Supercherie",
         "short_name": "Super.",
+        "medium_name": null,
         "helper": "Jet : Modificateur lié + maîtrise + bonus d’équipement (plafonds habituels).",
         "descriptions": "Supercherie : mensonge et bluff crédibles. Liée à la Chance.",
         "icon": "skillChance.webp",

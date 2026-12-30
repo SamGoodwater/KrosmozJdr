@@ -4,6 +4,7 @@
         "key": "level_spell",
         "name": "Niveau du sort",
         "short_name": "Niv.",
+        "medium_name": null,
         "helper": "Niveau du sort.",
         "descriptions": "Niveau requis Krosmoz du sort, compris entre 1 et 20 et obtenu depuis le niveau minimal Dofus.",
         "icon": "level.webp",

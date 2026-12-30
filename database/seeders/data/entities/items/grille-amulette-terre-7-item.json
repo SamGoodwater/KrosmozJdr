@@ -17,9 +17,7 @@
         "auto_update": false,
         "price_calculated": 2050,
         "price_custom": null,
-        "effect": {
-            "action_points": 2
-        },
+        "effect": null,
         "bonus": {
             "strength": 2
         },

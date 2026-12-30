@@ -4,6 +4,7 @@
         "key": "save_chance_object",
         "name": "Bonus de sauvegarde (Chance)",
         "short_name": "Sauv. Cha",
+        "medium_name": null,
         "helper": "Équipement (capes) : bonus aux jets de sauvegarde en Chance (2.2.2).",
         "descriptions": "Bonus de sauvegarde en Chance conféré par l'équipement (capes). S’ajoute à ton jet de sauvegarde habituel ; les limites viennent des règles d’équipement (2.2.2).",
         "icon": "saveLuck.webp",
@@ -161,9 +162,7 @@
             "base_price_per_unit": 700,
             "rune_price_per_unit": null,
             "value_available": null,
-            "item_type_dofus_ids": [
-                17
-            ],
+            "item_type_dofus_ids": null,
             "item_type_ids": null
         }
     },

@@ -4,6 +4,7 @@
         "key": "deception_passive_creature",
         "name": "Supercherie (passif)",
         "short_name": "Super. pass.",
+        "medium_name": null,
         "helper": "Supercherie passive : valeur fixe dérivée de la compétence active, sans lancer de dé.",
         "descriptions": "Ton air innocent quand on te surveille.",
         "icon": "skillChance.webp",

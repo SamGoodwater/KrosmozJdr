@@ -4,6 +4,7 @@
         "key": "wisdom_creature",
         "name": "Sagesse",
         "short_name": "Sag",
+        "medium_name": null,
         "helper": "Intuition, soins et lucidité.",
         "descriptions": "La Sagesse couvre l’intuition et la perspicacité. Elle sert aux soins, à la perception et à résister aux sorts ; elle aide aussi à esquiver les effets qui visent tes PA ou tes PM.",
         "icon": "wisdom.webp",
