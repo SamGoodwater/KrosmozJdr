@@ -146,7 +146,10 @@ class MonsterTableController extends Controller
         }
 
         $query = Monster::query()
-            ->visibleToUser($request->user())
+            ->visibleToUser($request->user());
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with([
                 'languages',
                 'creature' => fn ($q) => $q
@@ -231,6 +234,7 @@ class MonsterTableController extends Controller
         ];
         $creatureStateOptions = EntityState::options();
         $visibleMonsters = Monster::query()->visibleToUser($request->user());
+        $this->applyLibraryTableScope($visibleMonsters, $request);
         $filterOptions = [
             'size' => collect(Monster::SIZE)->map(fn ($label, $value) => ['value' => (string) $value, 'label' => (string) $label])->values()->all(),
             'is_boss' => [

@@ -4,9 +4,11 @@ namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\HasKamasPrice;
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\EffectUsage;
 use App\Models\ObjectEffect;
+use App\Models\SpellDegree;
 use App\Models\Type\ItemType;
 use App\Models\User;
 use App\Services\Characteristic\Pricing\EntityPriceRecalculator;
@@ -14,6 +16,7 @@ use Database\Factories\ItemFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Spatie\MediaLibrary\HasMedia;
@@ -100,19 +103,27 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property bool $price_total_forced
  * @property bool $price_include_bonus
  * @property bool $price_include_resources
- * @property-read Collection<int, \App\Models\SpellDegree> $degrees
+ * @property-read Collection<int, SpellDegree> $degrees
  * @property-read int|null $degrees_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item whereBonusEntries($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceFormula($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceTotalForced($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceIncludeBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Item wherePriceIncludeResources($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\Entity\Creature> $creatures
+ * @property-read int|null $creatures_count
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Item whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Item extends Model implements HasMedia
 {
     /** @use HasFactory<ItemFactory> */
-    use HasEntityImageMedia, HasFactory, HasKamasPrice, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, HasKamasPrice, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -168,6 +179,7 @@ class Item extends Model implements HasMedia
         'auto_update',
         'item_type_id',
         'created_by',
+        'is_public',
     ];
 
     /**
@@ -186,6 +198,7 @@ class Item extends Model implements HasMedia
         'read_level' => 'integer',
         'write_level' => 'integer',
         'auto_update' => 'boolean',
+        'is_public' => 'boolean',
     ];
 
     /**
@@ -233,7 +246,7 @@ class Item extends Model implements HasMedia
      */
     public function resourcesPriceKamas(): int
     {
-        return app(\App\Services\Characteristic\Pricing\EntityPriceRecalculator::class)
+        return app(EntityPriceRecalculator::class)
             ->computeItemResourcesPrice($this);
     }
 
@@ -243,6 +256,14 @@ class Item extends Model implements HasMedia
     public function panoplies()
     {
         return $this->belongsToMany(Panoply::class, 'item_panoply');
+    }
+
+    /**
+     * Créatures qui possèdent cet équipement.
+     */
+    public function creatures()
+    {
+        return $this->belongsToMany(Creature::class, 'creature_item');
     }
 
     /**
@@ -272,11 +293,11 @@ class Item extends Model implements HasMedia
     /**
      * Degrés d’effet natifs (même table que les sorts).
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany<\App\Models\SpellDegree, $this>
+     * @return MorphMany<SpellDegree, $this>
      */
     public function degrees()
     {
-        return $this->morphMany(\App\Models\SpellDegree::class, 'degreeable')->orderBy('position');
+        return $this->morphMany(SpellDegree::class, 'degreeable')->orderBy('position');
     }
 
     /**

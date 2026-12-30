@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreConditionRequest;
 use App\Http\Requests\Entity\UpdateConditionRequest;
@@ -23,6 +24,7 @@ use Inertia\Inertia;
 class ConditionController extends Controller
 {
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -88,6 +90,7 @@ class ConditionController extends Controller
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
         $condition = Condition::create($data);
 
         if ($request->header('X-Inertia')) {

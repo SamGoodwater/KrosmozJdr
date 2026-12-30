@@ -15,6 +15,7 @@ import Icon from '@/Pages/Atoms/data-display/Icon.vue';
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
@@ -97,12 +98,13 @@ const extendedFields = computed(() => {
         'description',
         'keyword',
         'is_public',
-        'read_level',
-        'write_level',
     ];
-    ['created_by', 'created_at', 'updated_at'].forEach((k) => fields.push(k));
     return fields.filter(canShowField);
 });
+
+const metadataFields = computed(() =>
+    ['read_level', 'write_level', 'created_by', 'created_at', 'updated_at'].filter(canShowField),
+);
 
 const getFieldLabel = (fieldKey) => {
     return descriptors.value?.[fieldKey]?.general?.label || fieldKey;
@@ -237,6 +239,36 @@ const handleAction = async (actionKey) => {
                 </div>
             </div>
         </div>
+
+        <EntityFullMetadataBlock :show="metadataFields.length > 0">
+            <div class="grid w-full grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div
+                    v-for="fieldKey in metadataFields"
+                    :key="fieldKey"
+                    class="p-3 bg-base-200 entity-radius-box"
+                >
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-center gap-2">
+                            <Icon
+                                :source="getFieldIcon(fieldKey)"
+                                :alt="getFieldLabel(fieldKey)"
+                                size="xs"
+                                class="text-primary-400"
+                            />
+                            <span class="text-xs text-primary-400 uppercase font-semibold">
+                                {{ getFieldLabel(fieldKey) }}
+                            </span>
+                        </div>
+                        <div class="text-primary-100 break-words">
+                            <CellRenderer
+                                :cell="getCell(fieldKey)"
+                                ui-color="primary"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </EntityFullMetadataBlock>
     </div>
 </template>
 

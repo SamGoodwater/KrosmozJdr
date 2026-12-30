@@ -2,6 +2,7 @@
 
 namespace App\Models\Entity;
 
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,12 +57,18 @@ use Illuminate\Support\Carbon;
  * @property string|null $dofusdb_id
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Panoply whereDofusdbId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Panoply visibleToUser(?\App\Models\User $user)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @method static Builder<static>|Panoply privateLibrary()
+ * @method static Builder<static>|Panoply publicCatalog()
+ * @method static Builder<static>|Panoply whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Panoply extends Model
 {
     /** @use HasFactory<\\Database\\Factories\\PanoplyFactory> */
-    use HasFactory, SoftDeletes, VisibleToViewer;
+    use HasFactory, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -87,6 +94,7 @@ class Panoply extends Model
         'write_level',
         'created_by',
         'dofusdb_id',
+        'is_public',
     ];
 
     /**
@@ -97,6 +105,7 @@ class Panoply extends Model
     protected $casts = [
         'read_level' => 'integer',
         'write_level' => 'integer',
+        'is_public' => 'boolean',
     ];
 
     /**

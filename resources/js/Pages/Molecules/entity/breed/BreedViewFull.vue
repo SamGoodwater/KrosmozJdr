@@ -24,6 +24,7 @@ import { provideCharacteristicRuntime } from "@/Composables/entity/characteristi
 import BreedElementOrientationsDisplay from "@/Pages/Molecules/entity/breed/BreedElementOrientationsDisplay.vue";
 import BreedCapabilitiesDisplay from "@/Pages/Molecules/entity/breed/BreedCapabilitiesDisplay.vue";
 import BreedVariantsDisplay from "@/Pages/Molecules/entity/breed/BreedVariantsDisplay.vue";
+import BreedWriteMetaPanel from "@/Pages/Molecules/entity/breed/BreedWriteMetaPanel.vue";
 import BreedMechanicsDisplay from "@/Pages/Molecules/entity/breed/BreedMechanicsDisplay.vue";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
 import EntityLanguagesInline from "@/Pages/Molecules/entity/language/EntityLanguagesInline.vue";
@@ -388,6 +389,8 @@ const handleAction = async (actionKey) => {
             density="full"
             :characteristic-runtime="characteristicRuntime"
         />
+
+        <BreedWriteMetaPanel v-if="inModal" :breed="breed" />
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

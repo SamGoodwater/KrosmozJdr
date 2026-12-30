@@ -3,6 +3,7 @@
 namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\SpellDegree;
 use App\Models\User;
@@ -102,12 +103,24 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCanonicalConditionId($value)
  * @property-read Collection<int, SpellDegree> $degrees
  * @property-read int|null $degrees_count
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\Entity\Campaign> $campaigns
+ * @property-read int|null $campaigns_count
+ * @property-read Collection<int, \App\Models\Entity\Capability> $capabilities
+ * @property-read int|null $capabilities_count
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @property-read Collection<int, \App\Models\Entity\Scenario> $scenarios
+ * @property-read int|null $scenarios_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Condition extends Model implements HasMedia
 {
     /** @use HasFactory<\\Database\\Factories\\Entity\\ConditionFactory> */
-    use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -144,10 +157,10 @@ class Condition extends Model implements HasMedia
     ];
 
     /** @var list<string> */
-    protected $fillable = ['dofusdb_id', 'canonical_condition_id', 'name', 'description', 'state', 'read_level', 'write_level', 'icon', 'image', 'prevents_spell_cast', 'prevents_fight', 'cant_be_moved', 'cant_be_pushed', 'cant_deal_damage', 'invulnerable', 'cant_switch_position', 'incurable', 'invulnerable_melee', 'invulnerable_range', 'cant_tackle', 'cant_be_tackled', 'display_turn_remaining', 'is_main_state', 'dissipable', 'raw', 'created_by'];
+    protected $fillable = ['dofusdb_id', 'canonical_condition_id', 'name', 'description', 'state', 'read_level', 'write_level', 'is_public', 'icon', 'image', 'prevents_spell_cast', 'prevents_fight', 'cant_be_moved', 'cant_be_pushed', 'cant_deal_damage', 'invulnerable', 'cant_switch_position', 'incurable', 'invulnerable_melee', 'invulnerable_range', 'cant_tackle', 'cant_be_tackled', 'display_turn_remaining', 'is_main_state', 'dissipable', 'raw', 'created_by'];
 
     /** @var array<string, string> */
-    protected $casts = ['dofusdb_id' => 'integer', 'canonical_condition_id' => 'integer', 'read_level' => 'integer', 'write_level' => 'integer', 'prevents_spell_cast' => 'boolean', 'prevents_fight' => 'boolean', 'cant_be_moved' => 'boolean', 'cant_be_pushed' => 'boolean', 'cant_deal_damage' => 'boolean', 'invulnerable' => 'boolean', 'cant_switch_position' => 'boolean', 'incurable' => 'boolean', 'invulnerable_melee' => 'boolean', 'invulnerable_range' => 'boolean', 'cant_tackle' => 'boolean', 'cant_be_tackled' => 'boolean', 'display_turn_remaining' => 'boolean', 'is_main_state' => 'boolean', 'dissipable' => 'boolean', 'raw' => 'array'];
+    protected $casts = ['dofusdb_id' => 'integer', 'canonical_condition_id' => 'integer', 'read_level' => 'integer', 'write_level' => 'integer', 'is_public' => 'boolean', 'prevents_spell_cast' => 'boolean', 'prevents_fight' => 'boolean', 'cant_be_moved' => 'boolean', 'cant_be_pushed' => 'boolean', 'cant_deal_damage' => 'boolean', 'invulnerable' => 'boolean', 'cant_switch_position' => 'boolean', 'incurable' => 'boolean', 'invulnerable_melee' => 'boolean', 'invulnerable_range' => 'boolean', 'cant_tackle' => 'boolean', 'cant_be_tackled' => 'boolean', 'display_turn_remaining' => 'boolean', 'is_main_state' => 'boolean', 'dissipable' => 'boolean', 'raw' => 'array'];
 
     public function createdBy()
     {
@@ -196,6 +209,21 @@ class Condition extends Model implements HasMedia
     public function spells()
     {
         return $this->belongsToMany(Spell::class, 'condition_spell')->withPivot(['application_mode', 'dofus_effect_id', 'duration', 'dispellable', 'target_mask'])->withTimestamps();
+    }
+
+    public function capabilities()
+    {
+        return $this->belongsToMany(Capability::class, 'condition_capability')->withTimestamps();
+    }
+
+    public function campaigns()
+    {
+        return $this->belongsToMany(Campaign::class, 'condition_campaign');
+    }
+
+    public function scenarios()
+    {
+        return $this->belongsToMany(Scenario::class, 'condition_scenario');
     }
 
     /**

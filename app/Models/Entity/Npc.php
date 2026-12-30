@@ -2,6 +2,7 @@
 
 namespace App\Models\Entity;
 
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Pivots\NpcSpellPivot;
 use App\Support\Npc\Career\NpcCareer;
@@ -82,12 +83,18 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereTemperament($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereWeight($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereSheetMastery($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Npc whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Npc extends Model
 {
     /** @use HasFactory<\\Database\\Factories\\NpcFactory> */
-    use HasFactory, VisibleToViewer;
+    use HasFactory, HasLibraryVisibility, VisibleToViewer;
 
     use SoftDeletes;
 
@@ -126,6 +133,7 @@ class Npc extends Model
         'state',
         'read_level',
         'write_level',
+        'is_public',
     ];
 
     /**
@@ -137,6 +145,7 @@ class Npc extends Model
         'auto_update' => 'boolean',
         'read_level' => 'integer',
         'write_level' => 'integer',
+        'is_public' => 'boolean',
         'career' => 'array',
         'stat_overrides' => 'array',
         'sheet_mastery' => 'array',

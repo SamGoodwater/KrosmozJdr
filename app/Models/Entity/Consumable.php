@@ -4,6 +4,7 @@ namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
 use App\Models\Concerns\HasKamasPrice;
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\EffectUsage;
 use App\Models\ObjectEffect;
@@ -119,12 +120,18 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePriceIncludeBonus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePriceIncludeResources($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable wherePriceTotalForced($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Consumable whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Consumable extends Model implements HasMedia
 {
     /** @use HasFactory<ConsumableFactory> */
-    use HasEntityImageMedia, HasFactory, HasKamasPrice, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, HasKamasPrice, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -177,6 +184,7 @@ class Consumable extends Model implements HasMedia
         'auto_update',
         'consumable_type_id',
         'created_by',
+        'is_public',
     ];
 
     /**
@@ -203,6 +211,7 @@ class Consumable extends Model implements HasMedia
         'read_level' => 'integer',
         'write_level' => 'integer',
         'auto_update' => 'boolean',
+        'is_public' => 'boolean',
     ];
 
     /**

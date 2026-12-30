@@ -3,6 +3,7 @@
 namespace App\Policies\Entity;
 
 use App\Models\User;
+use App\Services\Entity\EntityLibraryAccessService;
 use App\Services\EntityDisplay\EntityDisplayVisibilityService;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,11 +20,25 @@ abstract class BaseEntityPolicy
      */
     protected function isAuthor(?User $user, Model $model): bool
     {
-        if ($user === null || ! isset($model->created_by) || $model->created_by === null) {
+        if ($user === null) {
+            return false;
+        }
+
+        $library = app(EntityLibraryAccessService::class);
+        if ($library->supports($model)) {
+            return $library->isOwner($user, $model);
+        }
+
+        if (! isset($model->created_by) || $model->created_by === null) {
             return false;
         }
 
         return (int) $user->id === (int) $model->created_by;
+    }
+
+    protected function library(): EntityLibraryAccessService
+    {
+        return app(EntityLibraryAccessService::class);
     }
 
     /**
@@ -84,6 +99,10 @@ abstract class BaseEntityPolicy
             return true;
         }
 
+        if ($this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->library()->userCanViewPrivate($user, $model);
+        }
+
         if ($this->isAuthor($user, $model)) {
             return true;
         }
@@ -142,6 +161,10 @@ abstract class BaseEntityPolicy
             return true;
         }
 
+        if ($this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->library()->userCanEditPrivate($user, $model);
+        }
+
         if ($this->isAuthor($user, $model)) {
             return true;
         }
@@ -168,6 +191,10 @@ abstract class BaseEntityPolicy
      */
     public function publish(User $user, ?Model $model = null): bool
     {
+        if ($model !== null && $this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->update($user, $model);
+        }
+
         return $this->updateAny($user);
     }
 
@@ -186,6 +213,10 @@ abstract class BaseEntityPolicy
      */
     public function delete(User $user, Model $model): bool
     {
+        if ($this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->library()->userCanDeletePrivate($user, $model);
+        }
+
         return $this->update($user, $model);
     }
 

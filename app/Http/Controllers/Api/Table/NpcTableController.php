@@ -71,7 +71,10 @@ class NpcTableController extends Controller
         }
 
         $query = Npc::query()
-            ->visibleToUser($request->user())
+            ->visibleToUser($request->user());
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with([
                 'languages',
                 'breed' => fn ($q) => $q->visibleToUser($request->user())->with('capabilities'),
@@ -158,6 +161,7 @@ class NpcTableController extends Controller
             ->values()
             ->all();
         $visibleNpcs = Npc::query()->visibleToUser($request->user());
+        $this->applyLibraryTableScope($visibleNpcs, $request);
         $filterOptions = [
             'breed_id' => $breedOptions,
             'specialization_id' => $specializationOptions,

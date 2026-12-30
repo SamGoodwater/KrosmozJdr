@@ -232,11 +232,16 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     image : varchar(255)
     created_at : timestamp
     updated_at : timestamp
     deleted_at : timestamp
     created_by : bigint(20) unsigned
+  }
+  CAPABILITY_CAMPAIGN {
+    campaign_id : bigint(20) unsigned
+    capability_id : bigint(20) unsigned
   }
   CAPABILITY_CREATURE {
     capability_id : bigint(20) unsigned
@@ -267,6 +272,10 @@ erDiagram
     inherits_conditions : tinyint(1)
     created_at : timestamp
     updated_at : timestamp
+  }
+  CAPABILITY_SCENARIO {
+    scenario_id : bigint(20) unsigned
+    capability_id : bigint(20) unsigned
   }
   CAPABILITY_SPECIALIZATION {
     capability_id : bigint(20) unsigned
@@ -442,6 +451,10 @@ erDiagram
     created_at : timestamp
     updated_at : timestamp
   }
+  CONDITION_CAMPAIGN {
+    campaign_id : bigint(20) unsigned
+    condition_id : bigint(20) unsigned
+  }
   CONDITION_CAPABILITY {
     condition_id : bigint(20) unsigned
     capability_id : bigint(20) unsigned
@@ -451,6 +464,10 @@ erDiagram
   CONDITION_CREATURE {
     condition_id : bigint(20) unsigned
     creature_id : bigint(20) unsigned
+  }
+  CONDITION_SCENARIO {
+    scenario_id : bigint(20) unsigned
+    condition_id : bigint(20) unsigned
   }
   CONDITION_SPELL {
     id : bigint(20) unsigned
@@ -473,6 +490,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     icon : varchar(255)
     image : varchar(255)
     prevents_spell_cast : tinyint(1)
@@ -575,6 +593,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     dofus_version : varchar(255)
     image : varchar(255)
     auto_update : tinyint(1)
@@ -884,6 +903,16 @@ erDiagram
     created_at : timestamp
     updated_at : timestamp
   }
+  ENTITY_USER_SHARES {
+    id : bigint(20) unsigned
+    shareable_type : varchar(255)
+    shareable_id : bigint(20) unsigned
+    user_id : bigint(20) unsigned
+    permission : varchar(16)
+    granted_by : bigint(20) unsigned
+    created_at : timestamp
+    updated_at : timestamp
+  }
   FAILED_JOBS {
     id : bigint(20) unsigned
     uuid : varchar(255)
@@ -996,6 +1025,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     image : varchar(255)
     auto_update : tinyint(1)
     deleted_at : timestamp
@@ -1131,6 +1161,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     created_at : timestamp
     updated_at : timestamp
     deleted_at : timestamp
@@ -1225,6 +1256,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     created_by : bigint(20) unsigned
     created_at : timestamp
     updated_at : timestamp
@@ -1287,6 +1319,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     created_at : timestamp
     updated_at : timestamp
     deleted_at : timestamp
@@ -1779,6 +1812,7 @@ erDiagram
     state : varchar(255)
     read_level : tinyint(4)
     write_level : tinyint(4)
+    is_public : tinyint(1)
     image : varchar(255)
     image_filter : longtext
     auto_update : tinyint(1)
@@ -1871,11 +1905,15 @@ erDiagram
   CAMPAIGN_USER }o--|| USERS : "FK user_id"
   CAMPAIGNS }o--|| USERS : "FK created_by"
   CAPABILITIES }o--|| USERS : "FK created_by"
+  CAPABILITY_CAMPAIGN }o--|| CAMPAIGNS : "FK campaign_id"
+  CAPABILITY_CAMPAIGN }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_CREATURE }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_CREATURE }o--|| CREATURES : "FK creature_id"
   CAPABILITY_DEGREE_CONDITION }o--|| CAPABILITY_DEGREES : "FK capability_degree_id"
   CAPABILITY_DEGREE_CONDITION }o--|| CONDITIONS : "FK condition_id"
   CAPABILITY_DEGREES }o--|| CAPABILITIES : "FK capability_id"
+  CAPABILITY_SCENARIO }o--|| CAPABILITIES : "FK capability_id"
+  CAPABILITY_SCENARIO }o--|| SCENARIOS : "FK scenario_id"
   CAPABILITY_SPECIALIZATION }o--|| CAPABILITIES : "FK capability_id"
   CAPABILITY_SPECIALIZATION }o--|| SPECIALIZATIONS : "FK specialization_id"
   CHARACTERISTIC_CONSUMABLE }o--|| CHARACTERISTICS : "FK characteristic_id"
@@ -1892,10 +1930,14 @@ erDiagram
   CHARACTERISTIC_SPELL }o--|| SECTIONS : "FK norms_help_section_id"
   CHARACTERISTICS }o--|| CHARACTERISTICS : "FK intrinsic_characteristic_id"
   CHARACTERISTICS }o--|| CHARACTERISTICS : "FK linked_to_characteristic_id"
+  CONDITION_CAMPAIGN }o--|| CAMPAIGNS : "FK campaign_id"
+  CONDITION_CAMPAIGN }o--|| CONDITIONS : "FK condition_id"
   CONDITION_CAPABILITY }o--|| CAPABILITIES : "FK capability_id"
   CONDITION_CAPABILITY }o--|| CONDITIONS : "FK condition_id"
   CONDITION_CREATURE }o--|| CONDITIONS : "FK condition_id"
   CONDITION_CREATURE }o--|| CREATURES : "FK creature_id"
+  CONDITION_SCENARIO }o--|| CONDITIONS : "FK condition_id"
+  CONDITION_SCENARIO }o--|| SCENARIOS : "FK scenario_id"
   CONDITION_SPELL }o--|| CONDITIONS : "FK condition_id"
   CONDITION_SPELL }o--|| SPELLS : "FK spell_id"
   CONDITIONS }o--|| CONDITIONS : "FK canonical_condition_id"
@@ -1938,6 +1980,8 @@ erDiagram
   EFFECT_SUB_EFFECT }o--|| EFFECT_DEGREES : "FK effect_degree_id"
   EFFECT_SUB_EFFECT }o--|| SUB_EFFECTS : "FK sub_effect_id"
   EFFECT_USAGES }o--|| EFFECT_DEGREES : "FK effect_degree_id"
+  ENTITY_USER_SHARES }o--|| USERS : "FK granted_by"
+  ENTITY_USER_SHARES }o--|| USERS : "FK user_id"
   FEEDBACK_MESSAGES }o--|| USERS : "FK author_id"
   FEEDBACK_MESSAGES }o--|| FEEDBACK_THREADS : "FK feedback_thread_id"
   FEEDBACK_THREADS }o--|| USERS : "FK user_id"

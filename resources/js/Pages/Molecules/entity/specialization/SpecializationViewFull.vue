@@ -21,6 +21,7 @@ import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 import CreatureTraitBadges from "@/Pages/Molecules/entity/creature-trait/CreatureTraitBadges.vue";
+import SpecializationWriteMetaPanel from "@/Pages/Molecules/entity/specialization/SpecializationWriteMetaPanel.vue";
 
 const props = defineProps({
     specialization: {
@@ -208,6 +209,8 @@ const handleAction = async (actionKey) => {
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Traits</h3>
             <CreatureTraitBadges :traits="linkedCreatureTraits" show-level size="sm" />
         </div>
+
+        <SpecializationWriteMetaPanel v-if="inModal" :specialization="specialization" />
     </div>
 </template>
 

@@ -11,6 +11,7 @@ import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityPropertyDisplay from "@/Pages/Molecules/entity/shared/EntityPropertyDisplay.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import AptitudeIcon from "@/Pages/Molecules/entity/aptitude/AptitudeIcon.vue";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
@@ -271,22 +272,21 @@ const handleAction = async (actionKey) => {
             </div>
         </div>
 
-        <div
-            v-if="technicalFields.length > 0"
-            class="flex flex-wrap gap-x-6 gap-y-2 border-t border-base-300 pt-3 text-xs text-primary-200/80"
-        >
-            <EntityPropertyDisplay
-                v-for="fieldKey in technicalFields"
-                :key="fieldKey"
-                :field-key="fieldKey"
-                :entity="aptitude"
-                entity-type="aptitudes"
-                display-mode="extended"
-                :descriptors="descriptors"
-                :table-meta="tableMeta"
-                size="xs"
-            />
-        </div>
+        <EntityFullMetadataBlock :show="technicalFields.length > 0">
+            <div class="flex w-full flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
+                <EntityPropertyDisplay
+                    v-for="fieldKey in technicalFields"
+                    :key="fieldKey"
+                    :field-key="fieldKey"
+                    :entity="aptitude"
+                    entity-type="aptitudes"
+                    display-mode="extended"
+                    :descriptors="descriptors"
+                    :table-meta="tableMeta"
+                    size="xs"
+                />
+            </div>
+        </EntityFullMetadataBlock>
     </div>
 </template>
 

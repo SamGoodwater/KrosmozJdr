@@ -16,9 +16,11 @@ import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
 import EntityPropertyDisplay from "@/Pages/Molecules/entity/shared/EntityPropertyDisplay.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
+import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getConditionFieldDescriptors } from "@/Entities/condition/condition-descriptors";
@@ -71,6 +73,7 @@ const emit = defineEmits([
 ]);
 
 const { copyToClipboard } = useCopyToClipboard();
+const { dispatchEntityAction } = useEntityActionDispatcher("conditions");
 const { downloadPdf } = useDownloadPdf("condition");
 const permissions = usePermissions();
 
@@ -172,6 +175,8 @@ const handleAction = async (actionKey) => {
         case "delete":
             emit("delete", props.condition);
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.condition);
     }
 };
 </script>
@@ -267,22 +272,25 @@ const handleAction = async (actionKey) => {
             </div>
         </div>
 
-        <div
-            v-if="technicalFields.length > 0"
-            class="flex flex-wrap gap-x-6 gap-y-2 border-t border-base-300 pt-3 text-xs text-primary-200/80"
+        <EntityFullMetadataBlock
+            :show="technicalFields.length > 0"
+            entity-type="conditions"
+            :entity="condition"
         >
-            <EntityPropertyDisplay
-                v-for="fieldKey in technicalFields"
-                :key="fieldKey"
-                :field-key="fieldKey"
-                :entity="condition"
-                entity-type="conditions"
-                display-mode="extended"
-                :descriptors="descriptors"
-                :table-meta="tableMeta"
-                size="xs"
-            />
-        </div>
+            <div class="flex w-full flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
+                <EntityPropertyDisplay
+                    v-for="fieldKey in technicalFields"
+                    :key="fieldKey"
+                    :field-key="fieldKey"
+                    :entity="condition"
+                    entity-type="conditions"
+                    display-mode="extended"
+                    :descriptors="descriptors"
+                    :table-meta="tableMeta"
+                    size="xs"
+                />
+            </div>
+        </EntityFullMetadataBlock>
     </div>
 </template>
 

@@ -1,16 +1,20 @@
 <script setup>
 /**
- * Bandeau métadonnées « Rédaction » (niveaux, audit) pour une spécialisation.
+ * Métadonnées « Rédaction » d’une spécialisation : pleine largeur, repliées par défaut.
  *
  * @description
- * Affichage compact réservé aux profils autorisés à modifier l’entité ou l’ensemble
- * des spécialisations. À placer en fin de page (après sections CMS, etc.).
+ * Affiche niveaux et horodatage dans {@link EntityFullMetadataBlock}.
+ * Visible seulement si le lecteur peut modifier la fiche. À placer en fin de page.
  *
  * @props {Object} specialization - Instance ou payload `Specialization` (méthode `toCell`).
+ *
+ * @example
+ * <SpecializationWriteMetaPanel :specialization="specialization" />
  */
 import { computed } from "vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
 import CellRenderer from "@/Pages/Atoms/data-display/CellRenderer.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getSpecializationFieldDescriptors } from "@/Entities/specialization/specialization-descriptors";
 
@@ -62,16 +66,10 @@ const getCellCompact = (fieldKey) =>
 </script>
 
 <template>
-    <div
-        v-if="canViewWriteMeta && writeMetaFieldKeys.length"
-        class="rounded-box border border-base-300/50 bg-base-200/30 px-3 py-3 md:px-4"
-        role="region"
-        aria-label="Informations réservées à la rédaction"
+    <EntityFullMetadataBlock
+        :show="canViewWriteMeta && writeMetaFieldKeys.length > 0"
     >
-        <p class="mb-2 text-[10px] font-semibold uppercase tracking-widest text-base-content/45">
-            Rédaction
-        </p>
-        <div class="flex flex-wrap gap-x-3 gap-y-2">
+        <div class="flex w-full min-w-0 flex-wrap gap-x-3 gap-y-2">
             <div
                 v-for="fieldKey in writeMetaFieldKeys"
                 :key="fieldKey"
@@ -91,5 +89,5 @@ const getCellCompact = (fieldKey) =>
                 </span>
             </div>
         </div>
-    </div>
+    </EntityFullMetadataBlock>
 </template>

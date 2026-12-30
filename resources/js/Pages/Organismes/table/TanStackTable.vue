@@ -31,6 +31,8 @@ import TanStackTableSkeletonBody from "@/Pages/Molecules/table/TanStackTableSkel
 import EntityViewSkeleton from "@/Pages/Molecules/entity/shared/EntityViewSkeleton.vue";
 import TanStackTableToolbar from "@/Pages/Molecules/table/TanStackTableToolbar.vue";
 import TanStackTableFilters from "@/Pages/Molecules/table/TanStackTableFilters.vue";
+import EntityStateFilterChips from "@/Pages/Molecules/table/EntityStateFilterChips.vue";
+import { useDevice } from "@/Composables/layout/useDevice";
 import TanStackTablePagination from "@/Pages/Molecules/table/TanStackTablePagination.vue";
 import Drawer from "@/Pages/Molecules/layout/Drawer.vue";
 import { LAYOUT_FIXED_BANNER_BOTTOM_OFFSET_CLASS } from "@/Composables/layout/viewport-breakpoints";
@@ -1109,6 +1111,9 @@ const updateScreenSize = (forcedWidth = null) => {
 
 onMounted(() => {
     if (typeof document !== "undefined") document.addEventListener("click", closeMinimalContextMenu);
+    tableHostedInModal.value = Boolean(
+        tableRootRef.value?.closest?.("dialog, [role='dialog'], .modal, [data-entity-surface]"),
+    );
     reloadPresetsFromApi();
 
     if (typeof window !== "undefined") {
@@ -1932,8 +1937,36 @@ const handleRowPointer = (row, event) => {
 
 const tableRootRef = ref(null);
 const shortcutsModalOpen = ref(false);
-/** Tiroir des filtres, ouvert depuis le bouton Filtre. */
+/** Tiroir des filtres (portable ou tableau dans un modal). */
 const filtersDrawerOpen = ref(false);
+/** Panneau repliable des filtres, sous la recherche, en page large. */
+const filtersPanelOpen = ref(false);
+/** Tableau rendu dans un modal (`dialog`, surface d’entité…). */
+const tableHostedInModal = ref(false);
+const { isMobile } = useDevice();
+/** Tiroir sur portable et dans un modal ; collapse inline sinon. */
+const filtersUseDrawer = computed(() => Boolean(isMobile.value || tableHostedInModal.value));
+
+/**
+ * Ouvre ou ferme les filtres : tiroir (portable / modal) ou panneau sous la recherche.
+ */
+const toggleFiltersUi = () => {
+    if (filtersUseDrawer.value) {
+        filtersDrawerOpen.value = !filtersDrawerOpen.value;
+        filtersPanelOpen.value = false;
+        return;
+    }
+    filtersPanelOpen.value = !filtersPanelOpen.value;
+    filtersDrawerOpen.value = false;
+};
+
+watch(filtersUseDrawer, (useDrawer) => {
+    if (useDrawer) {
+        filtersPanelOpen.value = false;
+        return;
+    }
+    filtersDrawerOpen.value = false;
+});
 const selectionBarBottomClass = LAYOUT_FIXED_BANNER_BOTTOM_OFFSET_CLASS;
 
 /**
@@ -2264,6 +2297,15 @@ const handleExport = () => {
                 @refresh="handleRefresh"
                 @clear-selection="clearSelection"
             >
+                <template #search-trailing>
+                    <EntityStateFilterChips
+                        v-if="filtersEnabled && hasFilterableColumns"
+                        :columns="columnsWithoutActions"
+                        :filter-values="activeFilters"
+                        :filter-options="resolvedFilterOptions"
+                        @update:filters="setFilters"
+                    />
+                </template>
                 <template #leading>
                     <Btn
                         v-if="filtersEnabled && hasFilterableColumns"
@@ -2272,7 +2314,8 @@ const handleExport = () => {
                         :color="uiColor"
                         class="gap-2"
                         aria-label="Ouvrir les filtres"
-                        @click="filtersDrawerOpen = true"
+                        :aria-expanded="filtersUseDrawer ? filtersDrawerOpen : filtersPanelOpen"
+                        @click="toggleFiltersUi"
                     >
                         <Icon source="fa-solid fa-filter" size="sm" alt="" />
                         <span>Filtre</span>
@@ -2520,9 +2563,26 @@ const handleExport = () => {
             </div>
         </div>
 
-        <!-- Drawer filtres, depuis le haut -->
+        <!-- Filtres en collapse, sous la recherche (page large hors modal) -->
+        <div
+            v-if="filtersEnabled && hasFilterableColumns && !filtersUseDrawer && filtersPanelOpen"
+            class="relative rounded-box border border-base-content/10 px-5 py-5 bd-glass-sm bg-base-100/45"
+        >
+            <TanStackTableFilters
+                :columns="columnsWithoutActions"
+                :filter-values="activeFilters"
+                :filter-options="resolvedFilterOptions"
+                :ui-color="uiColor"
+                :entity-type="entityType"
+                :show-state-filter="false"
+                @update:filters="setFilters"
+                @reset="resetFilters"
+            />
+        </div>
+
+        <!-- Drawer filtres, depuis le haut (portable ou modal) -->
         <Drawer
-            v-if="filtersEnabled && hasFilterableColumns"
+            v-if="filtersEnabled && hasFilterableColumns && filtersUseDrawer"
             v-model="filtersDrawerOpen"
             side="top"
             portal
@@ -2530,8 +2590,9 @@ const handleExport = () => {
             aria-label="Filtres du tableau"
         >
             <template #sidebar>
-                <div class="flex max-h-[min(80dvh,36rem)] min-h-0 w-full flex-col bg-base-100">
-                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2">
+                <div class="w-full px-4 pb-4 pt-[max(1.15rem,env(safe-area-inset-top,0px))]">
+                    <div class="flex max-h-[min(78dvh,36rem)] min-h-0 w-full flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-100/50 shadow-xl bd-glass-sm">
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-content/10 px-4 py-3">
                         <h2 class="text-sm font-semibold">Filtres</h2>
                         <div class="flex items-center gap-1">
                             <Btn
@@ -2562,7 +2623,7 @@ const handleExport = () => {
                             </Btn>
                         </div>
                     </div>
-                    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+                    <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
                         <div v-if="presetsEnabled && showPresetPanel" class="mb-3 space-y-2">
                             <div v-if="activePreset" class="flex flex-wrap items-center gap-2 text-xs">
                                 <span class="badge badge-soft badge-primary">
@@ -2600,11 +2661,12 @@ const handleExport = () => {
                             :ui-color="uiColor"
                             :entity-type="entityType"
                             :show-heading="false"
+                            :show-state-filter="false"
                             @update:filters="setFilters"
                             @reset="resetFilters"
                         />
                     </div>
-                    <div class="flex shrink-0 gap-2 border-t border-base-300 px-3 py-2">
+                    <div class="flex shrink-0 gap-2 border-t border-base-content/10 px-4 py-3">
                         <Btn
                             size="sm"
                             variant="ghost"
@@ -2623,6 +2685,7 @@ const handleExport = () => {
                         >
                             Voir résultats
                         </Btn>
+                    </div>
                     </div>
                 </div>
             </template>

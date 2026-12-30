@@ -46,6 +46,7 @@ import CreatureMasteriesRead from "@/Pages/Molecules/entity/shared/CreatureMaste
 import NpcGrimoireRead from "@/Pages/Molecules/entity/npc/NpcGrimoireRead.vue";
 import NpcKitRead from "@/Pages/Molecules/entity/npc/NpcKitRead.vue";
 import ShopViewText from "@/Pages/Molecules/entity/shop/ShopViewText.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import RichTextReadonlyView from "@/Pages/Molecules/data-display/RichTextReadonlyView.vue";
 import { specializationSlugFromName } from "@/Utils/entity/specializationStyles";
 import { creatureHeaderUnknownToDash } from "@/Utils/entity/creatureSheetHeader";
@@ -520,6 +521,8 @@ const handleAction = async (actionKey) => {
                 await playLog.unassignCreature(creatureIdForStats.value);
             }
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.npc);
     }
 };
 
@@ -794,10 +797,25 @@ async function onPlayAssignTo(userId) {
         </section>
 
         <div
-            v-if="(technicalFields.length > 0 || userCanEditFields.length > 0) || (canShowField('npc_summary_relations') && hasRelationsChips)"
-            class="grid grid-cols-1 gap-3 border-t border-base-300 pt-3 xl:grid-cols-2 xl:items-start"
+            v-if="canShowField('npc_summary_relations') && hasRelationsChips"
+            class="w-full min-w-0 rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
         >
-            <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="min-w-0">
+            <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
+                Relations & contenus
+            </p>
+            <CellRenderer
+                :cell="getCell('npc_summary_relations')"
+                ui-color="primary"
+                class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
+            />
+        </div>
+
+        <EntityFullMetadataBlock
+            :show="technicalFields.length > 0 || userCanEditFields.length > 0"
+            entity-type="npcs"
+            :entity="npc"
+        >
+            <div class="min-w-0 w-full">
                 <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
                     <template v-for="fieldKey in technicalFields" :key="fieldKey">
                         <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
@@ -849,21 +867,7 @@ async function onPlayAssignTo(userId) {
                     </div>
                 </div>
             </div>
-
-            <div
-                v-if="canShowField('npc_summary_relations') && hasRelationsChips"
-                class="min-w-0 rounded-lg border border-base-300/50 bg-base-100/15 p-2.5"
-            >
-                <p class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-primary-400">
-                    Relations & contenus
-                </p>
-                <CellRenderer
-                    :cell="getCell('npc_summary_relations')"
-                    ui-color="primary"
-                    class="text-sm [&_.inline-flex]:max-w-full [&_.inline-flex]:flex-wrap"
-                />
-            </div>
-        </div>
+        </EntityFullMetadataBlock>
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

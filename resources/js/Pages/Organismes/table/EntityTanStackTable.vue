@@ -15,7 +15,7 @@
  * @see docs/frontend/README.md
  */
 
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { normalizeIndexTableFilters } from "@/Composables/entity/useEntityIndexTableFilters";
 import TanStackTable from "@/Pages/Organismes/table/TanStackTable.vue";
 import { resolveEntityViewComponentSync } from "@/Utils/entity/resolveEntityViewComponent.js";
@@ -26,6 +26,7 @@ import { tableInitialServerSort } from "@/Utils/table/tableInitialSort";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import EntityDofusdbRefreshPanel from "@/Pages/Molecules/entity/EntityDofusdbRefreshPanel.vue";
 import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
+import { LIBRARY_COPIED_EVENT } from "@/Composables/entity/useLibraryCatalog";
 
 const props = defineProps({
     entityType: { type: String, required: true },
@@ -69,6 +70,10 @@ const props = defineProps({
      * Filtres initiaux (query string Inertia → UI + fetch API en mode serverSide).
      */
     initialFilterValues: { type: Object, default: () => ({}) },
+    /**
+     * Query API additionnelle (ex. library_scope).
+     */
+    extraQuery: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits([
@@ -110,13 +115,41 @@ onMounted(() => {
     }
 });
 
+watch(
+    () => props.initialFilterValues,
+    (next) => {
+        const initial = normalizeIndexTableFilters(next);
+        if (!props.serverSide || Object.keys(initial).length === 0) {
+            return;
+        }
+        mergeParams({
+            filters: { ...(serverParams.value?.filters || {}), ...initial },
+            page: 1,
+        });
+    },
+    { deep: true },
+);
+
+function appendExtraQuery(url) {
+    const base = String(url || "").trim();
+    if (!base) return "";
+    const extra = props.extraQuery && typeof props.extraQuery === "object" ? props.extraQuery : {};
+    const entries = Object.entries(extra).filter(([, value]) => value !== null && value !== undefined && value !== "");
+    if (entries.length === 0) return base;
+    const join = base.includes("?") ? "&" : "?";
+    const qs = entries
+        .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+        .join("&");
+    return `${base}${join}${qs}`;
+}
+
 /** URL de fetch : statique (serverUrl) ou construite via useTableServerParams. */
 const effectiveServerUrl = computed(() => {
     if (!isServerEnabled.value) return "";
     if (props.serverSide && props.serverBaseUrl) {
-        return buildFetchUrl(serverParams.value, props.serverBaseUrl, props.refreshToken);
+        return appendExtraQuery(buildFetchUrl(serverParams.value, props.serverBaseUrl, props.refreshToken));
     }
-    return String(props.serverUrl || "").trim();
+    return appendExtraQuery(String(props.serverUrl || "").trim());
 });
 
 const loading = ref(false);
@@ -300,7 +333,7 @@ async function fetchServer() {
 }
 
 watch(
-    () => (props.serverSide ? effectiveServerUrl.value : props.serverUrl),
+    () => (isServerEnabled.value ? effectiveServerUrl.value : props.serverUrl),
     () => fetchServer(),
     { immediate: true },
 );
@@ -335,8 +368,27 @@ const handleAction = (actionKey, entity, row) => {
         dispatchEntityAction("refresh", entity);
         return;
     }
+    if (actionKey === "copy-to-library") {
+        void dispatchEntityAction("copy-to-library", entity);
+        return;
+    }
     emit("action", actionKey, entity, row);
 };
+
+/**
+ * Recharge le tableau après une copie vers le grimoire (minimal, modal, header).
+ */
+const onLibraryCopied = () => {
+    void handleRefresh();
+};
+
+onMounted(() => {
+    window.addEventListener(LIBRARY_COPIED_EVENT, onLibraryCopied);
+});
+
+onUnmounted(() => {
+    window.removeEventListener(LIBRARY_COPIED_EVENT, onLibraryCopied);
+});
 
 const handleDownloadSelectionPdf = async () => {
     if (!canDownloadSelectionPdf.value) return;

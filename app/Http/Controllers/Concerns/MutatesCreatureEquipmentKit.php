@@ -11,6 +11,7 @@ use App\Models\Entity\Npc;
 use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureEquipmentKit;
 use App\Services\Creature\CreatureKitSnapshot;
+use App\Services\Entity\EntityLibraryAccessService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,9 @@ trait MutatesCreatureEquipmentKit
             ? (bool) $validated['equip']
             : true;
         $slotIndex = array_key_exists('slot_index', $validated) ? $validated['slot_index'] : null;
+
+        app(EntityLibraryAccessService::class)
+            ->assertCreatureMayLink($creature, 'items', $ids);
 
         foreach ($ids as $itemId) {
             $item = Item::query()->with('itemType')->findOrFail($itemId);

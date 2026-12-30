@@ -18,6 +18,7 @@ import CellRenderer from '@/Pages/Atoms/data-display/CellRenderer.vue';
 import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import EntityViewHeader from '@/Pages/Molecules/entity/shared/EntityViewHeader.vue';
+import EntityFullMetadataBlock from '@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue';
 import ImageViewer from '@/Pages/Molecules/data-display/ImageViewer.vue';
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
@@ -97,6 +98,16 @@ const ctx = computed(() => ({
 }));
 
 const descriptors = computed(() => getConsumableFieldDescriptors(ctx.value));
+
+/** Bloc métadonnées : visible si droit d’écriture catalogue. */
+const userCanEdit = computed(
+    () => permissions.can('consumables', 'updateAny') || permissions.can('consumables', 'manageAny'),
+);
+
+const autoUpdateValue = computed(() => {
+    const v = props.consumable?.auto_update ?? props.consumable?._data?.auto_update;
+    return typeof v === 'boolean' ? v : null;
+});
 
 const ingredients = computed(() => {
     const raw = props.consumable?.resources ?? props.consumable?._data?.resources ?? [];
@@ -248,6 +259,8 @@ const handleAction = async (actionKey) => {
         case 'delete':
             emit('delete', props.consumable);
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.consumable);
     }
 };
 </script>
@@ -420,6 +433,67 @@ const handleAction = async (actionKey) => {
             <h3 class="text-xs font-semibold uppercase tracking-wide text-primary-300">Ingrédients</h3>
             <ResourceIngredientsList :ingredients="ingredients" />
         </div>
+
+        <EntityFullMetadataBlock
+            :show="userCanEdit && (canShowField('read_level') || canShowField('write_level') || canShowField('dofusdb_id') || canShowField('auto_update') || canShowField('created_by') || canShowField('created_at') || canShowField('updated_at'))"
+            entity-type="consumables"
+            :entity="consumable"
+        >
+            <div class="flex w-full flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
+                <template v-for="fieldKey in ['dofusdb_id', 'created_by', 'created_at', 'updated_at']" :key="fieldKey">
+                    <Tooltip v-if="canShowField(fieldKey)" :content="getFieldTooltip(fieldKey)" placement="top">
+                        <div class="inline-flex items-center gap-2 min-w-0">
+                            <Icon
+                                :source="getFieldIcon(fieldKey)"
+                                :alt="getFieldLabel(fieldKey)"
+                                size="xs"
+                                class="text-primary-300 flex-shrink-0"
+                                :style="getFieldIconStyle(fieldKey)"
+                            />
+                            <span class="uppercase tracking-wide text-primary-300">{{ getFieldLabel(fieldKey) }}</span>
+                            <span class="min-w-0 break-words">
+                                <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
+                            </span>
+                        </div>
+                    </Tooltip>
+                </template>
+                <template v-for="fieldKey in ['read_level', 'write_level']" :key="`perm-${fieldKey}`">
+                    <Tooltip v-if="canShowField(fieldKey)" :content="getFieldTooltip(fieldKey)" placement="top">
+                        <div class="inline-flex items-center gap-2 min-w-0">
+                            <Icon
+                                :source="getFieldIcon(fieldKey)"
+                                :alt="getFieldLabel(fieldKey)"
+                                size="xs"
+                                class="text-primary-300 flex-shrink-0"
+                                :style="getFieldIconStyle(fieldKey)"
+                            />
+                            <span class="uppercase tracking-wide text-primary-300">{{ getFieldLabel(fieldKey) }}</span>
+                            <Badge
+                                :color="getBadgeColor(fieldKey)"
+                                :auto-label="getBadgeAutoParams(fieldKey).autoLabel"
+                                :auto-scheme="getBadgeAutoParams(fieldKey).autoScheme"
+                                :auto-tone="getBadgeAutoParams(fieldKey).autoTone"
+                                size="sm"
+                            >
+                                <CellRenderer :cell="asTextCell(getCell(fieldKey))" ui-color="primary" />
+                            </Badge>
+                        </div>
+                    </Tooltip>
+                </template>
+                <div v-if="canShowField('auto_update')" class="inline-flex items-center gap-2">
+                    <Icon source="fa-solid fa-arrows-rotate" size="xs" class="text-primary-300" />
+                    <span class="uppercase tracking-wide text-primary-300">Auto-update</span>
+                    <Icon
+                        v-if="autoUpdateValue !== null"
+                        :source="autoUpdateValue ? 'fa-solid fa-check' : 'fa-solid fa-xmark'"
+                        :alt="autoUpdateValue ? 'Oui' : 'Non'"
+                        size="sm"
+                        :class="autoUpdateValue ? 'text-success-800' : 'text-error-800'"
+                    />
+                    <span v-else>—</span>
+                </div>
+            </div>
+        </EntityFullMetadataBlock>
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

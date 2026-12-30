@@ -21,6 +21,9 @@ import Btn from "@/Pages/Atoms/action/Btn.vue";
 import { useEntitySurfaceStore } from "@/Composables/store/useEntitySurfaceStore";
 import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
 import ConfirmModal from "@/Pages/Molecules/action/ConfirmModal.vue";
+import LibraryScopeToggle from "@/Pages/Molecules/entity/LibraryScopeToggle.vue";
+import { useLibraryCatalog } from "@/Composables/entity/useLibraryCatalog";
+import { isLibraryEntityType } from "@/Utils/entity/libraryEntityTypes";
 
 /**
  * Virtualisation client (TanStackTable) — activée uniquement dans les sections CMS.
@@ -39,6 +42,14 @@ const props = defineProps({
 });
 
 const entityType = computed(() => String(props.settings?.entity || props.data?.entity || "spells"));
+const {
+    libraryScope,
+    showToggle,
+    extraQuery,
+    scopeTableFilters,
+    afterCreated: afterLibraryCreated,
+    setScope,
+} = useLibraryCatalog(entityType);
 
 const filters = computed(() => {
     const raw = props.settings?.filters ?? props.data?.filters;
@@ -52,7 +63,10 @@ const filters = computed(() => {
     return typeof raw === "object" && raw !== null ? raw : {};
 });
 
-const initialFilterValues = computed(() => normalizeIndexTableFilters(filters.value));
+const initialFilterValues = computed(() => ({
+    ...normalizeIndexTableFilters(filters.value),
+    ...(isLibraryEntityType(entityType.value) ? scopeTableFilters.value : {}),
+}));
 
 const entityConfig = computed(() => getEntityConfig(entityType.value));
 
@@ -204,8 +218,9 @@ const handleCloseCreateModal = () => {
     createModalOpen.value = false;
 };
 
-const handleEntityCreated = () => {
+const handleEntityCreated = (created) => {
     createModalOpen.value = false;
+    afterLibraryCreated(created);
     refreshToken.value += 1;
 };
 </script>
@@ -218,8 +233,14 @@ const handleEntityCreated = () => {
         </div>
 
         <template v-else>
-            <div v-if="canCreate" class="mb-3 flex justify-end">
+            <div v-if="canCreate || (isLibraryEntityType(entityType) && showToggle)" class="mb-3 flex flex-wrap items-center justify-end gap-2">
+                <LibraryScopeToggle
+                    :scope="libraryScope"
+                    :visible="showToggle"
+                    @update:scope="setScope"
+                />
                 <Btn
+                    v-if="canCreate"
                     color="primary"
                     data-testid="library-create-entity"
                     @click="handleCreate"
@@ -234,6 +255,7 @@ const handleEntityCreated = () => {
                 :config="tableConfig"
                 server-side
                 :server-base-url="serverBaseUrl"
+                :extra-query="isLibraryEntityType(entityType) ? extraQuery : {}"
                 :initial-filter-values="initialFilterValues"
                 :response-adapter="responseAdapter"
                 :refresh-token="refreshToken"

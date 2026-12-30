@@ -49,6 +49,7 @@ class ItemFactory extends Factory
             'auto_update' => fake()->boolean(80),
             'item_type_id' => null, // Peut être défini dans le seeder
             'created_by' => User::factory(),
+            'is_public' => true,
         ];
     }
 }

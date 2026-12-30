@@ -64,6 +64,9 @@ const logout = () => {
             <GlassMenuItem route="user.show" icon="fa-user" icon-alt="" hover3d>
                 Mon compte
             </GlassMenuItem>
+            <GlassMenuItem route="user-library.index" icon="fa-book" icon-alt="" hover3d>
+                Mon grimoire
+            </GlassMenuItem>
             <GlassMenuItem href="/feedback" icon="fa-comments" icon-alt="" hover3d>
                 Mes retours
             </GlassMenuItem>

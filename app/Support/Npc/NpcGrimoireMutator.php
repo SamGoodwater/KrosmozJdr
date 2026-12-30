@@ -9,6 +9,7 @@ use App\Models\Entity\Capability;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Spell;
 use App\Models\User;
+use App\Services\Entity\EntityLibraryAccessService;
 use App\Support\Entity\ItemBonusEntries;
 use App\Support\Npc\Career\NpcCareer;
 use App\Support\Npc\Career\NpcCareerApplier;
@@ -136,6 +137,8 @@ final class NpcGrimoireMutator
         if ($spellIds === []) {
             throw ValidationException::withMessages(['spell_id' => 'Sort manquant.']);
         }
+        app(EntityLibraryAccessService::class)
+            ->assertPublicParentMayLink($npc, 'spells', $spellIds);
 
         $added = 0;
         foreach ($spellIds as $spellId) {
@@ -305,6 +308,8 @@ final class NpcGrimoireMutator
         if ($capabilityIds === []) {
             throw ValidationException::withMessages(['capability_id' => 'Capacité manquante.']);
         }
+        app(EntityLibraryAccessService::class)
+            ->assertPublicParentMayLink($npc, 'capabilities', $capabilityIds);
 
         $granted = $this->grantedCapabilityIds($npc, $viewer);
         $itemGranted = $this->itemGrantedIds($npc, ItemBonusEntries::TYPE_CAPABILITY);

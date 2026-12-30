@@ -23,12 +23,17 @@ trait RedirectsAfterEntityCreate
     ): RedirectResponse|JsonResponse {
         $editUrl = route($editRouteName, $model);
         if ($request->expectsJson()) {
-            return response()->json([
+            $payload = [
                 'success' => true,
                 'id' => (int) $model->getKey(),
                 'edit_url' => $editUrl,
                 'message' => $successMessage,
-            ], 201);
+            ];
+            if (array_key_exists('is_public', $model->getAttributes()) || isset($model->is_public)) {
+                $payload['is_public'] = (bool) $model->is_public;
+            }
+
+            return response()->json($payload, 201);
         }
 
         $target = $request->input('redirect_after_create', $defaultRedirect);

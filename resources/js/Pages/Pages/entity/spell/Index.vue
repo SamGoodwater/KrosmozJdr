@@ -15,6 +15,8 @@ import { Spell } from "@/Models/Entity/Spell";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 
+import LibraryScopeToggle from "@/Pages/Molecules/entity/LibraryScopeToggle.vue";
+import { useLibraryCatalog } from "@/Composables/entity/useLibraryCatalog";
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityTanStackTable from '@/Pages/Organismes/table/EntityTanStackTable.vue';
 import CreateEntityModal from '@/Pages/Organismes/entity/CreateEntityModal.vue';
@@ -49,6 +51,15 @@ setPageTitle('Liste des Sorts');
 // Permissions
 const { canCreate: canCreatePermission, canUpdateAny } = usePermissions();
 const canCreate = computed(() => canCreatePermission('spells'));
+const {
+    libraryScope,
+    showToggle,
+    extraQuery,
+    scopeTableFilters,
+    afterCreated: afterLibraryCreated,
+    setScope,
+} = useLibraryCatalog("spells");
+
 const canModify = computed(() => canUpdateAny('spells'));
 
 // Bulk request
@@ -79,7 +90,10 @@ const tableConfig = computed(() => {
 });
 // Pagination côté serveur pour les gros volumes (10k+ sorts)
 const serverBaseUrl = computed(() => route('api.tables.spells'));
-const indexTableFilters = computed(() => normalizeIndexTableFilters(props.filters));
+const indexTableFilters = computed(() => ({
+    ...normalizeIndexTableFilters(props.filters),
+    ...scopeTableFilters.value,
+}));
 
 
 /** Formulaire création (même structure que la fiche édition). */
@@ -112,8 +126,9 @@ const handleCloseCreateModal = () => {
     createModalOpen.value = false;
 };
 
-const handleEntityCreated = () => {
+const handleEntityCreated = (created) => {
     createModalOpen.value = false;
+    afterLibraryCreated(created);
     // Tableau alimenté par l’API TanStack : forcer un refetch après création (même si Inertia a déjà rechargé la page).
     refreshToken.value++;
 };
@@ -189,10 +204,13 @@ const handleTableAction = async (actionKey, entity, row) => {
                 <h1 class="text-3xl font-bold text-primary-100">Liste des Sorts</h1>
                 <p class="text-primary-200 mt-2">Gérez les sorts et magies</p>
             </div>
-            <Btn v-if="canCreate" @click="handleCreate" color="primary">
-                <i class="fa-solid fa-plus mr-2"></i>
-                Créer un sort
-            </Btn>
+            <div class="flex flex-wrap gap-2 items-center">
+                <LibraryScopeToggle :scope="libraryScope" :visible="showToggle" @update:scope="setScope" />
+                <Btn v-if="canCreate" @click="handleCreate" color="primary">
+                    <i class="fa-solid fa-plus mr-2"></i>
+                    Créer un sort
+                </Btn>
+            </div>
         </div>
         <div class="min-w-0 overflow-x-auto">
                 <EntityTanStackTable
@@ -200,6 +218,7 @@ const handleTableAction = async (actionKey, entity, row) => {
                     :config="tableConfig"
                     server-side
                     :server-base-url="serverBaseUrl"
+                    :extra-query="extraQuery"
                     :initial-filter-values="indexTableFilters"
                     :refresh-token="refreshToken"
                     :response-adapter="getEntityResponseAdapter('spells')"

@@ -317,7 +317,10 @@ class SpellTableController extends Controller
         }
 
         $query = Spell::query()
-            ->visibleToUser($request->user())
+            ->visibleToUser($request->user());
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with([
                 'createdBy',
                 'spellTypes',
@@ -352,6 +355,7 @@ class SpellTableController extends Controller
         ];
 
         $visibleSpells = Spell::query()->visibleToUser($request->user());
+        $this->applyLibraryTableScope($visibleSpells, $request);
         $poMinBounds = $this->integerColumnBounds($visibleSpells, 'po_min', 0, 20);
         $poMaxBounds = $this->integerColumnBounds($visibleSpells, 'po_max', 0, 20);
         $filterOptions = [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Table;
 
 use App\Services\Characteristic\Formula\CharacteristicFormulaService;
+use App\Services\Entity\EntityLibraryAccessService;
 use App\Support\Entity\JsonBonusValue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -524,6 +525,26 @@ trait InterpretsEntityTableFilters
     /**
      * @param  Builder<Model>  $query
      */
+    /**
+     * Catalogue Public / grimoire / picker accessible.
+     *
+     * @param  Builder<Model>  $query
+     */
+    protected function applyLibraryTableScope(Builder $query, Request $request): void
+    {
+        $scope = (string) $request->get('library_scope', 'public');
+        if (! in_array($scope, ['public', 'library', 'accessible'], true)) {
+            $scope = 'public';
+        }
+
+        $creatorId = $request->filled('library_creator_id')
+            ? (int) $request->integer('library_creator_id')
+            : null;
+
+        app(EntityLibraryAccessService::class)
+            ->applyTableScope($query, $request->user(), $scope, $creatorId);
+    }
+
     protected function applyEntityTableIdList(Builder $query, Request $request): void
     {
         $whitelist = $request->input('whitelist', $request->input('ids', []));

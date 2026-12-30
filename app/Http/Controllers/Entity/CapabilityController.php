@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreCapabilityRequest;
 use App\Http\Requests\Entity\UpdateCapabilityConditionsRequest;
@@ -22,7 +24,9 @@ use Inertia\Inertia;
 
 class CapabilityController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -94,6 +98,7 @@ class CapabilityController extends Controller
         }
 
         $data['created_by'] = $request->user()?->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
 
         $capability = Capability::create($data);
 
@@ -214,6 +219,7 @@ class CapabilityController extends Controller
 
     public function updateConditions(UpdateCapabilityConditionsRequest $request, Capability $capability): RedirectResponse
     {
+        $this->assertPublicMayLinkLibraryChildren($capability, 'conditions', $request->validatedConditionIds());
         $capability->conditions()->sync($request->validatedConditionIds());
 
         return redirect()->back()

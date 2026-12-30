@@ -89,10 +89,10 @@ const sidebarClasses = computed(() =>
 
 const panelClasses = computed(() =>
     mergeClasses([
-        'drawer-panel flex flex-col overflow-hidden bg-base-100 shadow-xl',
+        'drawer-panel flex flex-col overflow-hidden',
         props.side === 'top'
-            ? 'drawer-panel-top h-auto max-h-[min(80dvh,36rem)] w-full'
-            : `h-full min-h-full max-h-dvh ${props.width}`,
+            ? 'drawer-panel-top h-auto max-h-[min(86dvh,40rem)] w-full bg-transparent shadow-none'
+            : `h-full min-h-full max-h-dvh bg-base-100 shadow-xl ${props.width}`,
     ])
 );
 
@@ -211,6 +211,10 @@ function closeFromOverlay() {
 .drawer-top :deep(.drawer-panel-top) {
     width: 100%;
     max-width: none;
+}
+
+.drawer-top :deep(.drawer-overlay) {
+    background: color-mix(in oklab, var(--color-base-300) 42%, transparent);
 }
 
 .drawer-contained :deep(.drawer-side) {

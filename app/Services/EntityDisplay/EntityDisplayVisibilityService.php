@@ -10,6 +10,7 @@ use App\Models\Entity\Creature;
 use App\Models\Page;
 use App\Models\User;
 use App\Policies\Entity\BaseEntityPolicy;
+use App\Services\Entity\EntityLibraryAccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
@@ -185,6 +186,36 @@ final class EntityDisplayVisibilityService
      * $svc->constrainQueryToViewer(Spell::query(), $request->user(), 'spells');
      */
     public function constrainQueryToViewer(Builder $query, ?User $user, string $entityPermissionKey): void
+    {
+        if ($user?->isAdmin()) {
+            return;
+        }
+
+        $library = app(EntityLibraryAccessService::class);
+        if ($library->supports($query->getModel())) {
+            $isPublicCol = $query->qualifyColumn('is_public');
+            $query->where(function (Builder $outer) use ($user, $entityPermissionKey, $isPublicCol, $library): void {
+                $outer->where(function (Builder $public) use ($user, $entityPermissionKey, $isPublicCol): void {
+                    $public->where($isPublicCol, true);
+                    $this->constrainQueryToViewerLegacy($public, $user, $entityPermissionKey);
+                })->orWhere(function (Builder $private) use ($user, $isPublicCol, $library): void {
+                    $private->where($isPublicCol, false);
+                    $library->constrainVisiblePrivateOnly($private, $user);
+                });
+            });
+
+            return;
+        }
+
+        $this->constrainQueryToViewerLegacy($query, $user, $entityPermissionKey);
+    }
+
+    /**
+     * Règles historiques état / read_level / write_level / auteur (sans le flag is_public).
+     *
+     * @param  Builder<Model>  $query
+     */
+    public function constrainQueryToViewerLegacy(Builder $query, ?User $user, string $entityPermissionKey): void
     {
         if ($user?->isAdmin()) {
             return;

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\CreatureTraitBulkController;
 use App\Http\Controllers\Api\EntityDeletionController;
 use App\Http\Controllers\Api\EntityDofusdbRefreshController;
 use App\Http\Controllers\Api\EntityImageUploadController;
+use App\Http\Controllers\Api\EntityLibraryController;
 use App\Http\Controllers\Api\EntityStateController;
 use App\Http\Controllers\Api\EntityUpdateDiffController;
 use App\Http\Controllers\Api\GenerativeAi\IaConvertController;
@@ -38,6 +39,37 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['web', 'auth'])->prefix('entities')->group(function () {
+    Route::get('/library/summary', [EntityLibraryController::class, 'summary'])
+        ->name('api.entities.library.summary');
+    Route::get('/library/users', [EntityLibraryController::class, 'searchUsers'])
+        ->name('api.entities.library.users');
+    Route::post('/{entityType}/{id}/copy-to-library', [EntityLibraryController::class, 'copy'])
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.copy-to-library');
+    Route::get('/{entityType}/{id}/shares', [EntityLibraryController::class, 'shares'])
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.shares.index');
+    Route::post('/{entityType}/{id}/share', [EntityLibraryController::class, 'share'])
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.share');
+    Route::delete('/{entityType}/{id}/shares/{userId}', [EntityLibraryController::class, 'unshare'])
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->whereNumber('userId')
+        ->name('api.entities.unshare');
+    Route::post('/{entityType}/{id}/publish-library', [EntityLibraryController::class, 'publish'])
+        ->middleware('role:admin')
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.publish-library');
+    Route::patch('/{entityType}/{id}/library-visibility', [EntityLibraryController::class, 'setVisibility'])
+        ->middleware('role:admin')
+        ->where('entityType', '[a-z-]+')
+        ->whereNumber('id')
+        ->name('api.entities.library-visibility');
     Route::get('/creature-sheet-edit-options', CreatureSheetEditOptionsController::class)
         ->name('api.entities.creature-sheet-edit-options');
     Route::post('/resources/upload-image', [ResourceImageUploadController::class, 'upload'])

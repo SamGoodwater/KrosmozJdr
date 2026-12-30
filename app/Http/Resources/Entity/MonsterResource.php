@@ -37,6 +37,7 @@ class MonsterResource extends JsonResource
             'state' => $this->state,
             'read_level' => $this->read_level,
             'write_level' => $this->write_level,
+            'is_public' => (bool) ($this->is_public ?? true),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
 

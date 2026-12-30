@@ -14,7 +14,8 @@
  * 3) Sorts, capacités & aptitudes (pleine largeur)
  * 4) Équipements & consommables (pleine largeur)
  * 5) Langues & traits | Butin
- * 6) Scénarios & campagnes | Métadonnées & droits
+ * 6) Scénarios & campagnes
+ * 7) Métadonnées & droits (pleine largeur, tout en bas)
  *
  * Le lien `spell_invocation` se gère côté sort ; ici on affiche seulement
  * « Invocation issue de … » en lecture seule dans le descriptif (si invocation).
@@ -471,13 +472,14 @@ function onDeleted() {
                         />
                     </EntityEditContainer>
 
-                    <!-- Ligne 6 col. 1 : scénarios & campagnes (métadonnées = afterSlot du form) -->
+                    <!-- Ligne 6 : scénarios & campagnes (métadonnées = lateSlot du form) -->
                     <EntityEditContainer
                         title="Scénarios &amp; campagnes"
                         icon="fa-solid fa-map"
-                        :span="1"
+                        :span="2"
                         collapsible
                         :default-open="false"
+                        root-class="lg:col-span-2"
                     >
                         <div class="space-y-4">
                             <EntityRelationsManager

@@ -4,6 +4,7 @@ namespace App\Models\Entity;
 
 use App\Models\CapabilityDegree;
 use App\Models\Concerns\HasEntityImageMedia;
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\User;
 use Database\Factories\CapabilityFactory;
@@ -89,12 +90,22 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $degrees_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability visibleToUser(?\App\Models\User $user)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability wherePaFromWakfuReserve($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\Entity\Campaign> $campaigns
+ * @property-read int|null $campaigns_count
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @property-read Collection<int, \App\Models\Entity\Scenario> $scenarios
+ * @property-read int|null $scenarios_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Capability whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Capability extends Model implements HasMedia
 {
     /** @use HasFactory<CapabilityFactory> */
-    use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -140,6 +151,7 @@ class Capability extends Model implements HasMedia
         'write_level',
         'image',
         'created_by',
+        'is_public',
     ];
 
     /**
@@ -156,6 +168,7 @@ class Capability extends Model implements HasMedia
         'is_magic' => 'boolean',
         'ritual_available' => 'boolean',
         'is_passive' => 'boolean',
+        'is_public' => 'boolean',
     ];
 
     /**
@@ -205,5 +218,15 @@ class Capability extends Model implements HasMedia
     {
         return $this->belongsToMany(Breed::class, 'breed_capability', 'capability_id', 'breed_id')
             ->withTimestamps();
+    }
+
+    public function campaigns()
+    {
+        return $this->belongsToMany(Campaign::class, 'capability_campaign');
+    }
+
+    public function scenarios()
+    {
+        return $this->belongsToMany(Scenario::class, 'capability_scenario');
     }
 }

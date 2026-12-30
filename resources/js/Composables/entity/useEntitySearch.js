@@ -33,6 +33,7 @@ export function useEntitySearch(options = {}) {
         debounce = 250,
         whitelist = undefined,
         blacklist = undefined,
+        libraryScope = 'public',
     } = options;
 
     if (!entityType) {
@@ -87,6 +88,10 @@ export function useEntitySearch(options = {}) {
 
         if (currentBlacklist.value && currentBlacklist.value.length > 0) {
             params.blacklist = currentBlacklist.value.join(',');
+        }
+
+        if (libraryScope) {
+            params.library_scope = libraryScope;
         }
 
         return params;

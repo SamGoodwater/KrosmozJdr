@@ -24,6 +24,8 @@ import EntityDofusdbRefreshPanel from '@/Pages/Molecules/entity/EntityDofusdbRef
 import FormulaHelpHint from '@/Pages/Molecules/entity/FormulaHelpHint.vue';
 import EntityEditFormFieldBody from '@/Pages/Molecules/entity/EntityEditFormFieldBody.vue';
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
+import EntityLibraryPanel from '@/Pages/Organismes/entity/EntityLibraryPanel.vue';
+import { entityIsPublic, isLibraryEntityType } from '@/Utils/entity/libraryEntityTypes';
 import { FORMULA_PLACEHOLDER } from '@/Utils/entity/formula-help';
 import { registerSaveShortcut } from '@/Composables/utils/saveShortcutRegistry';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
@@ -269,7 +271,7 @@ const isSheetLayout = computed(
     () => props.layoutProfile === 'sheet' || props.layoutProfile === 'spell',
 );
 
-/** Fiche capacité : 1ʳᵉ ligne 3 panneaux égaux, 2ᵉ ligne effets 2/3 + métadonnées 1/3 (grille 6 cols ≥ md). */
+/** Fiche capacité : 1ʳᵉ ligne 3 panneaux égaux, puis effets ; métadonnées tout en bas (grille 6 cols ≥ md). */
 const isCapabilityLayout = computed(() => props.layoutProfile === 'capability');
 
 /**
@@ -284,6 +286,32 @@ const { dispatchEntityAction, deleteConfirm, confirmPendingDelete, cancelPending
         onRefresh: () => router.reload(),
     });
 const showReadAction = computed(() => props.isUpdating && Boolean(props.entity?.id));
+
+const showLibraryMetadata = computed(
+    () => props.isUpdating && Boolean(props.entity?.id) && isLibraryEntityType(props.entityType),
+);
+
+/**
+ * @param {{ id?: string }} sec
+ * @returns {boolean}
+ */
+function isLibraryMetadataSection(sec) {
+    return showLibraryMetadata.value && isMetadataFormSection(sec);
+}
+
+/**
+ * Sections métadonnées / droits : toujours en bas, pleine largeur, repliées.
+ *
+ * @param {{ id?: string }} sec
+ * @returns {boolean}
+ */
+function isMetadataFormSection(sec) {
+    return sec?.id === "admin" || sec?.id === "metadata";
+}
+
+function onLibraryVisibilityChanged() {
+    router.reload();
+}
 
 /** Contexte actions : page d’édition ou modal d’édition embarquée. */
 const editActionsContext = computed(() => {
@@ -325,9 +353,10 @@ const sectionsContainerClass = computed(() => {
  * Portée de colonnes pour une section (profil sheet / sort / capacité).
  *
  * **Capacité** (`layout-profile="capability"`) : grille 6 colonnes à partir de `md` —
- * ligne 1 : généralités, coût, déroulé (2+2+2) ; ligne 2 : effets (4) + admin (2).
+ * ligne 1 : généralités, coût, déroulé (2+2+2) ; effets puis métadonnées pleine largeur.
  *
  * **Sheet** (`sheet` / alias `spell`) : 2 colonnes ; `span: 2` force la pleine largeur.
+ * Les sections `admin` / `metadata` prennent toujours toute la largeur.
  *
  * @param {{ id?: string, span?: number|string }} sec
  * @returns {string}
@@ -341,15 +370,15 @@ function spellSectionColClass(sec) {
             return 'min-w-0 md:col-span-2';
         }
         if (sec.id === 'effect_richtext') {
-            return 'min-w-0 md:col-span-4';
+            return 'min-w-0 md:col-span-6';
         }
-        if (sec.id === 'admin') {
-            return 'min-w-0 md:col-span-2';
+        if (sec.id === 'admin' || sec.id === 'metadata' || Number(sec.span) === 2) {
+            return 'min-w-0 md:col-span-6';
         }
         return '';
     }
     if (isSheetLayout.value) {
-        if (Number(sec.span) === 2) {
+        if (Number(sec.span) === 2 || sec.id === 'admin' || sec.id === 'metadata') {
             return 'min-w-0 lg:col-span-2 self-start';
         }
         return 'min-w-0 lg:col-span-1 self-start';
@@ -364,7 +393,7 @@ function spellSectionColClass(sec) {
         return 'min-w-0 lg:col-span-2 2xl:col-span-1';
     }
     if (sec.id === 'admin' || sec.id === 'metadata') {
-        return 'min-w-0 lg:col-span-2 2xl:col-span-1';
+        return 'min-w-0 col-span-full';
     }
     return '';
 }
@@ -900,7 +929,8 @@ const mainFieldSections = computed(() => {
     const mf = mainFields.value;
     const byKey = new Map(mf.map((f) => [f.key, f]));
     return props.fieldSections.map((sec) => {
-        const span = sec.span ?? 1;
+        const metadata = isMetadataFormSection(sec);
+        const span = metadata ? 2 : (sec.span ?? 1);
         /**
          * Colonnes de champs dans la carte :
          * - explicite via `columns`
@@ -926,9 +956,11 @@ const mainFieldSections = computed(() => {
             span,
             columns: Number(columns) === 2 ? 2 : 1,
             layout: sec.layout === "media-aside" ? "media-aside" : "default",
-            afterSlot: Boolean(sec.afterSlot),
-            lateSlot: Boolean(sec.lateSlot),
-            collapsedByDefault: Boolean(sec.collapsedByDefault),
+            afterSlot: metadata ? false : Boolean(sec.afterSlot),
+            lateSlot: metadata ? true : Boolean(sec.lateSlot),
+            collapsedByDefault: metadata
+                ? sec.collapsedByDefault !== false
+                : Boolean(sec.collapsedByDefault),
             collapsedActionLabel: sec.collapsedActionLabel || "Afficher",
             expandedActionLabel: sec.expandedActionLabel || "Replier",
             fields: (sec.fieldKeys || [])
@@ -1525,6 +1557,7 @@ async function submitEmbeddedCreate(url, payload) {
             ...payload,
             id,
             edit_url: created?.edit_url ?? null,
+            is_public: created?.is_public,
         });
     } catch (error) {
         const errors = inertiaErrorsFromAxios(error);
@@ -1724,6 +1757,18 @@ defineExpose({
                             >
                                 <slot :name="`section-append-${sec.id}`" />
                             </div>
+                            <div
+                                v-if="isLibraryMetadataSection(sec)"
+                                class="form-field form-field--section-append"
+                            >
+                                <EntityLibraryPanel
+                                    variant="metadata"
+                                    :entity-type="entityType"
+                                    :entity-id="entity.id"
+                                    :is-public="entityIsPublic(entity)"
+                                    @visibility-changed="onLibraryVisibilityChanged"
+                                />
+                            </div>
                             <template
                                 v-if="sec.layout === 'media-aside'"
                                 v-for="field in sec.fields.filter((f) => isMediaAsideFullField(f))"
@@ -1841,6 +1886,18 @@ defineExpose({
                             >
                                 <slot :name="`section-append-${sec.id}`" />
                             </div>
+                            <div
+                                v-if="isLibraryMetadataSection(sec)"
+                                class="form-field form-field--section-append"
+                            >
+                                <EntityLibraryPanel
+                                    variant="metadata"
+                                    :entity-type="entityType"
+                                    :entity-id="entity.id"
+                                    :is-public="entityIsPublic(entity)"
+                                    @visibility-changed="onLibraryVisibilityChanged"
+                                />
+                            </div>
                         </div>
                     </details>
                 </section>
@@ -1850,7 +1907,7 @@ defineExpose({
                 <section
                     v-for="sec in lateFieldSections"
                     :key="sec.id"
-                    :class="[sectionCardClass, spellSectionColClass(sec)]"
+                    :class="[sectionCardClass, spellSectionColClass(sec), 'w-full min-w-0']"
                 >
                     <details :open="!sec.collapsedByDefault" class="group">
                         <summary
@@ -1917,6 +1974,18 @@ defineExpose({
                                     />
                                 </div>
                             </template>
+                            <div
+                                v-if="isLibraryMetadataSection(sec)"
+                                class="form-field form-field--section-append"
+                            >
+                                <EntityLibraryPanel
+                                    variant="metadata"
+                                    :entity-type="entityType"
+                                    :entity-id="entity.id"
+                                    :is-public="entityIsPublic(entity)"
+                                    @visibility-changed="onLibraryVisibilityChanged"
+                                />
+                            </div>
                         </div>
                     </details>
                 </section>

@@ -209,6 +209,8 @@ export const CAPABILITY_FORM_FIELD_SECTIONS_EDIT = [
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',
+        lateSlot: true,
+        span: 2,
         fieldKeys: ['read_level', 'write_level', 'id', 'created_at', 'updated_at'],
     },
 ];
@@ -223,6 +225,9 @@ export const CAPABILITY_FORM_FIELD_SECTIONS_CREATE = [
         id: 'admin',
         title: 'Métadonnées & droits',
         subtitle: 'Niveaux d’accès.',
+        collapsedByDefault: true,
+        lateSlot: true,
+        span: 2,
         fieldKeys: ['read_level', 'write_level'],
     },
 ];

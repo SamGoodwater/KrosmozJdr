@@ -19,12 +19,14 @@ import EntityPropertyDisplay from "@/Pages/Molecules/entity/shared/EntityPropert
 import MonsterViewText from "@/Pages/Molecules/entity/monster/MonsterViewText.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import EntityDegreeTabs from "@/Pages/Molecules/entity/shared/EntityDegreeTabs.vue";
 import ImageViewer from "@/Pages/Molecules/data-display/ImageViewer.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import { resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
 import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
+import { useEntityActionDispatcher } from "@/Composables/entity/useEntityActionDispatcher";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { getCapabilityFieldDescriptors } from "@/Entities/capability/capability-descriptors";
@@ -105,6 +107,7 @@ const emit = defineEmits([
 ]);
 
 const { copyToClipboard } = useCopyToClipboard();
+const { dispatchEntityAction } = useEntityActionDispatcher("capabilities");
 const { downloadPdf } = useDownloadPdf("capability");
 const permissions = usePermissions();
 
@@ -417,6 +420,8 @@ const handleAction = async (actionKey) => {
         case "delete":
             emit("delete", props.capability);
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.capability);
     }
 };
 </script>
@@ -666,7 +671,11 @@ const handleAction = async (actionKey) => {
             </DegreeValueFlash>
         </section>
 
-        <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">
+        <EntityFullMetadataBlock
+            :show="technicalFields.length > 0 || userCanEditFields.length > 0"
+            entity-type="capabilities"
+            :entity="capability"
+        >
             <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
                 <template v-for="fieldKey in technicalFields" :key="fieldKey">
                     <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
@@ -715,7 +724,7 @@ const handleAction = async (actionKey) => {
                     </template>
                 </div>
             </div>
-        </div>
+        </EntityFullMetadataBlock>
     </div>
 </template>
 

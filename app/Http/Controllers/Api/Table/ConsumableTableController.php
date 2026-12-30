@@ -56,7 +56,10 @@ class ConsumableTableController extends Controller
 
         $viewer = $request->user();
         $query = Consumable::query()
-            ->visibleToUser($viewer)
+            ->visibleToUser($viewer);
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with([
                 'createdBy',
                 'consumableType',
@@ -148,7 +151,7 @@ class ConsumableTableController extends Controller
             ])->values()->all(),
             'consumable_type_id' => $consumableTypeOptions,
             'level' => $this->integerColumnBounds(
-                Consumable::query()->visibleToUser($request->user()),
+                tap(Consumable::query()->visibleToUser($request->user()), fn ($q) => $this->applyLibraryTableScope($q, $request)),
                 'level',
                 1,
                 200
