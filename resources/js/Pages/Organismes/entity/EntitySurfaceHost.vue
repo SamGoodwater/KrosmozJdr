@@ -7,6 +7,7 @@
  * chargement Inertia de la page `Edit` embarquée (`entityEditEmbed`).
  */
 import { computed, defineAsyncComponent, provide, reactive, shallowRef, watch } from "vue";
+import { entityIsPublic } from "@/Utils/entity/libraryEntityTypes";
 import { usePage } from "@inertiajs/vue3";
 import Modal from "@/Pages/Molecules/action/Modal.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
@@ -22,6 +23,14 @@ import { usesCreatureSheetInlineEdit } from "@/Utils/entity/creatureSheetIdentit
 
 const store = useEntitySurfaceStore();
 const page = usePage();
+provide(
+    "libraryParentIsPublic",
+    computed(() => {
+        const entity = store.top?.entity;
+        if (!entity) return true;
+        return entityIsPublic(entity);
+    }),
+);
 
 const stack = computed(() => store.stack);
 

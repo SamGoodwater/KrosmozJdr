@@ -37,8 +37,9 @@
   - Globaux sur `Spell` (pas sur les degrés) : `element`, `target_type`, `ritual_available`,
     résolution, `allows_reaction`. `area` existe aussi sur `Spell` comme repli sans degré.
     Zone : sélecteur de formes + notation Krosmoz.
-  - UI layout : grille 2 cols (descriptif | hors degrés ; communes | métadonnées repliés ;
-    degrés & effets pleine largeur). Header compact (retour, porteurs, vue texte, formules,
+  - UI layout : grille 2 cols (descriptif | hors degrés ; communes repliées) ;
+    degrés & effets pleine largeur ; métadonnées tout en bas, pleine largeur, repliées.
+    Header compact (retour, porteurs, vue texte, formules,
     état, options, annuler/reset, supprimer, enregistrer).
   - Effets : élément/carac (icônes couleurs), créature (`params.creature_id`), état,
     `value_formula` + `value_formula_crit`, `duration_formula`, `scope` visible (pas dans Avancé);

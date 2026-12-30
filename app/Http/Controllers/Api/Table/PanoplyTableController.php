@@ -62,7 +62,9 @@ class PanoplyTableController extends Controller
         $viewer = $request->user();
 
         $query = Panoply::query()
-            ->visibleToUser($viewer)
+            ->visibleToUser($viewer);
+        $this->applyLibraryTableScope($query, $request);
+        $query
             ->with([
                 'createdBy',
                 'items' => fn ($q) => $q
@@ -112,7 +114,7 @@ class PanoplyTableController extends Controller
             'manageAny' => Gate::allows('manageAny', Panoply::class),
         ];
 
-        $filterOptions = $this->buildPanoplyFilterOptions($viewer);
+        $filterOptions = $this->buildPanoplyFilterOptions($request);
 
         // Mode "entities" : retourner les entités brutes
         if ($format === 'entities') {
@@ -394,8 +396,10 @@ class PanoplyTableController extends Controller
      *     bonus: list<array{value: string, label: string, short_name: string, min: int, max: int}>
      * }
      */
-    private function buildPanoplyFilterOptions(mixed $viewer): array
+    private function buildPanoplyFilterOptions(Request $request): array
     {
+        $viewer = $request->user();
+
         $itemTypes = ItemType::query()
             ->select(['id', 'name', 'dofusdb_type_id', 'show_in_catalog'])
             ->orderBy('name')
@@ -411,7 +415,9 @@ class PanoplyTableController extends Controller
             ->all();
 
         $countQuery = Panoply::query()
-            ->visibleToUser($viewer)
+            ->visibleToUser($viewer);
+        $this->applyLibraryTableScope($countQuery, $request);
+        $countQuery
             ->withCount(['items' => fn ($q) => $q->visibleToUser($viewer)]);
 
         $levelQuery = Item::query()

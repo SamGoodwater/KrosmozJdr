@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreConsumableRequest;
 use App\Http\Requests\Entity\UpdateConsumableRequest;
@@ -30,6 +31,7 @@ use Inertia\Inertia;
 class ConsumableController extends Controller
 {
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -103,6 +105,7 @@ class ConsumableController extends Controller
 
         $data = $request->validated();
         $data['created_by'] = $request->user()?->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
         $data['state'] = $data['state'] ?? Consumable::STATE_DRAFT;
         $data['read_level'] = array_key_exists('read_level', $data) && $data['read_level'] !== null
             ? (int) $data['read_level'] : User::ROLE_GUEST;

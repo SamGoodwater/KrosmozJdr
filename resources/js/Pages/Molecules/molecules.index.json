@@ -97,6 +97,29 @@
     "file": "table/ScrappingLightTable.vue"
   },
   {
+    "name": "EntityStateFilterChips",
+    "description": "EntityStateFilterChips Molecule",
+    "props": [
+      {
+        "name": "columns",
+        "type": "Array",
+        "desc": "- Colonnes du tableau, dont le filtre `state`"
+      },
+      {
+        "name": "filterValues",
+        "type": "Object",
+        "desc": "- Valeurs de filtres `{ state: string[] }`"
+      },
+      {
+        "name": "filterOptions",
+        "type": "Object",
+        "desc": "- Options serveur par identifiant de filtre"
+      }
+    ],
+    "slots": [],
+    "file": "table/EntityStateFilterChips.vue"
+  },
+  {
     "name": "SectionHeader",
     "description": "SectionHeader Molecule",
     "props": [

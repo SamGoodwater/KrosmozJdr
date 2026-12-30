@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StorePanoplyRequest;
 use App\Http\Requests\Entity\UpdatePanoplyRequest;
@@ -21,7 +23,9 @@ use Inertia\Inertia;
 
 class PanoplyController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -82,6 +86,7 @@ class PanoplyController extends Controller
     {
         $data = $request->validated();
         $data['created_by'] = $request->user()->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
         $panoply = Panoply::create($data);
 
         if ($request->header('X-Inertia')) {
@@ -166,6 +171,7 @@ class PanoplyController extends Controller
             'items.*' => 'exists:items,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($panoply, 'items', (array) $request->items);
         $panoply->items()->sync($request->items);
 
         $panoply->load(['createdBy', 'items']);

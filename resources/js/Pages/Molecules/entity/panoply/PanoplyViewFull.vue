@@ -19,6 +19,7 @@ import PanoplyThumb from "@/Pages/Molecules/entity/panoply/PanoplyThumb.vue";
 import EntityPropertyDisplay from "@/Pages/Molecules/entity/shared/EntityPropertyDisplay.vue";
 import EntityActions from "@/Pages/Organismes/entity/EntityActions.vue";
 import EntityViewHeader from "@/Pages/Molecules/entity/shared/EntityViewHeader.vue";
+import EntityFullMetadataBlock from "@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue";
 import EntityFieldTooltip from "@/Pages/Molecules/entity/shared/EntityFieldTooltip.vue";
 import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import { resolveEntityFieldUi, resolveEntityBadgeUi } from "@/Utils/Entity/entity-view-ui";
@@ -233,6 +234,8 @@ const handleAction = async (actionKey) => {
         case "delete":
             emit("delete", props.panoply);
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.panoply);
     }
 };
 </script>
@@ -338,7 +341,11 @@ const handleAction = async (actionKey) => {
             </template>
         </EntityViewHeader>
 
-        <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">
+        <EntityFullMetadataBlock
+            :show="technicalFields.length > 0 || userCanEditFields.length > 0"
+            entity-type="panoplies"
+            :entity="panoply"
+        >
             <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
                 <template v-for="fieldKey in technicalFields" :key="fieldKey">
                     <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
@@ -387,7 +394,7 @@ const handleAction = async (actionKey) => {
                     </template>
                 </div>
             </div>
-        </div>
+        </EntityFullMetadataBlock>
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

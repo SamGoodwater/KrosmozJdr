@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Entity\Concerns\ProvidesAvailableEntitySections;
@@ -29,6 +30,7 @@ use Inertia\Response;
 
 class BreedController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use ProvidesAvailableEntitySections;
     use RedirectsAfterEntityCreate;
     use SyncsLeveledEntitySections;
@@ -211,7 +213,9 @@ class BreedController extends Controller
      */
     public function updateSpells(UpdateBreedSpellsRequest $request, Breed $breed): RedirectResponse
     {
-        $breed->spells()->sync($request->validatedSpellsSyncPayload());
+        $payload = $request->validatedSpellsSyncPayload();
+        $this->assertPublicMayLinkLibraryChildren($breed, 'spells', array_keys($payload));
+        $breed->spells()->sync($payload);
 
         return redirect()->back()
             ->with('success', 'Sorts de la classe mis à jour.');
@@ -219,7 +223,9 @@ class BreedController extends Controller
 
     public function updateCapabilities(UpdateBreedCapabilitiesRequest $request, Breed $breed): RedirectResponse
     {
-        $breed->capabilities()->sync($request->validatedCapabilityIds());
+        $ids = $request->validatedCapabilityIds();
+        $this->assertPublicMayLinkLibraryChildren($breed, 'capabilities', $ids);
+        $breed->capabilities()->sync($ids);
 
         return redirect()->back()
             ->with('success', 'Capacités de la classe mises à jour.');

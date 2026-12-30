@@ -149,27 +149,31 @@ function onFormSaved() {
             :before-submit-async="beforeCapabilitySubmitAsync"
             @cancel="onHeaderCancel"
             @submit="onFormSaved"
-        />
+        >
+            <template #after-sections>
+                <CapabilityDegreesEditor
+                    v-if="capabilityModel.id"
+                    ref="capabilityDegreesEditorRef"
+                    class="md:col-span-6 w-full min-w-0"
+                    :capability-id="Number(capabilityModel.id)"
+                    :capability="capabilityModel"
+                    :capability-degrees="capabilityDegreesPayload"
+                    :available-conditions="availableConditions"
+                />
 
-        <CapabilityDegreesEditor
-            v-if="capabilityModel.id"
-            ref="capabilityDegreesEditorRef"
-            :capability-id="Number(capabilityModel.id)"
-            :capability="capabilityModel"
-            :capability-degrees="capabilityDegreesPayload"
-            :available-conditions="availableConditions"
-        />
-
-        <!-- Même éditeur d’états en page et en modal (source unique). -->
-        <ConditionsEditor
-            v-if="capabilityModel.id"
-            :relations="capabilityModel.conditions || []"
-            :available-items="availableConditions"
-            :entity-id="capabilityModel.id"
-            route-name="entities.capabilities.updateConditions"
-            route-param-name="capability"
-            title="États appliqués (base)"
-            help="États de la capacité de base. Les paliers peuvent les surcharger via « États hérités »."
-        />
+                <!-- Même éditeur d’états en page et en modal (source unique). -->
+                <ConditionsEditor
+                    v-if="capabilityModel.id"
+                    class="md:col-span-6 w-full min-w-0"
+                    :relations="capabilityModel.conditions || []"
+                    :available-items="availableConditions"
+                    :entity-id="capabilityModel.id"
+                    route-name="entities.capabilities.updateConditions"
+                    route-param-name="capability"
+                    title="États appliqués (base)"
+                    help="États de la capacité de base. Les paliers peuvent les surcharger via « États hérités »."
+                />
+            </template>
+        </EntityEditForm>
     </div>
 </template>

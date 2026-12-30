@@ -24,6 +24,7 @@ const mockPermissions = {
   canViewAny: vi.fn(() => true),
   canUpdateAny: vi.fn(() => true),
   canDeleteAny: vi.fn(() => true),
+  canCreate: vi.fn(() => true),
   canManageAny: vi.fn(() => false),
   isAdmin: { value: false },
   authUser: { value: null },

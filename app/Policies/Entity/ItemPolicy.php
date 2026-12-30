@@ -3,6 +3,7 @@
 namespace App\Policies\Entity;
 
 use App\Models\Entity\Item;
+use App\Policies\Entity\Concerns\LibraryCreatable;
 
 /**
  * Policy d'autorisation pour l'entité Item.
@@ -11,6 +12,5 @@ use App\Models\Entity\Item;
  */
 class ItemPolicy extends BaseEntityPolicy
 {
-    // Toutes les méthodes sont héritées de BaseEntityPolicy
-    // Pas besoin de les redéfinir car elles suivent le pattern standard
+    use LibraryCreatable;
 }

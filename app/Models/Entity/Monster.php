@@ -2,6 +2,7 @@
 
 namespace App\Models\Entity;
 
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Type\MonsterRace;
 use App\Support\Creature\CreatureSize;
@@ -114,12 +115,18 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereStealthMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereSurvivalMastery($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereLifeFormula($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Monster whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Monster extends Model
 {
     /** @use HasFactory<MonsterFactory> */
-    use HasFactory, VisibleToViewer;
+    use HasFactory, HasLibraryVisibility, VisibleToViewer;
 
     use SoftDeletes;
 
@@ -152,6 +159,7 @@ class Monster extends Model
         'state',
         'read_level',
         'write_level',
+        'is_public',
     ];
 
     /**
@@ -175,6 +183,7 @@ class Monster extends Model
             'auto_update' => 'boolean',
             'read_level' => 'integer',
             'write_level' => 'integer',
+            'is_public' => 'boolean',
             ...array_fill_keys(ProfileMasteryColumns::all(), 'integer'),
         ];
     }

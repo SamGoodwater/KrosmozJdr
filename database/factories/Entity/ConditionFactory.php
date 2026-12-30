@@ -41,6 +41,7 @@ class ConditionFactory extends Factory
             'dissipable' => $this->faker->boolean(80),
             'image' => $this->faker->optional()->imageUrl(128, 128, 'abstract', true, $name),
             'created_by' => null,
+            'is_public' => true,
         ];
     }
 }

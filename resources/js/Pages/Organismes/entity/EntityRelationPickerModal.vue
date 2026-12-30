@@ -5,7 +5,8 @@
  * @description
  * Modal universel d’ajout. L’appelant indique les types acceptés. L’en-tête
  * tient sur deux lignes : le titre avec Filtre et Trier, puis la recherche.
- * Les types, les états et les autres filtres s’ouvrent dans un tiroir venu du haut.
+ * Les états restent à droite de la recherche. Les types et les autres filtres
+ * s’ouvrent dans un tiroir venu du haut, un peu décollé du bord, en verre léger.
  * Le corps est une grille Minimal en scroll infini. Le pied liste la sélection
  * (croix pour retirer) avec Annuler et Valider.
  *
@@ -21,7 +22,8 @@
  *   @confirm="onPicked"
  * />
  */
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import Modal from "@/Pages/Molecules/action/Modal.vue";
 import Btn from "@/Pages/Atoms/action/Btn.vue";
 import Icon from "@/Pages/Atoms/data-display/Icon.vue";
@@ -29,6 +31,7 @@ import InputCore from "@/Pages/Atoms/data-input/InputCore.vue";
 import Dropdown from "@/Pages/Atoms/action/Dropdown.vue";
 import Drawer from "@/Pages/Molecules/layout/Drawer.vue";
 import TanStackTableFilters from "@/Pages/Molecules/table/TanStackTableFilters.vue";
+import EntityStateFilterChips from "@/Pages/Molecules/table/EntityStateFilterChips.vue";
 import { TableConfig } from "@/Utils/Entity/Configs/TableConfig.js";
 import {
     getEntityConfig,
@@ -52,6 +55,7 @@ import {
     togglePickerDraft,
 } from "@/Utils/entity/entityRelationPicker.js";
 import { warnDev } from "@/Utils/dev-logger";
+import { entityIsPublic } from "@/Utils/entity/libraryEntityTypes";
 
 const PAGE_SIZE = 36;
 const SQUARE_ENTITY_TYPES = new Set(["items", "consumables", "resources", "panoplies"]);
@@ -76,9 +80,37 @@ const props = defineProps({
     initialActiveTypes: { type: Array, default: () => [] },
     /** Filtres posés à l’ouverture, avant les défauts catalogue. */
     initialFilters: { type: Object, default: () => ({}) },
+    /** Si défini, force le scope catalogue (`public` | `accessible`). */
+    libraryScope: { type: String, default: "" },
 });
 
 const emit = defineEmits(["close", "confirm"]);
+const page = usePage();
+
+const injectedParentPublic = inject("libraryParentIsPublic", null);
+
+function inferredLibraryScope() {
+    if (props.libraryScope === "accessible" || props.libraryScope === "public") {
+        return props.libraryScope;
+    }
+    const injected = injectedParentPublic && typeof injectedParentPublic === "object" && "value" in injectedParentPublic
+        ? injectedParentPublic.value
+        : injectedParentPublic;
+    if (injected === false) {
+        return "accessible";
+    }
+    if (injected === true) {
+        return "public";
+    }
+    const keys = ["npc", "monster", "spell", "item", "panoply", "capability", "condition", "consumable"];
+    for (const key of keys) {
+        const entity = page.props?.[key];
+        if (entity && typeof entity === "object" && !entityIsPublic(entity)) {
+            return "accessible";
+        }
+    }
+    return "public";
+}
 
 const acceptedTypes = computed(() => {
     const raw = Array.isArray(props.entityTypes) && props.entityTypes.length
@@ -402,7 +434,8 @@ async function fetchRemoteTypePage(type, page, signal) {
         urlBase,
         0,
     );
-    const res = await fetch(url, {
+    const scopedUrl = `${url}${url.includes("?") ? "&" : "?"}library_scope=${encodeURIComponent(inferredLibraryScope())}`;
+    const res = await fetch(scopedUrl, {
         headers: { Accept: "application/json" },
         credentials: "same-origin",
         signal,
@@ -808,16 +841,26 @@ onBeforeUnmount(() => {
                         </template>
                     </Dropdown>
                 </div>
-                <InputCore
-                    ref="searchInputRef"
-                    :model-value="searchDraft"
-                    type="search"
-                    size="sm"
-                    class="w-full"
-                    placeholder="Rechercher…"
-                    data-cy="entity-relation-picker-search"
-                    @update:model-value="onSearchInput"
-                />
+                <div class="flex flex-wrap items-center gap-2">
+                    <InputCore
+                        ref="searchInputRef"
+                        :model-value="searchDraft"
+                        type="search"
+                        size="sm"
+                        class="min-w-[12rem] flex-1"
+                        placeholder="Rechercher…"
+                        data-cy="entity-relation-picker-search"
+                        @update:model-value="onSearchInput"
+                    />
+                    <EntityStateFilterChips
+                        v-if="filterColumns.length"
+                        class="sm:shrink-0"
+                        :columns="filterColumns"
+                        :filter-values="serverParams.filters || {}"
+                        :filter-options="filterOptions"
+                        @update:filters="onFiltersUpdate"
+                    />
+                </div>
             </div>
         </template>
 
@@ -886,12 +929,13 @@ onBeforeUnmount(() => {
             aria-label="Filtres de la bibliothèque"
         >
             <template #sidebar>
-                <div
-                    class="flex max-h-[min(80dvh,36rem)] min-h-0 w-full flex-col bg-base-100"
-                    data-cy="entity-relation-picker-filter-panel"
-                    @keydown="onPickerKeydown"
-                >
-                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 px-3 py-2">
+                <div class="w-full p-4">
+                    <div
+                        class="flex max-h-[min(78dvh,36rem)] min-h-0 w-full flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-100/50 shadow-xl bd-glass-sm"
+                        data-cy="entity-relation-picker-filter-panel"
+                        @keydown="onPickerKeydown"
+                    >
+                    <div class="flex shrink-0 items-center justify-between gap-2 border-b border-base-content/10 px-4 py-3">
                         <h2 class="text-sm font-semibold">Filtres</h2>
                         <Btn
                             type="button"
@@ -904,7 +948,7 @@ onBeforeUnmount(() => {
                             <Icon source="fa-solid fa-xmark" size="sm" alt="" />
                         </Btn>
                     </div>
-                    <div class="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+                    <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
                         <div
                             v-if="showTypeChips"
                             class="mb-3 flex flex-wrap items-center gap-1"
@@ -941,12 +985,13 @@ onBeforeUnmount(() => {
                             :filter-options="filterOptions"
                             :entity-type="primaryType"
                             :show-heading="false"
+                            :show-state-filter="false"
                             ui-color="primary"
                             @update:filters="onFiltersUpdate"
                             @reset="onFiltersUpdate({})"
                         />
                     </div>
-                    <div class="flex shrink-0 justify-end border-t border-base-300 px-3 py-2">
+                    <div class="flex shrink-0 justify-end border-t border-base-content/10 px-4 py-3">
                         <Btn
                             type="button"
                             size="sm"
@@ -956,6 +1001,7 @@ onBeforeUnmount(() => {
                         >
                             Voir résultats
                         </Btn>
+                    </div>
                     </div>
                 </div>
             </template>

@@ -3,7 +3,8 @@
  * TanStackTableToolbar Molecule
  *
  * @description
- * Barre d'outils générique : actions et tri sur la première ligne, recherche en dessous.
+ * Barre d'outils générique : actions et tri sur la première ligne,
+ * recherche et pastilles d’état sur la ligne suivante.
  */
 
 import { computed, ref, watch } from "vue";
@@ -202,15 +203,26 @@ const onSearchInput = (e) => {
             </Dropdown>
         </div>
 
-        <input
-            v-if="searchEnabled"
-            type="search"
-            class="input input-bordered w-full"
-            :class="inputSizeClass"
-            :placeholder="searchPlaceholder"
-            :value="searchInputValue"
-            @input="onSearchInput"
-        />
+        <div
+            v-if="searchEnabled || $slots['search-trailing']"
+            class="flex flex-wrap items-center gap-2"
+        >
+            <input
+                v-if="searchEnabled"
+                type="search"
+                class="input input-bordered min-w-[12rem] flex-1"
+                :class="inputSizeClass"
+                :placeholder="searchPlaceholder"
+                :value="searchInputValue"
+                @input="onSearchInput"
+            />
+            <div
+                v-if="$slots['search-trailing']"
+                class="flex min-w-0 flex-wrap items-center justify-end gap-1"
+            >
+                <slot name="search-trailing" />
+            </div>
+        </div>
     </div>
 </template>
 

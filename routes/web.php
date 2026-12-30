@@ -18,6 +18,7 @@ require __DIR__.'/web/legal-and-changelog.php';
 require __DIR__.'/web/statics.php';
 require __DIR__.'/web/notifications.php';
 require __DIR__.'/web/user.php';
+require __DIR__.'/web/user-library.php';
 require __DIR__.'/web/file.php';
 require __DIR__.'/web/feedback.php';
 require __DIR__.'/web/favorites.php';

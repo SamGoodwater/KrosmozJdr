@@ -129,21 +129,20 @@ const characteristicRuntime = computed(() => inertiaPage.props.characteristicRun
                 :breed="breed"
                 :characteristic-runtime="characteristicRuntime"
             />
-
-            <BreedWriteMetaPanel :breed="breed" />
         </template>
 
         <template v-else-if="specialization">
             <SpecializationViewFull :specialization="specialization" :show-actions="true" />
 
             <SpecializationShowBody :specialization="specialization" />
-
-            <SpecializationWriteMetaPanel :specialization="specialization" />
         </template>
 
         <section v-if="hasCmsSections" class="space-y-3 border-t border-base-300/50 pt-6">
             <h3 v-if="breed || specialization" class="text-base font-semibold">Contenu complémentaire</h3>
             <PageRenderer :page="page" :user="user" :pages="pages" hide-top-nav />
         </section>
+
+        <BreedWriteMetaPanel v-if="breed" :breed="breed" />
+        <SpecializationWriteMetaPanel v-else-if="specialization" :specialization="specialization" />
     </div>
 </template>

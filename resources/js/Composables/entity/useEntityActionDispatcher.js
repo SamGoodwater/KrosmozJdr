@@ -28,6 +28,7 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
 import { useNotificationStore } from "@/Composables/store/useNotificationStore";
 import { useEntitySurfaceStore } from "@/Composables/store/useEntitySurfaceStore";
 import { resolveEntityEditHref } from "@/Utils/entity/resolveEntityEditHref";
+import { fetchLibraryCounts, LIBRARY_COPIED_EVENT } from "@/Composables/entity/useLibraryCatalog";
 
 function getEntityId(entity) {
     return entity?.id ?? entity?._data?.id ?? null;
@@ -679,6 +680,33 @@ export function useEntityActionDispatcher(entityType, handlers = {}) {
                 if (url) await copyToClipboard(url, "Lien de l'entité copié !");
                 handlers.onCopyLink?.(entity, meta);
                 return true;
+            }
+
+            case "copy-to-library": {
+                try {
+                    const { data } = await axios.post(
+                        route("api.entities.copy-to-library", {
+                            entityType: plural,
+                            id: entityId,
+                        }),
+                        {},
+                        { headers: { Accept: "application/json" } },
+                    );
+                    notificationStore.success("Copie ajoutée à ton grimoire.");
+                    handlers.onCopyToLibrary?.(entity, meta, data);
+                    void fetchLibraryCounts(true);
+                    if (typeof window !== "undefined") {
+                        window.dispatchEvent(
+                            new CustomEvent(LIBRARY_COPIED_EVENT, { detail: data }),
+                        );
+                    }
+                    return true;
+                } catch (error) {
+                    notificationStore.error(
+                        error?.response?.data?.message || "Copie impossible.",
+                    );
+                    return false;
+                }
             }
 
             case "refresh": {

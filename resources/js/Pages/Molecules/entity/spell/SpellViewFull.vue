@@ -23,6 +23,7 @@ import SpellEffectsJournal from '@/Pages/Molecules/entity/spell/SpellEffectsJour
 import SpellDegreeTabs from '@/Pages/Molecules/entity/spell/SpellDegreeTabs.vue';
 import SpellUsageBlock from '@/Pages/Molecules/entity/spell/SpellUsageBlock.vue';
 import SpellMinimalDegreeFacts from '@/Pages/Molecules/entity/spell/SpellMinimalDegreeFacts.vue';
+import EntityFullMetadataBlock from '@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue';
 import SpellResolutionFormula from '@/Pages/Molecules/entity/spell/SpellResolutionFormula.vue';
 import DegreeValueFlash from '@/Pages/Atoms/feedback/DegreeValueFlash.vue';
 import { buildSpellDegreeFlashSnapshot, provideDegreeFlash } from '@/Composables/spell/degreeValueFlash';
@@ -397,6 +398,8 @@ const handleAction = async (actionKey) => {
         case 'delete':
             emit('delete', spell.value);
             break;
+        default:
+            await dispatchEntityAction(actionKey, spell.value);
     }
 };
 </script>
@@ -647,7 +650,11 @@ const handleAction = async (actionKey) => {
             </div>
         </section>
 
-        <div v-if="technicalFields.length > 0 || userCanEditFields.length > 0" class="pt-3 border-t border-base-300">
+        <EntityFullMetadataBlock
+            :show="technicalFields.length > 0 || userCanEditFields.length > 0"
+            entity-type="spells"
+            :entity="spell"
+        >
             <div v-if="technicalFields.length > 0" class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-200/80">
                 <template v-for="fieldKey in technicalFields" :key="fieldKey">
                     <Tooltip :content="getFieldTooltip(fieldKey)" placement="top">
@@ -710,7 +717,7 @@ const handleAction = async (actionKey) => {
                     </template>
                 </div>
             </div>
-        </div>
+        </EntityFullMetadataBlock>
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

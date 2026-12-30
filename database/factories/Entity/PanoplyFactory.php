@@ -51,6 +51,7 @@ class PanoplyFactory extends Factory
             'read_level' => $readLevel,
             'write_level' => $writeLevel,
             'created_by' => User::factory(),
+            'is_public' => true,
         ];
     }
 }

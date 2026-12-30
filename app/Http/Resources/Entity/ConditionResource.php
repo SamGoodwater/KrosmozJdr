@@ -29,6 +29,7 @@ class ConditionResource extends JsonResource
             'state' => $this->state,
             'read_level' => (int) ($this->read_level ?? 0),
             'write_level' => (int) ($this->write_level ?? 0),
+            'is_public' => (bool) ($this->is_public ?? true),
             'dissipable' => (bool) ($this->dissipable ?? true),
             ...$this->resource->mechanicalFlagValues(),
             'image' => $this->image,

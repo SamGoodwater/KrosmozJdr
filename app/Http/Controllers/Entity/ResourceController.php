@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreResourceRequest;
@@ -29,6 +30,7 @@ use Inertia\Inertia;
 
 class ResourceController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -288,6 +290,7 @@ class ResourceController extends Controller
         ]);
 
         $sync = $this->buildPivotSyncData($validated['items'] ?? []);
+        $this->assertPublicMayLinkLibraryChildren($resource, 'items', array_keys($sync));
         $resource->items()->sync($sync);
 
         return back()->with('success', 'Objets liés mis à jour.');
@@ -306,6 +309,7 @@ class ResourceController extends Controller
         ]);
 
         $sync = $this->buildPivotSyncData($validated['consumables'] ?? []);
+        $this->assertPublicMayLinkLibraryChildren($resource, 'consumables', array_keys($sync));
         $resource->consumables()->sync($sync);
 
         return back()->with('success', 'Consommables liés mis à jour.');

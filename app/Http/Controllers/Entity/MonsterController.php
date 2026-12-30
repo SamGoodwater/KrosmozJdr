@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\RecalculateCreatureLifeRequest;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
@@ -56,9 +58,11 @@ use Inertia\Response;
 
 class MonsterController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use MutatesCreatureEquipmentKit;
     use MutatesCreatureTemporaryEffects;
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -118,6 +122,7 @@ class MonsterController extends Controller
                 ? (int) $data['read_level'] : User::ROLE_GUEST,
             'write_level' => array_key_exists('write_level', $data) && $data['write_level'] !== null
                 ? (int) $data['write_level'] : User::ROLE_GAME_MASTER,
+            'is_public' => $this->resolveIsPublicOnCreate($request),
         ]);
 
         return $this->redirectAfterEntityStore(
@@ -456,6 +461,7 @@ class MonsterController extends Controller
             'spells.*' => ['integer', 'exists:spells,id'],
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($monster, 'spells', (array) $request->input('spells', []));
         $creature->spells()->sync($request->input('spells', []));
 
         return redirect()->back()
@@ -487,6 +493,7 @@ class MonsterController extends Controller
             'capabilities.*' => ['integer', 'exists:capabilities,id'],
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($monster, 'capabilities', (array) $request->input('capabilities', []));
         $creature->capabilities()->sync($request->input('capabilities', []));
 
         return redirect()->back()
@@ -689,6 +696,7 @@ class MonsterController extends Controller
         ]);
 
         $ids = array_values(array_unique(array_map('intval', $request->input('items', []))));
+        $this->assertPublicMayLinkLibraryChildren($monster, 'items', $ids);
         $kit->replaceWornKit($creature, $ids, false);
 
         return redirect()->back()
@@ -783,6 +791,7 @@ class MonsterController extends Controller
             }
         }
 
+        $this->assertPublicMayLinkLibraryChildren($monster, 'consumables', array_keys($sync));
         $creature->consumables()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, null, 'Consommables du monstre mis à jour.');
@@ -989,6 +998,7 @@ class MonsterController extends Controller
         if (count($next) > 50) {
             return response()->json(['ok' => false, 'message' => 'Trop de sorts sur la fiche.'], 422);
         }
+        $this->assertPublicMayLinkLibraryChildren($monster, 'spells', $ids);
         $creature->spells()->syncWithoutDetaching($ids);
 
         return $this->monsterGrimoireJson(
@@ -1033,6 +1043,7 @@ class MonsterController extends Controller
         if (count($next) > 50) {
             return response()->json(['ok' => false, 'message' => 'Trop de capacités sur la fiche.'], 422);
         }
+        $this->assertPublicMayLinkLibraryChildren($monster, 'capabilities', $ids);
         $creature->capabilities()->syncWithoutDetaching($ids);
 
         return $this->monsterGrimoireJson(

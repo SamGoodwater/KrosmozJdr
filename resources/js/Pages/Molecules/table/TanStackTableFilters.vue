@@ -6,6 +6,8 @@
  * UI générique des filtres (menu select / boolean / range) à partir de la config.
  * Les options peuvent venir de `filterOptions` (serveur) ou de la colonne (fallback).
  * Les filtres texte sont ignorés : la recherche globale du tableau suffit.
+ * Les pastilles d’état peuvent être masquées (`showStateFilter`) quand elles
+ * sont déjà à droite de la recherche.
  */
 
 import ToggleCore from "@/Pages/Atoms/data-input/ToggleCore.vue";
@@ -49,6 +51,11 @@ const props = defineProps({
     entityType: { type: String, default: "" },
     /** Affiche le titre « Filtres » (masqué dans la bibliothèque d’ajout). */
     showHeading: { type: Boolean, default: true },
+    /**
+     * Pastilles d’état dans l’en-tête des filtres.
+     * Désactivé quand l’état est déjà à côté de la recherche.
+     */
+    showStateFilter: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(["update:filters", "reset"]);
@@ -682,12 +689,15 @@ const clearAllActiveFilters = () => {
 </script>
 
 <template>
-    <div class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-col gap-4">
+        <div
+            v-if="showHeading || (showStateFilter && stateFilterColumn())"
+            class="flex flex-wrap items-center gap-2"
+        >
             <slot name="header-leading" />
             <div v-if="showHeading" class="text-sm font-semibold">Filtres</div>
             <div
-                v-if="stateFilterColumn()"
+                v-if="showStateFilter && stateFilterColumn()"
                 class="flex flex-wrap items-center gap-1"
                 :class="showHeading ? 'ml-auto justify-end' : ''"
                 role="group"
@@ -719,7 +729,7 @@ const clearAllActiveFilters = () => {
             <slot name="header-trailing" />
         </div>
 
-        <div class="flex flex-wrap items-end gap-x-8 gap-y-4">
+        <div class="flex flex-wrap items-end gap-x-6 gap-y-5">
             <template v-for="col in visibleFilterColumns()" :key="col.id">
                 <div
                     v-if="isFirstExtraFilter(col)"

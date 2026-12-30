@@ -22,6 +22,7 @@ class MonsterFactory extends Factory
 
         return [
             'creature_id' => Creature::factory(),
+            'is_public' => true,
             'official_id' => fake()->optional()->numerify('####'),
             'dofusdb_id' => fake()->optional()->numerify('####'),
             'dofus_version' => '3',

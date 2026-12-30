@@ -47,6 +47,7 @@ class ItemResource extends JsonResource
             'state' => $this->state,
             'read_level' => (int) ($this->read_level ?? 0),
             'write_level' => (int) ($this->write_level ?? 0),
+            'is_public' => (bool) ($this->is_public ?? true),
             'image' => $this->image,
             'auto_update' => $this->auto_update,
             'item_type_id' => $this->item_type_id,

@@ -3,6 +3,7 @@
 namespace App\Models\Entity;
 
 use App\Models\Concerns\HasEntityImageMedia;
+use App\Models\Concerns\HasLibraryVisibility;
 use App\Models\Concerns\VisibleToViewer;
 use App\Models\Effect;
 use App\Models\Pivots\BreedSpellPivot;
@@ -149,12 +150,20 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * @property-read int|null $degrees_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Spell whereImageFilter($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Spell wherePaFromWakfuReserve($value)
+ * @property bool $is_public
+ * @property-read Collection<int, \App\Models\EntityUserShare> $libraryShares
+ * @property-read int|null $library_shares_count
+ * @property-read Collection<int, \App\Models\Entity\Npc> $npcs
+ * @property-read int|null $npcs_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Spell privateLibrary()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Spell publicCatalog()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Spell whereIsPublic($value)
  * @mixin \Eloquent
  */
 class Spell extends Model implements HasMedia
 {
     /** @use HasFactory<SpellFactory> */
-    use HasEntityImageMedia, HasFactory, SoftDeletes, VisibleToViewer;
+    use HasEntityImageMedia, HasFactory, HasLibraryVisibility, SoftDeletes, VisibleToViewer;
 
     public const STATE_RAW = 'raw';
 
@@ -300,6 +309,7 @@ class Spell extends Model implements HasMedia
         'image_filter',
         'auto_update',
         'created_by',
+        'is_public',
     ];
 
     /**
@@ -326,6 +336,7 @@ class Spell extends Model implements HasMedia
         'allows_reaction' => 'boolean',
         'ritual_available' => 'boolean',
         'image_filter' => 'array',
+        'is_public' => 'boolean',
     ];
 
     /**
@@ -373,6 +384,14 @@ class Spell extends Model implements HasMedia
     public function creatures()
     {
         return $this->belongsToMany(Creature::class, 'creature_spell');
+    }
+
+    /**
+     * PNJ dont le grimoire de classe contient ce sort.
+     */
+    public function npcs()
+    {
+        return $this->belongsToMany(Npc::class, 'npc_spell', 'spell_id', 'npc_id');
     }
 
     /**

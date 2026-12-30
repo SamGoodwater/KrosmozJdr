@@ -90,7 +90,7 @@ final class GlobalSearchService
 
         foreach ($types as $type) {
             $group = $this->groupLabel($type);
-            foreach ($this->fetchForType($type, $like, $states, $perType) as $model) {
+            foreach ($this->fetchForType($type, $like, $states, $perType, $user) as $model) {
                 if (! Gate::forUser($user)->allows('view', $model)) {
                     continue;
                 }
@@ -138,12 +138,12 @@ final class GlobalSearchService
      * @param  list<string>  $states
      * @return list<Model>
      */
-    private function fetchForType(string $type, string $like, array $states, int $perType): array
+    private function fetchForType(string $type, string $like, array $states, int $perType, ?User $user = null): array
     {
         return match ($type) {
             'pages' => $this->queryPages($like, $states, $perType),
             'sections' => $this->querySections($like, $states, $perType),
-            default => $this->queryRegistryEntity($type, $like, $states, $perType),
+            default => $this->queryRegistryEntity($type, $like, $states, $perType, $user),
         };
     }
 
@@ -151,7 +151,7 @@ final class GlobalSearchService
      * @param  list<string>  $states
      * @return list<Model>
      */
-    private function queryRegistryEntity(string $type, string $like, array $states, int $perType): array
+    private function queryRegistryEntity(string $type, string $like, array $states, int $perType, ?User $user = null): array
     {
         /** @var array<string, class-string<Model>> $registry */
         $registry = (array) Config::get('entity-permissions', []);
@@ -162,6 +162,9 @@ final class GlobalSearchService
 
         /** @var Builder<Model> $q */
         $q = $class::query();
+        if (method_exists($class, 'scopeVisibleToUser')) {
+            $q->visibleToUser($user);
+        }
 
         $probe = $q->getModel();
 

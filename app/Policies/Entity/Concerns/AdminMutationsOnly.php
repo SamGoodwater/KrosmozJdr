@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Policies\Entity\Concerns;
 
 use App\Models\User;
+use App\Policies\Entity\BaseEntityPolicy;
+use App\Services\Entity\EntityLibraryAccessService;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Mutations d’entité réservées aux admins (`isAdmin()`).
  *
  * À utiliser sur les policies qui restreignent écriture / bulk / publication
- * par rapport à {@see \App\Policies\Entity\BaseEntityPolicy} (où `updateAny`
+ * par rapport à {@see BaseEntityPolicy} (où `updateAny`
  * est MJ et `update` autorise auteur / write_level).
  *
  * @example
@@ -27,6 +29,11 @@ trait AdminMutationsOnly
      */
     public function update(User $user, Model $model): bool
     {
+        $library = app(EntityLibraryAccessService::class);
+        if ($library->supports($model) && $library->isPrivate($model)) {
+            return $library->userCanEditPrivate($user, $model);
+        }
+
         return $user->isAdmin();
     }
 
@@ -43,6 +50,11 @@ trait AdminMutationsOnly
      */
     public function delete(User $user, Model $model): bool
     {
+        $library = app(EntityLibraryAccessService::class);
+        if ($library->supports($model) && $library->isPrivate($model)) {
+            return $library->userCanDeletePrivate($user, $model);
+        }
+
         return $user->isAdmin();
     }
 
@@ -67,6 +79,13 @@ trait AdminMutationsOnly
      */
     public function publish(User $user, ?Model $model = null): bool
     {
+        if ($model !== null) {
+            $library = app(EntityLibraryAccessService::class);
+            if ($library->supports($model) && $library->isPrivate($model)) {
+                return $library->userCanEditPrivate($user, $model);
+            }
+        }
+
         return $user->isAdmin();
     }
 }

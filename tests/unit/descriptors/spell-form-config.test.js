@@ -38,6 +38,8 @@ describe('sections du formulaire de sort', () => {
         expect(baseCast.fieldKeys).not.toContain('allows_reaction');
 
         expect(metadata.collapsedByDefault).toBe(true);
+        expect(metadata.lateSlot).toBe(true);
+        expect(metadata.span).toBe(2);
     });
 
     it('conserve la séparation lors de la création', () => {

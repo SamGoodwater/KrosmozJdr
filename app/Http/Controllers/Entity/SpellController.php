@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Effect\UpdateSpellEffectGroupRequest;
 use App\Http\Requests\Entity\StoreSpellRequest;
@@ -29,6 +30,7 @@ use Inertia\Inertia;
 class SpellController extends Controller
 {
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -79,6 +81,7 @@ class SpellController extends Controller
         }
 
         $data['created_by'] = $request->user()?->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
 
         $spell = Spell::create($data);
 

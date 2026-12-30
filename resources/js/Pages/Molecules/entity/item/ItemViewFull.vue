@@ -18,6 +18,7 @@ import CellRenderer from '@/Pages/Atoms/data-display/CellRenderer.vue';
 import Tooltip from '@/Pages/Atoms/feedback/Tooltip.vue';
 import EntityActions from '@/Pages/Organismes/entity/EntityActions.vue';
 import EntityViewHeader from '@/Pages/Molecules/entity/shared/EntityViewHeader.vue';
+import EntityFullMetadataBlock from '@/Pages/Molecules/entity/shared/EntityFullMetadataBlock.vue';
 import ImageViewer from '@/Pages/Molecules/data-display/ImageViewer.vue';
 import { useCopyToClipboard } from '@/Composables/utils/useCopyToClipboard';
 import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
@@ -264,6 +265,8 @@ const handleAction = async (actionKey) => {
         case 'delete':
             emit('delete', props.item);
             break;
+        default:
+            await dispatchEntityAction(actionKey, props.item);
     }
 };
 </script>
@@ -444,11 +447,15 @@ const handleAction = async (actionKey) => {
         </div>
 
         <!-- Bloc admin (write permission) -->
+        <EntityFullMetadataBlock
+            :show="userCanEdit && (canShowField('read_level') || canShowField('write_level') || canShowField('dofus_version') || canShowField('dofusdb_id') || canShowField('auto_update') || canShowField('created_by') || canShowField('created_at') || canShowField('updated_at'))"
+            entity-type="items"
+            :entity="item"
+        >
         <section
-            v-if="userCanEdit && (canShowField('read_level') || canShowField('write_level') || canShowField('dofus_version') || canShowField('dofusdb_id') || canShowField('auto_update') || canShowField('created_by') || canShowField('created_at') || canShowField('updated_at'))"
             role="region"
             aria-label="Administration"
-            class="rounded-box overflow-hidden border border-base-300 bg-base-200/50 border-glass-primary-md"
+            class="w-full rounded-box overflow-hidden border border-base-300 bg-base-200/50 border-glass-primary-md"
         >
             <div class="px-5 py-4 flex items-center gap-3 border-b border-base-300/80 bd-glass-xs">
                 <div class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-primary-500/20 text-primary-400">
@@ -516,6 +523,7 @@ const handleAction = async (actionKey) => {
                 </div>
             </div>
         </section>
+        </EntityFullMetadataBlock>
     </div>
     <EntityDofusdbRefreshPanel
         :open="refreshConfirm.open"

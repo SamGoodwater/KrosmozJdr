@@ -50,6 +50,7 @@ class ConsumableResource extends JsonResource
             'state' => $this->state,
             'read_level' => (int) ($this->read_level ?? 0),
             'write_level' => (int) ($this->write_level ?? 0),
+            'is_public' => (bool) ($this->is_public ?? true),
             'dofus_version' => $this->dofus_version,
             'image' => $this->image,
             'auto_update' => $this->auto_update,

@@ -377,6 +377,8 @@ export const SPELL_FORM_FIELD_SECTIONS_EDIT = [
         collapsedByDefault: true,
         collapsedActionLabel: 'Afficher',
         expandedActionLabel: 'Masquer',
+        lateSlot: true,
+        span: 2,
         fieldKeys: [
             'official_id',
             'dofusdb_id',
@@ -399,6 +401,9 @@ export const SPELL_FORM_FIELD_SECTIONS_CREATE = [
         id: 'admin',
         title: 'Métadonnées & droits',
         subtitle: 'Identifiants externes, synchro et niveaux d’accès.',
+        collapsedByDefault: true,
+        lateSlot: true,
+        span: 2,
         fieldKeys: ['official_id', 'dofusdb_id', 'auto_update', 'read_level', 'write_level'],
     },
 ];

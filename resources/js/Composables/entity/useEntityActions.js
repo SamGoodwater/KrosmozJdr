@@ -35,7 +35,7 @@ import { usePermissions } from "@/Composables/permissions/usePermissions";
  * @returns {{ availableActions: import('vue').ComputedRef, groupedActions: import('vue').ComputedRef, actionsConfig: import('vue').ComputedRef, context: import('vue').ComputedRef }}
  */
 export function useEntityActions(entityType, entity = null, options = {}) {
-  const { can, canViewAny, canUpdateAny, canDeleteAny, isAdmin, authUser } = usePermissions();
+  const { can, canViewAny, canUpdateAny, canDeleteAny, canCreate, isAdmin, authUser } = usePermissions();
 
   const normalizedEntityType = computed(() =>
     normalizeActionEntityType(toValue(entityType)),
@@ -110,6 +110,7 @@ export function useEntityActions(entityType, entity = null, options = {}) {
       canManage: () => {
         return can(normalizedEntityType.value, "manageAny") || isAdmin.value;
       },
+      canCreate: () => canCreate(normalizedEntityType.value),
     };
 
     const checkFn = permissionMap[permission];
@@ -260,6 +261,7 @@ function resolveActionIntent(actionKey, context) {
   if (actionKey === "quick-view") return "open-modal";
   if (actionKey === "edit") return "edit-page";
   if (actionKey === "copy-link") return "copy-link";
+  if (actionKey === "copy-to-library") return "copy-to-library";
   if (actionKey === "refresh") return "refresh";
   if (actionKey === "delete") return "delete";
   if (actionKey === "pin") return "pin";

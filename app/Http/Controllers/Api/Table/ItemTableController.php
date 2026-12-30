@@ -58,7 +58,10 @@ class ItemTableController extends Controller
 
         $viewer = $request->user();
         $query = Item::query()
-            ->visibleToUser($viewer)
+            ->visibleToUser($viewer);
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with([
                 'createdBy',
                 'itemType',
@@ -154,7 +157,7 @@ class ItemTableController extends Controller
                 ->values()
                 ->all(),
             'level' => $this->integerColumnBounds(
-                Item::query()->visibleToUser($request->user()),
+                tap(Item::query()->visibleToUser($request->user()), fn ($q) => $this->applyLibraryTableScope($q, $request)),
                 'level',
                 1,
                 200

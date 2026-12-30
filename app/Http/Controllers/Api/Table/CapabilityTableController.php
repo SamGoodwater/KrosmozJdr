@@ -106,7 +106,10 @@ class CapabilityTableController extends Controller
         }
 
         $query = Capability::query()
-            ->visibleToUser($request->user())
+            ->visibleToUser($request->user());
+        $this->applyLibraryTableScope($query, $request);
+        $query
+
             ->with(['createdBy'])
             ->withCount(['specializations', 'creatures', 'degrees'])
             ->with(['degrees:id,capability_id,required_level']);
@@ -165,6 +168,7 @@ class CapabilityTableController extends Controller
         ];
 
         $visibleCaps = Capability::query()->visibleToUser($request->user());
+        $this->applyLibraryTableScope($visibleCaps, $request);
         $filterOptions = [
             'level' => $this->integerColumnBounds($visibleCaps, 'level', 1, 200),
             'pa' => $this->integerColumnBounds($visibleCaps, 'pa', 0, 12),

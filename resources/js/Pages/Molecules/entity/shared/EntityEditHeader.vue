@@ -102,9 +102,9 @@ const resolvedActionsWhitelist = computed(() => {
         return props.actionsWhitelist;
     }
     if (isEmbeddedInModal.value) {
-        return ['edit', 'view', 'view-dofusdb', 'refresh', 'copy-link'];
+        return ['edit', 'view', 'view-dofusdb', 'refresh', 'copy-to-library', 'copy-link'];
     }
-    return ['view', 'view-dofusdb', 'refresh', 'copy-link'];
+    return ['view', 'view-dofusdb', 'refresh', 'copy-to-library', 'copy-link'];
 });
 
 const formApi = computed(() => props.formRef ?? null);
@@ -186,7 +186,7 @@ async function handleOptionsAction(actionKey) {
         }
         return;
     }
-    if (actionKey === 'refresh' || actionKey === 'view-dofusdb') {
+    if (actionKey === 'refresh' || actionKey === 'view-dofusdb' || actionKey === 'copy-to-library') {
         const dispatch = formApi.value?.dispatchEntityAction;
         if (typeof dispatch === 'function') {
             await dispatch(actionKey, props.entity);

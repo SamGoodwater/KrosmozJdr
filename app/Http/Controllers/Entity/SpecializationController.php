@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Entity\Concerns\ProvidesAvailableEntitySections;
@@ -29,6 +30,7 @@ use Inertia\Response;
 
 class SpecializationController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use ProvidesAvailableEntitySections;
     use RedirectsAfterEntityCreate;
     use SyncsLeveledEntitySections;
@@ -191,14 +193,18 @@ class SpecializationController extends Controller
 
     public function updateSpells(UpdateSpecializationSpellsRequest $request, Specialization $specialization): RedirectResponse
     {
-        $specialization->spells()->sync($request->validatedLeveledSyncPayload());
+        $payload = $request->validatedLeveledSyncPayload();
+        $this->assertPublicMayLinkLibraryChildren($specialization, 'spells', array_keys($payload));
+        $specialization->spells()->sync($payload);
 
         return redirect()->back()->with('success', 'Sorts de la spécialisation mis à jour.');
     }
 
     public function updateCapabilities(UpdateSpecializationCapabilitiesRequest $request, Specialization $specialization): RedirectResponse
     {
-        $specialization->capabilities()->sync($request->validatedLeveledSyncPayload());
+        $payload = $request->validatedLeveledSyncPayload();
+        $this->assertPublicMayLinkLibraryChildren($specialization, 'capabilities', array_keys($payload));
+        $specialization->capabilities()->sync($payload);
 
         return redirect()->back()->with('success', 'Capacités de la spécialisation mises à jour.');
     }
@@ -220,7 +226,9 @@ class SpecializationController extends Controller
 
     public function updateConsumables(UpdateSpecializationConsumablesRequest $request, Specialization $specialization): RedirectResponse
     {
-        $specialization->consumables()->sync($request->validatedLeveledQuantitySyncPayload());
+        $payload = $request->validatedLeveledQuantitySyncPayload();
+        $this->assertPublicMayLinkLibraryChildren($specialization, 'consumables', array_keys($payload));
+        $specialization->consumables()->sync($payload);
 
         return redirect()->back()->with('success', 'Consommables de la spécialisation mis à jour.');
     }
@@ -234,7 +242,9 @@ class SpecializationController extends Controller
 
     public function updateItems(UpdateSpecializationItemsRequest $request, Specialization $specialization): RedirectResponse
     {
-        $specialization->items()->sync($request->validatedLeveledQuantitySyncPayload());
+        $payload = $request->validatedLeveledQuantitySyncPayload();
+        $this->assertPublicMayLinkLibraryChildren($specialization, 'items', array_keys($payload));
+        $specialization->items()->sync($payload);
 
         return redirect()->back()->with('success', 'Items de la spécialisation mis à jour.');
     }

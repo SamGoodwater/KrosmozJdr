@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\MutatesCreatureEquipmentKit;
 use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\RecalculateCreatureLifeRequest;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
@@ -70,9 +72,11 @@ use Inertia\Response as InertiaResponse;
 
 class NpcController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use MutatesCreatureEquipmentKit;
     use MutatesCreatureTemporaryEffects;
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -155,6 +159,7 @@ class NpcController extends Controller
                 ? (int) $data['read_level'] : User::ROLE_GUEST,
             'write_level' => array_key_exists('write_level', $data) && $data['write_level'] !== null
                 ? (int) $data['write_level'] : User::ROLE_GAME_MASTER,
+            'is_public' => $this->resolveIsPublicOnCreate($request),
         ]);
 
         return $this->redirectAfterEntityStore(
@@ -471,7 +476,16 @@ class NpcController extends Controller
             );
         } else {
             $ids = array_map('intval', $validated['spells'] ?? []);
+            $this->assertPublicMayLinkLibraryChildren($npc, 'spells', $ids);
             $attachments = NpcClassGrimoire::resolveFromSpellIds($npc, $ids);
+        }
+
+        if (isset($validated['slots']) && is_array($validated['slots'])) {
+            $this->assertPublicMayLinkLibraryChildren(
+                $npc,
+                'spells',
+                array_map(static fn (array $row): int => (int) $row['spell_id'], $attachments),
+            );
         }
 
         $career = NpcCareer::fromArray(is_array($npc->career) ? $npc->career : null)
@@ -768,6 +782,7 @@ class NpcController extends Controller
         ]);
 
         $ids = array_values(array_unique(array_map('intval', $request->input('items', []))));
+        $this->assertPublicMayLinkLibraryChildren($npc, 'items', $ids);
         $kit->replaceWornKit($creature, $ids, true);
         $kit->syncNpcPanoplies($npc);
 
@@ -863,6 +878,7 @@ class NpcController extends Controller
             }
         }
 
+        $this->assertPublicMayLinkLibraryChildren($npc, 'consumables', array_keys($sync));
         $creature->consumables()->sync($sync);
 
         return $this->kitMutationResponse($request, $creature, $npc, 'Consommables du PNJ mis à jour.');
@@ -981,6 +997,7 @@ class NpcController extends Controller
 
         $previous = $npc->panoplies()->pluck('panoplies.id')->map(fn ($id): int => (int) $id)->all();
         $next = array_values(array_unique(array_map('intval', $request->panoplies)));
+        $this->assertPublicMayLinkLibraryChildren($npc, 'panoplies', $next);
         $npc->panoplies()->sync($next);
 
         $kit = app(CreatureEquipmentKit::class);

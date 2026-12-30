@@ -76,7 +76,9 @@ class ConditionTableController extends Controller
         }
 
         $query = Condition::query()
-            ->visibleToUser($request->user())->with(['createdBy']);
+            ->visibleToUser($request->user());
+        $this->applyLibraryTableScope($query, $request);
+        $query->with(['createdBy']);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {

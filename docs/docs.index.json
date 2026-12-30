@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "En haut d’une fiche Full, l’état se change via un point coloré et le nom. Sur la fiche d’un PNJ ou d’un monstre, Modifier reste sur la même page. Le dé de vie se lit à côté de la taille, du poids, de l’âge et du lieu."
+    "description": "Sur une page large, Filtre déplie les filtres sous la recherche : une ligne de critères, puis les filtres actifs. L’état reste à droite de la recherche, avec ses pastilles colorées. Sur portable et dans les fenêtres d’ajout, Filtre ouvre encore le panneau venu du haut, un peu décollé du bord, avec un fond en verre léger."
   },
   {
     "path": "backend/_ai.md",

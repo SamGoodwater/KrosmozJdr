@@ -31,6 +31,7 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
             "view-dofusdb",
             "refresh",
             "favorite",
+            "copy-to-library",
             "copy-link",
         ]);
         expect(MINIMAL_EXPANDED_ACTION_KEYS).toEqual(ENTITY_ACTION_CONTEXT_PRESETS.minimalLine);
@@ -57,11 +58,18 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
             "refresh",
             "state",
             "favorite",
+            "copy-to-library",
             "copy-link",
             "delete",
         ]);
+        expect(ENTITY_ACTION_CONTEXT_PRESETS.pageDetail).toContain("copy-to-library");
+        expect(ENTITY_ACTION_CONTEXT_PRESETS.modalDetail).toContain("copy-to-library");
+        expect(ENTITY_ACTIONS_COMMON["copy-to-library"].visibleIf({ entityType: "spells" })).toBe(true);
+        expect(ENTITY_ACTIONS_COMMON["copy-to-library"].visibleIf({ entityType: "resources" })).toBe(false);
         expect(ENTITY_ACTION_CONTEXT_PRESETS.tableDropdown).toContain("view-dofusdb");
+        expect(ENTITY_ACTION_CONTEXT_PRESETS.tableDropdown).toContain("copy-to-library");
         expect(ENTITY_ACTION_CONTEXT_PRESETS.minimalLine).toContain("view-dofusdb");
+        expect(ENTITY_ACTION_CONTEXT_PRESETS.minimalLine).toContain("copy-to-library");
     });
 
     it("n’inclut pas view (agrandir) en page", () => {
@@ -70,9 +78,13 @@ describe("ENTITY_ACTION_CONTEXT_PRESETS", () => {
             "edit",
             "state",
             "favorite",
+            "copy-to-library",
             "copy-link",
             "view-dofusdb",
             "refresh",
+            "play-assign-self",
+            "play-assign",
+            "play-unassign",
             "delete",
         ]);
     });

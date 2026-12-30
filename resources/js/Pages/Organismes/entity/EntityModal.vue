@@ -28,6 +28,8 @@ import { useDownloadPdf } from '@/Composables/utils/useDownloadPdf';
 import { normalizeEntityType } from '@/Entities/entity-registry';
 import { useEntityActionDispatcher } from '@/Composables/entity/useEntityActionDispatcher';
 import { resolveEntityViewComponent } from '@/Utils/entity/resolveEntityViewComponent';
+import EntityLibraryPanel from '@/Pages/Organismes/entity/EntityLibraryPanel.vue';
+import { entityIsPublic } from '@/Utils/entity/libraryEntityTypes';
 
 const props = defineProps({
     entity: {
@@ -409,6 +411,12 @@ const onSheetDeleted = () => {
             <div v-else class="text-center text-primary-300 py-8">
                 <p>Chargement de la vue...</p>
             </div>
+            <EntityLibraryPanel
+                v-if="entity?.id && currentView !== 'full' && !localSheetEditing"
+                :entity-type="entityType"
+                :entity-id="entity.id"
+                :is-public="entityIsPublic(entity)"
+            />
         </div>
 
         <template #actions>

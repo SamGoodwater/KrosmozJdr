@@ -27,6 +27,7 @@ import { useEntitySurfaceStore } from '@/Composables/store/useEntitySurfaceStore
 import { usePermissions } from '@/Composables/permissions/usePermissions';
 import { useProtectedAdminAction } from '@/Composables/auth/useProtectedAdminAction';
 import { ACTION } from '@/Utils/atomic-design/actionLabels';
+import { isLibraryEntityType } from '@/Utils/entity/libraryEntityTypes';
 
 const props = defineProps({
     open: {
@@ -104,12 +105,25 @@ const jsonLocalError = ref('');
 const jsonDropActive = ref(false);
 const jsonFileInput = ref(null);
 const jsonExampleLoading = ref(false);
+const createIsPublic = ref(true);
 
 const normalizedEntityType = computed(() => normalizeEntityType(props.entityType));
 const registryEntityConfig = computed(() => getRegistryEntityConfig(props.entityType));
 const showAiTab = computed(() => Boolean(isAdmin.value) && isAiConvertibleEntityType(normalizedEntityType.value));
 const showJsonTab = computed(() => Boolean(isAdmin.value));
 const showCreateTabs = computed(() => showAiTab.value || showJsonTab.value);
+const showLibraryVisibilityChoice = computed(
+    () => Boolean(isAdmin.value) && isLibraryEntityType(normalizedEntityType.value),
+);
+function createExtraSubmitData() {
+    if (!isLibraryEntityType(normalizedEntityType.value)) {
+        return null;
+    }
+    if (showLibraryVisibilityChoice.value) {
+        return { is_public: Boolean(createIsPublic.value) };
+    }
+    return { is_public: false };
+}
 
 /**
  * @param {Array<{ id: number, name: string }>} rows
@@ -312,16 +326,17 @@ const handleClose = () => {
  * @param {string} [name]
  * @param {string} [via]
  */
-async function finishCreate(id, name = '', via = 'manual') {
+async function finishCreate(id, name = '', via = 'manual', isPublic = undefined) {
     const entityId = Number(id);
-    emit('created', { id: entityId, via });
+    const payloadIsPublic = typeof isPublic === 'boolean' ? isPublic : createExtraSubmitData()?.is_public;
+    emit('created', { id: entityId, via, is_public: payloadIsPublic });
     handleClose();
     await nextTick();
     openCreatedEntityEditor(entitySurface, normalizedEntityType.value, entityId, name);
 }
 
 const handleSubmit = (payload) => {
-    finishCreate(payload?.id, payload?.name, 'manual');
+    finishCreate(payload?.id, payload?.name, 'manual', payload?.is_public);
 };
 
 const handleCancel = () => {
@@ -640,6 +655,29 @@ async function readCreateJsonFile(file) {
                 <span class="font-medium">Modifier</span> s’ouvre pour le reste.
             </p>
 
+            <div
+                v-if="showLibraryVisibilityChoice"
+                class="flex flex-wrap gap-2"
+                data-testid="entity-create-visibility"
+            >
+                <Btn
+                    size="sm"
+                    :variant="createIsPublic ? '' : 'ghost'"
+                    :color="createIsPublic ? 'primary' : 'neutral'"
+                    @click="createIsPublic = true"
+                >
+                    Public
+                </Btn>
+                <Btn
+                    size="sm"
+                    :variant="!createIsPublic ? '' : 'ghost'"
+                    :color="!createIsPublic ? 'primary' : 'neutral'"
+                    @click="createIsPublic = false"
+                >
+                    Grimoire
+                </Btn>
+            </div>
+
             <div v-if="pane === 'manual'" class="max-h-[70vh] overflow-y-auto pr-2">
                 <EntityEditForm
                     :entity="emptyEntity"
@@ -655,6 +693,7 @@ async function readCreateJsonFile(file) {
                     :restrict-to-field-keys="Object.keys(mergedFieldsConfig)"
                     embedded-in-modal
                     redirect-after-create
+                    :get-extra-submit-data="createExtraSubmitData"
                     :shortcuts-active="open"
                     @submit="handleSubmit"
                     @cancel="handleCancel"

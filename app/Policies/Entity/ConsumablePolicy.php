@@ -3,6 +3,7 @@
 namespace App\Policies\Entity;
 
 use App\Models\Entity\Consumable;
+use App\Policies\Entity\Concerns\LibraryCreatable;
 
 /**
  * Policy d'autorisation pour l'entité Consumable.
@@ -11,5 +12,5 @@ use App\Models\Entity\Consumable;
  */
 class ConsumablePolicy extends BaseEntityPolicy
 {
-    // Toutes les méthodes sont héritées de BaseEntityPolicy
+    use LibraryCreatable;
 }

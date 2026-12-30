@@ -11,6 +11,7 @@
  */
 
 import { getEntityDofusDbId } from '@/Utils/dofusdb/buildDofusDbEntityUrl';
+import { isLibraryEntityType } from '@/Utils/entity/libraryEntityTypes';
 
 /**
  * @typedef {Object} EntityActionConfig
@@ -53,7 +54,7 @@ export const AI_CONVERTIBLE_ENTITY_TYPES = Object.freeze([
 
 /**
  * Ordre d’actions par surface (du plus pertinent au moins).
- * Minimal déployé : état → édition → pin → modal → DofusDB → refresh → favoris → lien.
+ * Minimal déployé : état → édition → pin → modal → DofusDB → refresh → favoris → grimoire → lien.
  * Fiche (page / modal) : Éditer en tête pour rester visible hors overflow.
  */
 export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
@@ -65,6 +66,7 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "view-dofusdb",
     "refresh",
     "favorite",
+    "copy-to-library",
     "copy-link",
   ],
   modalDetail: [
@@ -72,6 +74,7 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "state",
     "view",
     "favorite",
+    "copy-to-library",
     "copy-link",
     "view-dofusdb",
     "refresh",
@@ -81,6 +84,7 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "edit",
     "state",
     "favorite",
+    "copy-to-library",
     "copy-link",
     "view-dofusdb",
     "refresh",
@@ -96,6 +100,7 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "refresh",
     "state",
     "favorite",
+    "copy-to-library",
     "copy-link",
     "delete",
   ],
@@ -107,6 +112,7 @@ export const ENTITY_ACTION_CONTEXT_PRESETS = Object.freeze({
     "view-dofusdb",
     "refresh",
     "favorite",
+    "copy-to-library",
     "copy-link",
   ],
 });
@@ -258,6 +264,16 @@ export const ENTITY_ACTIONS_COMMON = Object.freeze({
     permission: null, // Toujours disponible
     requiresEntity: true,
     group: "tools",
+  },
+  "copy-to-library": {
+    key: "copy-to-library",
+    label: "Copier dans mon grimoire",
+    tooltip: "Créer une copie privée de cette fiche dans Mon grimoire",
+    icon: "fa-solid fa-copy",
+    permission: "canCreate",
+    requiresEntity: true,
+    group: "tools",
+    visibleIf: (context) => isLibraryEntityType(context?.entityType),
   },
   favorite: {
     key: "favorite",

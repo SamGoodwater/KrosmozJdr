@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreCreatureActionLogRequest;
@@ -31,6 +32,7 @@ use Inertia\Inertia;
 
 class CreatureController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use MutatesCreatureTemporaryEffects;
 
     /**
@@ -345,6 +347,7 @@ class CreatureController extends Controller
             }
         }
 
+        $this->assertCreatureMayLinkLibraryChildren($creature, 'items', array_keys($syncData));
         $creature->items()->sync($syncData);
 
         return redirect()->back()
@@ -419,6 +422,7 @@ class CreatureController extends Controller
             }
         }
 
+        $this->assertCreatureMayLinkLibraryChildren($creature, 'consumables', array_keys($syncData));
         $creature->consumables()->sync($syncData);
 
         return redirect()->back()
@@ -437,6 +441,7 @@ class CreatureController extends Controller
             'spells.*' => 'exists:spells,id',
         ]);
 
+        $this->assertCreatureMayLinkLibraryChildren($creature, 'spells', (array) $request->spells);
         $creature->spells()->sync($request->spells);
 
         return redirect()->back()

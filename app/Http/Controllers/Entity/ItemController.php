@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Entity;
 
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
+use App\Http\Controllers\Concerns\ResolvesLibraryVisibilityOnCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreItemRequest;
 use App\Http\Requests\Entity\UpdateItemRequest;
@@ -29,6 +30,7 @@ use Inertia\Inertia;
 class ItemController extends Controller
 {
     use RedirectsAfterEntityCreate;
+    use ResolvesLibraryVisibilityOnCreate;
 
     /**
      * Display a listing of the resource.
@@ -63,6 +65,7 @@ class ItemController extends Controller
 
         $data = $request->validated();
         $data['created_by'] = $request->user()?->id;
+        $data['is_public'] = $this->resolveIsPublicOnCreate($request);
         $data['state'] = $data['state'] ?? Item::STATE_DRAFT;
         $data['rarity'] = array_key_exists('rarity', $data) && $data['rarity'] !== null ? (int) $data['rarity'] : 0;
         $data['read_level'] = array_key_exists('read_level', $data) && $data['read_level'] !== null

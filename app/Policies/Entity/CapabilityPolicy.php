@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies\Entity;
 
 use App\Policies\Entity\Concerns\AdminMutationsOnly;
+use App\Policies\Entity\Concerns\LibraryCreatable;
 
 /**
  * Capacités : lecture publique restreinte par état ; écriture admin.
@@ -12,4 +13,5 @@ use App\Policies\Entity\Concerns\AdminMutationsOnly;
 class CapabilityPolicy extends BaseEntityPolicy
 {
     use AdminMutationsOnly;
+    use LibraryCreatable;
 }

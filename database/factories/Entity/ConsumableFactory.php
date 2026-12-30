@@ -48,6 +48,7 @@ class ConsumableFactory extends Factory
             'auto_update' => fake()->boolean(80),
             'consumable_type_id' => null, // Peut être défini dans le seeder
             'created_by' => User::factory(),
+            'is_public' => true,
         ];
     }
 }

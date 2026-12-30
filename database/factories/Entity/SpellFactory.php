@@ -62,6 +62,7 @@ class SpellFactory extends Factory
             'image_filter' => null,
             'auto_update' => fake()->boolean(80),
             'created_by' => User::factory(),
+            'is_public' => true,
         ];
     }
 }

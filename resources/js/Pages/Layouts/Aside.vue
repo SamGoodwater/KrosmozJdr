@@ -24,37 +24,47 @@ import Tooltip from "@/Pages/Atoms/feedback/Tooltip.vue";
 import GlassMenuPanel from "@/Pages/Atoms/navigation/GlassMenuPanel.vue";
 import DynamicMenu from "@/Pages/Organismes/section/DynamicMenu.vue";
 import ToolsFooterDropdown from "@/Pages/Organismes/layout/ToolsFooterDropdown.vue";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { usePage } from "@inertiajs/vue3";
 
 const appSlogan = ref(import.meta.env.VITE_APP_SLOGAN);
 const appName = ref(import.meta.env.VITE_APP_NAME);
 const logoError = ref(false);
 
-const footerItems = [
-    {
-        href: route("pages.show", "nous-rejoindre"),
-        route: "",
-        label: "Nous rejoindre",
-        icon: "fa-handshake-angle",
-        pack: "solid",
-        tooltip: "Discord, GitHub et droits d’édition",
-    },
-    {
-        id: "tools",
-        route: "",
-        label: "Outils",
-        icon: "fa-dice",
-        pack: "solid",
-        tooltip: "Outils KrosmozJDR (lanceur de dés, etc.)",
-    },
-    {
-        route: "",
-        label: "Campagnes",
-        icon: "fa-map",
-        pack: "solid",
-        tooltip: "En cours de développement",
-    },
-];
+const page = usePage();
+const isLogged = computed(() => Boolean(page.props?.auth?.isLogged || page.props?.auth?.user));
+
+const footerItems = computed(() => {
+    const items = [
+        {
+            href: route("pages.show", "nous-rejoindre"),
+            route: "",
+            label: "Nous rejoindre",
+            icon: "fa-handshake-angle",
+            pack: "solid",
+            tooltip: "Discord, GitHub et droits d’édition",
+        },
+        {
+            id: "tools",
+            route: "",
+            label: "Outils",
+            icon: "fa-dice",
+            pack: "solid",
+            tooltip: "Outils KrosmozJDR (lanceur de dés, etc.)",
+        },
+    ];
+    if (isLogged.value) {
+        items.push({
+            route: "user-library.index",
+            href: "",
+            label: "Mon grimoire",
+            icon: "fa-book",
+            pack: "solid",
+            tooltip: "Tes fiches privées et partages",
+        });
+    }
+    return items;
+});
 
 </script>
 

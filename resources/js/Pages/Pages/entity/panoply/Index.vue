@@ -19,6 +19,8 @@ import { useCopyToClipboard } from "@/Composables/utils/useCopyToClipboard";
 import { useDownloadPdf } from "@/Composables/utils/useDownloadPdf";
 import { getEntityRouteConfig, resolveEntityRouteUrl } from "@/Composables/entity/entityRouteRegistry";
 
+import LibraryScopeToggle from "@/Pages/Molecules/entity/LibraryScopeToggle.vue";
+import { useLibraryCatalog } from "@/Composables/entity/useLibraryCatalog";
 import Btn from '@/Pages/Atoms/action/Btn.vue';
 import EntityTanStackTable from '@/Pages/Organismes/table/EntityTanStackTable.vue';
 import CreateEntityModal from '@/Pages/Organismes/entity/CreateEntityModal.vue';
@@ -44,6 +46,15 @@ setPageTitle('Liste des Panoplies');
 // Permissions
 const { canCreate: canCreatePermission, canUpdateAny } = usePermissions();
 const canCreate = computed(() => canCreatePermission('panoplies'));
+const {
+    libraryScope,
+    showToggle,
+    extraQuery,
+    scopeTableFilters,
+    afterCreated: afterLibraryCreated,
+    setScope,
+} = useLibraryCatalog("panoplies");
+
 const canModify = computed(() => canUpdateAny('panoplies'));
 
 // Bulk request
@@ -111,8 +122,9 @@ const handleCloseCreateModal = () => {
     createModalOpen.value = false;
 };
 
-const handleEntityCreated = () => {
+const handleEntityCreated = (created) => {
     createModalOpen.value = false;
+    afterLibraryCreated(created);
     refreshToken.value++;
 };
 
@@ -177,16 +189,21 @@ const handleTableAction = async (actionKey, entity, row) => {
                 <h1 class="text-3xl font-bold text-primary-100">Liste des Panoplies</h1>
                 <p class="text-primary-200 mt-2">Gérez les panoplies (ensembles d'équipements)</p>
             </div>
-            <Btn v-if="canCreate" @click="handleCreate" color="primary">
-                <i class="fa-solid fa-plus mr-2"></i>
-                Créer une panoplie
-            </Btn>
+            <div class="flex flex-wrap gap-2 items-center">
+                <LibraryScopeToggle :scope="libraryScope" :visible="showToggle" @update:scope="setScope" />
+                <Btn v-if="canCreate" @click="handleCreate" color="primary">
+                    <i class="fa-solid fa-plus mr-2"></i>
+                    Créer une panoplie
+                </Btn>
+            </div>
         </div>
         <div class="min-w-0 overflow-x-auto">
                 <EntityTanStackTable
                     entity-type="panoplies"
                     :config="tableConfig"
                     :server-url="serverUrl"
+                    :extra-query="extraQuery"
+                    :initial-filter-values="scopeTableFilters"
                     :response-adapter="getEntityResponseAdapter('panoplies')"
                     v-model:selected-ids="selectedIds"
                     @loaded="handleTableLoaded"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreShopRequest;
@@ -22,6 +23,7 @@ use Inertia\Inertia;
 
 class ShopController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -210,6 +212,7 @@ class ShopController extends Controller
             }
         }
 
+        $this->assertPublicMayLinkLibraryChildren($shop, 'items', array_keys($syncData));
         $shop->items()->sync($syncData);
 
         return redirect()->back()
@@ -260,6 +263,7 @@ class ShopController extends Controller
             }
         }
 
+        $this->assertPublicMayLinkLibraryChildren($shop, 'consumables', array_keys($syncData));
         $shop->consumables()->sync($syncData);
 
         return redirect()->back()

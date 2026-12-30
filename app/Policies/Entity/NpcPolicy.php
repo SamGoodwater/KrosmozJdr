@@ -36,20 +36,21 @@ class NpcPolicy extends BaseEntityPolicy
         return parent::update($user, $model);
     }
 
+    public function delete(User $user, Model $model): bool
+    {
+        if ($this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->library()->userCanDeletePrivate($user, $model);
+        }
+
+        return $user->isAdmin();
+    }
+
     /**
      * Édition multiple : MJ et au-dessus.
      */
     public function updateAny(User $user): bool
     {
         return $user->isGameMaster();
-    }
-
-    /**
-     * Suppression unitaire : admin uniquement.
-     */
-    public function delete(User $user, Model $model): bool
-    {
-        return $user->isAdmin();
     }
 
     /**
@@ -73,6 +74,10 @@ class NpcPolicy extends BaseEntityPolicy
      */
     public function publish(User $user, ?Model $model = null): bool
     {
+        if ($model !== null && $this->library()->supports($model) && $this->library()->isPrivate($model)) {
+            return $this->update($user, $model);
+        }
+
         return $user->isAdmin();
     }
 }

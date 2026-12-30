@@ -52,6 +52,7 @@ class CapabilityFactory extends Factory
             'write_level' => $writeLevel,
             'image' => fake()->optional()->imageUrl(128, 128, 'abstract', true),
             'created_by' => null,
+            'is_public' => true,
         ];
     }
 }

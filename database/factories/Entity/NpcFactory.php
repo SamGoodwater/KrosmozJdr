@@ -31,6 +31,7 @@ class NpcFactory extends Factory
             'state' => Npc::STATE_DRAFT,
             'read_level' => 0,
             'write_level' => 3,
+            'is_public' => true,
         ];
     }
 }
