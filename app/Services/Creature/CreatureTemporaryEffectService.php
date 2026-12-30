@@ -100,6 +100,55 @@ final class CreatureTemporaryEffectService
     }
 
     /**
+     * Lit le soin, les PV temporaires et le bouclier d’un consommable, sans le consommer.
+     *
+     * @return array{heal: int, temp: int, shield: int}
+     *
+     * @example
+     * $service->previewConsumable($creature, $bread)['heal']; // 3
+     */
+    public function previewConsumable(Creature $creature, Consumable $consumable): array
+    {
+        $built = $this->buildFromConsumable($creature, $consumable);
+
+        return [
+            'heal' => (int) ($built['heal'] ?? 0),
+            'temp' => (int) ($built['temp'] ?? 0),
+            'shield' => (int) ($built['shield'] ?? 0),
+        ];
+    }
+
+    /**
+     * Retire les effets dont la durée prend fin à ce repos.
+     *
+     * @return list<string> Libellés retirés
+     *
+     * @example
+     * $service->expireEndedByRest($creature, 'long');
+     */
+    public function expireEndedByRest(Creature $creature, string $kind): array
+    {
+        $creature->loadMissing(['temporaryEffects']);
+        $removed = [];
+
+        foreach ($creature->temporaryEffects as $effect) {
+            $duration = $this->firstText([
+                $effect->duration,
+                $this->durationFromSource($effect, $creature),
+            ]);
+            if (! $this->durationEndsOnRest($duration, $kind)) {
+                continue;
+            }
+            $removed[] = (string) $effect->label;
+            $effect->delete();
+        }
+
+        $creature->unsetRelation('temporaryEffects');
+
+        return $removed;
+    }
+
+    /**
      * Retire une unité, pose les effets, et renvoie le soin immédiat.
      *
      * @return array{effects: list<array<string, mixed>>, immediate_heal: int, immediate_temp: int, immediate_shield: int}
@@ -951,6 +1000,40 @@ final class CreatureTemporaryEffectService
     private function isInstantDuration(mixed $duration): bool
     {
         return is_string($duration) && mb_strtolower(trim($duration)) === 'instantané';
+    }
+
+    /**
+     * Une durée jusqu’au repos long, ou d’une heure, s’arrête au repos correspondant.
+     *
+     * @example
+     * $this->durationEndsOnRest('Jusqu’au prochain repos long (8 h max)', 'long') // true
+     */
+    private function durationEndsOnRest(mixed $duration, string $kind): bool
+    {
+        if (! is_string($duration) || trim($duration) === '') {
+            return false;
+        }
+
+        $normalized = mb_strtolower(trim($duration));
+        $normalized = strtr($normalized, [
+            'é' => 'e',
+            'è' => 'e',
+            'ê' => 'e',
+            'à' => 'a',
+        ]);
+
+        if ($kind === 'long') {
+            return str_contains($normalized, 'repos long');
+        }
+
+        if ($kind !== 'short') {
+            return false;
+        }
+
+        return str_contains($normalized, 'repos court')
+            || $normalized === '1 heure'
+            || $normalized === '1 h'
+            || $normalized === '1h';
     }
 
     /**

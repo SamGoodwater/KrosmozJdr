@@ -27,6 +27,9 @@
  *   toggleDeathSuccess: (index: number) => [boolean, boolean, boolean],
  *   toggleDeathFailure: (index: number) => [boolean, boolean, boolean],
  *   applyDeathSaveResult: (payload: object) => { successes: [boolean, boolean, boolean], failures: [boolean, boolean, boolean], heal: number, revived: boolean },
+ *   clearDeathSaves: () => void,
+ *   applyShortRest: (payload: { heal?: number, temp?: number, shield?: number, hitDiceSpent?: number, hitDiceHeal?: number, hitDiceFormula?: string }) => void,
+ *   applyLongRest: () => void,
  * }}
  *
  * @example
@@ -48,6 +51,10 @@ import {
     normalizeDeathMarks,
     toggleDeathMark,
 } from "@/Utils/entity/creaturePlaySurvival";
+import {
+    exhaustionAfterLongRest,
+    hitDiceAfterLongRest,
+} from "@/Utils/entity/creaturePlayRest";
 import { postCreatureActionLog } from "@/Utils/entity/creatureActionLog";
 
 const VITAL_LABELS = Object.freeze({
@@ -157,17 +164,17 @@ export function useCreaturePlayVitals(creatureId, maxima) {
     function persist() {
         const key = storageKey(toValue(creatureId));
         writeStored(key, {
-            life: currents.value.life,
-            pa: currents.value.pa,
-            pm: currents.value.pm,
-            wakfu: currents.value.wakfu,
-            wakfuPa: currents.value.wakfuPa,
-            temp: currents.value.temp,
-            shield: currents.value.shield,
-            hitDice: currents.value.hitDice,
-            exhaustion: currents.value.exhaustion,
-            deathSuccesses: currents.value.deathSuccesses,
-            deathFailures: currents.value.deathFailures,
+            life: storedLife.value ?? currents.value.life,
+            pa: storedPa.value ?? currents.value.pa,
+            pm: storedPm.value ?? currents.value.pm,
+            wakfu: storedWakfu.value ?? currents.value.wakfu,
+            wakfuPa: storedWakfuPa.value ?? currents.value.wakfuPa,
+            temp: storedTemp.value ?? currents.value.temp,
+            shield: storedShield.value ?? currents.value.shield,
+            hitDice: storedHitDice.value ?? currents.value.hitDice,
+            exhaustion: storedExhaustion.value ?? currents.value.exhaustion,
+            deathSuccesses: storedDeathSuccesses.value ?? currents.value.deathSuccesses,
+            deathFailures: storedDeathFailures.value ?? currents.value.deathFailures,
         });
         if (typeof window !== "undefined") {
             window.dispatchEvent(new CustomEvent(VITALS_EVENT, { detail: { key } }));
@@ -416,6 +423,81 @@ export function useCreaturePlayVitals(creatureId, maxima) {
     }
 
     /**
+     * Efface les jets contre la mort.
+     *
+     * @example
+     * vitals.clearDeathSaves()
+     */
+    function clearDeathSaves() {
+        storedDeathSuccesses.value = [false, false, false];
+        storedDeathFailures.value = [false, false, false];
+        persist();
+    }
+
+    /**
+     * Applique le soin d’un repos court : dés de vie, consommables, puis jets contre la mort si les PV remontent.
+     *
+     * @param {{ heal?: number, temp?: number, shield?: number, hitDiceSpent?: number, hitDiceHeal?: number, hitDiceFormula?: string }} payload
+     *
+     * @example
+     * vitals.applyShortRest({ heal: 8, hitDiceSpent: 1, hitDiceHeal: 5, hitDiceFormula: "1d8" })
+     */
+    function applyShortRest(payload = {}) {
+        const spend = Math.max(0, Math.round(Number(payload.hitDiceSpent) || 0));
+        if (spend > 0) {
+            recoverWithHitDice(spend, payload.hitDiceHeal, { formula: payload.hitDiceFormula });
+        }
+        const heal = Math.max(0, Math.round(Number(payload.heal) || 0));
+        if (heal > 0) applyHealth(heal, { silent: true });
+        const temp = Math.max(0, Math.round(Number(payload.temp) || 0));
+        if (temp > 0) grantTemp(temp);
+        const shield = Math.max(0, Math.round(Number(payload.shield) || 0));
+        if (shield > 0) addShield(shield);
+        if (currents.value.life > 0) clearDeathSaves();
+        logSession("vitals", `Repos court : PV ${currents.value.life}${heal > 0 ? `, soin ${heal}` : ""}`, {
+            kind: "short",
+            heal,
+            hit_dice_spent: spend,
+            life: currents.value.life,
+        });
+    }
+
+    /**
+     * Repos long : PV, PA, PM et Wakfu au maximum, moitié des dés de vie, un niveau d’épuisement en moins.
+     *
+     * @example
+     * vitals.applyLongRest()
+     */
+    function applyLongRest() {
+        const before = {
+            life: currents.value.life,
+            hitDice: currents.value.hitDice,
+            exhaustion: currents.value.exhaustion,
+        };
+        storedLife.value = caps.value.life;
+        storedPa.value = caps.value.pa;
+        storedPm.value = caps.value.pm;
+        storedWakfu.value = caps.value.wakfu;
+        storedWakfuPa.value = caps.value.pa;
+        storedHitDice.value = hitDiceAfterLongRest(currents.value.hitDice, caps.value.hitDice);
+        storedExhaustion.value = exhaustionAfterLongRest(currents.value.exhaustion);
+        storedTemp.value = 0;
+        storedShield.value = 0;
+        storedDeathSuccesses.value = [false, false, false];
+        storedDeathFailures.value = [false, false, false];
+        persist();
+        logSession("vitals", `Repos long : PV ${before.life} → ${currents.value.life}, dés de vie ${before.hitDice} → ${currents.value.hitDice}, épuisement ${before.exhaustion} → ${currents.value.exhaustion}`, {
+            kind: "long",
+            life_before: before.life,
+            life_after: currents.value.life,
+            hit_dice_before: before.hitDice,
+            hit_dice_after: currents.value.hitDice,
+            exhaustion_before: before.exhaustion,
+            exhaustion_after: currents.value.exhaustion,
+        });
+    }
+
+    /**
      * Bascule une marque de succès contre la mort.
      *
      * @param {number} index
@@ -507,6 +589,7 @@ export function useCreaturePlayVitals(creatureId, maxima) {
             return true;
         }
         if (stored.value > nextMax) {
+            if (nextMax <= 0) return false;
             stored.value = nextMax;
             return true;
         }
@@ -561,5 +644,8 @@ export function useCreaturePlayVitals(creatureId, maxima) {
         toggleDeathSuccess,
         toggleDeathFailure,
         applyDeathSaveResult,
+        clearDeathSaves,
+        applyShortRest,
+        applyLongRest,
     };
 }

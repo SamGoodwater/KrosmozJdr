@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\MutatesCreatureTemporaryEffects;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\RecalculateCreatureLifeRequest;
+use App\Http\Requests\Entity\RestNpcRequest;
 use App\Http\Requests\Entity\ShowCreatureSheetCharacteristicRequest;
 use App\Http\Requests\Entity\StoreNpcRequest;
 use App\Http\Requests\Entity\UpdateCreatureLifeDiceRequest;
@@ -40,7 +41,9 @@ use App\Models\User;
 use App\Services\Creature\CreatureActionLogService;
 use App\Services\Creature\CreatureComposableCharacteristicsPersister;
 use App\Services\Creature\CreatureEquipmentKit;
+use App\Services\Creature\CreatureKitSnapshot;
 use App\Services\Creature\CreatureLifeDiceSheetService;
+use App\Services\Creature\CreatureRestService;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Entity\EntityDeletionService;
@@ -880,6 +883,75 @@ class NpcController extends Controller
         $this->authorize('update', $npc);
 
         return $this->consumeCreatureConsumable($request, $npc->creature, $consumable, $effects, $npc);
+    }
+
+    /**
+     * Liste les consommables de soin disponibles pour un repos court.
+     */
+    public function restOptions(Npc $npc, CreatureRestService $rest): JsonResponse
+    {
+        $this->authorize('update', $npc);
+        $creature = $npc->creature;
+        if ($creature === null) {
+            abort(404);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'hit_dice' => $rest->hitDiceCount($creature),
+            'consumables' => $rest->healingConsumables($creature, request()->user()),
+        ]);
+    }
+
+    /**
+     * Applique un repos court ou long : soins consommés, jets, effets terminés.
+     */
+    public function rest(
+        RestNpcRequest $request,
+        Npc $npc,
+        CreatureRestService $rest,
+        CreatureActionLogService $logs,
+    ): JsonResponse {
+        $creature = $npc->creature;
+        if ($creature === null) {
+            abort(404);
+        }
+
+        $kind = (string) $request->validated('kind');
+        $consumables = $request->validated('consumables') ?? [];
+        $result = $rest->apply($creature, $kind, is_array($consumables) ? $consumables : [], $request->user());
+        $label = $kind === CreatureRestService::KIND_LONG ? 'repos long' : 'repos court';
+        $summary = 'A pris un '.$label.'.';
+        if ($result['immediate_heal'] > 0) {
+            $summary = 'A pris un '.$label.' : soin '.$result['immediate_heal'].'.';
+        }
+        $logs->record(
+            $creature,
+            $request->user(),
+            CreatureActionLog::KIND_VITALS,
+            $summary,
+            [
+                'kind' => $kind,
+                'immediate_heal' => $result['immediate_heal'],
+                'immediate_temp' => $result['immediate_temp'],
+                'immediate_shield' => $result['immediate_shield'],
+                'rolls' => $result['rolls'],
+                'expired' => $result['expired'],
+            ],
+        );
+
+        return response()->json([
+            'ok' => true,
+            'message' => $kind === CreatureRestService::KIND_LONG ? 'Repos long appliqué.' : 'Repos court appliqué.',
+            ...app(CreatureKitSnapshot::class)->payload($creature, $npc, $request->user()),
+            'temporary_effects' => $result['effects'],
+            'immediate_heal' => $result['immediate_heal'],
+            'immediate_temp' => $result['immediate_temp'],
+            'immediate_shield' => $result['immediate_shield'],
+            'rolls' => $result['rolls'],
+            'expired' => $result['expired'],
+            'kind' => $kind,
+        ]);
     }
 
     /**

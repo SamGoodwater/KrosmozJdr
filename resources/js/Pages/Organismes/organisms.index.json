@@ -1032,6 +1032,35 @@
     "file": "entity/CreaturePlayHitDiceModal.vue"
   },
   {
+    "name": "CreaturePlayRestModal",
+    "description": "Repos court ou long d’un PNJ : soins, dés de vie et récupération de séance.",
+    "props": [
+      { "name": "open", "type": "boolean", "desc": "" },
+      { "name": "kind", "type": "string", "desc": "" },
+      { "name": "npcId", "type": "number|string|null", "desc": "" },
+      { "name": "creatureId", "type": "number|string|null", "desc": "" },
+      { "name": "remainingHitDice", "type": "number", "desc": "" },
+      { "name": "maxHitDice", "type": "number", "desc": "" },
+      { "name": "dieSides", "type": "number|null", "desc": "" },
+      { "name": "life", "type": "number", "desc": "" },
+      { "name": "maxLife", "type": "number|null", "desc": "" }
+    ],
+    "slots": [],
+    "file": "entity/CreaturePlayRestModal.vue"
+  },
+  {
+    "name": "CreaturePlayRestActions",
+    "description": "Boutons Repos court et Repos long d’un PNJ, à gauche des résistances.",
+    "props": [
+      { "name": "canEdit", "type": "boolean", "desc": "" },
+      { "name": "creatureKind", "type": "string|null", "desc": "" },
+      { "name": "npcId", "type": "number|string|null", "desc": "" },
+      { "name": "creatureId", "type": "number|string|null", "desc": "" }
+    ],
+    "slots": [],
+    "file": "entity/CreaturePlayRestActions.vue"
+  },
+  {
     "name": "CreaturePlayHealthModal",
     "description": "Modal de séance : dégâts, soins, bouclier et PV temporaires.",
     "props": [

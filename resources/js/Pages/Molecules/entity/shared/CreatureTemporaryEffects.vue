@@ -9,6 +9,8 @@
  * hauteur du bloc, la liste défile. Le survol indique l’origine, la durée
  * et le lanceur. L’épuisement de séance apparaît dès le niveau 1.
  * Si la fiche est éditable, on peut retirer un effet.
+ * Les maxima de séance (PV, PA, PM, Wakfu, dés de vie) suivent le runtime
+ * pour ne pas écraser les actuels partagés avec la Généralité.
  *
  * @props {Array<Object>} [effects]
  * @props {number|string|null} [creatureId]
@@ -54,6 +56,10 @@ const busy = ref(false);
 const maxima = computed(() => ({
     life: creatureStatTotal(props.runtime, props.levelEffective, "life_creature")
         ?? creatureStatTotal(props.runtime, props.levelEffective, "life"),
+    pa: creatureStatTotal(props.runtime, props.levelEffective, "pa"),
+    pm: creatureStatTotal(props.runtime, props.levelEffective, "pm"),
+    wakfu: creatureStatTotal(props.runtime, props.levelEffective, "wakfu_reserve_creature"),
+    hitDice: Math.max(0, Math.round(Number(props.levelEffective) || 0)),
 }));
 
 const { currents, applyHealth, grantTemp, addShield } = useCreaturePlayVitals(

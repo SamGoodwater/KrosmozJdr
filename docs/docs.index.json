@@ -12,7 +12,7 @@
   {
     "path": "100- Done/README.md",
     "title": "Ce qui a été fait",
-    "description": "En haut d’une fiche Full, l’état se change via un point coloré et le nom. Sur la fiche d’un PNJ ou d’un monstre, Modifier reste sur la même page. Le dé de vie se lit à côté de la taille, du poids, de l’âge et du lieu."
+    "description": "Sur la fiche d’un PNJ que l’on peut modifier, Repos court et Repos long appliquent les règles de récupération. Le repos court propose les consommables qui rendent des points de vie, autant que de dés de vie ; les dés sont lancés. Le repos long rend les points de vie, les PA, les PM et le Wakfu, et retire un niveau d’épuisement."
   },
   {
     "path": "backend/_ai.md",

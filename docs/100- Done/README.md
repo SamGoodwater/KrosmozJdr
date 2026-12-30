@@ -1,5 +1,9 @@
 # Ce qui a été fait
 
+## Décembre 2026 — Repos des PNJ
+
+Sur la fiche d’un PNJ que l’on peut modifier, **Repos court** et **Repos long** sont à gauche des résistances. Le repos court propose les pains, potions et autres consommables qui rendent des points de vie : on en mange autant que de dés de vie, et s’il y a des dés, ils sont lancés. On peut aussi dépenser des dés de vie. Le repos long rend tous les points de vie, les PA, les PM et le Wakfu, récupère la moitié des dés de vie, et retire un niveau d’épuisement. Le bouclier et les points de vie temporaires prennent fin, ainsi que les effets qui durent jusqu’au repos long.
+
 ## Décembre 2026 — État et style sur la fiche Full
 
 En haut d’une fiche Full, l’état n’est plus seulement une pastille. Un point coloré et le nom de l’état ouvrent la même liste que sur le reste du site, avec les couleurs. En modification d’un PNJ, dès qu’une spécialisation est choisie, les styles disponibles apparaissent sous la classe. On peut les définir même si le niveau n’a pas encore atteint le palier de style.
