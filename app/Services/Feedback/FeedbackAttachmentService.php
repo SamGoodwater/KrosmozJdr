@@ -52,11 +52,14 @@ class FeedbackAttachmentService
         $kind = $message->attachment_kind ?: FeedbackAttachmentInspector::kindForExtension(
             pathinfo($filename, PATHINFO_EXTENSION)
         );
-        $inline = FeedbackAttachmentInspector::isInlinePreview($kind);
         $mime = $message->attachment_mime ?: 'application/octet-stream';
+        $inline = FeedbackAttachmentInspector::isInlinePreview($kind)
+            && FeedbackAttachmentInspector::isSafeInlineMime($kind, $mime);
 
         $headers = [
-            'Content-Type' => $inline ? $mime : 'application/octet-stream',
+            'Content-Type' => $inline
+                ? FeedbackAttachmentInspector::normalizedMime($mime)
+                : 'application/octet-stream',
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'SAMEORIGIN',
         ];

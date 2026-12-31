@@ -8,6 +8,7 @@ use App\Models\FeedbackMessage;
 use App\Models\FeedbackThread;
 use App\Models\User;
 use App\Notifications\FeedbackThreadNotification;
+use App\Support\Feedback\FeedbackAttachmentInspector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -111,6 +112,73 @@ class FeedbackThreadChatTest extends TestCase
         $this->actingAs($other)
             ->get(route('feedback.attachment', [$thread, $message]))
             ->assertForbidden();
+
+        $this->actingAs($owner)
+            ->get(route('feedback.attachment', [$thread, $message]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_mismatched_pdf_attachment_is_not_served_inline(): void // pragma: allowlist secret
+    {
+        $disk = (string) config('feedback.attachment_disk');
+        Storage::fake($disk);
+
+        $user = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $thread = $this->makeThread($user);
+        $path = 'feedback/attachments/xss.bin';
+        Storage::disk($disk)->put($path, '<!DOCTYPE html><script>document.cookie</script>');
+
+        $message = FeedbackMessage::query()->create([
+            'feedback_thread_id' => $thread->id,
+            'author_id' => $user->id,
+            'author_role' => FeedbackMessage::AUTHOR_USER,
+            'show_identity' => $thread->messages()->value('show_identity'),
+            'body' => 'voir PJ',
+            'attachment_path' => $path,
+            'attachment_name' => 'rapport.pdf',
+            'attachment_disk' => $disk,
+            'attachment_mime' => 'text/html',
+            'attachment_kind' => 'pdf',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get(route('feedback.attachment', [$thread, $message]))
+            ->assertOk();
+
+        $this->assertSame('application/octet-stream', $response->headers->get('content-type'));
+        $this->assertStringContainsString('attachment', (string) $response->headers->get('content-disposition'));
+        $this->assertNotSame('text/html', $response->headers->get('content-type'));
+    }
+
+    public function test_html_uploaded_as_pdf_is_stored_without_inline_kind(): void // pragma: allowlist secret
+    {
+        $disk = (string) config('feedback.attachment_disk');
+        Storage::fake($disk);
+
+        $user = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $thread = $this->makeThread($user);
+        $path = tempnam(sys_get_temp_dir(), 'feedback-att-');
+        $handle = fopen($path, 'wb');
+        fwrite($handle, '<!DOCTYPE html><html><body><script>document.cookie</script></body></html>');
+        fclose($handle);
+        $upload = new UploadedFile($path, 'rapport.pdf', null, null, true); // pragma: allowlist secret
+
+        $this->actingAs($user)->post(route('feedback.messages.store', $thread), [
+            'message' => 'html pdf',
+            'attachment' => $upload,
+        ])->assertRedirect();
+
+        $message = FeedbackMessage::query()->where('body', 'html pdf')->first();
+        $this->assertNotNull($message); // pragma: allowlist secret
+        $this->assertSame('text/html', FeedbackAttachmentInspector::normalizedMime((string) $message->attachment_mime));
+        $this->assertFalse(FeedbackAttachmentInspector::isInlinePreview($message->attachment_kind)); // pragma: allowlist secret
+
+        $response = $this->actingAs($user)
+            ->get(route('feedback.attachment', [$thread, $message]))
+            ->assertOk();
+        $this->assertSame('application/octet-stream', $response->headers->get('content-type'));
+        $this->assertStringContainsString('attachment', (string) $response->headers->get('content-disposition'));
     }
 
     public function test_admin_can_set_new_statuses(): void

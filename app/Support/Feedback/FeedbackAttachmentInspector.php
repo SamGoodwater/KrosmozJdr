@@ -63,7 +63,8 @@ final class FeedbackAttachmentInspector
             ]);
         }
 
-        $kind = self::kindForExtension($extension);
+        $mime = (string) ($file->getMimeType() ?: 'application/octet-stream'); // pragma: allowlist secret
+        $kind = self::kindFromExtensionAndMime($extension, $mime);
         $warning = null;
         if ($kind === self::KIND_EXECUTABLE) {
             $warning = self::WARNING_EXECUTABLE;
@@ -75,7 +76,7 @@ final class FeedbackAttachmentInspector
             'extension' => $extension,
             'kind' => $kind,
             'warning' => $warning,
-            'mime' => (string) ($file->getMimeType() ?: 'application/octet-stream'),
+            'mime' => $mime,
             'original_name' => $original_name,
         ];
     }
@@ -138,6 +139,64 @@ final class FeedbackAttachmentInspector
     public static function isInlinePreview(?string $kind): bool
     {
         return in_array($kind, [self::KIND_IMAGE, self::KIND_VIDEO, self::KIND_PDF], true);
+    }
+
+    /**
+     * MIME autorisés pour un aperçu inline, selon le kind (image / vidéo / PDF).
+     *
+     * @return list<string>
+     *
+     * @example
+     * FeedbackAttachmentInspector::inlineMimesForKind('pdf');
+     */
+    public static function inlineMimesForKind(string $kind): array // pragma: allowlist secret
+    {
+        $allowed = config('feedback.attachment_inline_mimes.'.$kind, []);
+        if (! is_array($allowed)) {
+            return [];
+        }
+
+        return array_values(array_unique(array_map('strval', $allowed)));
+    }
+
+    /**
+     * MIME sans paramètre (charset, etc.).
+     *
+     * @example
+     * FeedbackAttachmentInspector::normalizedMime('text/html; charset=UTF-8');
+     */
+    public static function normalizedMime(string $mime): string // pragma: allowlist secret
+    {
+        return strtolower(trim(explode(';', $mime, 2)[0]));
+    }
+
+    /**
+     * Indique si le MIME sniffé est dans la liste autorisée pour ce kind.
+     *
+     * @example
+     * FeedbackAttachmentInspector::isSafeInlineMime('pdf', 'application/pdf');
+     */
+    public static function isSafeInlineMime(string $kind, string $mime): bool // pragma: allowlist secret
+    {
+        $normalized = self::normalizedMime($mime);
+
+        return $normalized !== '' && in_array($normalized, self::inlineMimesForKind($kind), true); // pragma: allowlist secret
+    }
+
+    /**
+     * Kind d’aperçu seulement si l’extension et le MIME sniffé concordent.
+     *
+     * @example
+     * FeedbackAttachmentInspector::kindFromExtensionAndMime('pdf', 'text/html');
+     */
+    public static function kindFromExtensionAndMime(string $extension, string $mime): string // pragma: allowlist secret
+    {
+        $kind = self::kindForExtension($extension);
+        if (self::isInlinePreview($kind) && ! self::isSafeInlineMime($kind, $mime)) {
+            return self::KIND_FILE; // pragma: allowlist secret
+        }
+
+        return $kind;
     }
 
     public static function acceptAttribute(): string

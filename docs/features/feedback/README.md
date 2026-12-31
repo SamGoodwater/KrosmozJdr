@@ -20,7 +20,7 @@ Chaque participant peut cocher l’envoi d’un mail quand un nouveau message ar
 - Conversations utilisateur : `app/Http/Controllers/FeedbackThreadController.php`.
 - Inbox staff : `app/Http/Controllers/Admin/FeedbackThreadController.php`.
 - Validation : `app/Http/Requests/StoreFeedbackRequest.php`, `StoreFeedbackMessageRequest.php`.
-- Pièces jointes : `app/Support/Feedback/FeedbackAttachmentInspector.php`, stockage privé, téléchargement autorisé.
+- Pièces jointes : `app/Support/Feedback/FeedbackAttachmentInspector.php`, stockage privé, téléchargement autorisé. Un aperçu inline (image, vidéo, PDF) n’est servi que si le MIME sniffé correspond ; un HTML nommé `.pdf` ou un SVG nommé `.png` se télécharge en `application/octet-stream`.
 - Conversations : `app/Models/FeedbackThread.php`, `app/Models/FeedbackMessage.php`.
 - Notifications in-app et mail : `app/Notifications/FeedbackThreadNotification.php`.
 - Config : `config/feedback.php`.
