@@ -44,6 +44,17 @@ return [
         'pdf',
     ],
 
+    /*
+    | Aperçu inline seulement si le MIME sniffé (finfo) correspond au kind
+    | déduit de l’extension. Un HTML nommé .pdf ou un SVG nommé .png
+    | se télécharge en octet-stream, jamais dans un iframe.
+    */
+    'attachment_inline_mimes' => [
+        'image' => ['image/jpeg', 'image/pjpeg', 'image/png', 'image/gif', 'image/webp'],
+        'video' => ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'],
+        'pdf' => ['application/pdf'],
+    ],
+
     'attachment_allowed_extensions' => [
         'jpg', 'jpeg', 'png', 'gif', 'webp',
         'mp4', 'webm', 'ogv', 'mov',
