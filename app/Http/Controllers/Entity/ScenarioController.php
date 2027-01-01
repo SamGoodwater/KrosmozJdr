@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreScenarioRequest;
@@ -20,6 +21,7 @@ use Inertia\Inertia;
 
 class ScenarioController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -219,6 +221,7 @@ class ScenarioController extends Controller
             'items.*' => 'exists:items,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($scenario, 'items', (array) $request->items);
         $scenario->items()->sync($request->items);
 
         return redirect()->back()
@@ -237,6 +240,7 @@ class ScenarioController extends Controller
             'consumables.*' => 'exists:consumables,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($scenario, 'consumables', (array) $request->consumables);
         $scenario->consumables()->sync($request->consumables);
 
         return redirect()->back()
@@ -273,6 +277,7 @@ class ScenarioController extends Controller
             'spells.*' => 'exists:spells,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($scenario, 'spells', (array) $request->spells);
         $scenario->spells()->sync($request->spells);
 
         return redirect()->back()
@@ -291,6 +296,7 @@ class ScenarioController extends Controller
             'panoplies.*' => 'exists:panoplies,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($scenario, 'panoplies', (array) $request->panoplies);
         $scenario->panoplies()->sync($request->panoplies);
 
         return redirect()->back()

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Une fiche publique ne peut lier que des fiches publiques du grimoire.
+ * Toute liaison exige aussi `view` sur chaque enfant.
  */
 trait GuardsPublicLibraryLinks
 {
@@ -23,7 +24,8 @@ trait GuardsPublicLibraryLinks
             static fn (int $id): bool => $id > 0,
         )));
 
-        app(EntityLibraryAccessService::class)->assertPublicParentMayLink($parent, $childType, $normalized);
+        app(EntityLibraryAccessService::class)
+            ->assertPublicParentMayLink($parent, $childType, $normalized, request()->user());
     }
 
     /**
@@ -36,6 +38,7 @@ trait GuardsPublicLibraryLinks
             static fn (int $id): bool => $id > 0,
         )));
 
-        app(EntityLibraryAccessService::class)->assertCreatureMayLink($creature, $childType, $normalized);
+        app(EntityLibraryAccessService::class)
+            ->assertCreatureMayLink($creature, $childType, $normalized, request()->user());
     }
 }

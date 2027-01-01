@@ -24,6 +24,7 @@ use App\Support\Entity\LibraryEntityRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
@@ -299,12 +300,59 @@ final class EntityLibraryAccessService
     }
 
     /**
+     * Chaque id lié doit déjà être `view` : un parent privé / une campagne
+     * ne sert pas à découvrir une fiche inaccessible.
+     *
+     * @param  list<int>  $ids
+     *
+     * @example
+     * $this->assertViewerMayLink('spells', [12], $gm);
+     */
+    public function assertViewerMayLink(string $childType, array $ids, ?User $user = null): void
+    {
+        $class = LibraryEntityRegistry::modelClass($childType);
+        if ($class === null || $ids === []) {
+            return;
+        }
+
+        $normalized = array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($normalized === []) {
+            return;
+        }
+
+        $user ??= auth()->user();
+        $models = $class::query()->whereIn('id', $normalized)->get()->keyBy(
+            static fn (Model $model): int => (int) $model->getKey(),
+        );
+
+        foreach ($normalized as $id) {
+            $model = $models->get($id);
+            if ($model === null) {
+                continue;
+            }
+
+            $allowed = $user === null
+                ? Gate::allows('view', $model)
+                : Gate::forUser($user)->allows('view', $model);
+            if (! $allowed) {
+                abort(403, 'Tu ne peux lier que des fiches que tu peux consulter.');
+            }
+        }
+    }
+
+    /**
      * Une fiche publique ne peut lier que des fiches publiques.
+     * Toute liaison exige aussi `view` sur chaque enfant.
      *
      * @param  list<int>  $ids
      */
-    public function assertPublicParentMayLink(Model $parent, string $childType, array $ids): void
+    public function assertPublicParentMayLink(Model $parent, string $childType, array $ids, ?User $user = null): void
     {
+        $this->assertViewerMayLink($childType, $ids, $user);
+
         if ($parent instanceof Campaign || $parent instanceof Scenario) {
             return;
         }
@@ -659,9 +707,9 @@ final class EntityLibraryAccessService
     /**
      * @param  list<int>  $ids
      */
-    public function assertCreatureMayLink(Creature $creature, string $childType, array $ids): void
+    public function assertCreatureMayLink(Creature $creature, string $childType, array $ids, ?User $user = null): void
     {
-        $this->assertPublicParentMayLink($this->libraryParentForCreature($creature), $childType, $ids);
+        $this->assertPublicParentMayLink($this->libraryParentForCreature($creature), $childType, $ids, $user);
     }
 
     private function hasPrivateLibraryRelations(Model $model): bool

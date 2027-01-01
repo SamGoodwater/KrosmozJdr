@@ -253,6 +253,92 @@ class UserLibraryVisibilityTest extends TestCase
         $this->assertTrue((bool) $copy->fresh()->is_public);
     }
 
+    public function test_cannot_attach_inaccessible_private_spell_to_own_private_npc(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $other = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $other->id, 'name' => 'PNJ IDOR']);
+        $npc = Npc::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $hidden = Spell::factory()->create($this->playable([
+            'name' => 'Sort privé d’un autre MJ',
+            'created_by' => $owner->id,
+            'is_public' => false,
+        ]));
+
+        $this->actingAs($other)->get(route('entities.spells.show', $hidden))->assertForbidden();
+
+        $this->actingAs($other)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateSpells', $npc), [
+                'spells' => [$hidden->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertFalse($npc->spells()->whereKey($hidden->id)->exists());
+        $this->actingAs($other)->get(route('entities.spells.show', $hidden))->assertForbidden();
+        $this->actingAs($other)
+            ->postJson(route('api.entities.copy-to-library', ['entityType' => 'spells', 'id' => $hidden->id]))
+            ->assertForbidden();
+    }
+
+    public function test_cannot_attach_inaccessible_private_spell_to_own_campaign(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $other = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $campaign = Campaign::factory()->create([
+            'created_by' => $other->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+        $hidden = Spell::factory()->create($this->playable([
+            'name' => 'Sort privé campagne IDOR',
+            'created_by' => $owner->id,
+            'is_public' => false,
+        ]));
+
+        $this->actingAs($other)
+            ->from(route('entities.campaigns.edit', $campaign))
+            ->patch(route('entities.campaigns.updateSpells', $campaign), [
+                'spells' => [$hidden->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertFalse($campaign->spells()->whereKey($hidden->id)->exists());
+        $this->actingAs($other)->get(route('entities.spells.show', $hidden))->assertForbidden();
+        $this->actingAs($other)
+            ->postJson(route('api.entities.copy-to-library', ['entityType' => 'spells', 'id' => $hidden->id]))
+            ->assertForbidden();
+    }
+
+    public function test_owner_can_attach_own_private_spell_to_own_campaign(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $spell = Spell::factory()->create($this->playable([
+            'name' => 'Sort privé du propriétaire',
+            'created_by' => $gm->id,
+            'is_public' => false,
+        ]));
+        $campaign = Campaign::factory()->create([
+            'created_by' => $gm->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+
+        $this->actingAs($gm)
+            ->from(route('entities.campaigns.edit', $campaign))
+            ->patch(route('entities.campaigns.updateSpells', $campaign), [
+                'spells' => [$spell->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($campaign->spells()->whereKey($spell->id)->exists());
+    }
+
     public function test_public_parent_cannot_link_private_spell(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);

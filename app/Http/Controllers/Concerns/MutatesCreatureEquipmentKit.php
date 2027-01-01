@@ -62,7 +62,7 @@ trait MutatesCreatureEquipmentKit
         $slotIndex = array_key_exists('slot_index', $validated) ? $validated['slot_index'] : null;
 
         app(EntityLibraryAccessService::class)
-            ->assertCreatureMayLink($creature, 'items', $ids);
+            ->assertCreatureMayLink($creature, 'items', $ids, $request->user());
 
         foreach ($ids as $itemId) {
             $item = Item::query()->with('itemType')->findOrFail($itemId);

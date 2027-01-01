@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Http\Controllers\Concerns\GuardsPublicLibraryLinks;
 use App\Http\Controllers\Concerns\RedirectsAfterEntityCreate;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Entity\StoreCampaignRequest;
@@ -20,6 +21,7 @@ use Inertia\Inertia;
 
 class CampaignController extends Controller
 {
+    use GuardsPublicLibraryLinks;
     use RedirectsAfterEntityCreate;
 
     /**
@@ -277,6 +279,7 @@ class CampaignController extends Controller
             'items.*' => 'exists:items,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($campaign, 'items', (array) $request->items);
         $campaign->items()->sync($request->items);
 
         return redirect()->back()
@@ -295,6 +298,7 @@ class CampaignController extends Controller
             'consumables.*' => 'exists:consumables,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($campaign, 'consumables', (array) $request->consumables);
         $campaign->consumables()->sync($request->consumables);
 
         return redirect()->back()
@@ -331,6 +335,7 @@ class CampaignController extends Controller
             'spells.*' => 'exists:spells,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($campaign, 'spells', (array) $request->spells);
         $campaign->spells()->sync($request->spells);
 
         return redirect()->back()
@@ -349,6 +354,7 @@ class CampaignController extends Controller
             'panoplies.*' => 'exists:panoplies,id',
         ]);
 
+        $this->assertPublicMayLinkLibraryChildren($campaign, 'panoplies', (array) $request->panoplies);
         $campaign->panoplies()->sync($request->panoplies);
 
         return redirect()->back()
