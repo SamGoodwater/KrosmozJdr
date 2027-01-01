@@ -138,7 +138,7 @@ final class NpcGrimoireMutator
             throw ValidationException::withMessages(['spell_id' => 'Sort manquant.']);
         }
         app(EntityLibraryAccessService::class)
-            ->assertPublicParentMayLink($npc, 'spells', $spellIds);
+            ->assertPublicParentMayLink($npc, 'spells', $spellIds, $viewer);
 
         $added = 0;
         foreach ($spellIds as $spellId) {
@@ -309,7 +309,7 @@ final class NpcGrimoireMutator
             throw ValidationException::withMessages(['capability_id' => 'Capacité manquante.']);
         }
         app(EntityLibraryAccessService::class)
-            ->assertPublicParentMayLink($npc, 'capabilities', $capabilityIds);
+            ->assertPublicParentMayLink($npc, 'capabilities', $capabilityIds, $viewer);
 
         $granted = $this->grantedCapabilityIds($npc, $viewer);
         $itemGranted = $this->itemGrantedIds($npc, ItemBonusEntries::TYPE_CAPABILITY);
