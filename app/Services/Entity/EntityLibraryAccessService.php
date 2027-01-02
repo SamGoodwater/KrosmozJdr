@@ -331,7 +331,7 @@ final class EntityLibraryAccessService
         foreach ($normalized as $id) {
             $parent = $parents->get($id);
             if ($parent === null) {
-                continue;
+                abort(403, 'Tu ne peux lier que des campagnes ou scénarios que tu peux consulter.');
             }
 
             $allowed = $user === null
