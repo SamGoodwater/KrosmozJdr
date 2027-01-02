@@ -46,6 +46,7 @@ use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Effect\SpellNestedPreviewSerializer;
 use App\Services\Entity\EntityDeletionService;
+use App\Services\Entity\EntityLibraryAccessService;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
 use App\Support\Entity\ItemPanoplyPayload;
@@ -880,6 +881,9 @@ class MonsterController extends Controller
             'scenarios.*' => 'exists:scenarios,id',
         ]);
 
+        app(EntityLibraryAccessService::class)
+            ->assertMayBindToPlayTable($monster, Scenario::class, (array) $request->scenarios, $request->user());
+
         $monster->scenarios()->sync($request->scenarios);
 
         return redirect()->back()
@@ -897,6 +901,9 @@ class MonsterController extends Controller
             'campaigns' => 'required|array',
             'campaigns.*' => 'exists:campaigns,id',
         ]);
+
+        app(EntityLibraryAccessService::class)
+            ->assertMayBindToPlayTable($monster, Campaign::class, (array) $request->campaigns, $request->user());
 
         $monster->campaigns()->sync($request->campaigns);
 

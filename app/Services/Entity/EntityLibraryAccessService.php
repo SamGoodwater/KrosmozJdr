@@ -24,6 +24,7 @@ use App\Support\Entity\LibraryEntityRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
@@ -296,6 +297,50 @@ final class EntityLibraryAccessService
         }
 
         return $counts;
+    }
+
+    /**
+     * Lier une fiche privée à une campagne ou un scénario donne la lecture aux membres.
+     * Il faut pouvoir partager la fiche, et voir chaque parent.
+     *
+     * @param  class-string<Model>  $parentClass
+     * @param  list<int|string>  $ids
+     *
+     * @example
+     * $this->assertMayBindToPlayTable($npc, Campaign::class, [3], $gm);
+     */
+    public function assertMayBindToPlayTable(Model $sheet, string $parentClass, array $ids, ?User $user = null): void
+    {
+        $user ??= auth()->user();
+        if ($this->supports($sheet) && $this->isPrivate($sheet) && ! $this->userCanShare($user, $sheet)) {
+            abort(403, 'Il faut pouvoir partager cette fiche pour la lier à une campagne ou un scénario.');
+        }
+
+        $normalized = array_values(array_unique(array_filter(
+            array_map(static fn ($id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0,
+        )));
+        if ($normalized === []) {
+            return;
+        }
+
+        $parents = $parentClass::query()->whereIn('id', $normalized)->get()->keyBy(
+            static fn (Model $model): int => (int) $model->getKey(),
+        );
+
+        foreach ($normalized as $id) {
+            $parent = $parents->get($id);
+            if ($parent === null) {
+                abort(403, 'Tu ne peux lier que des campagnes ou scénarios que tu peux consulter.');
+            }
+
+            $allowed = $user === null
+                ? Gate::allows('view', $parent)
+                : Gate::forUser($user)->allows('view', $parent);
+            if (! $allowed) {
+                abort(403, 'Tu ne peux lier que des campagnes ou scénarios que tu peux consulter.');
+            }
+        }
     }
 
     /**

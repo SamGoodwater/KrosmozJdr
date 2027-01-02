@@ -49,6 +49,7 @@ use App\Services\Creature\CreatureRestService;
 use App\Services\Creature\CreatureSheetCharacteristicMutator;
 use App\Services\Creature\CreatureTemporaryEffectService;
 use App\Services\Entity\EntityDeletionService;
+use App\Services\Entity\EntityLibraryAccessService;
 use App\Services\Npc\NpcPanoplyEquipper;
 use App\Services\PdfService;
 use App\Support\Entity\EntityUpdateRedirect;
@@ -1108,6 +1109,8 @@ class NpcController extends Controller
         NpcPanoplyEquipper $equipper,
     ): RedirectResponse|JsonResponse {
         $this->authorize('update', $npc);
+        $this->authorize('view', $panoply);
+        $this->assertPublicMayLinkLibraryChildren($npc, 'panoplies', [(int) $panoply->id]);
 
         $result = $equipper->equip($npc, $panoply);
 
@@ -1138,6 +1141,9 @@ class NpcController extends Controller
             'scenarios.*' => 'exists:scenarios,id',
         ]);
 
+        app(EntityLibraryAccessService::class)
+            ->assertMayBindToPlayTable($npc, Scenario::class, (array) $request->scenarios, $request->user());
+
         $npc->scenarios()->sync($request->scenarios);
 
         return redirect()->back()
@@ -1152,6 +1158,9 @@ class NpcController extends Controller
             'campaigns' => 'required|array',
             'campaigns.*' => 'exists:campaigns,id',
         ]);
+
+        app(EntityLibraryAccessService::class)
+            ->assertMayBindToPlayTable($npc, Campaign::class, (array) $request->campaigns, $request->user());
 
         $npc->campaigns()->sync($request->campaigns);
 

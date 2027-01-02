@@ -13,6 +13,7 @@ use App\Models\Entity\Item;
 use App\Models\Entity\Monster;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
+use App\Models\Entity\Scenario;
 use App\Models\Entity\Spell;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -381,6 +382,188 @@ class UserLibraryVisibilityTest extends TestCase
             ])
             ->assertStatus(422);
         $this->assertTrue((bool) $spell->fresh()->is_public);
+    }
+
+    public function test_can_edit_cannot_attach_private_npc_to_own_campaign(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $editor = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $owner->id, 'name' => 'PNJ partage écriture']);
+        $npc = Npc::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $editorCampaign = Campaign::factory()->create([
+            'created_by' => $editor->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+
+        $this->actingAs($owner)
+            ->postJson(route('api.entities.share', ['entityType' => 'npcs', 'id' => $npc->id]), [
+                'user_id' => $editor->id,
+                'can_edit' => true,
+            ])
+            ->assertOk();
+
+        $this->actingAs($editor)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateCampaigns', $npc), [
+                'campaigns' => [$editorCampaign->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertFalse($npc->campaigns()->whereKey($editorCampaign->id)->exists());
+
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $editorCampaign->users()->attach($player->id);
+        $this->actingAs($player)->get(route('entities.npcs.show', $npc))->assertForbidden();
+        $this->actingAs($editor)->get(route('entities.npcs.show', $npc))->assertOk();
+    }
+
+    public function test_owner_cannot_attach_private_npc_to_unreadable_campaign(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $stranger = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $owner->id, 'name' => 'PNJ campagne cachée']);
+        $npc = Npc::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $hiddenCampaign = Campaign::factory()->create([
+            'created_by' => $stranger->id,
+            'state' => 'draft',
+            'read_level' => User::ROLE_ADMIN,
+            'write_level' => User::ROLE_ADMIN,
+        ]);
+
+        $this->actingAs($owner)->get(route('entities.campaigns.show', $hiddenCampaign))->assertForbidden();
+
+        $this->actingAs($owner)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateCampaigns', $npc), [
+                'campaigns' => [$hiddenCampaign->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertFalse($npc->campaigns()->whereKey($hiddenCampaign->id)->exists());
+        $this->actingAs($stranger)->get(route('entities.npcs.show', $npc))->assertForbidden();
+    }
+
+    public function test_owner_can_attach_private_npc_to_own_campaign_and_scenario(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $gm->id, 'name' => 'PNJ table légitime']);
+        $npc = Npc::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $campaign = Campaign::factory()->create([
+            'created_by' => $gm->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+        $scenario = Scenario::factory()->create([
+            'created_by' => $gm->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+
+        $this->actingAs($gm)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateCampaigns', $npc), [
+                'campaigns' => [$campaign->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+        $this->actingAs($gm)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateScenarios', $npc), [
+                'scenarios' => [$scenario->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($npc->campaigns()->whereKey($campaign->id)->exists());
+        $this->assertTrue($npc->scenarios()->whereKey($scenario->id)->exists());
+    }
+
+    public function test_can_edit_cannot_attach_private_monster_to_own_campaign(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $editor = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $owner->id, 'name' => 'Monstre partage écriture']);
+        $monster = Monster::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $editorCampaign = Campaign::factory()->create([
+            'created_by' => $editor->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+
+        $this->actingAs($owner)
+            ->postJson(route('api.entities.share', ['entityType' => 'monsters', 'id' => $monster->id]), [
+                'user_id' => $editor->id,
+                'can_edit' => true,
+            ])
+            ->assertOk();
+
+        $this->actingAs($editor)
+            ->from(route('entities.monsters.edit', $monster))
+            ->patch(route('entities.monsters.updateCampaigns', $monster), [
+                'campaigns' => [$editorCampaign->id],
+            ])
+            ->assertForbidden();
+
+        $this->assertFalse($monster->campaigns()->whereKey($editorCampaign->id)->exists());
+
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $editorCampaign->users()->attach($player->id);
+        $this->actingAs($player)->get(route('entities.monsters.show', $monster))->assertForbidden();
+    }
+
+    public function test_can_edit_and_can_share_can_attach_private_npc_to_own_campaign(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $collaborator = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $creature = Creature::factory()->create(['created_by' => $owner->id, 'name' => 'PNJ partage complet']);
+        $npc = Npc::factory()->create($this->playable([
+            'creature_id' => $creature->id,
+            'is_public' => false,
+        ]));
+        $campaign = Campaign::factory()->create([
+            'created_by' => $collaborator->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+        ]);
+
+        $this->actingAs($owner)
+            ->postJson(route('api.entities.share', ['entityType' => 'npcs', 'id' => $npc->id]), [
+                'user_id' => $collaborator->id,
+                'can_edit' => true,
+                'can_share' => true,
+            ])
+            ->assertOk();
+
+        $this->actingAs($collaborator)
+            ->from(route('entities.npcs.edit', $npc))
+            ->patch(route('entities.npcs.updateCampaigns', $npc), [
+                'campaigns' => [$campaign->id],
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($npc->campaigns()->whereKey($campaign->id)->exists());
+        $player = User::factory()->create(['role' => User::ROLE_PLAYER]);
+        $campaign->users()->attach($player->id);
+        $this->actingAs($player)->get(route('entities.npcs.show', $npc))->assertOk();
     }
 
     public function test_existing_factory_rows_remain_public(): void

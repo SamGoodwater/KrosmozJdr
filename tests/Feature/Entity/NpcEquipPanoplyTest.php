@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Entity;
 
+use App\Models\Entity\Creature;
 use App\Models\Entity\Item;
 use App\Models\Entity\Npc;
 use App\Models\Entity\Panoply;
@@ -159,5 +160,120 @@ class NpcEquipPanoplyTest extends TestCase
             collect([$hat->id, $cape->id])->sort()->values()->all(),
             $ids
         );
+    }
+
+    public function test_cannot_equip_inaccessible_private_panoply(): void
+    {
+        $owner = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $stranger = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $hatType = ItemType::factory()->create(['dofusdb_type_id' => 16, 'name' => 'Chapeau']);
+        $hat = Item::factory()->create([
+            'name' => 'Chapeau privé secret',
+            'item_type_id' => $hatType->id,
+            'state' => 'playable',
+            'created_by' => $stranger->id,
+            'is_public' => false,
+        ]);
+        $panoply = Panoply::factory()->create([
+            'name' => 'Set privé secret',
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $stranger->id,
+            'is_public' => false,
+        ]);
+        $panoply->items()->attach($hat->id);
+        $creature = Creature::factory()->create(['created_by' => $owner->id, 'name' => 'PNJ kit panoplie']);
+        $npc = Npc::factory()->create([
+            'creature_id' => $creature->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'is_public' => false,
+        ]);
+
+        $this->actingAs($owner)->get(route('entities.panoplies.show', $panoply))->assertForbidden();
+
+        $this->actingAs($owner)
+            ->post(route('entities.npcs.equipPanoply', ['npc' => $npc->id, 'panoply' => $panoply->id]))
+            ->assertForbidden();
+
+        $this->assertFalse($npc->panoplies()->whereKey($panoply->id)->exists());
+        $this->assertFalse($npc->creature->fresh()->items()->whereKey($hat->id)->exists());
+        $this->actingAs($owner)->get(route('entities.items.show', $hat))->assertForbidden();
+    }
+
+    public function test_public_npc_cannot_equip_private_panoply(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $hatType = ItemType::factory()->create(['dofusdb_type_id' => 16, 'name' => 'Chapeau']);
+        $hat = Item::factory()->create([
+            'name' => 'Chapeau set privé',
+            'item_type_id' => $hatType->id,
+            'state' => 'playable',
+            'created_by' => $gm->id,
+            'is_public' => false,
+        ]);
+        $panoply = Panoply::factory()->create([
+            'name' => 'Set privé du MJ',
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $gm->id,
+            'is_public' => false,
+        ]);
+        $panoply->items()->attach($hat->id);
+        $creature = Creature::factory()->create(['created_by' => $gm->id, 'name' => 'PNJ public kit']);
+        $npc = Npc::factory()->create([
+            'creature_id' => $creature->id,
+            'state' => Npc::STATE_DRAFT,
+            'is_public' => true,
+        ]);
+
+        $this->actingAs($gm)
+            ->from(route('entities.npcs.edit', $npc))
+            ->post(route('entities.npcs.equipPanoply', ['npc' => $npc->id, 'panoply' => $panoply->id]))
+            ->assertSessionHasErrors();
+
+        $this->assertFalse($npc->panoplies()->whereKey($panoply->id)->exists());
+        $this->assertFalse($npc->creature->fresh()->items()->whereKey($hat->id)->exists());
+    }
+
+    public function test_owner_can_equip_own_private_panoply_on_private_npc(): void
+    {
+        $gm = User::factory()->create(['role' => User::ROLE_GAME_MASTER]);
+        $hatType = ItemType::factory()->create(['dofusdb_type_id' => 16, 'name' => 'Chapeau']);
+        $hat = Item::factory()->create([
+            'name' => 'Chapeau set légitime',
+            'item_type_id' => $hatType->id,
+            'state' => 'playable',
+            'created_by' => $gm->id,
+            'is_public' => false,
+        ]);
+        $panoply = Panoply::factory()->create([
+            'name' => 'Set privé légitime',
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'created_by' => $gm->id,
+            'is_public' => false,
+        ]);
+        $panoply->items()->attach($hat->id);
+        $creature = Creature::factory()->create(['created_by' => $gm->id, 'name' => 'PNJ privé kit']);
+        $npc = Npc::factory()->create([
+            'creature_id' => $creature->id,
+            'state' => 'playable',
+            'read_level' => User::ROLE_GUEST,
+            'write_level' => User::ROLE_GAME_MASTER,
+            'is_public' => false,
+        ]);
+
+        $this->actingAs($gm)
+            ->post(route('entities.npcs.equipPanoply', ['npc' => $npc->id, 'panoply' => $panoply->id]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($npc->panoplies()->whereKey($panoply->id)->exists());
+        $this->assertTrue($npc->creature->fresh()->items()->whereKey($hat->id)->exists());
     }
 }
